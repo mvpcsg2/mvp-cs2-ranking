@@ -24,9 +24,13 @@ function validHttpsUrl(value,allowedHosts=null){
     return url.href;
   }catch{return "";}
 }
-function requireUser(user){
-  if(!user)return fail("Войди в аккаунт CSTT и подтверди email, чтобы пользоваться сообществом.",401);
-  return null;
+function requireUser(user,cors){
+  return user?null:fail("Войди в аккаунт CSTT и подтверди email, чтобы пользоваться сообществом.",401,cors);
+}
+async function readBody(request){
+  const raw=await request.text();
+  if(raw.length>16000)throw new Error("Слишком большой запрос.");
+  try{return JSON.parse(raw||"{}");}catch{throw new Error("Некорректный JSON.");}
 }
 function isModerator(user){
   return Boolean(user&&(user.role==="admin"||(user.role==="moderator"&&user.permissions?.manage_news===true)));
@@ -128,7 +132,7 @@ export async function handleSocialRequest(request,env,cors){
       const key=decodeURIComponent(path.slice("/api/social/profile/".length));
       let row=null;
       if(key==="me"){
-        const blocked=requireUser(user);if(blocked)return json(blocked,401,cors);
+        const blocked=requireUser(user,cors);if(blocked)return blocked;
         row=await profileRow(sql,"u.id=$1::uuid",[user.id]);
       }else{
         row=await profileRow(sql,"lower(u.username)=lower($1) OR u.id::text=$1",[key]);
@@ -145,8 +149,8 @@ export async function handleSocialRequest(request,env,cors){
     }
 
     if(path==="/api/social/profile"&&request.method==="POST"){
-      const blocked=requireUser(user);if(blocked)return json(blocked,401,cors);
-      const body=await request.json();
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const body=await readBody(request);
       const displayName=text(body.display_name,32);
       const bio=text(body.bio,500);
       const region=text(body.region,40);
@@ -178,8 +182,8 @@ export async function handleSocialRequest(request,env,cors){
     }
 
     if(path==="/api/social/posts"&&request.method==="POST"){
-      const blocked=requireUser(user);if(blocked)return json(blocked,401,cors);
-      const body=await request.json();
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const body=await readBody(request);
       const postType=text(body.post_type||"discussion",16);
       const postBody=text(body.body,2200);
       const imageUrl=validHttpsUrl(body.image_url);
@@ -207,7 +211,7 @@ export async function handleSocialRequest(request,env,cors){
 
     const likeMatch=path.match(/^\/api\/social\/posts\/([0-9a-f-]{36})\/like$/i);
     if(likeMatch&&request.method==="POST"){
-      const blocked=requireUser(user);if(blocked)return json(blocked,401,cors);
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
       const postId=likeMatch[1];
       const posts=await sql`SELECT id FROM public.mvp_social_posts WHERE id=${postId}::uuid AND deleted_at IS NULL LIMIT 1`;
       if(!posts[0])return fail("Публикация не найдена.",404,cors);
@@ -233,8 +237,8 @@ export async function handleSocialRequest(request,env,cors){
       return json({ok:true,data:rows},200,cors);
     }
     if(commentsMatch&&request.method==="POST"){
-      const blocked=requireUser(user);if(blocked)return json(blocked,401,cors);
-      const body=await request.json();
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const body=await readBody(request);
       const message=text(body.body,1000);
       if(message.length<1)return fail("Комментарий не может быть пустым.",400,cors);
       if(!(await ensureRate(sql,user.id,"comments",60,10)))return fail("Слишком много комментариев. Попробуй позже.",429,cors);
@@ -250,7 +254,7 @@ export async function handleSocialRequest(request,env,cors){
 
     const deletePostMatch=path.match(/^\/api\/social\/posts\/([0-9a-f-]{36})\/delete$/i);
     if(deletePostMatch&&request.method==="POST"){
-      const blocked=requireUser(user);if(blocked)return json(blocked,401,cors);
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
       const result=await sql`
         UPDATE public.mvp_social_posts SET deleted_at=now(),updated_at=now()
         WHERE id=${deletePostMatch[1]}::uuid AND deleted_at IS NULL
@@ -262,8 +266,8 @@ export async function handleSocialRequest(request,env,cors){
     }
 
     if(path==="/api/social/reports"&&request.method==="POST"){
-      const blocked=requireUser(user);if(blocked)return json(blocked,401,cors);
-      const body=await request.json();
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const body=await readBody(request);
       const targetType=text(body.target_type,16);
       const targetId=text(body.target_id,36);
       const reason=text(body.reason,40);
