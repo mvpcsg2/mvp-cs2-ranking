@@ -4804,9 +4804,36 @@ async function loadStreamsIntoModal(){
 async function openTopPlayersCenter(){
   cleanupLiveCenter();
   setMainNavActive('players');
-  showMainWorkspace(`<div class="page-head"><div><h2>Топ игроков</h2><div class="page-intro">Игроки из составов команд · CSTT Rating по убийствам, смертям и помощи.</div></div><button class="btn" id="closeTopPlayers">Закрыть</button></div><div id="topPlayerContent" class="top-player-list" dir="ltr"><div class="stream-empty">Собираем статистику игроков…</div></div>`,true);
+  showMainWorkspace(`<div class="page-head"><div><h2>Топ игроков</h2><div class="page-intro">Сравнивай статистику CSTT и HLTV. Данные HLTV появятся после подключения разрешённого источника.</div></div><button class="btn" id="closeTopPlayers">Закрыть</button></div><div class="player-ranking-source-switch" role="tablist" aria-label="Источник статистики игроков" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px"><button type="button" class="btn primary" role="tab" aria-selected="true" data-player-ranking-mode="cstt">CSTT</button><button type="button" class="btn" role="tab" aria-selected="false" data-player-ranking-mode="hltv">HLTV</button></div><div id="topPlayerContent" class="top-player-list" dir="ltr"><div class="stream-empty">Собираем статистику игроков…</div></div>`,true);
   document.getElementById('closeTopPlayers').onclick=()=>{closeMainWorkspace()};
   const host=document.getElementById('topPlayerContent');
+  const modeButtons=[...document.querySelectorAll('[data-player-ranking-mode]')];
+  let rankingMode='cstt';
+  let csttContent='<div class="stream-empty">Собираем статистику игроков…</div>';
+  const renderRankingMode=()=>{
+    modeButtons.forEach(button=>{
+      const active=button.dataset.playerRankingMode===rankingMode;
+      button.classList.toggle('primary',active);
+      button.setAttribute('aria-selected',String(active));
+    });
+    if(rankingMode==='hltv'){
+      host.className='stream-empty';
+      host.innerHTML=`<section class="notice" style="max-width:760px;margin:18px auto;padding:22px;text-align:left">
+        <h3 style="margin:0 0 10px">Статистика HLTV пока не подключена</h3>
+        <p>Переключатель HLTV уже подготовлен, но реальные показатели пока не загружаются. CSTT не будет показывать придуманные рейтинги или выдавать собственные расчёты за данные HLTV.</p>
+        <p>Правила HLTV запрещают автоматический сбор данных и использование материалов сайта в коммерческих целях без разрешения. Для настоящей интеграции сначала нужен согласованный источник данных или письменное разрешение HLTV.</p>
+        <p style="margin-bottom:0"><a href="https://www.hltv.org/terms" target="_blank" rel="noopener noreferrer">Ознакомиться с условиями HLTV ↗</a></p>
+      </section>`;
+      return;
+    }
+    host.className='top-player-list';
+    host.innerHTML=csttContent;
+    wirePlayerProfileLinks();
+  };
+  modeButtons.forEach(button=>button.addEventListener('click',()=>{
+    rankingMode=button.dataset.playerRankingMode==='hltv'?'hltv':'cstt';
+    renderRankingMode();
+  }));
   try{
     let dbPlayers=[],stats=[];
     if(isViewingHistoricalData()){dbPlayers=snapshotRows('players');stats=snapshotRows('match_player_stats');}
@@ -4834,7 +4861,7 @@ async function openTopPlayersCenter(){
     (dbPlayers||[]).filter(player=>!player.is_banned).forEach(player=>{
       const key=String(player.nickname).toLowerCase();
       const member=members.get(key);
-      if(!member)return; // A player appears in the public top only while listed in an active team.
+      if(!member)return;
       if(player.photo_url)member.photo=player.photo_url;member.dbPlayer=player;member.role=player.role||'';member.country_code=player.country_code||'';
     });
     const statMap=new Map();
@@ -4848,17 +4875,23 @@ async function openTopPlayersCenter(){
       const statsTeams=(aggregate?.teamIds||[]).map(id=>teams.find(t=>String(t.id)===id)).filter(Boolean);
       return {...member,teams:member.teams.length?member.teams:statsTeams,average,rating,kills:aggregate?.kills||0,deaths:aggregate?.deaths||0,assists:aggregate?.assists||0,matches:aggregate?.matches||0};
     }).sort((a,b)=>b.rating-a.rating||b.kills-a.kills||a.nickname.localeCompare(b.nickname));
-    if(!rows.length){host.className='stream-empty';host.textContent='В составах команд пока нет игроков. Добавь ники через админку.';return;}
-    host.innerHTML=rows.slice(0,100).map((player,index)=>{
-      const avatar=player.photo?`<img src="${esc(player.photo)}" alt="${esc(player.nickname)}" loading="lazy">`:esc(playerInitials(player.nickname));
-      const team=player.teams[0];
-      const roleTag='';
-      const playerFlag=countryFlagMarkup(player.country_code,'top-player-country-flag');
-      const teamBadge=team?`<span class="top-player-team-logo">${team.logo?`<img src="${esc(team.logo)}" alt="">`:esc(team.tag||team.name.slice(0,3))}</span><span>${esc(team.name)}${player.teams.length>1?` +${player.teams.length-1}`:''}</span>`:'<span class="top-player-team-logo">CS2</span><span>Команда не указана</span>';
-      return `<div class="top-player-row" dir="ltr"><div class="top-player-rank">#${index+1}</div><div class="top-player-avatar">${avatar}</div><div style="min-width:0"><div class="top-player-name-line">${playerFlag}<button type="button" class="top-player-nick" data-player-profile-name="${esc(player.nickname)}" data-player-profile-photo="${esc(player.photo||'')}">${esc(player.nickname)}</button></div>${roleTag}<div class="top-player-team">${teamBadge}</div></div><div class="top-player-metric"><strong>${player.rating.toFixed(2)}</strong><small>CSTT RATING</small></div><div class="top-player-metric"><strong>${player.kills}</strong><small>KILLS</small></div><div class="top-player-metric"><strong>${player.assists}</strong><small>ASSISTS</small></div><div class="top-player-metric matches-metric"><strong>${player.matches}</strong><small>МАТЧИ</small></div></div>`;
-    }).join('');
-    wirePlayerProfileLinks();
-  }catch(err){host.className='stream-empty';host.innerHTML=`Не удалось загрузить топ игроков. Убедись, что выполнена миграция <b>match_history_players_setup.sql</b>. Ошибка: ${esc(niceError(err))}`;}
+    if(!rows.length){
+      csttContent='<div class="stream-empty">В составах команд пока нет игроков. Добавь ники через админку.</div>';
+    }else{
+      csttContent=rows.slice(0,100).map((player,index)=>{
+        const avatar=player.photo?`<img src="${esc(player.photo)}" alt="${esc(player.nickname)}" loading="lazy">`:esc(playerInitials(player.nickname));
+        const team=player.teams[0];
+        const roleTag='';
+        const playerFlag=countryFlagMarkup(player.country_code,'top-player-country-flag');
+        const teamBadge=team?`<span class="top-player-team-logo">${team.logo?`<img src="${esc(team.logo)}" alt="">`:esc(team.tag||team.name.slice(0,3))}</span><span>${esc(team.name)}${player.teams.length>1?` +${player.teams.length-1}`:''}</span>`:'<span class="top-player-team-logo">CS2</span><span>Команда не указана</span>';
+        return `<div class="top-player-row" dir="ltr"><div class="top-player-rank">#${index+1}</div><div class="top-player-avatar">${avatar}</div><div style="min-width:0"><div class="top-player-name-line">${playerFlag}<button type="button" class="top-player-nick" data-player-profile-name="${esc(player.nickname)}" data-player-profile-photo="${esc(player.photo||'')}">${esc(player.nickname)}</button></div>${roleTag}<div class="top-player-team">${teamBadge}</div></div><div class="top-player-metric"><strong>${player.rating.toFixed(2)}</strong><small>CSTT RATING</small></div><div class="top-player-metric"><strong>${player.kills}</strong><small>KILLS</small></div><div class="top-player-metric"><strong>${player.assists}</strong><small>ASSISTS</small></div><div class="top-player-metric matches-metric"><strong>${player.matches}</strong><small>МАТЧИ</small></div></div>`;
+      }).join('');
+    }
+    renderRankingMode();
+  }catch(err){
+    csttContent=`<div class="stream-empty">Не удалось загрузить топ игроков. Убедись, что выполнена миграция <b>match_history_players_setup.sql</b>. Ошибка: ${esc(niceError(err))}</div>`;
+    renderRankingMode();
+  }
 }
 async function openMatchesCenter(){
   cleanupLiveCenter();
