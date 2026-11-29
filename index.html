@@ -3085,7 +3085,7 @@ function getRoster(t){
   return String(t?.players||'').split(/[,;\n\r·•|]+/).map(x=>x.trim()).filter(Boolean).slice(0,5);
 }
 function getReserveRoster(t){
-  return String(t?.reserve_players||'').split(/[,;\\n\\r·•|]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
+  return String(t?.reserve_players||'').split(/[,;\n\r·•|]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
 }
 function getPlayerPhotos(t){
   let photos=t?.player_photos;
