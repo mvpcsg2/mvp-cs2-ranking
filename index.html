@@ -4804,12 +4804,13 @@ async function loadStreamsIntoModal(){
 async function openTopPlayersCenter(){
   cleanupLiveCenter();
   setMainNavActive('players');
-  showMainWorkspace(`<div class="page-head"><div><h2>Топ игроков</h2><div class="page-intro">Сравнивай статистику CSTT и HLTV. Данные HLTV появятся после подключения разрешённого источника.</div></div><button class="btn" id="closeTopPlayers">Закрыть</button></div><div class="player-ranking-source-switch" role="tablist" aria-label="Источник статистики игроков" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px"><button type="button" class="btn primary" role="tab" aria-selected="true" data-player-ranking-mode="cstt">CSTT</button><button type="button" class="btn" role="tab" aria-selected="false" data-player-ranking-mode="hltv">HLTV</button></div><div id="topPlayerContent" class="top-player-list" dir="ltr"><div class="stream-empty">Собираем статистику игроков…</div></div>`,true);
+  showMainWorkspace(`<div class="page-head"><div><h2>Топ игроков</h2><div class="page-intro">Сравнивай стандартный рейтинг CSTT, расширенный CSTT Advanced и статистику HLTV после подключения разрешённого источника.</div></div><button class="btn" id="closeTopPlayers">Закрыть</button></div><div class="player-ranking-source-switch" role="tablist" aria-label="Режим рейтинга игроков" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px"><button type="button" class="btn primary" role="tab" aria-selected="true" data-player-ranking-mode="cstt">CSTT</button><button type="button" class="btn" role="tab" aria-selected="false" data-player-ranking-mode="advanced">CSTT Advanced</button><button type="button" class="btn" role="tab" aria-selected="false" data-player-ranking-mode="hltv">HLTV</button></div><div id="topPlayerContent" class="top-player-list" dir="ltr"><div class="stream-empty">Собираем статистику игроков…</div></div>`,true);
   document.getElementById('closeTopPlayers').onclick=()=>{closeMainWorkspace()};
   const host=document.getElementById('topPlayerContent');
   const modeButtons=[...document.querySelectorAll('[data-player-ranking-mode]')];
   let rankingMode='cstt';
   let csttContent='<div class="stream-empty">Собираем статистику игроков…</div>';
+  let advancedContent='<div class="stream-empty">Рассчитываем CSTT Advanced…</div>';
   const renderRankingMode=()=>{
     modeButtons.forEach(button=>{
       const active=button.dataset.playerRankingMode===rankingMode;
@@ -4824,6 +4825,12 @@ async function openTopPlayersCenter(){
         <p>Правила HLTV запрещают автоматический сбор данных и использование материалов сайта в коммерческих целях без разрешения. Для настоящей интеграции сначала нужен согласованный источник данных или письменное разрешение HLTV.</p>
         <p style="margin-bottom:0"><a href="https://www.hltv.org/terms" target="_blank" rel="noopener noreferrer">Ознакомиться с условиями HLTV ↗</a></p>
       </section>`;
+      return;
+    }
+    if(rankingMode==='advanced'){
+      host.className='top-player-list';
+      host.innerHTML=advancedContent;
+      wirePlayerProfileLinks();
       return;
     }
     host.className='top-player-list';
@@ -4875,6 +4882,51 @@ async function openTopPlayersCenter(){
       const statsTeams=(aggregate?.teamIds||[]).map(id=>teams.find(t=>String(t.id)===id)).filter(Boolean);
       return {...member,teams:member.teams.length?member.teams:statsTeams,average,rating,kills:aggregate?.kills||0,deaths:aggregate?.deaths||0,assists:aggregate?.assists||0,matches:aggregate?.matches||0};
     }).sort((a,b)=>b.rating-a.rating||b.kills-a.kills||a.nickname.localeCompare(b.nickname));
+    // CSTT Advanced is a transparent, relative index based only on statistics already stored in Neon.
+    // Each component is converted to a mid-rank percentile within the current eligible player pool.
+    const advancedPool=rows.filter(player=>player.matches>0).map(player=>({
+      kd:player.kills/Math.max(player.deaths,1),
+      killsPerMap:player.kills/player.matches,
+      assistsPerMap:player.assists/player.matches
+    }));
+    const percentile=(value,key)=>{
+      if(advancedPool.length<=1)return 50;
+      const lower=advancedPool.filter(item=>item[key]<value).length;
+      const equal=advancedPool.filter(item=>item[key]===value).length;
+      return ((lower+(equal-1)/2)/(advancedPool.length-1))*100;
+    };
+    const advancedRows=rows.map(player=>{
+      const hasMatches=player.matches>0;
+      const kd=player.kills/Math.max(player.deaths,1);
+      const killsPerMap=hasMatches?player.kills/player.matches:0;
+      const assistsPerMap=hasMatches?player.assists/player.matches:0;
+      const advancedScore=hasMatches
+        ? percentile(kd,'kd')*0.50
+          + percentile(killsPerMap,'killsPerMap')*0.30
+          + percentile(assistsPerMap,'assistsPerMap')*0.20
+        : null;
+      return {...player,advancedScore,kdAdvanced:kd,killsPerMap,assistsPerMap};
+    }).sort((a,b)=>{
+      if(a.advancedScore===null&&b.advancedScore!==null)return 1;
+      if(a.advancedScore!==null&&b.advancedScore===null)return -1;
+      return (b.advancedScore??-1)-(a.advancedScore??-1)
+        || b.matches-a.matches
+        || a.nickname.localeCompare(b.nickname);
+    });
+    const advancedRowsMarkup=advancedRows.filter(player=>player.matches>0).map((player,index)=>{
+      const avatar=player.photo?'<img src="'+esc(player.photo)+'" alt="'+esc(player.nickname)+'" loading="lazy">':esc(playerInitials(player.nickname));
+      const team=player.teams[0];
+      const playerFlag=countryFlagMarkup(player.country_code,'top-player-country-flag');
+      const teamBadge=team?'<span class="top-player-team-logo">'+(team.logo?'<img src="'+esc(team.logo)+'" alt="">':esc(team.tag||team.name.slice(0,3)))+'</span><span>'+esc(team.name)+(player.teams.length>1?' +'+(player.teams.length-1):'')+'</span>':'<span class="top-player-team-logo">CS2</span><span>Команда не указана</span>';
+      return '<div class="top-player-row" dir="ltr"><div class="top-player-rank">#'+(index+1)+'</div><div class="top-player-avatar">'+avatar+'</div><div style="min-width:0"><div class="top-player-name-line">'+playerFlag+'<button type="button" class="top-player-nick" data-player-profile-name="'+esc(player.nickname)+'" data-player-profile-photo="'+esc(player.photo||'')+'">'+esc(player.nickname)+'</button></div><div class="top-player-team">'+teamBadge+'</div></div><div class="top-player-metric"><strong>'+player.advancedScore.toFixed(1)+'</strong><small>ADV SCORE</small></div><div class="top-player-metric"><strong>'+player.kdAdvanced.toFixed(2)+'</strong><small>K/D</small></div><div class="top-player-metric"><strong>'+player.killsPerMap.toFixed(1)+'</strong><small>KILLS / MAP</small></div></div>';
+    }).join('');
+    advancedContent='<section class="notice" style="margin:0 0 12px;padding:15px;text-align:left">'
+      +'<h3 style="margin:0 0 7px">CSTT Advanced Rating <span style="font-size:11px;font-weight:700;opacity:.7">BETA</span></h3>'
+      +'<p style="margin:0 0 7px">Собственный сравнительный индекс CSTT по статистике, которая уже есть в базе. Это не HLTV Rating и не его копия.</p>'
+      +'<p style="margin:0 0 7px"><b>Формула:</b> 50% — K/D, 30% — убийства за карту, 20% — ассисты за карту. Каждый показатель переводится в относительный процентиль среди игроков в этом рейтинге; итоговая шкала — от 0 до 100.</p>'
+      +'<p style="margin:0">Показатель зависит от состава сравниваемых игроков и числа сыгранных карт. Для K/D при нуле смертей используется делитель 1. Данные по урону, KAST, раундам и клатчам пока не собираются, поэтому они в расчёт не входят.</p>'
+      +'</section>'
+      +(advancedRowsMarkup||'<div class="stream-empty">Пока нет статистики сыгранных карт для расчёта CSTT Advanced.</div>');
     if(!rows.length){
       csttContent='<div class="stream-empty">В составах команд пока нет игроков. Добавь ники через админку.</div>';
     }else{
