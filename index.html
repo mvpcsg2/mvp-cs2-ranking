@@ -1400,6 +1400,29 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
 /* FACEIT level indicator fallback: keep level readable even if the sprite asset is blocked. */
 .team-name-points .name .faceit-level-icon{width:24px!important;height:24px!important;flex:0 0 24px!important;background-size:120px 48px!important}
 .player-profile-stat.faceit-elo-stat .faceit-level-icon{display:inline-block!important;opacity:1!important;visibility:visible!important}
+
+/* Reliable FACEIT level badge: visible even when the optional sprite sheet cannot load. */
+.faceit-level-icon{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 26px!important;width:26px!important;height:26px!important;min-width:26px!important;
+  box-sizing:border-box!important;overflow:hidden!important;border-radius:5px!important;
+  border:1px solid rgba(255,255,255,.48)!important;
+  background:linear-gradient(145deg,#252b35,#080b10)!important;
+  color:#fff!important;opacity:1!important;visibility:visible!important;
+  vertical-align:middle!important;box-shadow:0 1px 3px rgba(0,0,0,.25)!important;
+}
+.faceit-level-icon .faceit-level-number{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;color:#fff!important;
+  font:900 15px/1 Arial,sans-serif!important;text-shadow:0 1px 2px #000!important;
+}
+.faceit-level-icon.level-1,.faceit-level-icon.level-2,.faceit-level-icon.level-3{background:linear-gradient(145deg,#69717c,#252b35)!important}
+.faceit-level-icon.level-4,.faceit-level-icon.level-5{background:linear-gradient(145deg,#43a4d8,#15527f)!important}
+.faceit-level-icon.level-6,.faceit-level-icon.level-7{background:linear-gradient(145deg,#d9a62b,#80500a)!important}
+.faceit-level-icon.level-8,.faceit-level-icon.level-9{background:linear-gradient(145deg,#d95a45,#7c1f24)!important}
+.faceit-level-icon.level-10{background:linear-gradient(145deg,#c6a6ff,#5a319d)!important}
+.team-name-points .name .faceit-level-icon{margin-left:5px!important}
+.faceit-elo-stat .faceit-level-icon{margin-top:5px!important}
 </style>
 <style>
 /* Transparent photo/logo holders: never paint a white #fff tile behind cut-out assets. */
@@ -3340,7 +3363,7 @@ function isPlayerReserve(nickname,team){const key=String(nickname||'').trim().to
 function getEffectiveFaceitElo(player){const elo=Number(player?.faceit_elo);return Number.isFinite(elo)&&elo>0?elo:1000;}
 function getEffectiveFaceitLevel(player){const level=Number(player?.faceit_skill_level);return Number.isInteger(level)&&level>=1&&level<=10?level:faceitLevelFromElo(getEffectiveFaceitElo(player));}
 function faceitLevelFromElo(value){const elo=Number(value);if(!Number.isFinite(elo)||elo<=0)return 0;if(elo<=500)return 1;if(elo<=750)return 2;if(elo<=900)return 3;if(elo<=1050)return 4;if(elo<=1200)return 5;if(elo<=1350)return 6;if(elo<=1530)return 7;if(elo<=1750)return 8;if(elo<=2000)return 9;return 10;}
-function faceitBadgeMarkup(level,cls='faceit-level-icon'){const n=Math.max(1,Math.min(10,Math.floor(Number(level)||0)));return n?'<span class="'+cls+' level-'+n+'" role="img" aria-label="FACEIT Level '+n+'" title="FACEIT Level '+n+'"></span>':'';}
+function faceitBadgeMarkup(level,cls='faceit-level-icon'){const n=Math.max(1,Math.min(10,Math.floor(Number(level)||0)));return n?'<span class="'+cls+' level-'+n+'" role="img" aria-label="FACEIT Level '+n+'" title="FACEIT Level '+n+'"><span class="faceit-level-number">'+n+'</span></span>':'';}
 function safeFaceitProfileUrl(value){
   const raw=String(value||'').trim();
   if(!raw)return '';
