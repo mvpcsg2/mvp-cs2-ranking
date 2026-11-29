@@ -4838,7 +4838,8 @@ async function openTopPlayersCenter(){
     wirePlayerProfileLinks();
   };
   modeButtons.forEach(button=>button.addEventListener('click',()=>{
-    rankingMode=button.dataset.playerRankingMode==='hltv'?'hltv':'cstt';
+    const nextMode=button.dataset.playerRankingMode;
+    rankingMode=['cstt','advanced','hltv'].includes(nextMode)?nextMode:'cstt';
     renderRankingMode();
   }));
   try{
