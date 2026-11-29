@@ -9016,7 +9016,6 @@ body[data-design="ahltv"] .ranking-with-news .mvp-news-rail .news-rail-section .
   const MAX_WIDTH=168;
   const MIN_WIDTH=118;
   const GAP=0;
-  const OUTWARD=18;
   const EDGE=8;
 
   function measure(){
@@ -9034,7 +9033,7 @@ body[data-design="ahltv"] .ranking-with-news .mvp-news-rail .news-rail-section .
     // Use the shell's measured width but center the whole composition on the viewport.
     // Both slots get a mirrored x-coordinate, identical dimensions and one shared y-coordinate.
     const halfShell=rect.width/2;
-    const available=((viewportWidth/2)-halfShell)-GAP-EDGE-OUTWARD;
+    const available=((viewportWidth/2)-halfShell)-GAP-EDGE;
     if(available<MIN_WIDTH){
       left.style.display='none';
       right.style.display='none';
@@ -9050,9 +9049,9 @@ body[data-design="ahltv"] .ranking-with-news .mvp-news-rail .news-rail-section .
     const height=Math.round(width/aspect);
     const top=Math.max(0,Math.round(rect.top));
 
-    // Move only the horizontal coordinates outward from the center; keep top and image sizing unchanged.
-    const leftX=Math.round(center-halfShell-GAP-width-OUTWARD);
-    const rightX=Math.round(center+halfShell+GAP+OUTWARD);
+    // Keep the inner edges flush to the central layout; the image width extends toward screen edges.
+    const leftX=Math.round(center-halfShell-GAP-width);
+    const rightX=Math.round(center+halfShell+GAP);
 
     for(const [slot,x] of [[left,leftX],[right,rightX]]){
       slot.style.position='fixed';
