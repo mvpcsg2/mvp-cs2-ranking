@@ -10608,3 +10608,371 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-empty{background
   #mainWorkspacePanel.social-modal .social-post-type{font-size:7px}
 }
 </style>
+
+
+<style id="cstt-social-professional-refresh">
+/* CSTT Social — restrained esports editorial visual system. Scoped to this section only. */
+#mainWorkspacePanel.social-modal{
+  --soc-bg:#0b1421;
+  --soc-surface:#111d2c;
+  --soc-surface-2:#152337;
+  --soc-surface-3:#1a2c42;
+  --soc-border:#263b52;
+  --soc-border-strong:#35516e;
+  --soc-text:#edf3f9;
+  --soc-muted:#9aabba;
+  --soc-dim:#71869b;
+  --soc-accent:#55a9ed;
+  --soc-accent-strong:#247fc3;
+  width:min(calc(100% - 32px),1320px)!important;
+  max-width:1320px!important;
+  min-height:620px!important;
+  margin:22px auto!important;
+  padding:24px clamp(16px,2.4vw,32px)!important;
+  color:var(--soc-text)!important;
+  background:var(--soc-bg)!important;
+  border:1px solid var(--soc-border)!important;
+  border-radius:14px!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.28)!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;
+}
+#mainWorkspacePanel.social-modal .social-page-head{
+  min-height:82px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin:0 0 18px;padding:0 0 18px;
+  border:0;border-bottom:1px solid var(--soc-border);
+  border-radius:0;background:transparent;
+}
+#mainWorkspacePanel.social-modal .social-overline{
+  margin:0 0 7px;color:var(--soc-accent)!important;
+  font-size:10px;font-weight:800;letter-spacing:1.7px;
+}
+#mainWorkspacePanel.social-modal .social-page-head h2{
+  margin:0;color:var(--soc-text)!important;
+  font-size:clamp(23px,2.2vw,30px);font-weight:800;letter-spacing:-.7px;line-height:1.15;
+}
+#mainWorkspacePanel.social-modal .social-page-head p{
+  margin:6px 0 0;color:var(--soc-muted)!important;font-size:12px;line-height:1.5;
+}
+#mainWorkspacePanel.social-modal .social-page-head #socialClose,
+#mainWorkspacePanel.social-modal .social-player-back{
+  border:1px solid var(--soc-border-strong);border-radius:7px;
+  padding:8px 12px;background:var(--soc-surface);color:var(--soc-text);
+  font-size:11px;font-weight:700;
+}
+#mainWorkspacePanel.social-modal .social-tabs{
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+  margin:0 0 18px;padding:0 0 1px;border-bottom:1px solid var(--soc-border);
+}
+#mainWorkspacePanel.social-modal .social-tabs button,
+#mainWorkspacePanel.social-modal .social-directory-tabs button{
+  position:relative;min-height:39px;padding:9px 14px;
+  border:0;border-radius:6px 6px 0 0;background:transparent;
+  color:var(--soc-muted);font-size:12px;font-weight:700;cursor:pointer;
+  transition:color .15s ease,background .15s ease;
+}
+#mainWorkspacePanel.social-modal .social-tabs button:hover,
+#mainWorkspacePanel.social-modal .social-directory-tabs button:hover{
+  color:var(--soc-text);background:rgba(255,255,255,.035);
+}
+#mainWorkspacePanel.social-modal .social-tabs button.active,
+#mainWorkspacePanel.social-modal .social-directory-tabs button.active{
+  color:var(--soc-text);background:transparent;box-shadow:inset 0 -2px 0 var(--soc-accent);
+}
+#mainWorkspacePanel.social-modal .social-main{display:grid;gap:13px;min-width:0}
+#mainWorkspacePanel.social-modal .social-composer,
+#mainWorkspacePanel.social-modal .social-profile-editor,
+#mainWorkspacePanel.social-modal .social-post,
+#mainWorkspacePanel.social-modal .social-player-card,
+#mainWorkspacePanel.social-modal .social-team-card,
+#mainWorkspacePanel.social-modal .social-public-profile{
+  min-width:0;border:1px solid var(--soc-border);border-radius:9px;
+  background:var(--soc-surface);color:var(--soc-text);
+  box-shadow:0 2px 8px rgba(0,0,0,.09);
+}
+#mainWorkspacePanel.social-modal .social-composer{padding:16px 18px}
+#mainWorkspacePanel.social-modal .social-composer-title{
+  margin:0 0 11px;color:var(--soc-text);font-size:13px;font-weight:750;
+}
+#mainWorkspacePanel.social-modal .social-composer p{color:var(--soc-muted);font-size:12px}
+#mainWorkspacePanel.social-modal input:not([type="checkbox"]),
+#mainWorkspacePanel.social-modal select,
+#mainWorkspacePanel.social-modal textarea{
+  width:100%;min-width:0;box-sizing:border-box;
+  border:1px solid var(--soc-border-strong);border-radius:6px;
+  background:#0b1725!important;color:var(--soc-text)!important;
+  padding:10px 12px;font:inherit;font-size:12px;line-height:1.45;
+  outline:none;transition:border-color .15s ease,box-shadow .15s ease;
+}
+#mainWorkspacePanel.social-modal input:focus,
+#mainWorkspacePanel.social-modal select:focus,
+#mainWorkspacePanel.social-modal textarea:focus{
+  border-color:var(--soc-accent)!important;box-shadow:0 0 0 3px rgba(85,169,237,.13);
+}
+#mainWorkspacePanel.social-modal input::placeholder,
+#mainWorkspacePanel.social-modal textarea::placeholder{color:#7f91a4!important}
+#mainWorkspacePanel.social-modal select option{background:#101d2c;color:var(--soc-text)}
+#mainWorkspacePanel.social-modal #socialPostForm{display:grid;gap:9px}
+#mainWorkspacePanel.social-modal #socialPostForm textarea{resize:vertical;min-height:82px}
+#mainWorkspacePanel.social-modal .social-lfg-options{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  padding:12px;border:1px solid var(--soc-border);border-radius:7px;background:var(--soc-bg);
+}
+#mainWorkspacePanel.social-modal .social-lfg-options[hidden]{display:none}
+#mainWorkspacePanel.social-modal .social-lfg-options label,
+#mainWorkspacePanel.social-modal .social-form-grid label{
+  display:grid;gap:6px;min-width:0;color:var(--soc-muted);font-size:11px;font-weight:650;
+}
+#mainWorkspacePanel.social-modal .social-composer-bottom{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:2px;
+}
+#mainWorkspacePanel.social-modal .social-composer-bottom small{color:var(--soc-dim);font-size:10px}
+#mainWorkspacePanel.social-modal .social-composer .btn.primary,
+#mainWorkspacePanel.social-modal .social-profile-actions .btn.primary{
+  min-height:35px;padding:8px 14px;border:1px solid #328bc9;border-radius:6px;
+  background:#1769a6;color:#fff;font-size:11px;font-weight:750;
+}
+#mainWorkspacePanel.social-modal .social-feed-toolbar,
+#mainWorkspacePanel.social-modal .social-directory-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:11px 14px;border:1px solid var(--soc-border);border-radius:8px;
+  background:var(--soc-surface-2);
+}
+#mainWorkspacePanel.social-modal .social-feed-toolbar b,
+#mainWorkspacePanel.social-modal .social-directory-head b{
+  display:block;color:var(--soc-text);font-size:12px;font-weight:750;
+}
+#mainWorkspacePanel.social-modal .social-feed-toolbar small,
+#mainWorkspacePanel.social-modal .social-directory-head small{
+  display:block;margin-top:3px;color:var(--soc-muted);font-size:10px;
+}
+#mainWorkspacePanel.social-modal .social-feed-toolbar select{width:auto;min-width:175px}
+#mainWorkspacePanel.social-modal .social-feed-list,
+#mainWorkspacePanel.social-modal .social-directory-results{display:grid;gap:10px;min-width:0}
+#mainWorkspacePanel.social-modal .social-post{padding:16px 18px}
+#mainWorkspacePanel.social-modal .social-post-head{display:flex;align-items:center;gap:11px;min-width:0}
+#mainWorkspacePanel.social-modal .social-avatar{
+  display:flex;align-items:center;justify-content:center;flex:0 0 42px;
+  width:42px;height:42px;border-radius:50%;object-fit:cover;
+  background:#203c57;border:1px solid #3d5a78;color:#fff;font-size:12px;font-weight:800;
+}
+#mainWorkspacePanel.social-modal .social-avatar.small{flex-basis:29px;width:29px;height:29px;font-size:9px}
+#mainWorkspacePanel.social-modal .social-avatar.large{flex-basis:64px;width:64px;height:64px;font-size:19px}
+#mainWorkspacePanel.social-modal .social-avatar.hero{flex-basis:92px;width:92px;height:92px;font-size:25px}
+#mainWorkspacePanel.social-modal .social-avatar-fallback{background:#254b70}
+#mainWorkspacePanel.social-modal .social-post-author{display:grid;gap:3px;min-width:0}
+#mainWorkspacePanel.social-modal .social-post-author a{color:var(--soc-text);font-size:12px;font-weight:750;text-decoration:none}
+#mainWorkspacePanel.social-modal .social-post-author a:hover{color:var(--soc-accent)}
+#mainWorkspacePanel.social-modal .social-post-author small{color:var(--soc-dim);font-size:10px}
+#mainWorkspacePanel.social-modal .social-post-type{
+  margin-left:auto;flex:0 0 auto;padding:4px 7px;border-radius:4px;
+  border:1px solid #35536f;background:#1a3046;color:#b8d9f6;
+  font-size:8px;font-weight:800;letter-spacing:.6px;
+}
+#mainWorkspacePanel.social-modal .social-post-type.lfg{background:#17372f;border-color:#2c614d;color:#a4d8bf}
+#mainWorkspacePanel.social-modal .social-post-type.highlight{background:#302a44;border-color:#50436e;color:#c9b9e8}
+#mainWorkspacePanel.social-modal .social-post-body{
+  margin:14px 0;color:#dce5ee;font-size:13px;line-height:1.7;overflow-wrap:anywhere;
+}
+#mainWorkspacePanel.social-modal .social-post-image{
+  display:block;max-width:min(100%,640px);max-height:380px;object-fit:contain;
+  border-radius:7px;border:1px solid var(--soc-border);
+}
+#mainWorkspacePanel.social-modal .social-lfg-meta{
+  display:flex;gap:8px;flex-wrap:wrap;margin:11px 0;padding:9px 10px;
+  border:1px solid var(--soc-border);border-radius:6px;background:var(--soc-bg);
+  color:var(--soc-muted);font-size:10px;
+}
+#mainWorkspacePanel.social-modal .social-lfg-meta b{color:var(--soc-text)}
+#mainWorkspacePanel.social-modal .social-post-actions{
+  display:flex;gap:7px;flex-wrap:wrap;padding-top:11px;border-top:1px solid var(--soc-border);
+}
+#mainWorkspacePanel.social-modal .social-post-actions button{
+  min-height:29px;padding:6px 9px;border:1px solid var(--soc-border-strong);
+  border-radius:5px;background:transparent;color:var(--soc-muted);
+  font-size:10px;font-weight:650;cursor:pointer;
+}
+#mainWorkspacePanel.social-modal .social-post-actions button:hover{
+  background:var(--soc-surface-3);color:var(--soc-text);border-color:#4b6e91;
+}
+#mainWorkspacePanel.social-modal .social-post-actions button.liked{
+  color:#ff9dad;border-color:#784554;background:#33222b;
+}
+#mainWorkspacePanel.social-modal .social-comments{
+  margin-top:11px;padding:12px;border-radius:7px;background:var(--soc-bg);border:1px solid var(--soc-border);
+}
+#mainWorkspacePanel.social-modal .social-comments[hidden]{display:none}
+#mainWorkspacePanel.social-modal .social-comment-list{display:grid;gap:11px}
+#mainWorkspacePanel.social-modal .social-comment{display:flex;gap:9px;align-items:flex-start}
+#mainWorkspacePanel.social-modal .social-comment>div{min-width:0}
+#mainWorkspacePanel.social-modal .social-comment b{color:var(--soc-text);font-size:11px}
+#mainWorkspacePanel.social-modal .social-comment p{margin:3px 0;color:#c5d2de;font-size:11px;overflow-wrap:anywhere}
+#mainWorkspacePanel.social-modal .social-comment small{color:var(--soc-dim);font-size:9px}
+#mainWorkspacePanel.social-modal .social-comment-form{display:flex;gap:8px;margin-top:12px}
+#mainWorkspacePanel.social-modal .social-comment-form input{flex:1}
+#mainWorkspacePanel.social-modal .social-comment-form button{flex:0 0 auto}
+#mainWorkspacePanel.social-modal .social-directory-head{align-items:center}
+#mainWorkspacePanel.social-modal .social-directory-tabs{display:flex;gap:3px;flex-wrap:wrap}
+#mainWorkspacePanel.social-modal .social-directory-tabs button{min-height:31px;padding:7px 10px;font-size:10px}
+#mainWorkspacePanel.social-modal .social-search-filters{
+  display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(135px,1fr)) auto auto;
+  gap:8px;align-items:center;padding:12px;border:1px solid var(--soc-border);
+  border-radius:8px;background:var(--soc-surface);
+}
+#mainWorkspacePanel.social-modal .social-check{
+  display:flex;align-items:center;gap:7px;color:var(--soc-muted);
+  font-size:10px;white-space:nowrap;
+}
+#mainWorkspacePanel.social-modal .social-check input{width:15px;height:15px;accent-color:var(--soc-accent)}
+#mainWorkspacePanel.social-modal .social-player-card,
+#mainWorkspacePanel.social-modal .social-team-card{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;text-decoration:none;
+  transition:border-color .15s ease,background .15s ease;
+}
+#mainWorkspacePanel.social-modal .social-player-card:hover,
+#mainWorkspacePanel.social-modal .social-team-card:hover{
+  border-color:#4a779d;background:var(--soc-surface-2);
+}
+#mainWorkspacePanel.social-modal .social-player-copy{display:grid;gap:3px;min-width:0;flex:1}
+#mainWorkspacePanel.social-modal .social-player-copy b,
+#mainWorkspacePanel.social-modal .social-team-card b{color:var(--soc-text);font-size:12px;font-weight:750}
+#mainWorkspacePanel.social-modal .social-player-copy small,
+#mainWorkspacePanel.social-modal .social-team-card small{color:var(--soc-dim);font-size:10px}
+#mainWorkspacePanel.social-modal .social-player-copy span,
+#mainWorkspacePanel.social-modal .social-team-card span{color:#9fc9ed;font-size:10px}
+#mainWorkspacePanel.social-modal .social-player-copy p{margin:3px 0 0;color:var(--soc-muted);font-size:10px;overflow-wrap:anywhere}
+#mainWorkspacePanel.social-modal .social-open-lfg{
+  padding:4px 7px;border-radius:4px;background:#17372f;border:1px solid #2c614d;
+  color:#a4d8bf;font-size:8px;font-weight:800;white-space:nowrap;
+}
+#mainWorkspacePanel.social-modal .social-team-logo{
+  width:42px;height:42px;flex:0 0 42px;border-radius:6px;background:var(--soc-bg);
+  display:flex;align-items:center;justify-content:center;color:#b5d5ed;font-weight:800;
+}
+#mainWorkspacePanel.social-modal .social-team-logo img{max-width:100%;max-height:100%;object-fit:contain}
+#mainWorkspacePanel.social-modal .social-team-card>div:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+#mainWorkspacePanel.social-modal .social-team-card>strong{font-size:10px;color:var(--soc-accent);white-space:nowrap}
+#mainWorkspacePanel.social-modal .social-profile-editor{padding:18px}
+#mainWorkspacePanel.social-modal .social-profile-editor-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-bottom:15px;padding-bottom:13px;border-bottom:1px solid var(--soc-border);
+}
+#mainWorkspacePanel.social-modal .social-profile-editor-head h3{margin:0;color:var(--soc-text);font-size:16px}
+#mainWorkspacePanel.social-modal .social-profile-editor-head p{margin:4px 0 0;color:var(--soc-muted);font-size:11px}
+#mainWorkspacePanel.social-modal .social-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#mainWorkspacePanel.social-modal .social-form-grid .full{grid-column:1/-1}
+#mainWorkspacePanel.social-modal .social-profile-lfg{margin:14px 0}
+#mainWorkspacePanel.social-modal .social-profile-actions{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-top:11px;padding-top:13px;border-top:1px solid var(--soc-border);
+}
+#mainWorkspacePanel.social-modal .social-profile-actions small{color:var(--soc-dim);font-size:9px}
+#mainWorkspacePanel.social-modal .social-public-profile{
+  display:flex;align-items:flex-start;gap:18px;padding:20px;
+}
+#mainWorkspacePanel.social-modal .social-public-profile-main{display:grid;gap:11px;min-width:0}
+#mainWorkspacePanel.social-modal .social-public-profile-main>p{
+  margin:0;color:#d0dce7;font-size:12px;line-height:1.65;overflow-wrap:anywhere;
+}
+#mainWorkspacePanel.social-modal .social-public-chips{display:flex;gap:6px;flex-wrap:wrap}
+#mainWorkspacePanel.social-modal .social-public-chips span{
+  padding:5px 8px;border:1px solid var(--soc-border-strong);border-radius:4px;
+  background:var(--soc-surface-2);color:#c5d9eb;font-size:9px;font-weight:700;
+}
+#mainWorkspacePanel.social-modal .social-public-chips .social-open-lfg{
+  background:#17372f;border-color:#2c614d;color:#a4d8bf;
+}
+#mainWorkspacePanel.social-modal .social-profile-detail{color:var(--soc-muted);font-size:10px}
+#mainWorkspacePanel.social-modal .social-report-profile{margin-top:10px}
+#mainWorkspacePanel.social-modal .social-empty{
+  padding:28px 18px;border:1px dashed var(--soc-border-strong);border-radius:8px;
+  background:var(--soc-surface);color:var(--soc-muted);text-align:center;font-size:12px;
+}
+#mainWorkspacePanel.social-modal .social-error{color:#f0b7bd;border-color:#74434b}
+#mainWorkspacePanel.social-modal .muted{color:var(--soc-muted)!important}
+#mainWorkspacePanel.social-modal button,
+#mainWorkspacePanel.social-modal a,
+#mainWorkspacePanel.social-modal input,
+#mainWorkspacePanel.social-modal select,
+#mainWorkspacePanel.social-modal textarea{font-family:inherit}
+body[data-theme="day"] #mainWorkspacePanel.social-modal{
+  --soc-bg:#f2f5f8;--soc-surface:#fff;--soc-surface-2:#eaf0f5;--soc-surface-3:#e2ebf3;
+  --soc-border:#d7e0e8;--soc-border-strong:#bdcad7;--soc-text:#1c2b3a;
+  --soc-muted:#536679;--soc-dim:#718294;--soc-accent:#267db8;--soc-accent-strong:#1769a6;
+  color:var(--soc-text)!important;background:#f2f5f8!important;border-color:#d7e0e8!important;
+  box-shadow:0 12px 35px rgba(24,48,72,.09)!important;
+}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-page-head{border-bottom-color:var(--soc-border)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-page-head h2,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-composer-title,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-feed-toolbar b,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-directory-head b,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-author a,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-player-copy b,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-team-card b,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-profile-editor-head h3{color:var(--soc-text)!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-page-head p,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-overline{color:var(--soc-muted)!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-tabs button,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-directory-tabs button{color:var(--soc-muted)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-tabs button.active,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-directory-tabs button.active{color:var(--soc-text)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-composer,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-profile-editor,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-player-card,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-team-card,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-public-profile{
+  background:var(--soc-surface);border-color:var(--soc-border);color:var(--soc-text);box-shadow:0 2px 8px rgba(25,45,65,.045);
+}
+body[data-theme="day"] #mainWorkspacePanel.social-modal input:not([type="checkbox"]),
+body[data-theme="day"] #mainWorkspacePanel.social-modal select,
+body[data-theme="day"] #mainWorkspacePanel.social-modal textarea{
+  background:#fff!important;color:#1c2b3a!important;border-color:#bdcad7!important;
+}
+body[data-theme="day"] #mainWorkspacePanel.social-modal input::placeholder,
+body[data-theme="day"] #mainWorkspacePanel.social-modal textarea::placeholder{color:#8493a1!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-feed-toolbar,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-directory-head,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-search-filters{
+  background:var(--soc-surface-2);border-color:var(--soc-border);
+}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-feed-toolbar small,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-directory-head small,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-player-copy small,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-profile-editor-head p,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-profile-actions small,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-composer-bottom small{color:var(--soc-dim)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-body,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-public-profile-main>p,
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-comment p{color:#33485b}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-actions button{
+  background:transparent;border-color:var(--soc-border);color:var(--soc-muted);
+}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-actions button:hover{background:#edf3f8;color:#1c2b3a}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-empty{background:#fff;border-color:var(--soc-border);color:var(--soc-muted)}
+@media(max-width:900px){
+  #mainWorkspacePanel.social-modal{width:calc(100% - 20px)!important;margin:10px auto!important;padding:15px!important}
+  #mainWorkspacePanel.social-modal .social-search-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mainWorkspacePanel.social-modal .social-search-filters>input{grid-column:1/-1}
+}
+@media(max-width:600px){
+  #mainWorkspacePanel.social-modal{width:calc(100% - 12px)!important;margin:6px auto!important;padding:12px!important;min-height:0!important}
+  #mainWorkspacePanel.social-modal .social-page-head{align-items:flex-start;padding:0 0 14px}
+  #mainWorkspacePanel.social-modal .social-page-head h2{font-size:21px}
+  #mainWorkspacePanel.social-modal .social-lfg-options,
+  #mainWorkspacePanel.social-modal .social-form-grid{grid-template-columns:1fr}
+  #mainWorkspacePanel.social-modal .social-form-grid .full{grid-column:auto}
+  #mainWorkspacePanel.social-modal .social-search-filters{grid-template-columns:1fr}
+  #mainWorkspacePanel.social-modal .social-directory-head,
+  #mainWorkspacePanel.social-modal .social-feed-toolbar{align-items:flex-start;flex-direction:column}
+  #mainWorkspacePanel.social-modal .social-public-profile{align-items:flex-start;flex-direction:column}
+  #mainWorkspacePanel.social-modal .social-profile-actions{align-items:flex-start;flex-direction:column}
+  #mainWorkspacePanel.social-modal .social-player-card{align-items:flex-start}
+  #mainWorkspacePanel.social-modal .social-post{padding:13px}
+  #mainWorkspacePanel.social-modal .social-post-type{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  #mainWorkspacePanel.social-modal *{transition:none!important}
+}
+</style>
