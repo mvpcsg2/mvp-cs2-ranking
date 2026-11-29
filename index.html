@@ -2434,6 +2434,38 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
  #mainWorkspacePanel.social-modal .social-mobile-dock{height:58px}
 }
 @media(prefers-reduced-motion:reduce){#mainWorkspacePanel.social-modal *{scroll-behavior:auto!important;transition:none!important}}
+</style><style id="cstt-social-navigation-fix">
+/* Shared persistent navigation: stays available while the social content scrolls. */
+#mainWorkspacePanel.social-modal .social-tabs{display:none!important}
+#socialGlobalDock{
+ position:fixed;z-index:2147483000;left:50%;bottom:18px;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:space-around;gap:7px;
+ width:min(540px,calc(100vw - 32px));min-height:76px;padding:8px 12px;
+ border:1px solid rgba(140,157,174,.25);border-radius:24px;
+ background:rgba(16,23,32,.94);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
+ box-shadow:0 14px 45px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.07);
+}
+#socialGlobalDock button{
+ display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ min-width:0;max-width:112px;height:58px;padding:5px 10px;border:0;border-radius:15px;
+ background:transparent;color:#aeb8c4;cursor:pointer;transition:background .16s ease,color .16s ease;
+}
+#socialGlobalDock button:hover{background:rgba(255,255,255,.07);color:#fff}
+#socialGlobalDock .social-dock-icon{font-size:25px;line-height:1;font-weight:500}
+#socialGlobalDock button small{font-size:10px;line-height:1.1;font-weight:750;letter-spacing:.1px}
+#socialGlobalDock button.active{background:rgba(255,255,255,.13);color:#fff}
+#socialGlobalDock button.active .social-dock-icon{color:#ffb85c}
+#socialGlobalDock button.social-dock-create{background:linear-gradient(145deg,#ffc16e,#f39a35);color:#20160b;box-shadow:0 4px 15px rgba(243,154,53,.24)}
+#socialGlobalDock button.social-dock-create .social-dock-icon{font-size:30px;font-weight:400}
+#socialGlobalDock button.social-dock-create small{color:#38220b}
+@media(max-width:760px){
+ #socialGlobalDock{bottom:calc(9px + env(safe-area-inset-bottom));width:calc(100vw - 28px);min-height:64px;height:64px;padding:5px 7px;border-radius:34px;gap:4px}
+ #socialGlobalDock button{height:52px;max-width:none;border-radius:25px;padding:4px 7px;gap:3px}
+ #socialGlobalDock .social-dock-icon{font-size:23px}
+ #socialGlobalDock button small{font-size:9px}
+ #socialGlobalDock button.social-dock-create .social-dock-icon{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){#socialGlobalDock *{transition:none!important}}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -3952,6 +3984,7 @@ async function updatePoints(t,delta){if(!can('manage_teams'))return;const next=M
 
 
 function showMainWorkspace(content,wide=true,extraClass=''){
+  document.getElementById('socialGlobalDock')?.remove();
   cleanupLiveCenter();
   cleanupTournamentCenter();
   stopHelpPolling();
@@ -3971,6 +4004,7 @@ function showMainWorkspace(content,wide=true,extraClass=''){
   return panel;
 }
 function closeMainWorkspace(){
+  document.getElementById('socialGlobalDock')?.remove();
   cleanupLiveCenter();
   cleanupTournamentCenter();
   stopHelpPolling();
@@ -4892,15 +4926,31 @@ function socialTopMarkup(){
   return '<div class="social-page-head"><div class="social-head-copy"><div class="social-overline"><span class="social-head-mark"></span> CSTT NETWORK</div><h2>CS2 <em>Сообщество</em></h2><p>Игроки · команды · игровые моменты</p></div><div class="social-head-actions"><span class="social-head-tag">COUNTER-STRIKE 2</span><button type="button" class="social-close-btn" id="socialClose" aria-label="Закрыть сообщество">✕</button></div></div>'+
   '<div class="social-tabs" role="tablist" aria-label="Разделы сообщества">'+
     '<button type="button" data-social-tab="feed" class="'+(socialCurrentTab==='feed'?'active':'')+'">Лента</button>'+
-    '<button type="button" data-social-tab="find" class="'+(socialCurrentTab==='find'?'active':'')+'">Игроки и команды</button>'+
+    '<button type="button" data-social-tab="find" class="'+(socialCurrentTab==='find'?'active':'')+'">Друзья</button>'+
     '<button type="button" data-social-tab="profile" class="'+(socialCurrentTab==='profile'?'active':'')+'">Мой профиль</button>'+
   '</div><div id="socialMain" class="social-main"><div class="social-empty">Загружаем сообщество…</div></div>'+
-  '<nav class="social-mobile-dock" aria-label="Навигация сообщества">'+
-    '<button type="button" data-social-tab="feed" aria-label="Лента"><span>⌂</span></button>'+
-    '<button type="button" data-social-compose aria-label="Создать публикацию"><span>＋</span></button>'+
-    '<button type="button" data-social-tab="find" aria-label="Поиск игроков"><span>⌕</span></button>'+
-    '<button type="button" data-social-tab="profile" aria-label="Профиль"><span>◉</span></button>'+
-  '</nav>';
+  '';
+}
+function mountSocialBottomNav(){
+  document.getElementById('socialGlobalDock')?.remove();
+  const dock=document.createElement('nav');
+  dock.id='socialGlobalDock';
+  dock.className='social-global-dock';
+  dock.setAttribute('aria-label','Навигация CSTT Сообщества');
+  dock.innerHTML=
+    '<button type="button" data-social-tab="feed" aria-label="Лента"><span class="social-dock-icon">⌂</span><small>Лента</small></button>'+
+    '<button type="button" data-social-tab="find" aria-label="Друзья"><span class="social-dock-icon social-dock-friends">♧</span><small>Друзья</small></button>'+
+    '<button type="button" data-social-compose aria-label="Создать публикацию" class="social-dock-create"><span class="social-dock-icon">＋</span><small>Создать</small></button>'+
+    '<button type="button" data-social-tab="profile" aria-label="Профиль"><span class="social-dock-icon">◉</span><small>Профиль</small></button>';
+  document.body.appendChild(dock);
+  dock.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
+  dock.querySelector('[data-social-compose]')?.addEventListener('click',async()=>{
+    if(!currentUser){authModal('login');return;}
+    if(socialCurrentTab!=='feed')await loadSocialTab('feed');
+    const input=document.getElementById('socialPostBody');
+    if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});}
+  });
+  dock.querySelectorAll('[data-social-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.socialTab===socialCurrentTab));
 }
 async function openSocialHub(tab='feed'){
   socialCurrentTab=tab;
@@ -4914,6 +4964,7 @@ async function openSocialHub(tab='feed'){
     if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});}
   });
   document.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
+  mountSocialBottomNav();
   await loadSocialTab(tab);
 }
 async function loadSocialTab(tab){
@@ -5062,7 +5113,7 @@ async function handleSocialFeedClick(e){
 }
 async function loadSocialDirectory(host){
   socialDirectoryMode='players';
-  host.innerHTML='<div class="social-directory-head"><div><b>Игроки CSTT</b><small>Найди партнёров по роли, региону и уровню игры.</small></div><div class="social-directory-tabs"><button type="button" data-social-directory="players" class="active">Игроки</button><button type="button" data-social-directory="teams">Команды CSTT</button></div></div>'+
+  host.innerHTML='<div class="social-directory-head"><div><b>Друзья CSTT</b><small>Находи игроков, открывай профили и собирай команду.</small></div><div class="social-directory-tabs"><button type="button" data-social-directory="players" class="active">Игроки</button><button type="button" data-social-directory="teams">Команды CSTT</button></div></div>'+
   '<div class="social-search-filters"><input id="socialPlayerQuery" placeholder="Никнейм или описание"><select id="socialPlayerRegion">'+socialRegionOptions()+'</select><select id="socialPlayerRole">'+socialRoleOptions()+'</select><label class="social-check"><input id="socialOnlyLfg" type="checkbox"> Ищут команду</label><button type="button" class="btn primary" id="socialPlayerSearch">Найти</button></div>'+
   '<div id="socialDirectoryResults" class="social-directory-results"><div class="social-empty">Загружаем игроков…</div></div>';
   document.querySelectorAll('[data-social-directory]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -5142,6 +5193,7 @@ async function openSocialPlayer(username){
   const safeName=String(username||'').trim();if(!safeName)return openSocialHub('find');
   setMainNavActive('social','/social/player/'+encodeURIComponent(safeName));
   showMainWorkspace('<div class="social-empty">Загружаем профиль игрока…</div>',true,'social-modal');
+  mountSocialBottomNav();
   try{
     const result=await mvpApiGet('/api/social/profile/'+encodeURIComponent(safeName));
     const p=result.profile;
