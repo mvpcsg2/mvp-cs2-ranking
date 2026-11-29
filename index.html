@@ -1396,6 +1396,10 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
 .team-name-points .faceit-level-icon.level-8{background-position:-44px -22px!important}
 .team-name-points .faceit-level-icon.level-9{background-position:-66px -22px!important}
 .team-name-points .faceit-level-icon.level-10{background-position:-88px -22px!important}
+
+/* FACEIT level indicator fallback: keep level readable even if the sprite asset is blocked. */
+.team-name-points .name .faceit-level-icon{width:24px!important;height:24px!important;flex:0 0 24px!important;background-size:120px 48px!important}
+.player-profile-stat.faceit-elo-stat .faceit-level-icon{display:inline-block!important;opacity:1!important;visibility:visible!important}
 </style>
 <style>
 /* Transparent photo/logo holders: never paint a white #fff tile behind cut-out assets. */
@@ -3564,7 +3568,15 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         if(!data)throw new Error('Игрок не найден. Обнови страницу и открой профиль снова.');
         const key=String(data.nickname||nickname).trim().toLowerCase();
         rosterPlayerDirectory.set(key,{...(rosterPlayerDirectory.get(key)||player),...data});
-        await openPlayerProfile(nickname,photo);
+        if(faceit_profile_url){
+          try{
+            const synced=await mvpApiRequest('/api/faceit/sync',{method:'POST',body:JSON.stringify({player_id:player.id})});
+            if(synced?.data)rosterPlayerDirectory.set(key,{...(rosterPlayerDirectory.get(key)||data),...synced.data});
+          }catch(syncError){
+            alert('Ссылка сохранена, но FACEIT ELO не обновился: '+niceError(syncError)+'. Проверь секрет FACEIT_API_KEY в Cloudflare Worker.');
+          }
+        }
+        await loadRosterPlayerDirectory();await loadTeams();await openPlayerProfile(nickname,photo);
       }catch(error){
         alert('Не удалось сохранить ссылки: '+niceError(error));
       }finally{
@@ -3615,9 +3627,11 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     if(can('manage_players')&&document.getElementById('syncFaceitElo')){document.getElementById('syncFaceitElo').onclick=async()=>{
       if(!safeFaceitProfileUrl(player?.faceit_profile_url||faceitUrl))return alert('Сначала сохрани ссылку FACEIT в профиле.');
       const btn=document.getElementById('syncFaceitElo');btn.disabled=true;btn.textContent='Получаю Elo…';
-      const {data,error}=await client.functions.invoke('sync-faceit-player',{body:{player_id:player.id}});
-      if(error||data?.error){alert('Не удалось обновить FACEIT Elo. Проверь FACEIT Worker и секрет FACEIT_API_KEY. '+(data?.error||niceError(error)));btn.disabled=false;btn.textContent='↻ Обновить FACEIT Elo';return}
-      await openPlayerProfile(nickname,photo);
+      let data;
+      try{data=await mvpApiRequest('/api/faceit/sync',{method:'POST',body:JSON.stringify({player_id:player.id})});}
+      catch(error){alert('Не удалось обновить FACEIT Elo: '+niceError(error));btn.disabled=false;btn.textContent='↻ Обновить FACEIT Elo';return}
+      if(data?.data){const key=String(data.data.nickname||nickname).trim().toLowerCase();rosterPlayerDirectory.set(key,{...(rosterPlayerDirectory.get(key)||player),...data.data});}
+      await loadRosterPlayerDirectory();await loadTeams();await openPlayerProfile(nickname,photo);
     }}
     if(can('manage_bans')&&document.getElementById('togglePlayerBan')){document.getElementById('togglePlayerBan').onclick=async()=>{const next=!player.is_banned;const reason=next?(prompt('Причина блокировки игрока:','Подозрение на использование читов')||''):'';if(next&&!reason)return;const {error}=await client.rpc('admin_set_player_ban',{p_player_id:player.id,p_banned:next,p_reason:reason});if(error){alert('Не удалось изменить блокировку: '+niceError(error));return}await loadTeams();openPlayerProfile(nickname,photo)}}
     document.querySelectorAll('[data-delete-trophy]').forEach(btn=>btn.onclick=async()=>{if(!can('manage_trophies')||!confirm('Убрать эту награду?'))return;const {error}=await client.from('player_trophies').delete().eq('id',btn.dataset.deleteTrophy);if(error){alert('Не удалось удалить награду: '+niceError(error));return}openPlayerProfile(nickname,photo)});
