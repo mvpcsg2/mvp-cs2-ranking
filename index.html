@@ -2466,6 +2466,20 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
  #socialGlobalDock button.social-dock-create .social-dock-icon{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){#socialGlobalDock *{transition:none!important}}
+</style><style id="cstt-social-navigation-scroll">
+/* Keep the social workspace scrollable inside the central page and reserve room for the fixed dock. */
+#mainWorkspace:has(> #mainWorkspacePanel.social-modal){
+ height:calc(100dvh - 178px)!important;min-height:0!important;max-height:720px!important;
+ overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+ scrollbar-width:thin;scrollbar-color:#455363 transparent;
+}
+#mainWorkspacePanel.social-modal{max-height:none!important;min-height:0!important;padding-bottom:132px!important;overflow:visible!important}
+#mainWorkspace:has(> #mainWorkspacePanel.social-modal)::-webkit-scrollbar{width:7px}
+#mainWorkspace:has(> #mainWorkspacePanel.social-modal)::-webkit-scrollbar-thumb{background:#455363;border-radius:8px}
+@media(max-width:760px){
+ #mainWorkspace:has(> #mainWorkspacePanel.social-modal){height:auto!important;max-height:none!important;overflow:visible!important}
+ #mainWorkspacePanel.social-modal{padding-bottom:105px!important}
+}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
