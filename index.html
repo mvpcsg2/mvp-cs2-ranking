@@ -4820,10 +4820,10 @@ async function openTopPlayersCenter(){
     if(rankingMode==='hltv'){
       host.className='stream-empty';
       host.innerHTML=`<section class="notice" style="max-width:760px;margin:18px auto;padding:22px;text-align:left">
-        <h3 style="margin:0 0 10px">Статистика HLTV пока не подключена</h3>
-        <p>Переключатель HLTV уже подготовлен, но реальные показатели пока не загружаются. CSTT не будет показывать придуманные рейтинги или выдавать собственные расчёты за данные HLTV.</p>
-        <p>Правила HLTV запрещают автоматический сбор данных и использование материалов сайта в коммерческих целях без разрешения. Для настоящей интеграции сначала нужен согласованный источник данных или письменное разрешение HLTV.</p>
-        <p style="margin-bottom:0"><a href="https://www.hltv.org/terms" target="_blank" rel="noopener noreferrer">Ознакомиться с условиями HLTV ↗</a></p>
+        <h3 style="margin:0 0 10px">Официальная статистика игроков HLTV</h3>
+        <p>Здесь можно перейти к настоящей таблице статистики игроков HLTV. На ней доступны поиск игроков и фильтры по периоду, картам, матчам и статистическим показателям.</p>
+        <p style="margin:18px 0"><a class="btn primary" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="https://www.hltv.org/stats/players" target="_blank" rel="noopener noreferrer">Открыть статистику игроков HLTV ↗</a></p>
+        <p style="margin-bottom:0;color:var(--muted,#737b86);font-size:13px">Страница открывается непосредственно на HLTV в новой вкладке браузера. Встроенное отображение на CSTT браузер блокирует по политике безопасности HLTV; статистика не копируется и не изменяется.</p>
       </section>`;
       return;
     }
