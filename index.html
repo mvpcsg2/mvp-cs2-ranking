@@ -2159,7 +2159,169 @@ body[data-theme="night"] .news-card:hover{
 }
 
 </style>
-</head><body data-theme="night">
+<style id="cstt-social-2026-overhaul">
+#mainWorkspacePanel.social-modal{
+ --soc-bg:#0b1017;--soc-surface:#121b25;--soc-surface-2:#172330;--soc-surface-3:#1c2c3b;--soc-border:#273747;--soc-border-strong:#3a5063;--soc-text:#f4f6f8;--soc-muted:#a2afbb;--soc-dim:#71808e;--soc-accent:#ffad45;
+ width:min(calc(100% - 34px),1460px)!important;max-width:1460px!important;min-height:680px!important;max-height:calc(100dvh - 28px)!important;margin:14px auto!important;padding:clamp(18px,2.2vw,32px)!important;overflow-y:auto!important;
+ border:1px solid #293744!important;border-radius:18px!important;background:radial-gradient(ellipse 48% 32% at 88% 0%,rgba(255,166,69,.095),transparent 70%),radial-gradient(ellipse 42% 32% at 0% 0%,rgba(67,111,147,.10),transparent 70%),var(--soc-bg)!important;color:var(--soc-text)!important;box-shadow:0 24px 75px rgba(0,0,0,.42)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important
+}
+#mainWorkspacePanel.social-modal .social-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;min-height:120px;margin:0 0 22px;padding:4px 0 20px;border:0;border-bottom:1px solid var(--soc-border);border-radius:0;background:transparent}
+#mainWorkspacePanel.social-modal .social-overline{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:var(--soc-accent)!important;font-size:10px;font-weight:850;letter-spacing:2px}
+#mainWorkspacePanel.social-modal .social-overline i{font-style:normal;color:#596777}
+#mainWorkspacePanel.social-modal .social-head-mark{width:7px;height:7px;border-radius:50%;background:var(--soc-accent);box-shadow:0 0 0 4px rgba(255,173,69,.13)}
+#mainWorkspacePanel.social-modal .social-page-head h2{margin:0;color:var(--soc-text)!important;font-size:clamp(30px,3vw,42px);line-height:1.02;letter-spacing:-1.8px;font-weight:900}
+#mainWorkspacePanel.social-modal .social-page-head h2 em{font-style:normal;color:var(--soc-accent)}
+#mainWorkspacePanel.social-modal .social-page-head p{margin:10px 0 0;color:var(--soc-muted)!important;font-size:13px;line-height:1.55}
+#mainWorkspacePanel.social-modal .social-head-actions{display:flex;align-items:center;gap:16px;padding-top:4px}
+#mainWorkspacePanel.social-modal .social-head-tag{border:1px solid var(--soc-border-strong);border-radius:5px;padding:7px 10px;background:rgba(255,255,255,.025);color:#b8c5d0;font-size:9px;font-weight:800;letter-spacing:1.2px}
+#mainWorkspacePanel.social-modal .social-close-btn{width:36px;height:36px;border:1px solid var(--soc-border-strong);border-radius:9px;background:var(--soc-surface);color:var(--soc-muted);font-size:16px;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-close-btn:hover{color:#fff;border-color:var(--soc-accent);background:#273340}
+#mainWorkspacePanel.social-modal .social-tabs{display:flex;align-items:center;gap:5px;width:max-content;max-width:100%;margin:0 0 22px;padding:5px;border:1px solid var(--soc-border);border-radius:10px;background:#0e1720}
+#mainWorkspacePanel.social-modal .social-tabs button{min-height:38px;padding:9px 17px;border:0;border-radius:7px;background:transparent;color:var(--soc-muted);font-size:12px;font-weight:750;cursor:pointer;transition:background .16s ease,color .16s ease}
+#mainWorkspacePanel.social-modal .social-tabs button:hover{color:#fff;background:rgba(255,255,255,.055)}
+#mainWorkspacePanel.social-modal .social-tabs button.active{background:var(--soc-accent);color:#20170d;box-shadow:0 3px 12px rgba(255,173,69,.16)}
+#mainWorkspacePanel.social-modal .social-main{display:block;min-width:0}
+#mainWorkspacePanel.social-modal .social-feed-layout{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:22px;align-items:start}
+#mainWorkspacePanel.social-modal .social-feed-primary{display:grid;gap:14px;min-width:0}
+#mainWorkspacePanel.social-modal .social-side-rail{display:grid;gap:12px;min-width:0;position:sticky;top:0}
+#mainWorkspacePanel.social-modal .social-composer,#mainWorkspacePanel.social-modal .social-post,#mainWorkspacePanel.social-modal .social-profile-editor,#mainWorkspacePanel.social-modal .social-player-card,#mainWorkspacePanel.social-modal .social-team-card,#mainWorkspacePanel.social-modal .social-public-profile{min-width:0;background:var(--soc-surface)!important;color:var(--soc-text)!important;border:1px solid var(--soc-border)!important;border-radius:13px!important;box-shadow:0 7px 22px rgba(0,0,0,.12)!important}
+#mainWorkspacePanel.social-modal .social-composer{padding:19px 20px 17px}
+#mainWorkspacePanel.social-modal .social-composer-heading{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+#mainWorkspacePanel.social-modal .social-composer-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(255,173,69,.28);border-radius:12px;background:rgba(255,173,69,.10);color:var(--soc-accent);font-size:20px}
+#mainWorkspacePanel.social-modal .social-composer-heading>div{min-width:0;flex:1}
+#mainWorkspacePanel.social-modal .social-composer-title{margin:0;color:var(--soc-text)!important;font-size:15px;font-weight:850;letter-spacing:-.25px}
+#mainWorkspacePanel.social-modal .social-composer-heading p{margin:4px 0 0;color:var(--soc-muted)!important;font-size:11px}
+#mainWorkspacePanel.social-modal .social-composer-label{color:var(--soc-dim);font-size:8px;font-weight:850;letter-spacing:1.3px;white-space:nowrap}
+#mainWorkspacePanel.social-modal #socialPostForm{display:grid;gap:10px}
+#mainWorkspacePanel.social-modal .social-compose-select{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mainWorkspacePanel.social-modal .social-compose-select>span,.social-section-kicker{color:var(--soc-dim);font-size:9px;font-weight:850;letter-spacing:1.2px}
+#mainWorkspacePanel.social-modal textarea,#mainWorkspacePanel.social-modal input:not([type="checkbox"]),#mainWorkspacePanel.social-modal select{min-width:0;box-sizing:border-box;width:100%;border:1px solid var(--soc-border-strong)!important;border-radius:8px;background:#0d1721!important;color:#edf2f7!important;padding:11px 13px;font:inherit;font-size:12px;line-height:1.45;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
+#mainWorkspacePanel.social-modal .social-compose-select select{width:auto;min-width:184px;min-height:34px;padding:7px 11px;font-size:11px}
+#mainWorkspacePanel.social-modal textarea{min-height:106px;resize:vertical;font-size:13px;line-height:1.6}
+#mainWorkspacePanel.social-modal input:focus,#mainWorkspacePanel.social-modal select:focus,#mainWorkspacePanel.social-modal textarea:focus{border-color:var(--soc-accent)!important;box-shadow:0 0 0 3px rgba(255,173,69,.13)}
+#mainWorkspacePanel.social-modal input::placeholder,#mainWorkspacePanel.social-modal textarea::placeholder{color:#718293!important}
+#mainWorkspacePanel.social-modal select option{background:#101b26;color:#edf2f7}
+#mainWorkspacePanel.social-modal .social-compose-bottom-row{display:flex;align-items:center;gap:12px}
+#mainWorkspacePanel.social-modal #socialPostImage{flex:1;min-width:120px}
+#mainWorkspacePanel.social-modal .social-composer-bottom{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+#mainWorkspacePanel.social-modal .social-composer-bottom small{color:var(--soc-dim);font-size:9px;white-space:nowrap}
+#mainWorkspacePanel.social-modal .social-composer-bottom .btn.primary,#mainWorkspacePanel.social-modal .social-login-wide{display:inline-flex;align-items:center;justify-content:center;gap:13px;min-height:39px;padding:9px 15px;border:1px solid var(--soc-accent)!important;border-radius:8px;background:var(--soc-accent)!important;color:#1d170f!important;font-size:11px;font-weight:900}
+#mainWorkspacePanel.social-modal .social-composer-bottom .btn.primary b,#mainWorkspacePanel.social-modal .social-login-wide b{font-size:15px}
+#mainWorkspacePanel.social-modal .social-lfg-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border:1px solid var(--soc-border);border-radius:9px;background:#0c151e}
+#mainWorkspacePanel.social-modal .social-lfg-options[hidden]{display:none}
+#mainWorkspacePanel.social-modal .social-lfg-options label,#mainWorkspacePanel.social-modal .social-form-grid label{display:grid;gap:6px;min-width:0;color:var(--soc-muted);font-size:10px;font-weight:750}
+#mainWorkspacePanel.social-modal .social-feed-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:3px 2px 11px;border:0;border-bottom:1px solid var(--soc-border);border-radius:0;background:transparent}
+#mainWorkspacePanel.social-modal .social-feed-toolbar>div{display:grid;gap:4px}
+#mainWorkspacePanel.social-modal .social-feed-toolbar b{color:var(--soc-text)!important;font-size:18px;font-weight:850;letter-spacing:-.5px}
+#mainWorkspacePanel.social-modal .social-feed-toolbar small{color:var(--soc-muted)!important;font-size:10px}
+#mainWorkspacePanel.social-modal .social-feed-toolbar select{width:auto;min-width:176px;padding:9px 12px;border-radius:8px;background:var(--soc-surface)!important;font-size:11px}
+#mainWorkspacePanel.social-modal .social-feed-list{display:grid;gap:12px;min-width:0}
+#mainWorkspacePanel.social-modal .social-post{padding:18px 20px;transition:border-color .18s ease,box-shadow .18s ease}
+#mainWorkspacePanel.social-modal .social-post:hover{border-color:#40566a!important;box-shadow:0 12px 28px rgba(0,0,0,.17)!important}
+#mainWorkspacePanel.social-modal .social-post-head{display:flex;align-items:center;gap:12px;min-width:0}
+#mainWorkspacePanel.social-modal .social-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #536476!important;border-radius:50%;object-fit:cover;background:#283b4d!important;color:#fff;font-size:13px;font-weight:900}
+#mainWorkspacePanel.social-modal .social-avatar-fallback{background:linear-gradient(135deg,#a85b24,#314e64)!important;border-color:#d38c47!important}
+#mainWorkspacePanel.social-modal .social-avatar.small{flex-basis:30px;width:30px;height:30px}
+#mainWorkspacePanel.social-modal .social-avatar.large{flex-basis:70px;width:70px;height:70px}
+#mainWorkspacePanel.social-modal .social-avatar.hero{flex-basis:112px;width:112px;height:112px}
+#mainWorkspacePanel.social-modal .social-post-author{display:grid;gap:4px;min-width:0}
+#mainWorkspacePanel.social-modal .social-post-author a{color:var(--soc-text)!important;font-size:13px;font-weight:850}
+#mainWorkspacePanel.social-modal .social-post-author a:hover{color:var(--soc-accent)!important}
+#mainWorkspacePanel.social-modal .social-post-author small{color:var(--soc-dim)!important;font-size:10px}
+#mainWorkspacePanel.social-modal .social-post-type{margin-left:auto;padding:6px 9px;border:1px solid #4b5d6d;border-radius:5px;background:#202e3b;color:#d5e0e9;font-size:8px;font-weight:900;letter-spacing:.8px}
+#mainWorkspacePanel.social-modal .social-post-type.lfg{background:rgba(52,157,111,.13);border-color:#357c60;color:#85ddb3}
+#mainWorkspacePanel.social-modal .social-post-type.highlight{background:rgba(255,173,69,.12);border-color:#8b6339;color:#ffc47b}
+#mainWorkspacePanel.social-modal .social-post-body{margin:16px 0;color:#e2e9ef!important;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+#mainWorkspacePanel.social-modal .social-post-image{display:block;width:auto;max-width:100%;max-height:480px;object-fit:contain;border-radius:10px;border:1px solid var(--soc-border)}
+#mainWorkspacePanel.social-modal .social-lfg-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px 11px;border:1px solid var(--soc-border);border-radius:8px;background:#0d1721;color:var(--soc-muted);font-size:10px}
+#mainWorkspacePanel.social-modal .social-lfg-meta b{color:var(--soc-text)}
+#mainWorkspacePanel.social-modal .social-post-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:13px;border-top:1px solid var(--soc-border)}
+#mainWorkspacePanel.social-modal .social-post-actions button{min-height:32px;padding:7px 11px;border:1px solid var(--soc-border-strong);border-radius:7px;background:transparent;color:var(--soc-muted);font-size:10px;font-weight:750;cursor:pointer;transition:background .15s ease,color .15s ease}
+#mainWorkspacePanel.social-modal .social-post-actions button:hover{background:var(--soc-surface-3);color:#fff;border-color:#617589}
+#mainWorkspacePanel.social-modal .social-post-actions button.liked{background:rgba(255,109,132,.12);border-color:#8d4c5d;color:#ff9bac}
+#mainWorkspacePanel.social-modal .social-comments{margin-top:12px;padding:13px;border:1px solid var(--soc-border);border-radius:9px;background:#0d1721}
+#mainWorkspacePanel.social-modal .social-comment-list{display:grid;gap:11px}
+#mainWorkspacePanel.social-modal .social-comment b{color:var(--soc-text)!important}
+#mainWorkspacePanel.social-modal .social-comment p{color:#c3cfda!important;font-size:12px}
+#mainWorkspacePanel.social-modal .social-side-feature{position:relative;overflow:hidden;padding:20px;border:1px solid #654a2d;border-radius:13px;background:linear-gradient(145deg,#322317,#1a1f24 58%,#18232b);color:#fff}
+#mainWorkspacePanel.social-modal .social-side-feature:after{content:"";position:absolute;width:180px;height:180px;right:-85px;top:-80px;border:1px solid rgba(255,189,113,.25);border-radius:50%;box-shadow:0 0 0 20px rgba(255,189,113,.035),0 0 0 42px rgba(255,189,113,.025);pointer-events:none}
+#mainWorkspacePanel.social-modal .social-side-eyebrow{color:#ffc17a;font-size:8px;font-weight:900;letter-spacing:1.5px}
+#mainWorkspacePanel.social-modal .social-side-emblem{display:flex;align-items:center;gap:3px;margin:17px 0 13px;color:#ffb35c;font-size:34px;font-weight:1000;letter-spacing:-3px;line-height:1}
+#mainWorkspacePanel.social-modal .social-side-emblem span{color:#fff;font-size:22px}
+#mainWorkspacePanel.social-modal .social-side-feature h3{position:relative;z-index:1;margin:0;color:#fff!important;font-size:19px;line-height:1.2;letter-spacing:-.55px}
+#mainWorkspacePanel.social-modal .social-side-feature p{margin:9px 0 17px;color:#c8b9aa;font-size:11px;line-height:1.6}
+#mainWorkspacePanel.social-modal .social-side-feature button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 12px;border:1px solid #d58b40;border-radius:8px;background:#f5a747;color:#21170c;font-size:11px;font-weight:900;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-side-card{padding:15px 14px;border:1px solid var(--soc-border);border-radius:12px;background:var(--soc-surface)}
+#mainWorkspacePanel.social-modal .social-side-card-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+#mainWorkspacePanel.social-modal .social-side-card-head b{color:var(--soc-text);font-size:12px;font-weight:850}
+#mainWorkspacePanel.social-modal .social-side-card-head span{color:var(--soc-dim);font-size:8px;font-weight:850;letter-spacing:1px}
+#mainWorkspacePanel.social-modal .social-side-link{display:flex;align-items:center;gap:10px;width:100%;padding:11px 3px;border:0;border-top:1px solid var(--soc-border);background:transparent;text-align:left;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-side-link-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border:1px solid var(--soc-border-strong);border-radius:9px;background:var(--soc-surface-2);color:var(--soc-accent);font-size:16px}
+#mainWorkspacePanel.social-modal .social-side-link>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+#mainWorkspacePanel.social-modal .social-side-link b{color:var(--soc-text);font-size:11px;font-weight:800}
+#mainWorkspacePanel.social-modal .social-side-link small{color:var(--soc-muted);font-size:9px}
+#mainWorkspacePanel.social-modal .social-side-link i{color:var(--soc-dim);font-style:normal;font-size:15px}
+#mainWorkspacePanel.social-modal .social-side-link:hover b,#mainWorkspacePanel.social-modal .social-side-link:hover i{color:var(--soc-accent)}
+#mainWorkspacePanel.social-modal .social-side-note{display:flex;gap:10px;padding:13px;border:1px solid var(--soc-border);border-radius:11px;background:rgba(255,255,255,.025)}
+#mainWorkspacePanel.social-modal .social-side-note-mark{color:var(--soc-accent);font-size:17px}
+#mainWorkspacePanel.social-modal .social-side-note b{color:var(--soc-text);font-size:10px;font-weight:850}
+#mainWorkspacePanel.social-modal .social-side-note p{margin:4px 0 0;color:var(--soc-muted);font-size:9px;line-height:1.55}
+#mainWorkspacePanel.social-modal .social-side-foot{padding:2px;color:var(--soc-dim);font-size:8px;font-weight:850;letter-spacing:1.3px}
+#mainWorkspacePanel.social-modal .social-side-foot span{color:var(--soc-accent)}
+#mainWorkspacePanel.social-modal .social-directory-head{padding:16px 18px;border:1px solid var(--soc-border);border-radius:12px;background:var(--soc-surface)}
+#mainWorkspacePanel.social-modal .social-directory-head b{color:var(--soc-text)!important;font-size:17px;font-weight:850}
+#mainWorkspacePanel.social-modal .social-directory-head small{color:var(--soc-muted)!important;font-size:11px}
+#mainWorkspacePanel.social-modal .social-directory-tabs button{border:1px solid var(--soc-border);border-radius:7px;background:var(--soc-surface-2);color:var(--soc-muted);font-size:10px}
+#mainWorkspacePanel.social-modal .social-directory-tabs button.active{background:var(--soc-accent);border-color:var(--soc-accent);color:#21170c}
+#mainWorkspacePanel.social-modal .social-search-filters{display:grid;grid-template-columns:minmax(200px,1.6fr) repeat(2,minmax(145px,1fr)) auto auto;gap:9px;align-items:center;margin:13px 0;padding:13px;border:1px solid var(--soc-border);border-radius:12px;background:var(--soc-surface)}
+#mainWorkspacePanel.social-modal .social-search-filters input,#mainWorkspacePanel.social-modal .social-search-filters select{min-height:40px}
+#mainWorkspacePanel.social-modal .social-check{display:flex;align-items:center;gap:7px;color:var(--soc-muted);font-size:10px;white-space:nowrap}
+#mainWorkspacePanel.social-modal .social-check input{width:15px;height:15px;accent-color:var(--soc-accent)}
+#mainWorkspacePanel.social-modal .social-player-card,#mainWorkspacePanel.social-modal .social-team-card{min-height:82px;padding:15px;border-radius:12px!important;text-decoration:none;transition:.16s ease}
+#mainWorkspacePanel.social-modal .social-player-card:hover,#mainWorkspacePanel.social-modal .social-team-card:hover{transform:translateY(-2px);border-color:#8b6946!important;background:var(--soc-surface-2)!important}
+#mainWorkspacePanel.social-modal .social-player-copy b,#mainWorkspacePanel.social-modal .social-team-card b{color:var(--soc-text)!important;font-size:13px}
+#mainWorkspacePanel.social-modal .social-player-copy small,#mainWorkspacePanel.social-modal .social-team-card small{color:var(--soc-dim)!important;font-size:10px}
+#mainWorkspacePanel.social-modal .social-player-copy span,#mainWorkspacePanel.social-modal .social-team-card span{color:#e5b578;font-size:10px}
+#mainWorkspacePanel.social-modal .social-open-lfg{padding:5px 8px;border-radius:5px;background:rgba(52,157,111,.13);border:1px solid #357c60;color:#85ddb3;font-size:8px;font-weight:900}
+#mainWorkspacePanel.social-modal .social-profile-editor{padding:22px}
+#mainWorkspacePanel.social-modal .social-profile-editor-head{padding:0 0 17px;margin:0 0 17px;border-bottom:1px solid var(--soc-border)}
+#mainWorkspacePanel.social-modal .social-profile-editor-head h3{color:var(--soc-text)!important;font-size:19px;font-weight:850}
+#mainWorkspacePanel.social-modal .social-profile-editor-head p{color:var(--soc-muted)!important;font-size:11px}
+#mainWorkspacePanel.social-modal .social-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#mainWorkspacePanel.social-modal .social-form-grid .full{grid-column:1/-1}
+#mainWorkspacePanel.social-modal .social-profile-actions{padding-top:16px;border-top:1px solid var(--soc-border)}
+#mainWorkspacePanel.social-modal .social-public-profile{padding:25px;align-items:center;gap:22px;background:linear-gradient(110deg,#151f2a,#111a24)!important}
+#mainWorkspacePanel.social-modal .social-public-profile-main>p{color:#d5dfe7!important;font-size:13px;line-height:1.7}
+#mainWorkspacePanel.social-modal .social-public-chips span{padding:6px 9px;border:1px solid var(--soc-border-strong);border-radius:6px;background:var(--soc-surface-2);color:#d5e0e8;font-size:9px}
+#mainWorkspacePanel.social-modal .social-empty{padding:30px 18px;border:1px dashed var(--soc-border-strong);border-radius:12px;background:var(--soc-surface);color:var(--soc-muted);font-size:12px}
+#mainWorkspacePanel.social-modal .social-error{color:#ffc1c7;border-color:#92515b}
+#mainWorkspacePanel.social-modal .social-comment-form{gap:9px}
+#mainWorkspacePanel.social-modal .social-comment-form button{border:0;border-radius:7px;background:var(--soc-accent);color:#21170c;font-weight:850}
+#mainWorkspacePanel.social-modal button,#mainWorkspacePanel.social-modal a,#mainWorkspacePanel.social-modal input,#mainWorkspacePanel.social-modal select,#mainWorkspacePanel.social-modal textarea{font-family:inherit}
+body[data-theme="day"] #mainWorkspacePanel.social-modal{--soc-bg:#f3f5f7;--soc-surface:#fff;--soc-surface-2:#edf1f4;--soc-surface-3:#e2e8ed;--soc-border:#d9e0e6;--soc-border-strong:#c4cfd8;--soc-text:#1c2935;--soc-muted:#596a79;--soc-dim:#80909d;--soc-accent:#ed962e;background:radial-gradient(ellipse 45% 28% at 90% 0%,rgba(237,150,46,.10),transparent 72%),#f3f5f7!important;border-color:#d9e0e6!important;box-shadow:0 14px 40px rgba(30,46,60,.13)!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-tabs{background:#e8edf1;border-color:#d6dfe6}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-tabs button{color:#536474}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-tabs button.active{background:var(--soc-accent);color:#24180b}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-head-tag{background:#fff;color:#526170}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-card,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-note{background:#fff;border-color:var(--soc-border)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-card-head b,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-link b,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-note b{color:var(--soc-text)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-link small,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-note p{color:var(--soc-muted)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-compose-select select,body[data-theme="day"] #mainWorkspacePanel.social-modal textarea,body[data-theme="day"] #mainWorkspacePanel.social-modal input:not([type="checkbox"]),body[data-theme="day"] #mainWorkspacePanel.social-modal select{background:#fff!important;color:#1c2935!important;border-color:var(--soc-border-strong)!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal input::placeholder,body[data-theme="day"] #mainWorkspacePanel.social-modal textarea::placeholder{color:#8795a1!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-compose-select>span{color:var(--soc-dim)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-feed-toolbar b,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-author a,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-player-copy b,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-team-card b,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-profile-editor-head h3{color:var(--soc-text)!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-body,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-public-profile-main>p,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-comment p{color:#354858!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-actions button{background:transparent;color:var(--soc-muted);border-color:var(--soc-border-strong)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-side-feature{background:linear-gradient(145deg,#46301c,#25282a 65%,#1e2a31)}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-profile-editor,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-player-card,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-team-card,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-public-profile,body[data-theme="day"] #mainWorkspacePanel.social-modal .social-composer{background:#fff!important;border-color:var(--soc-border)!important;color:var(--soc-text)!important}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type{color:#465868;background:#edf1f4;border-color:#d5dfe6}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.lfg{color:#176447;background:#e6f4ed;border-color:#b9dfcc}
+body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highlight{color:#945b1e;background:#fff2df;border-color:#efd0a7}
+@media(max-width:1080px){#mainWorkspacePanel.social-modal{width:calc(100% - 20px)!important}#mainWorkspacePanel.social-modal .social-feed-layout{grid-template-columns:minmax(0,1fr) 250px;gap:14px}#mainWorkspacePanel.social-modal .social-search-filters{grid-template-columns:repeat(2,minmax(0,1fr))}#mainWorkspacePanel.social-modal .social-search-filters>input{grid-column:1/-1}}
+@media(max-width:760px){#mainWorkspacePanel.social-modal{width:calc(100% - 12px)!important;min-height:0!important;max-height:calc(100dvh - 12px)!important;margin:6px auto!important;padding:14px!important;border-radius:13px!important}#mainWorkspacePanel.social-modal .social-page-head{min-height:0;padding-bottom:15px;margin-bottom:16px}#mainWorkspacePanel.social-modal .social-page-head h2{font-size:29px}#mainWorkspacePanel.social-modal .social-page-head p{max-width:420px;font-size:11px}#mainWorkspacePanel.social-modal .social-head-tag{display:none}#mainWorkspacePanel.social-modal .social-tabs{width:100%;overflow-x:auto;white-space:nowrap;margin-bottom:16px}#mainWorkspacePanel.social-modal .social-tabs button{flex:1;padding:9px 10px;font-size:10px}#mainWorkspacePanel.social-modal .social-feed-layout{grid-template-columns:1fr}#mainWorkspacePanel.social-modal .social-side-rail{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}#mainWorkspacePanel.social-modal .social-side-feature{grid-column:1/-1}#mainWorkspacePanel.social-modal .social-side-note{grid-column:1/-1}#mainWorkspacePanel.social-modal .social-side-foot{display:none}#mainWorkspacePanel.social-modal .social-compose-bottom-row{align-items:stretch;flex-direction:column}#mainWorkspacePanel.social-modal .social-composer-bottom{justify-content:space-between}}
+@media(max-width:520px){#mainWorkspacePanel.social-modal .social-head-actions{gap:5px}#mainWorkspacePanel.social-modal .social-overline{font-size:8px;letter-spacing:1.1px}#mainWorkspacePanel.social-modal .social-page-head h2{font-size:25px;letter-spacing:-1px}#mainWorkspacePanel.social-modal .social-composer{padding:14px}#mainWorkspacePanel.social-modal .social-composer-label{display:none}#mainWorkspacePanel.social-modal .social-compose-select{align-items:flex-start;flex-direction:column}#mainWorkspacePanel.social-modal .social-compose-select select{width:100%}#mainWorkspacePanel.social-modal .social-lfg-options,#mainWorkspacePanel.social-modal .social-form-grid,#mainWorkspacePanel.social-modal .social-side-rail{grid-template-columns:1fr}#mainWorkspacePanel.social-modal .social-form-grid .full{grid-column:auto}#mainWorkspacePanel.social-modal .social-feed-toolbar{align-items:flex-start;flex-direction:column}#mainWorkspacePanel.social-modal .social-feed-toolbar select{width:100%}#mainWorkspacePanel.social-modal .social-post{padding:14px}#mainWorkspacePanel.social-modal .social-post-type{font-size:7px;padding:5px 6px}#mainWorkspacePanel.social-modal .social-side-feature,#mainWorkspacePanel.social-modal .social-side-note{grid-column:auto}#mainWorkspacePanel.social-modal .social-public-profile{align-items:flex-start;flex-direction:column;padding:17px}#mainWorkspacePanel.social-modal .social-profile-actions{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){#mainWorkspacePanel.social-modal *{transition:none!important}}
+</style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <header class="top">
@@ -4614,10 +4776,10 @@ function socialRegionOptions(value=''){
   return ['','СНГ','Европа','Северная Америка','Южная Америка','Азия','Любой регион'].map(x=>'<option value="'+esc(x)+'" '+(x===value?'selected':'')+'>'+(x?esc(x):'Любой регион')+'</option>').join('');
 }
 function socialTopMarkup(){
-  return '<div class="social-page-head"><div><div class="social-overline">CSTT · CS2 COMMUNITY</div><h2>CS2 Сообщество</h2><p>Игроки, команды, публикации и поиск тиммейтов.</p></div><button type="button" class="btn" id="socialClose">Закрыть</button></div>'+
-  '<div class="social-tabs">'+
+  return '<div class="social-page-head"><div class="social-head-copy"><div class="social-overline"><span class="social-head-mark"></span> CSTT NETWORK <i>/</i> CS2 COMMUNITY</div><h2>CS2 <em>Сообщество</em></h2><p>Место, где игроки находят команду, делятся моментами и обсуждают игру.</p></div><div class="social-head-actions"><span class="social-head-tag">COUNTER-STRIKE 2</span><button type="button" class="social-close-btn" id="socialClose" aria-label="Закрыть сообщество">✕</button></div></div>'+
+  '<div class="social-tabs" role="tablist" aria-label="Разделы сообщества">'+
     '<button type="button" data-social-tab="feed" class="'+(socialCurrentTab==='feed'?'active':'')+'">Лента</button>'+
-    '<button type="button" data-social-tab="find" class="'+(socialCurrentTab==='find'?'active':'')+'">Найти игроков</button>'+
+    '<button type="button" data-social-tab="find" class="'+(socialCurrentTab==='find'?'active':'')+'">Игроки и команды</button>'+
     '<button type="button" data-social-tab="profile" class="'+(socialCurrentTab==='profile'?'active':'')+'">Мой профиль</button>'+
   '</div><div id="socialMain" class="social-main"><div class="social-empty">Загружаем сообщество…</div></div>';
 }
@@ -4663,18 +4825,25 @@ function socialPostCard(post){
 }
 async function loadSocialFeed(host){
   host=host||document.getElementById('socialMain');if(!host)return;
-  host.innerHTML='<section class="social-composer">'+
-    (currentUser
-      ? '<div class="social-composer-title">Поделиться с сообществом</div><form id="socialPostForm">'+
-        '<select id="socialPostType" aria-label="Тип публикации"><option value="discussion">Обсуждение</option><option value="highlight">Игровой момент</option><option value="lfg">Поиск тиммейтов</option></select>'+
-        '<textarea id="socialPostBody" maxlength="2200" rows="3" placeholder="Что происходит в CS2? Поделись новостью, мнением или ищи команду…" required></textarea>'+
-        '<div id="socialLfgOptions" class="social-lfg-options" hidden><label>Роль<select id="socialLfgRole">'+socialRoleOptions()+'</select></label><label>Регион<select id="socialLfgRegion">'+socialRegionOptions()+'</select></label><label>Уровень<input id="socialLfgSkill" maxlength="48" placeholder="Например, FACEIT 8 / Premier 18k"></label></div>'+
-        '<input id="socialPostImage" type="url" placeholder="Ссылка на скриншот (необязательно, HTTPS)">'+
-        '<div class="social-composer-bottom"><small>До 3 публикаций в минуту · Правила сообщества обязательны</small><button class="btn primary" type="submit">Опубликовать</button></div></form>'
-      : '<div class="social-composer-title">Публикуй игровые моменты и ищи тиммейтов</div><p>Войди в аккаунт CSTT, чтобы создавать публикации и отвечать игрокам.</p><button class="btn primary" type="button" data-social-login>Войти / регистрация</button>')+
+  host.innerHTML='<div class="social-feed-layout"><div class="social-feed-primary">'+
+    '<section class="social-composer">'+
+      '<div class="social-composer-heading"><span class="social-composer-icon">✦</span><div><div class="social-composer-title">'+(currentUser?'Создать публикацию':'Присоединяйся к разговору')+'</div><p>'+(currentUser?'Поделись тем, что происходит в твоей игре':'Войди, чтобы публиковать и отвечать игрокам CSTT')+'</p></div><span class="social-composer-label">COMMUNITY POST</span></div>'+
+      (currentUser
+        ? '<form id="socialPostForm"><div class="social-compose-select"><span>ТИП ПУБЛИКАЦИИ</span><select id="socialPostType" aria-label="Тип публикации"><option value="discussion">Обсуждение</option><option value="highlight">Игровой момент</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
+          '<textarea id="socialPostBody" maxlength="2200" rows="3" placeholder="Есть что рассказать сообществу?" required></textarea>'+
+          '<div id="socialLfgOptions" class="social-lfg-options" hidden><label>Роль<select id="socialLfgRole">'+socialRoleOptions()+'</select></label><label>Регион<select id="socialLfgRegion">'+socialRegionOptions()+'</select></label><label>Уровень<input id="socialLfgSkill" maxlength="48" placeholder="Например, FACEIT 8 / Premier 18k"></label></div>'+
+          '<div class="social-compose-bottom-row"><input id="socialPostImage" type="url" placeholder="＋ Добавить ссылку на скриншот (HTTPS)"><div class="social-composer-bottom"><small>До 3 публикаций в минуту</small><button class="btn primary" type="submit"><span>Опубликовать</span><b>↗</b></button></div></div></form>'
+        : '<button class="btn primary social-login-wide" type="button" data-social-login>Войти / регистрация <b>↗</b></button>')+
     '</section>'+
-    '<div class="social-feed-toolbar"><div><b>Лента сообщества</b><small>Публикации игроков CSTT</small></div><select id="socialFeedFilter" aria-label="Фильтр публикаций"><option value="all">Все публикации</option><option value="discussion">Обсуждения</option><option value="highlight">Игровые моменты</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
-    '<div id="socialFeedList" class="social-feed-list"><div class="social-empty">Загружаем публикации…</div></div>';
+    '<div class="social-feed-toolbar"><div><span class="social-section-kicker">THE COMMUNITY FEED</span><b>Последние публикации</b><small>Обсуждения, игровые моменты и поиск команды</small></div><select id="socialFeedFilter" aria-label="Фильтр публикаций"><option value="all">Все публикации</option><option value="discussion">Обсуждения</option><option value="highlight">Игровые моменты</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
+    '<div id="socialFeedList" class="social-feed-list"><div class="social-empty">Загружаем публикации…</div></div>'+
+    '</div><aside class="social-side-rail">'+
+      '<section class="social-side-feature"><span class="social-side-eyebrow">FIND YOUR NEXT STACK</span><div class="social-side-emblem">5<span>V</span>5</div><h3>Сильная игра начинается с сильной команды.</h3><p>Подбери игроков по роли, региону и уровню — и собирай свой состав.</p><button type="button" data-social-jump="find">Найти игроков <b>↗</b></button></section>'+
+      '<section class="social-side-card"><div class="social-side-card-head"><b>Быстрый доступ</b><span>01—02</span></div><button type="button" class="social-side-link" data-social-jump="find"><span class="social-side-link-icon">⌕</span><span><b>Игроки и команды</b><small>Поиск состава и тиммейтов</small></span><i>→</i></button><button type="button" class="social-side-link" data-social-jump="profile"><span class="social-side-link-icon">◉</span><span><b>Профиль игрока</b><small>Настрой свою карточку CSTT</small></span><i>→</i></button></section>'+
+      '<section class="social-side-note"><span class="social-side-note-mark">✳</span><div><b>Уважай комьюнити</b><p>Делись игровым опытом, не публикуй личные данные и поддерживай дружелюбное общение.</p></div></section>'+
+      '<div class="social-side-foot">CSTT <span>·</span> COUNTER-STRIKE TOP TEAM</div>'+
+    '</aside></div>';
+  host.querySelectorAll('[data-social-jump]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialJump)));
   const type=document.getElementById('socialPostType');
   type?.addEventListener('change',()=>{const lfg=document.getElementById('socialLfgOptions');if(lfg)lfg.hidden=type.value!=='lfg';});
   document.getElementById('socialFeedFilter')?.addEventListener('change',e=>{socialCurrentFilter=e.target.value;loadSocialFeed();});
