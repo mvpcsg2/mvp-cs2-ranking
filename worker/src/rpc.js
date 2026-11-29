@@ -69,6 +69,7 @@ async function runRpc(sql,user,name,args,env){
           ${String(p.p_tag||"").trim().slice(0,20)},
           ${Math.max(0,Math.floor(Number(p.p_points)||0))},
           ${String(p.p_players||"").slice(0,4000)},
+          ${String(p.p_reserve_players||"").slice(0,4000)},
           ${String(p.p_logo||"").slice(0,2000)},
           ${JSON.stringify(photos)}::jsonb,
           ${Math.max(0,Math.floor(Number(p.p_tournament_wins)||0))},
