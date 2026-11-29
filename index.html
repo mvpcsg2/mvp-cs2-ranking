@@ -2493,6 +2493,7 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
     <button class="nav-btn" type="button" data-main-nav="players">Топ игроков</button>
     <button class="nav-btn" type="button" data-main-nav="news">Новости</button>
     <button class="nav-btn" type="button" data-main-nav="social">CS2 Сообщество</button>
+    <button class="nav-btn" type="button" data-main-nav="about">О проектах</button>
   </nav>
   <div class="topright"><nav class="social-links" aria-label="Социальные сети"><a class="social-btn" href="https://t.me/csgmajor" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><img src="https://i.ibb.co/35mw6gdG/2026-10-29-215633-removebg-preview.png" alt="Telegram"></a><a class="social-btn" href="https://www.tiktok.com/@csgmajor" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><img src="https://i.ibb.co/RkTsf5W3/tiktok-791102.jpg" alt="TikTok"></a><a class="social-btn" href="https://www.youtube.com/@mvpcsg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><img src="https://i.imgur.com/SBqivqB.png" alt="YouTube"></a></nav><button class="social-btn settings-trigger" id="settingsBtn" type="button" title="Настройки" aria-label="Настройки">⚙</button><span id="adminState" style="font-size:12px;color:#777">Публичный просмотр</span><button class="btn" id="loginBtn">Войти / регистрация</button></div>
 </header>
@@ -4035,7 +4036,7 @@ let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
   ranking:'/ranking',matches:'/matches',live:'/live',tournament:'/tournaments',
-  streams:'/streams',players:'/players',news:'/news',social:'/social'
+  streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
 };
 function routeDecodePart(value){
   try{return decodeURIComponent(String(value||''));}catch(_){return String(value||'');}
@@ -4082,6 +4083,7 @@ function parseAppRoute(){
     return {type:'tournaments'};
   }
   if(parts[0]==='streams')return {type:'streams'};
+  if(parts[0]==='about')return {type:'about'};
   if(parts[0]==='social')return parts[1]==='player'&&parts[2]?{type:'social-player',username:parts[2]}:{type:'social'};
   if(parts[0]==='transfers')return {type:'transfers'};
   if(parts[0]==='news'){
@@ -4150,6 +4152,7 @@ async function renderAppRoute(){
       return;
     }
     if(route.type==='streams'){await openStreamsCenter();return;}
+    if(route.type==='about'){await openAboutPage();return;}
     if(route.type==='social'){await openSocialHub();return;}
     if(route.type==='social-player'){await openSocialPlayer(route.username);return;}
     if(route.type==='transfers'){await openAllTransfers();return;}
@@ -4936,6 +4939,53 @@ function socialRoleOptions(value=''){
 function socialRegionOptions(value=''){
   return ['','СНГ','Европа','Северная Америка','Южная Америка','Азия','Любой регион'].map(x=>'<option value="'+esc(x)+'" '+(x===value?'selected':'')+'>'+(x?esc(x):'Любой регион')+'</option>').join('');
 }
+function openAboutPage(){
+  setMainNavActive('about','/about');
+  showMainWorkspace(`
+    <div class="page-head">
+      <div><div class="crumb">ECT × CSTT · COUNTER-STRIKE 2</div><h2>О проектах</h2>
+      <div class="page-intro">Турнирная организация и рейтинговая платформа для Counter-Strike 2.</div></div>
+      <button class="btn" id="aboutClose" type="button">Закрыть</button>
+    </div>
+    <section class="panel" style="padding:22px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="font-size:30px;font-weight:900;letter-spacing:-1px">ECT</span>
+        <span style="font-weight:700;color:#717780">Esports Championship Tour</span>
+      </div>
+      <p>ECT занимается организацией турниров по Counter-Strike 2. Проект проводит собственные соревнования и размещает турниры сторонних организаторов на платформе CSTT.</p>
+      <h3>Турниры</h3>
+      <p><strong>ECT NEW YEAR</strong> — главный турнир ECT. По предоставленной организатором информации, победа в главном турнире может приносить до 500 CSTT Points.</p>
+      <h3>Сообщества ECT</h3>
+      <p><a href="https://t.me/ectesports" target="_blank" rel="noopener noreferrer">ECT Esports в Telegram</a></p>
+      <p><a href="https://t.me/csgmajor" target="_blank" rel="noopener noreferrer">CSG Major в Telegram</a></p>
+    </section>
+    <section class="panel" style="padding:22px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="font-size:30px;font-weight:900;letter-spacing:-1px">CSTT</span>
+        <span style="font-weight:700;color:#717780">Counter-Strike Tournament Team</span>
+      </div>
+      <p>CSTT — рейтинговая платформа для Counter-Strike 2. Она предназначена для ведения рейтингов игроков и команд, учёта результатов соревнований и отображения MVP-рейтинга.</p>
+      <h3>База игроков и команд</h3>
+      <p>При регистрации стороннего турнира на платформе CSTT сведения об игроках и командах добавляются в общую базу данных CSTT.</p>
+      <h3>CSTT Points</h3>
+      <ul>
+        <li>Победа в матче: +30 очков.</li>
+        <li>Поражение: −15 очков.</li>
+        <li>Если перед начислением штрафа значение рейтинга не превышает ноль, применяется специальное начисление +15 очков.</li>
+        <li>За победу в обычном турнире предусмотрена базовая награда; размер зависит от турнира.</li>
+        <li>За победу в главном турнире предусмотрено до 500 очков.</li>
+      </ul>
+      <p>Определение MVP учитывает индивидуальную статистику игрока и рейтинговые очки CSTT.</p>
+      <p><a href="/ranking">Открыть MVP CS2 Ranking</a></p>
+    </section>
+    <section class="panel" style="padding:22px;margin-bottom:16px">
+      <h3>История и основатель</h3>
+      <p>По информации основателя, ECT и CSTT были основаны 28 октября 2026 года. Основатель — Edgar Korniienko.</p>
+      <p class="notice">Информация об основании и правилах рейтинга предоставлена представителем проектов.</p>
+    </section>
+  `,true,'about-page');
+  document.getElementById('aboutClose')?.addEventListener('click',()=>closeMainWorkspace());
+}
 function socialTopMarkup(){
   return '<div class="social-page-head"><div class="social-head-copy"><div class="social-overline"><span class="social-head-mark"></span> CSTT NETWORK</div><h2>CS2 <em>Сообщество</em></h2><p>Игроки · команды · игровые моменты</p></div><div class="social-head-actions"><span class="social-head-tag">COUNTER-STRIKE 2</span><button type="button" class="social-close-btn" id="socialClose" aria-label="Закрыть сообщество">✕</button></div></div>'+
   '<div class="social-tabs" role="tablist" aria-label="Разделы сообщества">'+
@@ -5247,6 +5297,7 @@ document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('
   else if(page==='players')openTopPlayersCenter();
   else if(page==='news')openNewsCenter('all');
   else if(page==='social')openSocialHub();
+  else if(page==='about')openAboutPage();
 }));
 document.getElementById('settingsBtn').onclick=openSettingsCenter;
 document.getElementById('adminUiToggle').onclick=()=>{if(!admin)return;adminUiEnabled=!adminUiEnabled;localStorage.setItem('mvpAdminUiEnabled',adminUiEnabled?'1':'0');render();};
