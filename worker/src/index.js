@@ -4,6 +4,7 @@ import { handleRpcRequest } from "./rpc.js";
 import { handleDataRequest } from "./data.js";
 import { handleAuthRequest, getSessionUser } from "./auth.js";
 import { handleMyhudRequest } from "./myhud.js";
+import { handleSocialRequest } from "./social.js";
 import { getSql } from "./db.js";
 
 const json = (data, status = 200, headers = {}) =>
@@ -72,6 +73,8 @@ export default {
     if (myhudResponse) return myhudResponse;
     const authResponse = await handleAuthRequest(request, env, cors);
     if (authResponse) return authResponse;
+    const socialResponse = await handleSocialRequest(request, env, cors);
+    if (socialResponse) return socialResponse;
     const dataResponse = await handleDataRequest(request, env, cors);
     if (dataResponse) return dataResponse;
     const rpcResponse = await handleRpcRequest(request, env, cors);
