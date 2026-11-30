@@ -148,15 +148,16 @@ export default {
     if (url.pathname === "/api/myhud/rosters") {
       try {
         const [teams, players] = await Promise.all([
-          sql`SELECT id, name, tag, logo, points, player_photos, tournament_wins
+          // Match the public website's team catalogue: do not silently omit
+          // teams marked banned. MyHUD needs the complete catalogue as shown on site.
+          sql`SELECT id, name, tag, logo, points, player_photos, players AS roster,
+                     tournament_wins, is_banned, ban_reason
               FROM public.teams
-              WHERE is_banned IS DISTINCT FROM TRUE
               ORDER BY points DESC NULLS LAST, id ASC`,
           sql`SELECT id, nickname, photo_url, role, team_id, steam_id64,
                      faceit_nickname, faceit_profile_url, faceit_elo,
-                     faceit_skill_level, country_code
+                     faceit_skill_level, country_code, is_banned
               FROM public.cs2_players
-              WHERE is_banned IS DISTINCT FROM TRUE
               ORDER BY nickname ASC`
         ]);
         const byTeam = new Map(teams.map(team => [String(team.id), {
@@ -167,15 +168,54 @@ export default {
           csttPoints: team.points ?? null,
           playerPhotos: team.player_photos || {},
           tournamentWins: team.tournament_wins ?? 0,
+          isBanned: team.is_banned === true,
+          banReason: team.ban_reason || "",
           statsPeriod: "LIVE NEON DATABASE",
           players: []
         }]));
+
+        // The website's legacy teams.players roster can contain entries that
+        // have not yet been linked through cs2_players.team_id. Preserve them.
+        for (const teamRow of teams) {
+          const team = byTeam.get(String(teamRow.id));
+          let legacy = teamRow.roster;
+          if (typeof legacy === "string") {
+            try { legacy = JSON.parse(legacy); } catch { legacy = []; }
+          }
+          if (!Array.isArray(legacy)) continue;
+          for (const entry of legacy) {
+            const item = typeof entry === "string" ? { name: entry } : (entry && typeof entry === "object" ? entry : null);
+            if (!item) continue;
+            const name = String(item.name || item.nickname || item.player_name || "").trim();
+            if (!name) continue;
+            const steamId64 = String(item.steamId64 || item.steam_id64 || item.steam_id || "");
+            const photo = String(item.photo || item.photo_url || item.avatar || "");
+            team.players.push({
+              id: item.id ?? null,
+              steamId64,
+              name,
+              nickname: name,
+              photo,
+              role: String(item.role || ""),
+              faceitNickname: String(item.faceitNickname || item.faceit_nickname || ""),
+              faceitProfileUrl: String(item.faceitProfileUrl || item.faceit_profile_url || ""),
+              faceitElo: item.faceitElo ?? item.faceit_elo ?? null,
+              faceitLevel: item.faceitLevel ?? item.faceit_skill_level ?? null,
+              country: String(item.country || item.country_code || "")
+            });
+          }
+        }
+
         for (const player of players) {
           const team = byTeam.get(String(player.team_id));
           if (!team) continue;
           const photoMap = team.playerPhotos && typeof team.playerPhotos === "object" ? team.playerPhotos : {};
           const photo = photoMap[String(player.id)] || photoMap[String(player.steam_id64 || "")] || player.photo_url || "";
-          team.players.push({
+          const existing = team.players.find(p =>
+            (player.steam_id64 && p.steamId64 === String(player.steam_id64)) ||
+            p.name.toLocaleLowerCase() === String(player.nickname || "").toLocaleLowerCase()
+          );
+          const mapped = {
             id: player.id,
             steamId64: player.steam_id64 || "",
             name: player.nickname,
@@ -186,8 +226,11 @@ export default {
             faceitProfileUrl: player.faceit_profile_url || "",
             faceitElo: player.faceit_elo ?? null,
             faceitLevel: player.faceit_skill_level ?? null,
-            country: player.country_code || ""
-          });
+            country: player.country_code || "",
+            isBanned: player.is_banned === true
+          };
+          if (existing) Object.assign(existing, mapped);
+          else team.players.push(mapped);
         }
         const data = [...byTeam.values()];
         return json({
