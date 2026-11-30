@@ -12,6 +12,9 @@ function normalize(body) {
 export async function handleMyhudRequest(request,env,cors) {
   const path = new URL(request.url).pathname;
   if (!path.startsWith('/api/myhud/')) return null;
+  // Public read-only roster snapshot is handled by index.js against Neon.
+  // Let it pass before this module's session requirement; all other MyHUD routes stay authenticated.
+  if (path === '/api/myhud/rosters' && request.method === 'GET') return null;
   if (!env.HYPERDRIVE?.connectionString && !env.DATABASE_URL) return reply({ok:false,error:'Database connection is not configured'},503,cors);
   if (!['GET','POST'].includes(request.method)) return reply({ok:false,error:'Method not allowed'},405,cors);
   try {
