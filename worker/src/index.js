@@ -143,6 +143,69 @@ export default {
     }
 
     // Public, read-only ranking data. Never expose profiles or support messages here.
+    // MyHUD roster endpoint: one consistent, current snapshot directly from Neon.
+    // Includes every non-banned team and every non-banned player assigned to it.
+    if (url.pathname === "/api/myhud/rosters") {
+      try {
+        const [teams, players] = await Promise.all([
+          sql`SELECT id, name, tag, logo, points, player_photos, tournament_wins
+              FROM public.teams
+              WHERE is_banned IS DISTINCT FROM TRUE
+              ORDER BY points DESC NULLS LAST, id ASC`,
+          sql`SELECT id, nickname, photo_url, role, team_id, steam_id64,
+                     faceit_nickname, faceit_profile_url, faceit_elo,
+                     faceit_skill_level, country_code
+              FROM public.cs2_players
+              WHERE is_banned IS DISTINCT FROM TRUE
+              ORDER BY nickname ASC`
+        ]);
+        const byTeam = new Map(teams.map(team => [String(team.id), {
+          id: String(team.id),
+          name: team.name,
+          tag: team.tag || "",
+          logo: team.logo || "",
+          csttPoints: team.points ?? null,
+          playerPhotos: team.player_photos || {},
+          tournamentWins: team.tournament_wins ?? 0,
+          statsPeriod: "LIVE NEON DATABASE",
+          players: []
+        }]));
+        for (const player of players) {
+          const team = byTeam.get(String(player.team_id));
+          if (!team) continue;
+          const photoMap = team.playerPhotos && typeof team.playerPhotos === "object" ? team.playerPhotos : {};
+          const photo = photoMap[String(player.id)] || photoMap[String(player.steam_id64 || "")] || player.photo_url || "";
+          team.players.push({
+            id: player.id,
+            steamId64: player.steam_id64 || "",
+            name: player.nickname,
+            nickname: player.nickname,
+            photo,
+            role: player.role || "",
+            faceitNickname: player.faceit_nickname || "",
+            faceitProfileUrl: player.faceit_profile_url || "",
+            faceitElo: player.faceit_elo ?? null,
+            faceitLevel: player.faceit_skill_level ?? null,
+            country: player.country_code || ""
+          });
+        }
+        const data = [...byTeam.values()];
+        return json({
+          ok: true,
+          data,
+          meta: {
+            teamCount: data.length,
+            playerCount: data.reduce((sum, team) => sum + team.players.length, 0),
+            source: "neon",
+            generatedAt: new Date().toISOString()
+          }
+        }, 200, cors);
+      } catch (error) {
+        console.error("MyHUD roster query failed", error?.message || error);
+        return json({ ok: false, error: "Could not load MyHUD rosters from Neon" }, 503, cors);
+      }
+    }
+
     if (url.pathname === "/api/teams") {
       try {
         const rows = await sql`
