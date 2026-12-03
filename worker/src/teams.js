@@ -180,14 +180,13 @@ async function handleApi(request,env,cors,sql,user){
     const requests=await sql`SELECT id,user_id,name,tag,logo_url FROM public.mvp_team_creation_requests WHERE id=${id}::bigint AND status='pending' LIMIT 1`;
     if(!requests.length)return fail("Заявка уже рассмотрена или не найдена.",404,cors);
     let team=null;
-    if(decision==="approved"){
-      const r=requests[0];
-      const saved=await sql`SELECT public.mvp_admin_save_team(NULL,${r.name},${r.tag},0,'',${r.logo_url},'[]'::jsonb,0,false,'') AS team`;
+    if(decision==='approved'){
+      const saved=await sql`WITH request AS MATERIALIZED (SELECT id,user_id,name,tag,logo_url FROM public.mvp_team_creation_requests WHERE id=${id}::bigint AND status='pending' FOR UPDATE), created AS MATERIALIZED (SELECT public.mvp_admin_save_team(NULL,r.name,r.tag,0,'',r.logo_url,'[]'::jsonb,0,false,'') AS team,r.user_id,r.id FROM request r), captain AS (INSERT INTO public.mvp_team_captains(team_id,user_id,assigned_by) SELECT (created.team).id,created.user_id,${active.id}::uuid FROM created ON CONFLICT(team_id) DO NOTHING RETURNING team_id), membership AS (INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) SELECT (created.team).id,created.user_id,'captain','active' FROM created ON CONFLICT(team_id,user_id) DO UPDATE SET role='captain',status='active' RETURNING team_id), reviewed AS (UPDATE public.mvp_team_creation_requests r SET status='approved',reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} FROM created WHERE r.id=created.id RETURNING r.id) SELECT to_jsonb(created.team) AS team FROM created JOIN reviewed ON true`;
+      if(!saved.length)return fail('Заявка уже рассмотрена или не найдена.',409,cors);
       team=saved[0].team;
-      await sql`INSERT INTO public.mvp_team_captains(team_id,user_id,assigned_by) VALUES(${team.id}::bigint,${r.user_id}::uuid,${active.id}::uuid) ON CONFLICT(team_id) DO NOTHING`;
-      await sql`INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) VALUES(${team.id}::bigint,${r.user_id}::uuid,'captain','active') ON CONFLICT(team_id,user_id) DO UPDATE SET role='captain',status='active'`;
+    }else{
+      await sql`UPDATE public.mvp_team_creation_requests SET status='rejected',reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} WHERE id=${id}::bigint AND status='pending'`;
     }
-    await sql`UPDATE public.mvp_team_creation_requests SET status=${decision},reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} WHERE id=${id}::bigint`;
     return json({ok:true,status:decision,team},200,cors);
   }
   return null;
