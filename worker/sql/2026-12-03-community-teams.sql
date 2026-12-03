@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS public.mvp_team_join_applications (
 CREATE INDEX IF NOT EXISTS mvp_team_join_applications_team_status_idx
   ON public.mvp_team_join_applications(team_id,status,created_at);
 
-ALTER TABLE public.mvp_auth_users ENABLE ROW LEVEL SECURITY;
+-- Keep the existing Worker-owned auth table access model; do not enable RLS here.
 REVOKE ALL ON public.mvp_steam_link_states, public.mvp_steam_openid_nonces,
   public.mvp_team_creation_requests, public.mvp_team_memberships,
   public.mvp_team_join_applications FROM PUBLIC;
