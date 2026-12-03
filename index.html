@@ -4042,7 +4042,7 @@ async function openTeamHub(){
           e.preventDefault();const form=e.currentTarget,submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Отправляем…';
           const about=form.elements.about.value.trim(),reason=form.elements.reason.value.trim();
           try{
-            await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:team.id,telegram:form.elements.telegram.value.trim(),message:'О СЕБЕ:\\n'+about+'\\n\\nПОЧЕМУ ХОЧУ ВСТУПИТЬ:\\n'+reason})});
+            await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:team.id,telegram:form.elements.telegram.value.trim(),message:'О СЕБЕ:\n'+about+'\n\nПОЧЕМУ ХОЧУ ВСТУПИТЬ:\n'+reason})});
             alert('Заявка отправлена капитану команды '+team.name+'.');await load();
           }catch(error){alert(error.message);submit.disabled=false;submit.textContent='Отправить заявку';}
         });
