@@ -89,6 +89,12 @@ async function handleApi(request,env,cors,sql,user){
   const url=new URL(request.url),path=url.pathname,method=request.method;
   if(path==="/api/teams/steam/start"&&method==="GET")return steamStart(request,env,cors,sql);
   if(path==="/api/teams/steam/callback"&&method==="GET")return steamCallback(request,env,cors,sql);
+  if(path==='/api/teams/public-roster'&&method==='GET'){
+    const teamId=String(url.searchParams.get('team_id')||'');
+    if(!/^\\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
+    const roster=await sql`SELECT m.user_id,m.role,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id WHERE m.team_id=${teamId}::bigint AND m.status='active' ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
+    return json({ok:true,roster},200,cors);
+  }
   if(path==="/api/teams/overview"&&method==="GET"){
     const active=await currentUser(sql,request);
     const [mine,member,applications,creation]=await Promise.all([
@@ -127,8 +133,9 @@ async function handleApi(request,env,cors,sql,user){
     if(logo&&!/^https:\/\//i.test(logo))return fail("Логотип должен быть HTTPS-ссылкой.",400,cors);
     const existing=await sql`SELECT id FROM public.mvp_team_creation_requests WHERE user_id=${active.id}::uuid AND status='pending' LIMIT 1`;
     const alreadyCaptain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
+    const activeMember=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE user_id=${active.id}::uuid AND status='active' LIMIT 1`;
     if(existing.length)return fail("У тебя уже есть заявка на создание команды.",409,cors);
-    if(alreadyCaptain.length)return fail("Ты уже являешься капитаном команды.",409,cors);
+    if(alreadyCaptain.length||activeMember.length)return fail("Перед созданием команды нужно выйти из текущей команды.",409,cors);
     const rows=await sql`INSERT INTO public.mvp_team_creation_requests(user_id,name,tag,logo_url) VALUES(${active.id}::uuid,${name},${tag},${logo}) RETURNING id,status,created_at`;
     return json({ok:true,request:rows[0]},201,cors);
   }
