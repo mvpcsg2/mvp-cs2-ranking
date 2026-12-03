@@ -67,9 +67,9 @@ async function steamCallback(request,env,cors,sql){
   const nonce=url.searchParams.get("openid.response_nonce")||"";
   const returnTo=url.searchParams.get("openid.return_to")||"";
   const signed=new Set((url.searchParams.get("openid.signed")||"").split(","));
-  const requiredSigned=["claimed_id","identity","return_to","response_nonce"];
+  const requiredSigned=["op_endpoint","claimed_id","identity","return_to","response_nonce"];
   const expected=steamCallbackUrl(request)+"?state="+encodeURIComponent(state);
-  if(!requiredSigned.every(key=>signed.has(key))||!verify.ok||!/^is_valid:true\s*$/m.test(body)||!match||identity!==claimed||returnTo!==expected||!steamNonceFresh(nonce)){
+  if(!requiredSigned.every(key=>signed.has(key))||url.searchParams.get("openid.op_endpoint")!=="https://steamcommunity.com/openid/login"||!verify.ok||!/^is_valid:true\s*$/m.test(body)||!match||identity!==claimed||returnTo!==expected||!steamNonceFresh(nonce)){
     failUrl.searchParams.set("steam","verification_failed");return Response.redirect(failUrl.toString(),302);
   }
   const steamId=match[1],userId=states[0].user_id;
@@ -175,7 +175,7 @@ async function handleApi(request,env,cors,sql,user){
   if(path==="/api/teams/member-avatar"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),avatar=clean(p.avatar_url,2000);
     if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)|| (avatar&&!/^https:\/\//i.test(avatar)))return fail("Некорректные данные аватара.",400,cors);
-    const rows=await sql`UPDATE public.mvp_team_memberships m SET avatar_url=${avatar} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.avatar_url`;
+    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_memberships m SET avatar_url=${avatar} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.avatar_url), player AS (UPDATE public.cs2_players p SET photo_url=updated.avatar_url FROM updated JOIN public.mvp_auth_users u ON u.id=updated.user_id WHERE p.steam_id64=u.steam_id64 RETURNING p.id) SELECT updated.user_id,updated.avatar_url FROM updated`;
     if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
     return json({ok:true,member:rows[0]},200,cors);
   }
