@@ -18,7 +18,7 @@ MAIL_RELAY_URL = "https://script.google.com/macros/s/AKfycbwP4-YQVLw_4RHiiqowK9m
 crons = ["*/15 * * * *"]
 
 
-# Create this bucket once in Cloudflare R2 before deploying the Worker.
+# Production and preview buckets are provisioned in Cloudflare R2.
 [[r2_buckets]]
 binding = "MVP_ASSETS"
 bucket_name = "mvp-cs2-assets"
