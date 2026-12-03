@@ -24,6 +24,17 @@ binding = "MVP_ASSETS"
 bucket_name = "mvp-cs2-assets"
 
 # Isolated Worker previews use the existing Neon Hyperdrive connection.
+[previews.vars]
+CORS_ORIGIN = "https://feature-community-team-appli.mvp-cs2-ranking.pages.dev"
+AUTH_ADMIN_EMAIL = "semkimr@gmail.com"
+AUTH_PUBLIC_URL = "https://feature-community-team-appli.mvp-cs2-ranking.pages.dev/"
+AUTH_API_URL = "https://feature-community-team-applications-mvp-cs2-api.mvpcsgo2.workers.dev"
+MAIL_RELAY_URL = ""
+
+[[previews.r2_buckets]]
+binding = "MVP_ASSETS"
+bucket_name = "mvp-cs2-assets-preview"
+
 [[previews.hyperdrive]]
 binding = "HYPERDRIVE"
 id = "c42cf984d5374843ac9fda902c9a4c99"
