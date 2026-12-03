@@ -130,7 +130,7 @@ async function handleApi(request,env,cors,sql,user){
     const active=await currentUser(sql,request),p=await readJson(request);
     const name=clean(p.name,80),tag=clean(p.tag,12),logo=clean(p.logo_url,2000);
     if(name.length<2||!/^[-A-Za-z0-9_]{2,12}$/.test(tag))return fail("Название должно быть от 2 до 80 символов, тег — 2–12 латинских букв, цифр, _ или -.",400,cors);
-    if(logo&&!/^https:\/\//i.test(logo))return fail("Логотип должен быть HTTPS-ссылкой.",400,cors);
+    if(!logo||!/^https:\/\//i.test(logo))return fail("Загрузи логотип команды в формате HTTPS.",400,cors);
     const existing=await sql`SELECT id FROM public.mvp_team_creation_requests WHERE user_id=${active.id}::uuid AND status='pending' LIMIT 1`;
     const alreadyCaptain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
     const activeMember=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE user_id=${active.id}::uuid AND status='active' LIMIT 1`;
