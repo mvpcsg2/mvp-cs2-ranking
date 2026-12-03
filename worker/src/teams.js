@@ -1,0 +1,187 @@
+import { getSql } from "./db.js";
+import { getSessionUser } from "./auth.js";
+
+const json=(data,status=200,cors={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
+const fail=(error,status=400,cors={})=>json({ok:false,error},status,cors);
+const canReview=user=>Boolean(user&&(user.role==="admin"||(user.role==="moderator"&&user.permissions?.manage_teams===true)));
+const clean=(v,max=200)=>String(v??"").trim().slice(0,max);
+const steamIdPattern=/^7656119\d{10}$/;
+
+async function readJson(request){
+  const raw=await request.text();
+  if(raw.length>16000)throw new Error("Слишком большой запрос.");
+  try{return JSON.parse(raw||"{}");}catch{throw new Error("Некорректный JSON.");}
+}
+async function currentUser(sql,request){
+  const user=await getSessionUser(sql,request);
+  if(!user)throw new Error("Войди в подтверждённый аккаунт.");
+  return user;
+}
+function siteUrl(env){
+  const raw=String(env.SITE_URL||"https://mvp-cs2-ranking.pages.dev").replace(/\/$/,"");
+  const url=new URL(raw);
+  if(url.protocol!=="https:")throw new Error("SITE_URL должен использовать HTTPS.");
+  return url.origin;
+}
+function steamCallbackUrl(request){
+  return new URL("/api/teams/steam/callback",new URL(request.url).origin).toString();
+}
+function steamNonceFresh(value){
+  const m=String(value||"").match(/^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z)(.*)$/);
+  if(!m)return false;
+  const age=Date.now()-Date.parse(m[1]);
+  return Number.isFinite(age)&&age>=-60000&&age<=600000;
+}
+async function steamStart(request,env,cors,sql){
+  const user=await currentUser(sql,request);
+  const state=crypto.randomUUID();
+  await sql`INSERT INTO public.mvp_steam_link_states(state,user_id,expires_at) VALUES(${state}::uuid,${user.id}::uuid,now()+interval '10 minutes')`;
+  const callback=steamCallbackUrl(request);
+  const realm=new URL(request.url).origin+"/";
+  const steam=new URL("https://steamcommunity.com/openid/login");
+  const params={
+    "openid.ns":"http://specs.openid.net/auth/2.0",
+    "openid.mode":"checkid_setup",
+    "openid.return_to":callback+"?state="+encodeURIComponent(state),
+    "openid.realm":realm,
+    "openid.identity":"http://specs.openid.net/auth/2.0/identifier_select",
+    "openid.claimed_id":"http://specs.openid.net/auth/2.0/identifier_select"
+  };
+  Object.entries(params).forEach(([k,v])=>steam.searchParams.set(k,v));
+  return Response.redirect(steam.toString(),302);
+}
+async function steamCallback(request,env,cors,sql){
+  const url=new URL(request.url),state=clean(url.searchParams.get("state"),64);
+  const failUrl=new URL("/ranking",siteUrl(env));
+  if(!/^[0-9a-f-]{36}$/i.test(state)){failUrl.searchParams.set("steam","error");return Response.redirect(failUrl.toString(),302);}
+  const states=await sql`DELETE FROM public.mvp_steam_link_states WHERE state=${state}::uuid AND expires_at>now() RETURNING user_id`;
+  if(!states.length){failUrl.searchParams.set("steam","expired");return Response.redirect(failUrl.toString(),302);}
+  const params=new URLSearchParams();
+  for(const [key,value] of url.searchParams.entries())if(key.startsWith("openid."))params.set(key,value);
+  params.set("openid.mode","check_authentication");
+  const verify=await fetch("https://steamcommunity.com/openid/login",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:params.toString()});
+  const body=await verify.text();
+  const claimed=url.searchParams.get("openid.claimed_id")||"";
+  const identity=url.searchParams.get("openid.identity")||"";
+  const match=claimed.match(/^https:\/\/steamcommunity\.com\/openid\/id\/(7656119\d{10})$/);
+  const nonce=url.searchParams.get("openid.response_nonce")||"";
+  const returnTo=url.searchParams.get("openid.return_to")||"";
+  const expected=steamCallbackUrl(request)+"?state="+encodeURIComponent(state);
+  if(!verify.ok||!/^is_valid:true\s*$/m.test(body)||!match||identity!==claimed||returnTo!==expected||!steamNonceFresh(nonce)){
+    failUrl.searchParams.set("steam","verification_failed");return Response.redirect(failUrl.toString(),302);
+  }
+  const steamId=match[1],userId=states[0].user_id;
+  try{
+    await sql`INSERT INTO public.mvp_steam_openid_nonces(nonce) VALUES(${nonce})`;
+    await sql`UPDATE public.mvp_auth_users SET steam_id64=${steamId},updated_at=now() WHERE id=${userId}::uuid`;
+  }catch(error){
+    if(String(error?.message||"").toLowerCase().includes("unique")){
+      failUrl.searchParams.set("steam","already_linked");return Response.redirect(failUrl.toString(),302);
+    }
+    throw error;
+  }
+  failUrl.searchParams.set("steam","linked");
+  return Response.redirect(failUrl.toString(),302);
+}
+async function handleApi(request,env,cors,sql,user){
+  const url=new URL(request.url),path=url.pathname,method=request.method;
+  if(path==="/api/teams/steam/start"&&method==="GET")return steamStart(request,env,cors,sql);
+  if(path==="/api/teams/steam/callback"&&method==="GET")return steamCallback(request,env,cors,sql);
+  if(path==="/api/teams/overview"&&method==="GET"){
+    const active=await currentUser(sql,request);
+    const [mine,member,applications,creation]=await Promise.all([
+      sql`SELECT r.id,r.name,r.tag,r.logo_url,r.status,r.moderator_note,r.created_at FROM public.mvp_team_creation_requests r WHERE r.user_id=${active.id}::uuid ORDER BY r.created_at DESC LIMIT 10`,
+      sql`SELECT m.team_id,m.role,m.avatar_url,t.name,t.tag,t.logo,t.id FROM public.mvp_team_memberships m JOIN public.teams t ON t.id=m.team_id WHERE m.user_id=${active.id}::uuid AND m.status='active' LIMIT 1`,
+      sql`SELECT a.id,a.team_id,a.message,a.status,a.created_at,t.name team_name FROM public.mvp_team_join_applications a JOIN public.teams t ON t.id=a.team_id WHERE a.user_id=${active.id}::uuid ORDER BY a.created_at DESC LIMIT 20`,
+      sql`SELECT id,name,tag,logo,status,created_at FROM public.teams WHERE is_banned=false ORDER BY points DESC NULLS LAST LIMIT 300`
+    ]);
+    const captain=member[0]&&await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
+    let teamApplications=[];
+    if(captain?.length)teamApplications=await sql`SELECT a.id,a.user_id,a.telegram,a.message,a.created_at,u.username,u.steam_id64 FROM public.mvp_team_join_applications a JOIN public.mvp_auth_users u ON u.id=a.user_id WHERE a.team_id=${captain[0].team_id} AND a.status='pending' ORDER BY a.created_at ASC LIMIT 100`;
+    return json({ok:true,steam_id64:active.steam_id64||null,faceit_nickname:active.faceit_nickname||null,faceit_elo:active.faceit_elo??null,creation_requests:mine,membership:member[0]||null,my_applications:applications,teams:creation,team_applications:teamApplications},200,cors);
+  }
+  if(path==="/api/teams/create-request"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request);
+    const name=clean(p.name,80),tag=clean(p.tag,12),logo=clean(p.logo_url,2000);
+    if(name.length<2||!/^[-A-Za-z0-9_]{2,12}$/.test(tag))return fail("Название должно быть от 2 до 80 символов, тег — 2–12 латинских букв, цифр, _ или -.",400,cors);
+    if(logo&&!/^https:\/\//i.test(logo))return fail("Логотип должен быть HTTPS-ссылкой.",400,cors);
+    const existing=await sql`SELECT id FROM public.mvp_team_creation_requests WHERE user_id=${active.id}::uuid AND status='pending' LIMIT 1`;
+    if(existing.length)return fail("У тебя уже есть заявка на создание команды.",409,cors);
+    const rows=await sql`INSERT INTO public.mvp_team_creation_requests(user_id,name,tag,logo_url) VALUES(${active.id}::uuid,${name},${tag},${logo}) RETURNING id,status,created_at`;
+    return json({ok:true,request:rows[0]},201,cors);
+  }
+  if(path==="/api/teams/join-request"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request);
+    if(!active.steam_id64)return fail("Сначала привяжи Steam через официальный вход Steam.",403,cors);
+    const teamId=String(p.team_id||"");
+    if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    const telegram=clean(p.telegram,80),message=clean(p.message,1200);
+    if(!/^@[A-Za-z0-9_]{5,32}$/.test(telegram))return fail("Укажи Telegram в формате @username.",400,cors);
+    if(message.length<10)return fail("Напиши короткую заявку (минимум 10 символов).",400,cors);
+    const team=await sql`SELECT id FROM public.teams WHERE id=${teamId}::bigint AND is_banned=false LIMIT 1`;
+    if(!team.length)return fail("Команда не найдена.",404,cors);
+    const membership=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE team_id=${teamId}::bigint AND user_id=${active.id}::uuid AND status='active' LIMIT 1`;
+    if(membership.length)return fail("Ты уже состоишь в этой команде.",409,cors);
+    const rows=await sql`INSERT INTO public.mvp_team_join_applications(team_id,user_id,telegram,message) VALUES(${teamId}::bigint,${active.id}::uuid,${telegram},${message}) ON CONFLICT(team_id,user_id) DO UPDATE SET telegram=EXCLUDED.telegram,message=EXCLUDED.message,status='pending',created_at=now(),reviewed_at=NULL RETURNING id,status`;
+    return json({ok:true,application:rows[0]},201,cors);
+  }
+  if(path==="/api/teams/review-join"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request),id=String(p.application_id||""),decision=p.decision==="accept"?"accepted":p.decision==="reject"?"rejected":"";
+    if(!/^\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
+    const rows=await sql`UPDATE public.mvp_team_join_applications a SET status=${decision},reviewed_at=now() FROM public.mvp_team_captains c WHERE a.id=${id}::bigint AND c.team_id=a.team_id AND c.user_id=${active.id}::uuid AND a.status='pending' RETURNING a.team_id,a.user_id,a.status`;
+    if(!rows.length)return fail("Заявка не найдена или у тебя нет прав капитана.",403,cors);
+    if(decision==="accepted")await sql`INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) VALUES(${rows[0].team_id}::bigint,${rows[0].user_id}::uuid,'player','active') ON CONFLICT(team_id,user_id) DO UPDATE SET status='active'`;
+    return json({ok:true,status:decision},200,cors);
+  }
+  if(path==="/api/teams/member-role"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),role=clean(p.role,20);
+    if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)||!["player","vice_captain","coach"].includes(role))return fail("Некорректные данные роли.",400,cors);
+    const rows=await sql`UPDATE public.mvp_team_memberships m SET role=${role} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.role`;
+    if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
+    return json({ok:true,member:rows[0]},200,cors);
+  }
+  if(path==="/api/teams/member-avatar"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),avatar=clean(p.avatar_url,2000);
+    if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)|| (avatar&&!/^https:\/\//i.test(avatar)))return fail("Некорректные данные аватара.",400,cors);
+    const rows=await sql`UPDATE public.mvp_team_memberships m SET avatar_url=${avatar} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.avatar_url`;
+    if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
+    return json({ok:true,member:rows[0]},200,cors);
+  }
+  if(path==="/api/teams/admin/requests"&&method==="GET"){
+    const active=await currentUser(sql,request);if(!canReview(active))return fail("Недостаточно прав.",403,cors);
+    const rows=await sql`SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,r.status,r.created_at,u.username,u.email FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.status='pending' ORDER BY r.created_at ASC LIMIT 200`;
+    return json({ok:true,requests:rows},200,cors);
+  }
+  if(path==="/api/teams/admin/review"&&method==="POST"){
+    const active=await currentUser(sql,request);if(!canReview(active))return fail("Недостаточно прав.",403,cors);
+    const p=await readJson(request),id=String(p.request_id||""),decision=p.decision==="approve"?"approved":p.decision==="reject"?"rejected":"";
+    if(!/^\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
+    const requests=await sql`SELECT id,user_id,name,tag,logo_url FROM public.mvp_team_creation_requests WHERE id=${id}::bigint AND status='pending' LIMIT 1`;
+    if(!requests.length)return fail("Заявка уже рассмотрена или не найдена.",404,cors);
+    let team=null;
+    if(decision==="approved"){
+      const r=requests[0];
+      const saved=await sql`SELECT public.mvp_admin_save_team(NULL,${r.name},${r.tag},0,'',${r.logo_url},'[]'::jsonb,0,false,'') AS team`;
+      team=saved[0].team;
+      await sql`INSERT INTO public.mvp_team_captains(team_id,user_id,assigned_by) VALUES(${team.id}::bigint,${r.user_id}::uuid,${active.id}::uuid) ON CONFLICT(team_id) DO NOTHING`;
+      await sql`INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) VALUES(${team.id}::bigint,${r.user_id}::uuid,'captain','active') ON CONFLICT(team_id,user_id) DO UPDATE SET role='captain',status='active'`;
+    }
+    await sql`UPDATE public.mvp_team_creation_requests SET status=${decision},reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} WHERE id=${id}::bigint`;
+    return json({ok:true,status:decision,team},200,cors);
+  }
+  return null;
+}
+
+export async function handleTeamsRequest(request,env,cors){
+  const path=new URL(request.url).pathname;
+  if(!path.startsWith("/api/teams/"))return null;
+  if(!env.HYPERDRIVE?.connectionString&&!env.DATABASE_URL)return fail("Database connection is not configured",500,cors);
+  try{
+    const sql=getSql(env);
+    const user=await getSessionUser(sql,request);
+    return await handleApi(request,env,cors,sql,user);
+  }catch(error){
+    console.error("Teams endpoint failed",error?.message||error);
+    return fail(error?.message||"Ошибка сервера команд.",400,cors);
+  }
+}
