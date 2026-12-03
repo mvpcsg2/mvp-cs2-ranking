@@ -3864,7 +3864,7 @@ async function editTeamMatch(team,match=null){
       const statsPayload=[];
       for(const row of rowsToSave){
         let playerRow;
-        const {data:found,error:findError}=await client.from('cs2_players').select('id,photo_url').eq('nickname',row.nickname).maybeSingle();if(findError)throw findError;
+        const nicknamePattern=row.nickname.replace(/[\\%_]/g,'\\const {data:found,error:findError}=await client.from('cs2_players').select('id,photo_url').eq('nickname',row.nickname).maybeSingle();if(findError)throw findError;');const {data:found,error:findError}=await client.from('cs2_players').select('id,nickname,photo_url').ilike('nickname',nicknamePattern).maybeSingle();if(findError)throw findError;
         if(found){playerRow=found;if(row.photo_url&&row.photo_url!==found.photo_url){const {data:updated,error:updateError}=await client.from('cs2_players').update({photo_url:row.photo_url}).eq('id',found.id).select('id,photo_url').single();if(updateError)throw updateError;playerRow=updated}}
         else{const {data:inserted,error:insertError}=await client.from('cs2_players').insert({nickname:row.nickname,photo_url:row.photo_url}).select('id,photo_url').single();if(insertError)throw insertError;playerRow=inserted}
         statsPayload.push({match_id:newMatchId,team_id:row.team_id,player_id:playerRow.id,kills:row.kills,deaths:row.deaths,assists:row.assists,kd:row.kd});
