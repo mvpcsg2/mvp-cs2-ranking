@@ -30,6 +30,7 @@ AUTH_ADMIN_EMAIL = "semkimr@gmail.com"
 AUTH_PUBLIC_URL = "https://feature-community-team-appli.mvp-cs2-ranking.pages.dev/"
 AUTH_API_URL = "https://feature-community-team-applications-mvp-cs2-api.mvpcsgo2.workers.dev"
 MAIL_RELAY_URL = ""
+PREVIEW_READ_ONLY = "true"
 
 [[previews.r2_buckets]]
 binding = "MVP_ASSETS"
