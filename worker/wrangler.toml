@@ -12,6 +12,11 @@ AUTH_PUBLIC_URL = "https://mvp-cs2-ranking.pages.dev/"
 AUTH_API_URL = "https://mvp-cs2-api.mvpcsgo2.workers.dev"
 MAIL_RELAY_URL = "https://script.google.com/macros/s/AKfycbwP4-YQVLw_4RHiiqowK9mOPvje3fBRNrebVdObCTvCrAGiD2yUDuW6OQooOhnwv_6jSA/exec"
 
+# Configure the same Hyperdrive binding for Cloudflare preview builds.
+[[previews.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "c42cf984d5374843ac9fda902c9a4c99"
+
 # Check every 15 minutes; SQL stores each completed Berlin day only once.
 [triggers]
 crons = ["*/15 * * * *"]
