@@ -121,7 +121,7 @@ export async function getSessionUser(sql, request) {
   if (!token) return null;
   const digest = await sha256(token);
   const rows = await sql`
-    SELECT u.id, u.email, u.username, u.role, u.permissions, u.is_banned, u.email_verified_at
+    SELECT u.id, u.email, u.username, u.role, u.permissions, u.is_banned, u.email_verified_at, u.steam_id64, u.faceit_nickname, u.faceit_elo, u.faceit_profile_url
     FROM public.mvp_auth_sessions s
     JOIN public.mvp_auth_users u ON u.id = s.user_id
     WHERE s.token_hash = ${digest}
@@ -161,6 +161,10 @@ function publicUser(user) {
     role: user.role,
     permissions: user.permissions || {},
     email_verified: Boolean(user.email_verified_at),
+    steam_id64: user.steam_id64 || null,
+    faceit_nickname: user.faceit_nickname || null,
+    faceit_elo: user.faceit_elo ?? null,
+    faceit_profile_url: user.faceit_profile_url || null,
   };
 }
 
