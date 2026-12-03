@@ -1,0 +1,57 @@
+name: Community teams syntax checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "worker/**"
+      - ".github/workflows/community-team-check.yml"
+  push:
+    branches: [feature/community-team-applications]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker JavaScript syntax
+        run: |
+          node --check worker/src/teams.js
+          node --check worker/src/auth.js
+          node --check worker/src/index.js
+      - name: Check inline website scripts
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+
+          class ScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.current = [] if "src" not in attrs else None
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.scripts.append("".join(self.current))
+                      self.current = None
+
+          parser = ScriptExtractor()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          for index, source in enumerate(parser.scripts):
+              target = Path(f"/tmp/site-script-{index}.js")
+              target.write_text(source, encoding="utf-8")
+              subprocess.run(["node", "--check", str(target)], check=True)
+          print(f"Checked {len(parser.scripts)} inline scripts.")
+          PY

@@ -1,4 +1,5 @@
 import { handleFaceitRequest } from "./faceit.js";
+import { handleTeamsRequest } from "./teams.js";
 import { handleStorageRequest } from "./storage.js";
 import { handleRpcRequest } from "./rpc.js";
 import { handleDataRequest } from "./data.js";
@@ -69,6 +70,22 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
+
+    // Until Preview has its own Neon branch, prevent accidental writes to production data.
+    // Uploads are allowed because the Preview uses a dedicated R2 bucket.
+    const previewUrl = new URL(request.url);
+    const previewReadOnly = env.PREVIEW_READ_ONLY === "true";
+    const previewAssetUpload = request.method === "POST" && previewUrl.pathname === "/api/storage/upload";
+    const previewUnsafeGet = request.method === "GET" && (
+      previewUrl.pathname === "/api/auth/verify-email" ||
+      previewUrl.pathname.startsWith("/api/teams/steam/")
+    );
+    if (previewReadOnly && !previewAssetUpload && (request.method !== "GET" || previewUnsafeGet)) {
+      return json({ ok: false, error: "Предпросмотр доступен только для чтения, пока не подключена отдельная тестовая база." }, 409, cors);
+    }
+
+    const teamsResponse = await handleTeamsRequest(request, env, cors);
+    if (teamsResponse) return teamsResponse;
     const myhudResponse = await handleMyhudRequest(request, env, cors);
     if (myhudResponse) return myhudResponse;
     const authResponse = await handleAuthRequest(request, env, cors);

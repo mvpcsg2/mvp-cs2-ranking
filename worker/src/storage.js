@@ -15,12 +15,15 @@ function decodeAssetPath(path){
     // Normalize them to the canonical R2 folders before permission checks and storage.
     const prefixAliases={"team-logo":"team-logos","team-player":"team-players"};
     const prefix=prefixAliases[decoded[0]]||decoded[0];
-    if(!["site-logo","site-background","player-trophies","team-logos","team-players","tournament-organizers"].includes(prefix))return "";
+    if(!["site-logo","site-background","player-trophies","team-logos","team-players","team-request-logos","tournament-organizers"].includes(prefix))return "";
     return prefix+"/"+decoded[1];
   }catch{return "";}
 }
 async function allowed(sql,user,prefix){
   if(!user)return false;
+  // Verified members may upload a logo while submitting a team-creation request.
+  // The request folder is separate from captain-managed team assets.
+  if(prefix==="team-request-logos")return Boolean(user.email_verified_at);
   if(user.role==="admin")return true;
   if(user.role==="moderator"){
     if(prefix==="player-trophies")return user.permissions?.manage_trophies===true;
