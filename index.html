@@ -3980,10 +3980,10 @@ async function openTeamHub(){
   navigateAppRoute('/team-hub');
   showMainWorkspace('<div class="page-head"><div><h2>Команды сообщества</h2><div class="page-intro">Создание команд, заявки на вступление и управление составом</div></div><button class="btn" id="teamHubRefresh">Обновить</button></div><div id="teamHubContent"><div class="stream-empty">Загружаем данные…</div></div>',true);
   const host=document.getElementById('teamHubContent');
-  const uploadTeamLogo=async file=>{
+  const uploadTeamLogo=async (file,prefix='team-request-logos')=>{
     if(!file)return '';
     if(!/^image\/(png|jpeg|webp)$/i.test(file.type)||file.size>5*1024*1024)throw new Error('Логотип: PNG, JPG или WebP до 5 МБ.');
-    const path='community-team-logos/'+Date.now()+'-'+String(file.name||'logo').replace(/[^a-zA-Z0-9._-]/g,'-').slice(-60);
+    const path=prefix+'/'+Date.now()+'-'+String(file.name||'logo').replace(/[^a-zA-Z0-9._-]/g,'-').slice(-60);
     const {error}=await client.storage.from('mvp-cs2-assets').upload(path,file,{upsert:false,contentType:file.type});
     if(error)throw error;
     const {data}=client.storage.from('mvp-cs2-assets').getPublicUrl(path);
@@ -4017,7 +4017,7 @@ async function openTeamHub(){
       host.querySelectorAll('[data-join-review]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await mvpApiRequest('/api/teams/review-join',{method:'POST',body:JSON.stringify({application_id:button.dataset.applicationId,decision:button.dataset.joinReview})});await load();}catch(error){alert(error.message);button.disabled=false;}}));
       host.querySelectorAll('[data-create-review]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await mvpApiRequest('/api/teams/admin/review',{method:'POST',body:JSON.stringify({request_id:button.dataset.requestId,decision:button.dataset.createReview})});await load();}catch(error){alert(error.message);button.disabled=false;}}));
       host.querySelectorAll('[data-member-role]').forEach(select=>select.addEventListener('change',async()=>{try{await mvpApiRequest('/api/teams/member-role',{method:'POST',body:JSON.stringify({team_id:data.membership.id,user_id:select.dataset.userId,role:select.value})});}catch(error){alert(error.message);await load();}}));
-      host.querySelectorAll('[data-member-avatar]').forEach(input=>input.addEventListener('change',async()=>{if(!input.files?.[0])return;try{const avatar_url=await uploadTeamLogo(input.files[0]);await mvpApiRequest('/api/teams/member-avatar',{method:'POST',body:JSON.stringify({team_id:data.membership.id,user_id:input.dataset.userId,avatar_url})});alert('Аватар игрока обновлён.');}catch(error){alert(error.message);}}));
+      host.querySelectorAll('[data-member-avatar]').forEach(input=>input.addEventListener('change',async()=>{if(!input.files?.[0])return;try{const avatar_url=await uploadTeamLogo(input.files[0],'team-players');await mvpApiRequest('/api/teams/member-avatar',{method:'POST',body:JSON.stringify({team_id:data.membership.id,user_id:input.dataset.userId,avatar_url})});alert('Аватар игрока обновлён.');}catch(error){alert(error.message);}}));
     }catch(error){host.innerHTML='<div class="notice">'+esc(error.message)+'</div>';}
   };
   document.getElementById('teamHubRefresh').onclick=load;
