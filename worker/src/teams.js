@@ -126,7 +126,9 @@ async function handleApi(request,env,cors,sql,user){
     if(name.length<2||!/^[-A-Za-z0-9_]{2,12}$/.test(tag))return fail("Название должно быть от 2 до 80 символов, тег — 2–12 латинских букв, цифр, _ или -.",400,cors);
     if(logo&&!/^https:\/\//i.test(logo))return fail("Логотип должен быть HTTPS-ссылкой.",400,cors);
     const existing=await sql`SELECT id FROM public.mvp_team_creation_requests WHERE user_id=${active.id}::uuid AND status='pending' LIMIT 1`;
+    const alreadyCaptain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
     if(existing.length)return fail("У тебя уже есть заявка на создание команды.",409,cors);
+    if(alreadyCaptain.length)return fail("Ты уже являешься капитаном команды.",409,cors);
     const rows=await sql`INSERT INTO public.mvp_team_creation_requests(user_id,name,tag,logo_url) VALUES(${active.id}::uuid,${name},${tag},${logo}) RETURNING id,status,created_at`;
     return json({ok:true,request:rows[0]},201,cors);
   }
@@ -140,18 +142,17 @@ async function handleApi(request,env,cors,sql,user){
     if(message.length<10)return fail("Напиши короткую заявку (минимум 10 символов).",400,cors);
     const team=await sql`SELECT id FROM public.teams WHERE id=${teamId}::bigint AND is_banned=false LIMIT 1`;
     if(!team.length)return fail("Команда не найдена.",404,cors);
-    const membership=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE team_id=${teamId}::bigint AND user_id=${active.id}::uuid AND status='active' LIMIT 1`;
-    if(membership.length)return fail("Ты уже состоишь в этой команде.",409,cors);
+    const membership=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE user_id=${active.id}::uuid AND status='active' LIMIT 1`;
+    if(membership.length)return fail("Сначала выйди из текущей команды, чтобы подать заявку в другую.",409,cors);
     const rows=await sql`INSERT INTO public.mvp_team_join_applications(team_id,user_id,telegram,message) VALUES(${teamId}::bigint,${active.id}::uuid,${telegram},${message}) ON CONFLICT(team_id,user_id) DO UPDATE SET telegram=EXCLUDED.telegram,message=EXCLUDED.message,status='pending',created_at=now(),reviewed_at=NULL RETURNING id,status`;
     return json({ok:true,application:rows[0]},201,cors);
   }
   if(path==="/api/teams/review-join"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),id=String(p.application_id||""),decision=p.decision==="accept"?"accepted":p.decision==="reject"?"rejected":"";
     if(!/^\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
-    const rows=await sql`UPDATE public.mvp_team_join_applications a SET status=${decision},reviewed_at=now() FROM public.mvp_team_captains c WHERE a.id=${id}::bigint AND c.team_id=a.team_id AND c.user_id=${active.id}::uuid AND a.status='pending' RETURNING a.team_id,a.user_id,a.status`;
+    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_join_applications a SET status=${decision},reviewed_at=now() FROM public.mvp_team_captains c WHERE a.id=${id}::bigint AND c.team_id=a.team_id AND c.user_id=${active.id}::uuid AND a.status='pending' RETURNING a.team_id,a.user_id,a.status), membership AS (INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) SELECT team_id,user_id,'player','active' FROM updated WHERE status='accepted' ON CONFLICT(team_id,user_id) DO UPDATE SET status='active' RETURNING user_id) SELECT updated.team_id,updated.user_id,updated.status FROM updated`;
     if(!rows.length)return fail("Заявка не найдена или у тебя нет прав капитана.",403,cors);
-    if(decision==="accepted")await sql`INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) VALUES(${rows[0].team_id}::bigint,${rows[0].user_id}::uuid,'player','active') ON CONFLICT(team_id,user_id) DO UPDATE SET status='active'`;
-    return json({ok:true,status:decision},200,cors);
+    return json({ok:true,status:rows[0].status},200,cors);
   }
   if(path==="/api/teams/member-role"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),role=clean(p.role,20);
