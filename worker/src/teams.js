@@ -187,22 +187,22 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/member-reserve"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),reserve=p.is_reserve===true;
-    if(!/^\\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId))return fail("Некорректные данные игрока.",400,cors);
-    const rows=await sql\x60WITH target AS MATERIALIZED (
+    if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId))return fail("Некорректные данные игрока.",400,cors);
+    const rows=await sql`WITH target AS MATERIALIZED (
       SELECT m.team_id,m.user_id,m.role,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url
       FROM public.mvp_team_memberships m
       JOIN public.mvp_auth_users u ON u.id=m.user_id
-      JOIN public.mvp_team_captains c ON c.team_id=m.team_id AND c.user_id=\x24{active.id}::uuid
-      WHERE m.team_id=\x24{teamId}::bigint AND m.user_id=\x24{memberId}::uuid AND m.status='active' AND m.role<>'captain' AND u.steam_id64 IS NOT NULL
+      JOIN public.mvp_team_captains c ON c.team_id=m.team_id AND c.user_id=${active.id}::uuid
+      WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND m.status='active' AND m.role<>'captain' AND u.steam_id64 IS NOT NULL
     ), updated AS (
-      UPDATE public.cs2_players p SET team_id=target.team_id,is_reserve=\x24{reserve}
+      UPDATE public.cs2_players p SET team_id=target.team_id,is_reserve=${reserve}
       FROM target WHERE p.steam_id64=target.steam_id64 RETURNING p.id
     ), inserted AS (
       INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,is_reserve,faceit_nickname,faceit_elo,faceit_profile_url)
-      SELECT target.username,'',target.steam_id64,target.team_id,\x24{reserve},target.faceit_nickname,target.faceit_elo,target.faceit_profile_url
+      SELECT target.username,'',target.steam_id64,target.team_id,${reserve},target.faceit_nickname,target.faceit_elo,target.faceit_profile_url
       FROM target WHERE NOT EXISTS(SELECT 1 FROM updated) ON CONFLICT DO NOTHING RETURNING id
     )
-    SELECT target.user_id FROM target WHERE EXISTS(SELECT 1 FROM updated UNION ALL SELECT 1 FROM inserted)\x60;
+    SELECT target.user_id FROM target WHERE EXISTS(SELECT 1 FROM updated UNION ALL SELECT 1 FROM inserted);
     if(!rows.length)return fail("Нет прав капитана, игрок не найден или у него не привязан Steam.",403,cors);
     return json({ok:true,is_reserve:reserve,user_id:rows[0].user_id},200,cors);
   }
