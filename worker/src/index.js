@@ -244,6 +244,7 @@ export default {
             faceitElo: player.faceit_elo ?? null,
             faceitLevel: player.faceit_skill_level ?? null,
             country: player.country_code || "",
+            isReserve: player.is_reserve === true,
             isBanned: player.is_banned === true
           };
           if (existing) Object.assign(existing, mapped);
@@ -287,7 +288,7 @@ export default {
           SELECT id, nickname, photo_url, created_at, role, team_id,
                  is_banned, ban_reason, faceit_nickname, steam_id64,
                  faceit_profile_url, faceit_elo, faceit_skill_level,
-                 faceit_last_synced_at, country_code
+                 faceit_last_synced_at, country_code, is_reserve
           FROM public.cs2_players
           ORDER BY nickname ASC
           LIMIT 2000
