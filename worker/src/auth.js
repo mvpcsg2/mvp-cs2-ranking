@@ -135,7 +135,7 @@ export async function getSessionUser(sql, request) {
 async function enforcePrimaryAdmin(sql,user,env) {
   const adminEmail=String(env.AUTH_ADMIN_EMAIL||"").trim().toLowerCase();
   if(!user||!adminEmail||String(user.email||"").toLowerCase()!==adminEmail||!user.email_verified_at)return user;
-  const rows=await sql`UPDATE public.mvp_auth_users SET role='admin',permissions='{}'::jsonb,updated_at=now() WHERE id=${user.id}::uuid RETURNING id,email,username,role,permissions,is_banned,email_verified_at`;
+  const rows=await sql`UPDATE public.mvp_auth_users SET role='admin',permissions='{}'::jsonb,updated_at=now() WHERE id=${user.id}::uuid RETURNING id,email,username,role,permissions,is_banned,email_verified_at,steam_id64,faceit_nickname,faceit_elo,faceit_profile_url`;
   return rows[0]||user;
 }
 
