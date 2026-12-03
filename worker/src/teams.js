@@ -91,7 +91,7 @@ async function handleApi(request,env,cors,sql,user){
   if(path==="/api/teams/steam/callback"&&method==="GET")return steamCallback(request,env,cors,sql);
   if(path==='/api/teams/public-roster'&&method==='GET'){
     const teamId=String(url.searchParams.get('team_id')||'');
-    if(!/^\\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
+    if(!/^\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
     const roster=await sql`SELECT m.user_id,m.role,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id WHERE m.team_id=${teamId}::bigint AND m.status='active' ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     return json({ok:true,roster},200,cors);
   }
