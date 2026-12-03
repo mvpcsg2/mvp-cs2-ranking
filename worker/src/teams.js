@@ -93,7 +93,7 @@ async function handleApi(request,env,cors,sql,user){
       sql`SELECT r.id,r.name,r.tag,r.logo_url,r.status,r.moderator_note,r.created_at FROM public.mvp_team_creation_requests r WHERE r.user_id=${active.id}::uuid ORDER BY r.created_at DESC LIMIT 10`,
       sql`SELECT m.team_id,m.role,m.avatar_url,t.name,t.tag,t.logo,t.id FROM public.mvp_team_memberships m JOIN public.teams t ON t.id=m.team_id WHERE m.user_id=${active.id}::uuid AND m.status='active' LIMIT 1`,
       sql`SELECT a.id,a.team_id,a.message,a.status,a.created_at,t.name team_name FROM public.mvp_team_join_applications a JOIN public.teams t ON t.id=a.team_id WHERE a.user_id=${active.id}::uuid ORDER BY a.created_at DESC LIMIT 20`,
-      sql`SELECT id,name,tag,logo,status,created_at FROM public.teams WHERE is_banned=false ORDER BY points DESC NULLS LAST LIMIT 300`
+      sql`SELECT id,name,tag,logo,points,created_at,is_banned FROM public.teams WHERE is_banned=false ORDER BY points DESC NULLS LAST LIMIT 300`
     ]);
     const captain=member[0]&&await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
     let teamApplications=[],roster=[];
