@@ -2601,10 +2601,12 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
 <script>
 if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorized domain'); }
 const LOCAL_STORE = 'mvp_cs2_ranking_v3';
-// All production and Pages preview builds use the same canonical Neon API.
-// This prevents preview deployments from silently talking to a different Worker/database.
+// Production uses the canonical Worker. Each preview uses its matching Worker preview.
 const MVP_API_URL = (() => {
   const host = window.location.hostname.toLowerCase();
+  if (host === 'feature-community-team-appli.mvp-cs2-ranking.pages.dev') {
+    return 'https://feature-community-team-applications-mvp-cs2-api.mvpcsgo2.workers.dev';
+  }
   const isPagesPreview = host.endsWith('.mvp-cs2-ranking.pages.dev') && host !== 'mvp-cs2-ranking.pages.dev';
   return isPagesPreview
     ? 'https://feature-admin-single-tournament-leader-mvp-cs2-api.mvpcsgo2.workers.dev'
