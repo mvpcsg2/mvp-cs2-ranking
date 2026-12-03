@@ -1,4 +1,5 @@
 import { handleFaceitRequest } from "./faceit.js";
+import { handleTeamsRequest } from "./teams.js";
 import { handleStorageRequest } from "./storage.js";
 import { handleRpcRequest } from "./rpc.js";
 import { handleDataRequest } from "./data.js";
@@ -69,6 +70,8 @@ export default {
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
+    const teamsResponse = await handleTeamsRequest(request, env, cors);
+    if (teamsResponse) return teamsResponse;
     const myhudResponse = await handleMyhudRequest(request, env, cors);
     if (myhudResponse) return myhudResponse;
     const authResponse = await handleAuthRequest(request, env, cors);
