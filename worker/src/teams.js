@@ -218,7 +218,11 @@ export async function handleTeamsRequest(request,env,cors){
     const sql=getSql(env);
     return await handleApi(request,env,cors,sql);
   }catch(error){
-    console.error("Teams endpoint failed",error?.message||error);
-    return fail(error?.message||"Ошибка сервера команд.",Number(error?.status)||500,cors);
+    const detail=String(error?.message||"");
+    const conflict=/unique|duplicate/i.test(detail);
+    const status=Number(error?.status)||(conflict?409:500);
+    console.error("Teams endpoint failed",detail);
+    const message=Number(error?.status)?detail:(conflict?"Такое действие уже выполнено или заявка уже существует.":"Внутренняя ошибка сервера команд. Попробуй позже.");
+    return fail(message,status,cors);
   }
 }
