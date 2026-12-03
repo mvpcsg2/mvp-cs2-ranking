@@ -63,6 +63,16 @@ CREATE TABLE IF NOT EXISTS public.mvp_team_join_applications (
 );
 CREATE INDEX IF NOT EXISTS mvp_team_join_applications_team_status_idx
   ON public.mvp_team_join_applications(team_id,status,created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS mvp_team_join_applications_one_pending_per_user_idx
+  ON public.mvp_team_join_applications(user_id) WHERE status='pending';
+CREATE INDEX IF NOT EXISTS mvp_team_join_applications_user_status_idx
+  ON public.mvp_team_join_applications(user_id,status,created_at DESC);
+CREATE INDEX IF NOT EXISTS mvp_team_memberships_user_status_idx
+  ON public.mvp_team_memberships(user_id,status);
+CREATE INDEX IF NOT EXISTS mvp_team_creation_requests_user_created_idx
+  ON public.mvp_team_creation_requests(user_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS mvp_steam_openid_nonces_created_idx
+  ON public.mvp_steam_openid_nonces(created_at);
 
 -- Keep the existing Worker-owned auth table access model; do not enable RLS here.
 REVOKE ALL ON public.mvp_steam_link_states, public.mvp_steam_openid_nonces,
