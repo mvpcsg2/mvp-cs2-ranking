@@ -48,7 +48,7 @@ async function steamStart(request,env,cors,sql){
     "openid.claimed_id":"http://specs.openid.net/auth/2.0/identifier_select"
   };
   Object.entries(params).forEach(([k,v])=>steam.searchParams.set(k,v));
-  return Response.redirect(steam.toString(),302);
+  return json({ok:true,redirect:steam.toString()},200,cors);
 }
 async function steamCallback(request,env,cors,sql){
   const url=new URL(request.url),state=clean(url.searchParams.get("state"),64);
