@@ -202,7 +202,7 @@ async function handleApi(request,env,cors,sql){
       SELECT target.username,'',target.steam_id64,target.team_id,${reserve},target.faceit_nickname,target.faceit_elo,target.faceit_profile_url
       FROM target WHERE NOT EXISTS(SELECT 1 FROM updated) ON CONFLICT DO NOTHING RETURNING id
     )
-    SELECT target.user_id FROM target WHERE EXISTS(SELECT 1 FROM updated UNION ALL SELECT 1 FROM inserted);
+    SELECT target.user_id FROM target WHERE EXISTS(SELECT 1 FROM updated UNION ALL SELECT 1 FROM inserted)`;
     if(!rows.length)return fail("Нет прав капитана, игрок не найден или у него не привязан Steam.",403,cors);
     return json({ok:true,is_reserve:reserve,user_id:rows[0].user_id},200,cors);
   }
