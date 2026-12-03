@@ -66,8 +66,10 @@ async function steamCallback(request,env,cors,sql){
   const match=claimed.match(/^https:\/\/steamcommunity\.com\/openid\/id\/(7656119\d{10})$/);
   const nonce=url.searchParams.get("openid.response_nonce")||"";
   const returnTo=url.searchParams.get("openid.return_to")||"";
+  const signed=new Set((url.searchParams.get("openid.signed")||"").split(","));
+  const requiredSigned=["claimed_id","identity","return_to","response_nonce"];
   const expected=steamCallbackUrl(request)+"?state="+encodeURIComponent(state);
-  if(!verify.ok||!/^is_valid:true\s*$/m.test(body)||!match||identity!==claimed||returnTo!==expected||!steamNonceFresh(nonce)){
+  if(!requiredSigned.every(key=>signed.has(key))||!verify.ok||!/^is_valid:true\s*$/m.test(body)||!match||identity!==claimed||returnTo!==expected||!steamNonceFresh(nonce)){
     failUrl.searchParams.set("steam","verification_failed");return Response.redirect(failUrl.toString(),302);
   }
   const steamId=match[1],userId=states[0].user_id;
