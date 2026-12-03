@@ -104,6 +104,20 @@ async function handleApi(request,env,cors,sql,user){
     const faceit=active.steam_id64?await sql`SELECT faceit_nickname,faceit_profile_url,faceit_elo,faceit_skill_level FROM public.cs2_players WHERE steam_id64=${active.steam_id64} LIMIT 1`:[];
     return json({ok:true,steam_id64:active.steam_id64||null,faceit_nickname:faceit[0]?.faceit_nickname||active.faceit_nickname||null,faceit_elo:faceit[0]?.faceit_elo??active.faceit_elo??null,faceit_profile_url:faceit[0]?.faceit_profile_url||active.faceit_profile_url||null,creation_requests:mine,membership:member[0]||null,my_applications:applications,teams:creation,team_applications:teamApplications,roster},200,cors);
   }
+  if(path==="/api/teams/faceit-link"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request);
+    if(!env.FACEIT_API_KEY)return fail("FACEIT API сейчас не настроен на сервере.",503,cors);
+    const nickname=clean(p.nickname,40);
+    if(!/^[A-Za-z0-9_ -]{2,40}$/.test(nickname))return fail("Проверь ник FACEIT.",400,cors);
+    const response=await fetch("https://open.faceit.com/data/v4/players?nickname="+encodeURIComponent(nickname),{headers:{authorization:"Bearer "+env.FACEIT_API_KEY,accept:"application/json"}});
+    if(!response.ok)return fail(response.status===404?"Профиль FACEIT не найден.":"FACEIT временно недоступен.",502,cors);
+    const faceit=await response.json(),cs2=faceit.games?.cs2||{},elo=Number(cs2.faceit_elo);
+    const safeElo=Number.isFinite(elo)?Math.max(0,Math.floor(elo)):null;
+    const profileUrl="https://www.faceit.com/en/players/"+encodeURIComponent(faceit.nickname||nickname);
+    await sql`UPDATE public.mvp_auth_users SET faceit_nickname=${faceit.nickname||nickname},faceit_elo=${safeElo},faceit_profile_url=${profileUrl},updated_at=now() WHERE id=${active.id}::uuid`;
+    if(active.steam_id64)await sql`UPDATE public.cs2_players SET faceit_nickname=${faceit.nickname||nickname},faceit_profile_url=${profileUrl},faceit_elo=${safeElo},faceit_skill_level=${Number.isFinite(Number(cs2.skill_level))?Math.floor(Number(cs2.skill_level)):null} WHERE steam_id64=${active.steam_id64}`;
+    return json({ok:true,faceit:{nickname:faceit.nickname||nickname,elo:safeElo,profile_url:profileUrl}},200,cors);
+  }
   if(path==="/api/teams/create-request"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request);
     const name=clean(p.name,80),tag=clean(p.tag,12),logo=clean(p.logo_url,2000);
