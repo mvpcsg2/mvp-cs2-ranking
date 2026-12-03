@@ -3,18 +3,19 @@ import { getSessionUser } from "./auth.js";
 
 const json=(data,status=200,cors={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
 const fail=(error,status=400,cors={})=>json({ok:false,error},status,cors);
+const httpError=(message,status)=>Object.assign(new Error(message),{status});
 const canReview=user=>Boolean(user&&(user.role==="admin"||(user.role==="moderator"&&user.permissions?.manage_teams===true)));
 const clean=(v,max=200)=>String(v??"").trim().slice(0,max);
 const steamIdPattern=/^7656119\d{10}$/;
 
 async function readJson(request){
   const raw=await request.text();
-  if(raw.length>16000)throw new Error("Слишком большой запрос.");
-  try{return JSON.parse(raw||"{}");}catch{throw new Error("Некорректный JSON.");}
+  if(raw.length>16000)throw httpError("Слишком большой запрос.",413);
+  try{return JSON.parse(raw||"{}");}catch{throw httpError("Некорректный JSON.",400);}
 }
 async function currentUser(sql,request){
   const user=await getSessionUser(sql,request);
-  if(!user)throw new Error("Войди в подтверждённый аккаунт.");
+  if(!user)throw httpError("Войди в подтверждённый аккаунт.",401);
   return user;
 }
 function siteUrl(env){
@@ -92,7 +93,7 @@ async function handleApi(request,env,cors,sql,user){
   if(path==='/api/teams/public-roster'&&method==='GET'){
     const teamId=String(url.searchParams.get('team_id')||'');
     if(!/^\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
-    const roster=await sql`SELECT m.user_id,m.role,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id WHERE m.team_id=${teamId}::bigint AND m.status='active' ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
+    const roster=await sql`SELECT m.user_id,m.role,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     return json({ok:true,roster},200,cors);
   }
   if(path==="/api/teams/overview"&&method==="GET"){
@@ -153,6 +154,8 @@ async function handleApi(request,env,cors,sql,user){
     if(linkedPlayer.length&&String(linkedPlayer[0].team_id)!==teamId)return fail("Твой игровой профиль уже привязан к другой команде.",409,cors);
     const membership=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE user_id=${active.id}::uuid AND status='active' LIMIT 1`;
     if(membership.length)return fail("Сначала выйди из текущей команды, чтобы подать заявку в другую.",409,cors);
+    const otherPending=await sql`SELECT 1 FROM public.mvp_team_join_applications WHERE user_id=${active.id}::uuid AND status='pending' AND team_id<>${teamId}::bigint LIMIT 1`;
+    if(otherPending.length)return fail("У тебя уже есть ожидающая заявка в другую команду.",409,cors);
     const rows=await sql`INSERT INTO public.mvp_team_join_applications(team_id,user_id,telegram,message) VALUES(${teamId}::bigint,${active.id}::uuid,${telegram},${message}) ON CONFLICT(team_id,user_id) DO UPDATE SET telegram=EXCLUDED.telegram,message=EXCLUDED.message,status='pending',created_at=now(),reviewed_at=NULL RETURNING id,status`;
     return json({ok:true,application:rows[0]},201,cors);
   }
@@ -163,7 +166,7 @@ async function handleApi(request,env,cors,sql,user){
       const target=await sql`SELECT a.team_id,coalesce((SELECT count(*) FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') x WHERE btrim(x)<>''),0)::int AS listed FROM public.mvp_team_join_applications a JOIN public.teams t ON t.id=a.team_id JOIN public.mvp_team_captains c ON c.team_id=a.team_id WHERE a.id=${id}::bigint AND c.user_id=${active.id}::uuid AND a.status='pending' LIMIT 1`;
       if(target.length&&target[0].listed>=5)return fail('В команде уже заполнен состав из пяти игроков.',409,cors);
     }
-    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_join_applications a SET status=${decision},reviewed_at=now() FROM public.mvp_team_captains c WHERE a.id=${id}::bigint AND c.team_id=a.team_id AND c.user_id=${active.id}::uuid AND a.status='pending' RETURNING a.team_id,a.user_id,a.status), applicant AS MATERIALIZED (SELECT u.team_id,u.user_id,au.username,au.steam_id64,au.faceit_nickname,au.faceit_elo,au.faceit_profile_url FROM updated u JOIN public.mvp_auth_users au ON au.id=u.user_id WHERE u.status='accepted'), membership AS (INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) SELECT team_id,user_id,'player','active' FROM applicant ON CONFLICT(team_id,user_id) DO UPDATE SET status='active' RETURNING user_id), team_roster AS (UPDATE public.teams t SET players=CASE WHEN btrim(coalesce(t.players,''))='' THEN applicant.username WHEN EXISTS(SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item WHERE lower(btrim(item))=lower(applicant.username)) THEN t.players ELSE t.players||', '||applicant.username END FROM applicant WHERE t.id=applicant.team_id RETURNING t.id), player_updated AS (UPDATE public.cs2_players p SET team_id=applicant.team_id,faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url) FROM applicant WHERE p.steam_id64=applicant.steam_id64 RETURNING p.id), player_inserted AS (INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url) SELECT applicant.username,'',applicant.steam_id64,applicant.team_id,applicant.faceit_nickname,applicant.faceit_elo,applicant.faceit_profile_url FROM applicant WHERE NOT EXISTS(SELECT 1 FROM player_updated) RETURNING id) SELECT updated.team_id,updated.user_id,updated.status FROM updated`;
+    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_join_applications a SET status=${decision},reviewed_at=now() FROM public.mvp_team_captains c WHERE a.id=${id}::bigint AND c.team_id=a.team_id AND c.user_id=${active.id}::uuid AND a.status='pending' RETURNING a.team_id,a.user_id,a.status), applicant AS MATERIALIZED (SELECT u.team_id,u.user_id,au.username,au.steam_id64,au.faceit_nickname,au.faceit_elo,au.faceit_profile_url FROM updated u JOIN public.mvp_auth_users au ON au.id=u.user_id WHERE u.email_verified_at IS NOT NULL AND u.is_banned=false), membership AS (INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) SELECT team_id,user_id,'player','active' FROM applicant ON CONFLICT(team_id,user_id) DO UPDATE SET status='active' RETURNING user_id), team_roster AS (UPDATE public.teams t SET players=CASE WHEN btrim(coalesce(t.players,''))='' THEN applicant.username WHEN EXISTS(SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item WHERE lower(btrim(item))=lower(applicant.username)) THEN t.players ELSE t.players||', '||applicant.username END FROM applicant WHERE t.id=applicant.team_id RETURNING t.id), player_updated AS (UPDATE public.cs2_players p SET team_id=applicant.team_id,faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url) FROM applicant WHERE p.steam_id64=applicant.steam_id64 RETURNING p.id), player_inserted AS (INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url) SELECT applicant.username,'',applicant.steam_id64,applicant.team_id,applicant.faceit_nickname,applicant.faceit_elo,applicant.faceit_profile_url FROM applicant WHERE NOT EXISTS(SELECT 1 FROM player_updated) RETURNING id) SELECT updated.team_id,updated.user_id,updated.status FROM updated`;
     if(!rows.length)return fail("Заявка не найдена или у тебя нет прав капитана.",403,cors);
     return json({ok:true,status:rows[0].status},200,cors);
   }
@@ -194,7 +197,7 @@ async function handleApi(request,env,cors,sql,user){
     if(!requests.length)return fail("Заявка уже рассмотрена или не найдена.",404,cors);
     let team=null;
     if(decision==='approved'){
-      const saved=await sql`WITH request AS MATERIALIZED (SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,u.username FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.id=${id}::bigint AND r.status='pending' FOR UPDATE OF r), created AS MATERIALIZED (SELECT public.mvp_admin_save_team(NULL,r.name,r.tag,0,r.username,r.logo_url,'[]'::jsonb,0,false,'') AS team,r.user_id,r.id FROM request r), captain AS (INSERT INTO public.mvp_team_captains(team_id,user_id,assigned_by) SELECT (created.team).id,created.user_id,${active.id}::uuid FROM created ON CONFLICT(team_id) DO NOTHING RETURNING team_id), membership AS (INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) SELECT (created.team).id,created.user_id,'captain','active' FROM created ON CONFLICT(team_id,user_id) DO UPDATE SET role='captain',status='active' RETURNING team_id), reviewed AS (UPDATE public.mvp_team_creation_requests r SET status='approved',reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} FROM created WHERE r.id=created.id RETURNING r.id) SELECT to_jsonb(created.team) AS team FROM created JOIN reviewed ON true`;
+      const saved=await sql`WITH request AS MATERIALIZED (SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,u.username FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.id=${id}::bigint AND r.status='pending' FOR UPDATE OF r), created AS MATERIALIZED (SELECT public.mvp_admin_save_team(NULL,r.name,r.tag,0,r.username,'',r.logo_url,'[]'::jsonb,0,false,'') AS team,r.user_id,r.id FROM request r), captain AS (INSERT INTO public.mvp_team_captains(team_id,user_id,assigned_by) SELECT (created.team).id,created.user_id,${active.id}::uuid FROM created ON CONFLICT(team_id) DO NOTHING RETURNING team_id), membership AS (INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) SELECT (created.team).id,created.user_id,'captain','active' FROM created ON CONFLICT(team_id,user_id) DO UPDATE SET role='captain',status='active' RETURNING team_id), reviewed AS (UPDATE public.mvp_team_creation_requests r SET status='approved',reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} FROM created WHERE r.id=created.id RETURNING r.id) SELECT to_jsonb(created.team) AS team FROM created JOIN reviewed ON true`;
       if(!saved.length)return fail('Заявка уже рассмотрена или не найдена.',409,cors);
       team=saved[0].team;
     }else{
@@ -215,6 +218,6 @@ export async function handleTeamsRequest(request,env,cors){
     return await handleApi(request,env,cors,sql,user);
   }catch(error){
     console.error("Teams endpoint failed",error?.message||error);
-    return fail(error?.message||"Ошибка сервера команд.",400,cors);
+    return fail(error?.message||"Ошибка сервера команд.",Number(error?.status)||500,cors);
   }
 }
