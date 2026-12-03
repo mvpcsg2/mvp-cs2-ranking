@@ -164,7 +164,7 @@ async function handleApi(request,env,cors,sql,user){
   if(path==="/api/teams/member-role"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),role=clean(p.role,20);
     if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)||!["player","vice_captain","coach"].includes(role))return fail("Некорректные данные роли.",400,cors);
-    const rows=await sql`UPDATE public.mvp_team_memberships m SET role=${role} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.role`;
+    const rows=await sql`UPDATE public.mvp_team_memberships m SET role=${role} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' AND m.role<>'captain' RETURNING m.user_id,m.role`;
     if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
     return json({ok:true,member:rows[0]},200,cors);
   }
