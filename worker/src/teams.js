@@ -35,6 +35,8 @@ function steamNonceFresh(value){
 }
 async function steamStart(request,env,cors,sql){
   const user=await currentUser(sql,request);
+  await sql`DELETE FROM public.mvp_steam_link_states WHERE expires_at<now()`;
+  await sql`DELETE FROM public.mvp_steam_openid_nonces WHERE created_at<now()-interval '1 day'`;
   const state=crypto.randomUUID();
   await sql`INSERT INTO public.mvp_steam_link_states(state,user_id,expires_at) VALUES(${state}::uuid,${user.id}::uuid,now()+interval '10 minutes')`;
   const callback=steamCallbackUrl(request);
