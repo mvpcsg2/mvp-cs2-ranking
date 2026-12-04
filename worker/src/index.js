@@ -269,7 +269,7 @@ export default {
     if (url.pathname === "/api/teams") {
       try {
         const rows = await sql`
-          SELECT id, name, tag, points, players, logo, created_at,
+          SELECT id, name, tag, points, players, reserve_players, logo, created_at,
                  player_photos, tournament_wins, is_banned, ban_reason
           FROM public.teams
           ORDER BY points DESC, id ASC
