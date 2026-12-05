@@ -3285,7 +3285,7 @@ function render(){
   const readOnlySeason=isSeasonReadOnly();
   document.body.classList.toggle('admin-ui-hidden',admin&&!adminUiEnabled);
   const adminPanelBtn=document.getElementById('adminPanelBtn');if(adminPanelBtn)adminPanelBtn.classList.toggle('hidden',!(admin||moderator));
-  const adminUiToggle=document.getElementById('adminUiToggle');if(adminUiToggle){adminUiToggle.classList.add('hidden');adminUiToggle.textContent=adminUiEnabled?'Скрыть админку':'Включить админку';adminUiToggle.setAttribute('aria-pressed',String(adminUiEnabled));}
+  const adminUiToggle=document.getElementById('adminUiToggle');if(adminUiToggle){adminUiToggle.classList.toggle('hidden',!admin);adminUiToggle.textContent=adminUiEnabled?'Скрыть админку':'Включить админку';adminUiToggle.setAttribute('aria-pressed',String(adminUiEnabled));}
   document.getElementById('adminBar').classList.toggle('hidden',!(admin||moderator)||readOnlySeason|| (admin&&!adminUiEnabled));
   document.getElementById('addBtn').classList.add('hidden');
   document.getElementById('adminState').textContent=isViewingPastDay()?`Архив дня ${formatDailyDate(selectedRankDate,false)} · только просмотр`:isViewingArchivedSeason()?`Архив ${selectedSeasonYear} · только просмотр`:isFutureSeason()?`Сезон ${selectedSeasonYear} ещё не начался`:currentUser?(currentUser.username+(admin?' · Администратор':moderator?' · Модератор':' · Игрок')):'Публичный просмотр';
