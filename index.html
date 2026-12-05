@@ -2605,6 +2605,10 @@ body[data-theme="night"] .wrap>.site-brand-bar{
 .team-create-footer .btn{min-height:42px;padding:10px 17px;border-radius:9px;font-weight:750;white-space:nowrap}
 @media(max-width:600px){.team-create-heading{align-items:flex-start;padding:18px 16px}.team-create-mark{width:42px;height:42px;flex-basis:42px}.team-create-heading h3{font-size:18px}.team-create-form{padding:17px 16px}.team-create-fields{grid-template-columns:1fr;gap:15px}.team-create-logo-field{grid-column:auto}.team-create-footer{align-items:stretch;flex-direction:column}.team-create-footer .btn{width:100%}.team-create-upload{align-items:flex-start;gap:11px;padding:11px}.team-create-preview{width:64px!important;height:64px!important;flex-basis:64px}}
 </style>
+<style id="tourney-create-dark-faceit">
+.tourney-modal .tourney-create,.tourney-modal .tourney-create form,.tourney-modal #tourneyCreateForm,.tourney-modal #tourneyEditForm{background:linear-gradient(145deg,#102642,#09172a 78%)!important;color:#eef5ff!important;border:1px solid #28496d!important;border-radius:12px!important;padding:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.24)!important}
+.tourney-modal .tourney-create>summary{color:#f4c86a!important;font-weight:800}.tourney-modal .tourney-create .field label{color:#e6f0fc!important}.tourney-modal .tourney-create input,.tourney-modal .tourney-create select{background:#0b1b2e!important;color:#f4f8ff!important;border:1px solid #355675!important;border-radius:8px!important;color-scheme:dark}.tourney-modal .tourney-create input::placeholder{color:#829bb6!important}.tourney-modal .tourney-create .tourney-public-note,.tourney-modal .tourney-create .tourney-editor-note{color:#a9bfd8!important}.tourney-modal .tourney-create [hidden]{display:none!important}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -4691,7 +4695,7 @@ function tournamentCreateMarkup(open=false){
   const count=Number(document.getElementById('tourneyTeamCount')?.value||8);
   const available=teams.length>=count;
   const opts=tournamentTeamOptions();
-  return `<details class="tourney-create" ${open?'open':''}><summary>＋ Создать новый турнир (8 или 16 команд)</summary><form id="tourneyCreateForm"><div class="field" style="margin-top:12px"><label for="tourneyName">Название турнира</label><input id="tourneyName" maxlength="100" placeholder="MVP CS2 2026" value="MVP CS2 2026" required></div><div class="field"><label for="tourneyTeamCount">Количество команд</label><select id="tourneyTeamCount"><option value="8">8 команд</option><option value="16">16 команд</option></select></div><div class="field"><label for="tourneyBestOf">Формат матчей</label><select id="tourneyBestOf"><option value="1">BO1 — до 1 победы</option><option value="3" selected>BO3 — до 2 побед</option><option value="5">BO5 — до 3 побед</option></select></div><div class="tourney-create-grid" id="tourneySeedGrid">${Array.from({length:8},(_,i)=>`<div class="field"><label for="tourneySeed${i+1}">Посев ${i+1}</label><select id="tourneySeed${i+1}" required>${opts}</select></div>`).join('')}</div><button class="btn primary" type="submit" ${available?'':'disabled'}>Создать сетку на ${count} команд</button><div class="tourney-public-note">${available?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`}</div></form></details>`;
+  return `<details class="tourney-create" ${open?'open':''}><summary>＋ Создать новый турнир (8 или 16 команд)</summary><form id="tourneyCreateForm"><div class="field" style="margin-top:12px"><label for="tourneyName">Название турнира</label><input id="tourneyName" maxlength="100" placeholder="MVP CS2 2026" value="MVP CS2 2026" required></div><div class="field"><label for="tourneyTeamCount">Количество команд</label><select id="tourneyTeamCount"><option value="8">8 команд</option><option value="16">16 команд</option></select></div><div class="field"><label for="tourneyPlatform">Формат турнира</label><select id="tourneyPlatform"><option value="cstt">Сетка CSTT</option><option value="faceit">Турнир FACEIT</option></select></div><div class="field" id="tourneyBestOfWrap"><label for="tourneyBestOf">Формат матчей</label><select id="tourneyBestOf"><option value="1">BO1 — до 1 победы</option><option value="3" selected>BO3 — до 2 побед</option><option value="5">BO5 — до 3 побед</option></select></div><div class="field" id="tourneyFaceitUrlWrap" hidden><label for="tourneyFaceitUrl">Ссылка на регистрацию FACEIT</label><input id="tourneyFaceitUrl" type="url" maxlength="500" placeholder="https://www.faceit.com/en/championship/..."><small>Создай событие на FACEIT и вставь ссылку сюда.</small></div><div class="tourney-create-grid" id="tourneySeedGrid">${Array.from({length:8},(_,i)=>`<div class="field"><label for="tourneySeed${i+1}">Посев ${i+1}</label><select id="tourneySeed${i+1}" required>${opts}</select></div>`).join('')}</div><button class="btn primary" type="submit" ${available?'':'disabled'}>Создать сетку на ${count} команд</button><div class="tourney-public-note">${available?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`}</div></form></details>`;
 }
 function bindTournamentCreateCount(form){
   const countSelect=form?.querySelector('#tourneyTeamCount');
@@ -4701,11 +4705,15 @@ function bindTournamentCreateCount(form){
     if(!grid)return;
     grid.innerHTML=Array.from({length:count},(_,i)=>`<div class="field"><label for="tourneySeed${i+1}">Посев ${i+1}</label><select id="tourneySeed${i+1}" required>${opts}</select></div>`).join('');
     const submit=form.querySelector('button[type="submit"]');
-    if(submit){submit.disabled=teams.length<count;submit.textContent=`Создать сетку на ${count} команд`;}
+    const faceit=form.querySelector('#tourneyPlatform')?.value==='faceit';
+    if(submit){submit.disabled=!faceit&&teams.length<count;submit.textContent=faceit?'Создать турнир FACEIT':`Создать сетку на ${count} команд`;}
     const note=form.querySelector('.tourney-public-note');
-    if(note)note.textContent=teams.length>=count?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`;
+    if(note)note.textContent=faceit?'Карточка турнира будет создана на CSTT, регистрация и матчи проходят на FACEIT.':teams.length>=count?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`;
   };
   countSelect.addEventListener('change',render);
+  const platform=form.querySelector('#tourneyPlatform'),urlWrap=form.querySelector('#tourneyFaceitUrlWrap'),url=form.querySelector('#tourneyFaceitUrl'),boWrap=form.querySelector('#tourneyBestOfWrap'),seedGrid=form.querySelector('#tourneySeedGrid'),note=form.querySelector('.tourney-public-note'),submit=form.querySelector('button[type="submit"]');
+  const sync=()=>{const faceit=platform?.value==='faceit',count=Number(countSelect.value||8);if(urlWrap)urlWrap.hidden=!faceit;if(url)url.required=faceit;if(boWrap)boWrap.hidden=faceit;if(seedGrid)seedGrid.hidden=faceit;if(submit){submit.disabled=!faceit&&teams.length<count;submit.textContent=faceit?'Создать турнир FACEIT':`Создать сетку на ${count} команд`;}if(note)note.textContent=faceit?'Карточка турнира будет создана на CSTT, регистрация и матчи проходят на FACEIT.':teams.length>=count?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`;};
+  platform?.addEventListener('change',sync);sync();
 }
 function tournamentEditMarkup(tournament,open=false){
   const current=tournament?.bracket_data||{};
@@ -5004,19 +5012,21 @@ async function createTournamentFromForm(event){
   event.preventDefault();if(!canManageActiveTournament()||!currentUser)return;
   const form=event.currentTarget;
   const name=document.getElementById('tourneyName').value.trim();
-  const bestOf=Number(document.getElementById('tourneyBestOf').value);
+  const platform=document.getElementById('tourneyPlatform')?.value||'cstt';
+  const faceitUrl=document.getElementById('tourneyFaceitUrl')?.value.trim()||'';
+  const bestOf=Number(document.getElementById('tourneyBestOf')?.value||3);
   const teamCount=Number(document.getElementById('tourneyTeamCount').value);
   if(!name)return alert('Укажи название турнира.');
+  if(!['cstt','faceit'].includes(platform))return alert('Выбери формат турнира.');
+  if(platform==='faceit'){try{const u=new URL(faceitUrl);if(u.protocol!=='https:'||!/(^|\\.)faceit\\.com$/i.test(u.hostname))throw new Error();}catch(_){return alert('Укажи корректную HTTPS-ссылку на faceit.com.');}}
   if(![1,3,5].includes(bestOf))return alert('Выбери BO1, BO3 или BO5.');
   if(![8,16].includes(teamCount))return alert('Выбери сетку на 8 или 16 команд.');
-  const ids=Array.from({length:teamCount},(_,i)=>document.getElementById(`tourneySeed${i+1}`)?.value||'');
-  if(ids.some(x=>!x)||new Set(ids).size!==teamCount)return alert(`Выбери ${teamCount} разных команд.`);
-  const picked=ids.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean);
-  if(picked.length!==teamCount)return alert('Не удалось найти все выбранные команды. Обнови страницу и повтори.');
+  let picked=[];
+  if(platform==='cstt'){const ids=Array.from({length:teamCount},(_,i)=>document.getElementById(`tourneySeed${i+1}`)?.value||'');if(ids.some(x=>!x)||new Set(ids).size!==teamCount)return alert(`Выбери ${teamCount} разных команд.`);picked=ids.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean);if(picked.length!==teamCount)return alert('Не удалось найти все выбранные команды. Обнови страницу и повтори.');}
   const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Создаём…';
   try{
-    const bracket_data=compactTournamentData({version:2,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),lower_teams:[],scores:{}});
-    const {data:created,error:insertError}=await client.from('mvp_tournaments').insert({name,best_of:bestOf,team_count:teamCount,status:'registration',is_active:false,bracket_data,created_by:currentUser.id,organizer_id:activeTournamentOrganizer.id}).select('id').single();
+    const bracket_data=compactTournamentData({version:2,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),lower_teams:[],scores:{},platform,registration_url:platform==='faceit'?faceitUrl:''});
+    const {data:created,error:insertError}=await client.from('mvp_tournaments').insert({name,best_of:bestOf,team_count:platform==='faceit'?0:teamCount,status:'registration',is_active:false,bracket_data,created_by:currentUser.id,organizer_id:activeTournamentOrganizer.id}).select('id').single();
     if(insertError)throw insertError;
     const {error:archiveError}=await client.from('mvp_tournaments').update({is_active:false}).eq('organizer_id',activeTournamentOrganizer.id).eq('is_active',true);
     if(archiveError)throw archiveError;
