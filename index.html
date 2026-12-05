@@ -2608,6 +2608,44 @@ body[data-theme="night"] .wrap>.site-brand-bar{
 <style id="tourney-create-dark-faceit">
 .tourney-modal .tourney-create,.tourney-modal .tourney-create form,.tourney-modal #tourneyCreateForm,.tourney-modal #tourneyEditForm{background:linear-gradient(145deg,#102642,#09172a 78%)!important;color:#eef5ff!important;border:1px solid #28496d!important;border-radius:12px!important;padding:14px!important;box-shadow:0 10px 28px rgba(0,0,0,.24)!important}
 .tourney-modal .tourney-create>summary{color:#f4c86a!important;font-weight:800}.tourney-modal .tourney-create .field label{color:#e6f0fc!important}.tourney-modal .tourney-create input,.tourney-modal .tourney-create select{background:#0b1b2e!important;color:#f4f8ff!important;border:1px solid #355675!important;border-radius:8px!important;color-scheme:dark}.tourney-modal .tourney-create input::placeholder{color:#829bb6!important}.tourney-modal .tourney-create .tourney-public-note,.tourney-modal .tourney-create .tourney-editor-note{color:#a9bfd8!important}.tourney-modal .tourney-create [hidden]{display:none!important}
+/* Final tournament tab polish: hidden controls stay hidden despite component display rules. */
+.modal.tourney-modal #tourneyTeamCountWrap[hidden],
+.modal.tourney-modal #tourneyBestOfWrap[hidden],
+.modal.tourney-modal #tourneySeedGrid[hidden],
+.modal.tourney-modal #tourneyFaceitUrlWrap[hidden]{display:none!important}
+.modal.tourney-modal .tourney-create form .field,
+.modal.tourney-modal .tourney-create .tourney-create-grid,
+.modal.tourney-modal .tourney-create .tourney-public-note,
+.modal.tourney-modal .tourney-create-event,
+.modal.tourney-modal .tourney-events-banner,
+.modal.tourney-modal .tourney-event-section,
+.modal.tourney-modal .tourney-empty,
+.modal.tourney-modal .tourney-directory-foot,
+.modal.tourney-modal .tourney-list-heading,
+.modal.tourney-modal .tourney-event-stats>div,
+.modal.tourney-modal .tourney-event-main{
+  background:linear-gradient(125deg,rgba(17,43,91,.94),rgba(48,29,79,.9) 54%,rgba(9,58,66,.92))!important;
+  color:#edf4ff!important;border-color:rgba(151,185,244,.42)!important;
+}
+.modal.tourney-modal .tourney-create form .field{padding:10px 12px;border:1px solid rgba(151,185,244,.28)!important;border-radius:9px}
+.modal.tourney-modal .tourney-create small,
+.modal.tourney-modal .tourney-event-section small,
+.modal.tourney-modal .tourney-event-main p,
+.modal.tourney-modal .tourney-create-event span{color:#b8c9e5!important}
+.modal.tourney-modal .tourney-event-section h3,
+.modal.tourney-modal .tourney-events-banner h2,
+.modal.tourney-modal .tourney-create-event b{color:#f3f6ff!important}
+.modal.tourney-modal .tourney-event-card,
+.modal.tourney-modal .tourney-operator-card,
+.modal.tourney-modal .tourney-list-card,
+.modal.tourney-modal .tourney-panel,
+.modal.tourney-modal .tourney-block,
+.modal.tourney-modal .tourney-section,
+.modal.tourney-modal .tourney-toolbar,
+.modal.tourney-modal .tourney-adminbar{
+  background:linear-gradient(130deg,rgba(16,39,82,.94),rgba(45,28,76,.9),rgba(8,55,66,.92))!important;
+  color:#f1f5ff!important;border:1px solid rgba(151,185,244,.4)!important;
+}
 </style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -4712,7 +4750,7 @@ function bindTournamentCreateCount(form){
   };
   countSelect.addEventListener('change',render);
   const platform=form.querySelector('#tourneyPlatform'),urlWrap=form.querySelector('#tourneyFaceitUrlWrap'),url=form.querySelector('#tourneyFaceitUrl'),countWrap=form.querySelector('#tourneyTeamCountWrap'),boWrap=form.querySelector('#tourneyBestOfWrap'),seedGrid=form.querySelector('#tourneySeedGrid'),note=form.querySelector('.tourney-public-note'),submit=form.querySelector('button[type="submit"]');
-  const sync=()=>{const faceit=platform?.value==='faceit',count=Number(countSelect.value||8);if(urlWrap)urlWrap.hidden=!faceit;if(url)url.required=faceit;if(countWrap)countWrap.hidden=faceit;if(boWrap)boWrap.hidden=faceit;if(seedGrid)seedGrid.hidden=faceit;if(submit){submit.disabled=!faceit&&teams.length<count;submit.textContent=faceit?'Создать турнир FACEIT':`Создать сетку на ${count} команд`;}if(note)note.textContent=faceit?'Карточка турнира будет создана на CSTT, регистрация и матчи проходят на FACEIT.':teams.length>=count?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`;};
+  const sync=()=>{const faceit=platform?.value==='faceit',count=Number(countSelect.value||8);if(urlWrap)urlWrap.hidden=!faceit;if(url)url.required=faceit;if(countWrap){countWrap.hidden=faceit;countWrap.style.display=faceit?'none':'';}if(boWrap){boWrap.hidden=faceit;boWrap.style.display=faceit?'none':'';}if(seedGrid){seedGrid.hidden=faceit;seedGrid.style.display=faceit?'none':'';}if(submit){submit.disabled=!faceit&&teams.length<count;submit.textContent=faceit?'Создать турнир FACEIT':`Создать сетку на ${count} команд`;}if(note)note.textContent=faceit?'Карточка турнира будет создана на CSTT, регистрация и матчи проходят на FACEIT.':teams.length>=count?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`;};
   platform?.addEventListener('change',sync);sync();
 }
 function tournamentEditMarkup(tournament,open=false){
