@@ -8345,6 +8345,31 @@ body[data-theme="day"] .hltv-roster-empty,
 body[data-theme="day"] .hltv-empty-roster{color:#7d8996!important}
 
 
+/* Night theme: the actual white backing surface behind every central tab. */
+body[data-theme="night"] #mainWorkspace,
+body[data-theme="night"] #mainWorkspacePanel,
+body[data-theme="night"] .main-workspace,
+body[data-theme="night"] .main-workspace>.modal.modal-page,
+body[data-theme="night"] #mainWorkspacePanel.modal,
+body[data-theme="night"] #mainWorkspacePanel.modal-page{
+  background:#20262e!important;
+  background-color:#20262e!important;
+  color:#e7ebf0!important;
+  border-color:#39424d!important;
+  box-shadow:none!important;
+}
+body[data-theme="night"] #mainWorkspacePanel *,
+body[data-theme="night"] #mainWorkspacePanel .page-head,
+body[data-theme="night"] #mainWorkspacePanel .panel{
+  color:inherit;
+}
+body[data-theme="night"] #mainWorkspacePanel .panel,
+body[data-theme="night"] #mainWorkspacePanel .card,
+body[data-theme="night"] #mainWorkspacePanel section{
+  background-color:#222932!important;
+  border-color:#3a444f!important;
+}
+
 /* Navigation pages live inside the central workspace, replacing the ranking table rather than opening an overlay. */
 .main-workspace{width:100%;min-width:0;min-height:540px}
 .main-workspace>.modal.modal-page{width:100%;max-width:none;min-height:540px;max-height:none;margin:0;padding:18px 20px;border:0;border-radius:0;box-shadow:none;overflow:visible;background:#fff}
