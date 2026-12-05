@@ -2558,6 +2558,23 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
 .site-brand-inner{min-height:66px;padding:9px 18px!important}
 .heading{margin:5px 0 12px!important}
 @media(max-width:650px){.wrap{width:calc(100% - 12px)!important;margin:8px auto 18px!important;padding:0 9px 12px!important}.site-brand-bar{margin:0 -9px 12px!important}.site-brand-inner{min-height:56px;padding:8px 10px!important}.site-brand-caption{display:none!important}.site-brand-logo{width:42px!important;height:42px!important;flex-basis:42px!important}}
+
+/* Final override: unified outer page shell must follow the selected theme. */
+body[data-theme="night"] main.wrap,
+body[data-theme="night"] .wrap{
+  background:#171e27!important;
+  background-color:#171e27!important;
+  border-color:#34414e!important;
+  color:#e7ebf0!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.32)!important;
+}
+body[data-theme="night"] .wrap>.site-brand-bar{
+  background:#1b232d!important;
+  background-color:#1b232d!important;
+  border-color:#34414e!important;
+  color:#f1f4f7!important;
+}
+
 </style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
