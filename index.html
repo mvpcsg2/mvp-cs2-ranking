@@ -4892,7 +4892,7 @@ async function saveTournamentEvent(event){
   const description=field('tourneyEventDescription')?.value.trim()||'';
   const registrationUrl=field('tourneyFaceitUrl')?.value.trim()||'';
   if(!['cstt','faceit'].includes(platform)){alert('Выбери платформу проведения турнира.');return;}
-  if(platform==='faceit'){try{const u=new URL(registrationUrl);if(u.protocol!=='https:'||!/(^|\\.)faceit\\.com$/i.test(u.hostname))throw new Error();}catch(_){alert('Укажи корректную HTTPS-ссылку на faceit.com.');return;}}
+  if(platform==='faceit'){try{const u=new URL(registrationUrl);if(u.protocol!=='https:'||!/(^|\.)faceit\.com$/i.test(u.hostname))throw new Error();}catch(_){alert('Укажи корректную HTTPS-ссылку на faceit.com.');return;}}
   const checkbox=form.querySelector('input[name="allow_captain_registration"]');
   if(!checkbox){alert('Не найден переключатель приёма заявок. Обнови страницу и попробуй снова.');return;}
   const allowCaptainRegistration=checkbox.checked===true;
