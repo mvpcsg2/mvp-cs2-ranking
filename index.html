@@ -2549,7 +2549,15 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
  #mainWorkspace:has(> #mainWorkspacePanel.social-modal){height:auto!important;max-height:none!important;overflow:visible!important}
  #mainWorkspacePanel.social-modal{padding-bottom:105px!important}
 }
-</style></head><body data-theme="night">
+</style><style id="cstt-unified-main-shell">
+/* Unified HLTV-inspired content shell: brand identity and ranking share one panel. */
+.wrap{max-width:1390px!important;margin:12px auto 28px!important;padding:0 16px 18px!important;background:rgba(255,255,255,.94)!important;border:1px solid #d9dfe6!important;border-radius:10px!important;box-shadow:0 5px 22px rgba(13,20,29,.13)!important;overflow:hidden}
+.site-brand-bar{width:auto!important;margin:0 -16px 14px!important;border:0!important;border-bottom:1px solid #d9dfe6!important;border-radius:0!important;background:#f8fafc!important;color:#202a35!important;box-shadow:none!important}
+.site-brand-inner{min-height:66px;padding:9px 18px!important}
+.heading{margin:5px 0 12px!important}
+@media(max-width:650px){.wrap{width:calc(100% - 12px)!important;margin:8px auto 18px!important;padding:0 9px 12px!important}.site-brand-bar{margin:0 -9px 12px!important}.site-brand-inner{min-height:56px;padding:8px 10px!important}.site-brand-caption{display:none!important}.site-brand-logo{width:42px!important;height:42px!important;flex-basis:42px!important}}
+</style>
+</head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <header class="top">
@@ -2566,7 +2574,7 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
   </nav>
   <div class="topright"><nav class="social-links" aria-label="Социальные сети"><a class="social-btn" href="https://t.me/csgmajor" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><img src="https://i.ibb.co/35mw6gdG/2026-10-29-215633-removebg-preview.png" alt="Telegram"></a><a class="social-btn" href="https://www.tiktok.com/@csgmajor" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><img src="https://i.ibb.co/RkTsf5W3/tiktok-791102.jpg" alt="TikTok"></a><a class="social-btn" href="https://www.youtube.com/@mvpcsg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><img src="https://i.imgur.com/SBqivqB.png" alt="YouTube"></a></nav><button class="social-btn settings-trigger" id="settingsBtn" type="button" title="Настройки" aria-label="Настройки">⚙</button><span id="adminState" style="font-size:12px;color:#777">Публичный просмотр</span><button class="btn" id="loginBtn">Войти / регистрация</button><div class="community-menu" id="communityMenu"><button class="community-menu-trigger" id="communityMenuBtn" type="button" aria-label="Меню сообщества" title="Меню сообщества" aria-haspopup="true" popovertarget="communityMenuList" popovertargetaction="toggle">📖</button><div class="community-menu-list" id="communityMenuList" popover="auto" style="position:fixed;inset:auto 12px auto auto;top:66px;z-index:2147483647;margin:0"><button type="button" id="openTeamHubBtn">Команды</button></div></div></div>
 </header>
-<div class="site-brand-bar" role="banner">
+<main class="wrap"><div class="site-brand-bar" role="banner">
   <div class="site-brand-inner">
     <div class="site-brand-lockup">
       <div class="site-brand-logo" id="siteBrandLogo" aria-label="Логотип CSTT"><span class="site-brand-monogram">CSTT</span></div>
@@ -2575,7 +2583,7 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
     <div class="site-brand-caption">COUNTER-STRIKE ESPORTS COMMUNITY</div>
   </div>
 </div>
-<main class="wrap"><div class="crumb" id="rankingCrumb">COUNTER-STRIKE 2 · TEAM RANKING</div><div class="heading" id="rankingHeading"><div><h1>Рейтинг команд</h1><div class="sub">Собственный рейтинг киберспортивных команд</div></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="btn hidden" id="adminUiToggle" type="button">Скрыть админку</button><button class="btn primary hidden" id="addBtn">＋ Добавить команду</button></div></div>
+<div class="crumb" id="rankingCrumb">COUNTER-STRIKE 2 · TEAM RANKING</div><div class="heading" id="rankingHeading"><div><h1>Рейтинг команд</h1><div class="sub">Собственный рейтинг киберспортивных команд</div></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="btn hidden" id="adminUiToggle" type="button">Скрыть админку</button><button class="btn primary hidden" id="addBtn">＋ Добавить команду</button></div></div>
 <div id="adminBar" class="adminbar hidden"><strong id="staffBarText">Режим управления включён.</strong><div class="adminbar-actions"><button class="btn hidden" id="manageUsersBtn" type="button">Управление доступом</button><button class="btn hidden" id="manageBansBtn" type="button">Блокировки</button><button class="btn" id="logoutBtn">Выйти</button></div></div>
 <div id="dbStatus" class="hidden" style="margin:0 0 14px;padding:10px 13px;border:1px solid #dfe3e8;border-radius:6px;font-size:13px"></div>
 <div class="ranking-with-news">
