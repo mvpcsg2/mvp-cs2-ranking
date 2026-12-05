@@ -2583,7 +2583,7 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-post-type.highli
     <div class="site-brand-caption">COUNTER-STRIKE ESPORTS COMMUNITY</div>
   </div>
 </div>
-<div class="crumb" id="rankingCrumb">COUNTER-STRIKE 2 · TEAM RANKING</div><div class="heading" id="rankingHeading"><div><h1>Рейтинг команд</h1><div class="sub">Собственный рейтинг киберспортивных команд</div></div><div class="ranking-heading-ad" role="img" aria-label="Место для размещения рекламы"><span class="ranking-heading-ad-copy">ЗДЕСЬ МОГЛА БЫТЬ РАЗМЕЩЕНА</span><strong>ВАША РЕКЛАМА</strong><small>CSTT ESPORTS</small></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="btn hidden" id="adminUiToggle" type="button">Скрыть админку</button><button class="btn primary hidden" id="addBtn">＋ Добавить команду</button></div></div>
+<div class="crumb" id="rankingCrumb">COUNTER-STRIKE 2 · TEAM RANKING</div><div class="heading" id="rankingHeading"><div><h1>Рейтинг команд</h1><div class="sub">Собственный рейтинг киберспортивных команд</div></div><div class="ranking-heading-ad" role="img" aria-label="Место для размещения рекламы"><span class="ranking-heading-ad-copy">ЗДЕСЬ МОГЛА БЫТЬ РАЗМЕЩЕНА</span><strong>ВАША РЕКЛАМА</strong><small>CSTT ESPORTS</small></div><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="btn hidden" id="adminPanelBtn" type="button">⚙ Панель админа</button><button class="btn hidden" id="adminUiToggle" type="button">Скрыть админку</button><button class="btn primary hidden" id="addBtn">＋ Добавить команду</button></div></div>
 <div id="adminBar" class="adminbar hidden"><strong id="staffBarText">Режим управления включён.</strong><div class="adminbar-actions"><button class="btn hidden" id="manageUsersBtn" type="button">Управление доступом</button><button class="btn hidden" id="manageBansBtn" type="button">Блокировки</button><button class="btn" id="logoutBtn">Выйти</button></div></div>
 <div id="dbStatus" class="hidden" style="margin:0 0 14px;padding:10px 13px;border:1px solid #dfe3e8;border-radius:6px;font-size:13px"></div>
 <div class="ranking-with-news">
@@ -3037,6 +3037,13 @@ async function openSettingsCenter(){
  if(can('manage_trophies')){
    try{trophyCatalogRows=await mvpApiGet('/api/trophy-catalog')||[];}catch(error){trophyCatalogLoadError=niceError(error);}
  }
+ const staffAdmin=admin||moderator;
+ const adminHub=staffAdmin?`<section class="site-logo-admin admin-control-hub"><div class="roster-heading">ЦЕНТР УПРАВЛЕНИЯ</div><p class="page-intro">Основные инструменты администратора собраны здесь. Доступные действия зависят от твоих прав.</p><div class="site-logo-admin-actions">
+ ${admin?'<button class="btn" id="adminHubUsers" type="button">Управление доступом</button>':''}
+ ${can('manage_bans')?'<button class="btn" id="adminHubBans" type="button">Блокировки</button>':''}
+ ${can('manage_teams')?'<button class="btn primary" id="adminHubAddTeam" type="button">＋ Добавить команду</button>':''}
+ <button class="btn" id="adminHubToggleUi" type="button">${adminUiEnabled?'Скрыть быстрые кнопки':'Показать быстрые кнопки'}</button>
+ </div><div class="notice">Редактирование команды, состава игроков, матчей, турниров и новостей открывается в соответствующем разделе сайта. Настройки рекламы, логотипа, кубков и сезонного архива находятся ниже.</div></section>`:'';
  const trophyAdmin=can('manage_trophies')?`<section class="site-logo-admin trophy-catalog-admin"><div class="roster-heading">КОНСТРУКТОР КУБКОВ</div><p class="page-intro">Создавай собственные награды с названием и изображением. Затем выдавай их игрокам из профиля.</p>${trophyCatalogLoadError?`<div class="notice">Не удалось загрузить список кубков: ${esc(trophyCatalogLoadError)}. Проверь SQL-миграцию mvp_custom_trophy_catalog.sql.</div>`:''}<input type="hidden" id="customTrophyId"><div class="field"><label for="customTrophyName">Название кубка</label><input id="customTrophyName" maxlength="100" placeholder="Например, MVP Champions Cup"></div><div class="field"><label for="customTrophyDescription">Описание (необязательно)</label><input id="customTrophyDescription" maxlength="240" placeholder="Победитель весеннего турнира"></div><div class="field"><label for="customTrophyImageUrl">Ссылка на фото (необязательно)</label><input id="customTrophyImageUrl" type="url" maxlength="2048" placeholder="https://..."></div><div class="field"><label for="customTrophyImageFile">Или загрузить фото кубка с компьютера</label><input id="customTrophyImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="custom-trophy-form-preview" id="customTrophyPreview"></div><div class="site-logo-admin-actions"><button class="btn primary" id="saveCustomTrophy" type="button">Сохранить кубок</button><button class="btn" id="resetCustomTrophy" type="button">Очистить форму</button></div><div class="notice">Поддерживаются PNG, JPG, WebP и GIF до 8 МБ. Выданные игрокам кубки сохраняют копию названия и изображения, даже если шаблон позже изменить или удалить.</div><div class="custom-trophy-catalog-list" id="customTrophyCatalogList">${trophyCatalogRows.length?trophyCatalogRows.map(trophyCatalogCardMarkup).join(''):'<div class="player-trophies-empty">Пока нет собственных кубков. Создай первый выше.</div>'}</div></section>`:'';
  const seasonAdmin=admin&&!isSeasonReadOnly()?`<section class="season-admin-card"><div class="roster-heading">АРХИВ И ГОДОВОЙ ВАЙП</div><p>Активный сезон: <b>${activeSeasonYear}</b>. Перед запуском ${activeSeasonYear+1} сайт сохранит архив ${activeSeasonYear}, затем обнулит очки и турнирные победы, архивирует матчи, статистику K/D, награды и турнирную сетку. Составы команд и профили игроков останутся.</p><div class="notice">Архив будет доступен всем посетителям в левой панели. Прошлые сезоны доступны только для просмотра.</div>${seasonFeatureReady?`<button class="btn danger" id="wipeAndAdvanceSeason" type="button">Сохранить ${activeSeasonYear} и начать ${activeSeasonYear+1}</button>`:`<div class="notice">Для годовых архивов сначала выполни SQL-файл mvp_year_archive_migration.sql в Neon.</div>`}</section>`:'';
  const siteAdmin=can('manage_site_settings')?`
@@ -3064,7 +3071,7 @@ async function openSettingsCenter(){
    <div class="field"><label for="sideAdRightFile">Правая рекламная панель</label><div class="side-ad-admin-preview" id="sideAdRightPreview">${currentSideAdRightUrl?`<img src="${esc(currentSideAdRightUrl)}" alt="Правая реклама">`:'<span>Нет рекламы</span>'}</div><input id="sideAdRightUrl" type="url" placeholder="Прямая HTTPS-ссылка на файл изображения" value="${esc(currentSideAdRightUrl)}"><input id="sideAdRightTarget" type="url" placeholder="Куда вести при нажатии (HTTPS-ссылка)" value="${esc(currentSideAdRightTarget)}"><input id="sideAdRightFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
    <div class="site-logo-admin-actions"><button class="btn" id="saveSideAdRight" type="button">Сохранить ссылку справа</button><button class="btn primary" id="uploadSideAdRight" type="button">Загрузить справа</button><button class="btn" id="removeSideAdRight" type="button">Убрать справа</button></div>
  </div>`:'<div class="notice">Управление логотипом, фоном и рекламными панелями доступно администраторам и модераторам с разрешением «Изменение настроек сайта».</div>';
- modal(`<div class="page-head"><div><h2>Настройки</h2><div class="page-intro">Выбери оформление сайта и настрой его внешний вид.</div></div><button class="btn" id="closeSettings">Закрыть</button></div>
+ modal(`<div class="page-head"><div><h2>${staffAdmin?'Панель администратора':'Настройки'}</h2><div class="page-intro">${staffAdmin?'Управление сайтом, контентом и административными инструментами.':'Выбери оформление сайта и настрой его внешний вид.'}</div></div><button class="btn" id="closeSettings">Закрыть</button></div>${adminHub}
  <div class="language-setting" style="display:block!important;visibility:visible!important;margin:0 0 18px"><label for="siteLanguageSelect" style="display:block;font-size:12px;font-weight:800;margin:0 0 7px">ЯЗЫК / LANGUAGE</label><select id="siteLanguageSelect" class="btn" style="width:100%;text-align:left" onchange="window.mvpSetLanguage(this.value)"><option value="en">🇬🇧 English</option><option value="ru">🇷🇺 Русский</option><option value="uk">🇺🇦 Українська</option><option value="de">🇩🇪 Deutsch</option></select><div class="notice">Язык интерфейса сохраняется на этом устройстве.</div></div><div class="roster-heading">ДИЗАЙН САЙТА</div><div class="theme-design-row">
  <button class="design-choice ${getDesignMode()==='classic'?'active':''}" data-design-choice="classic" type="button"><div class="design-preview"></div><strong>CSTT Classic</strong><span>Оригинальный сине-белый дизайн</span></button>
  <button class="design-choice ${getDesignMode()==='ahltv'?'active':''}" data-design-choice="ahltv" type="button"><div class="design-preview ahltv"></div><strong>CSTT Beta</strong><span>Новая цельная тёмно-синяя тема с бирюзовыми акцентами</span></button>
@@ -3073,6 +3080,11 @@ async function openSettingsCenter(){
  <button class="theme-choice ${current==='night'?'active':''}" data-theme-choice="night" type="button"><div class="theme-preview night"></div><strong>NIGHT · Ночная</strong><span>Тёмно-серые панели</span></button>
  </div><div class="notice">Выбранный дизайн сохраняется на этом устройстве. Все данные и функции рейтинга общие для обеих тем.</div>${siteAdmin}${trophyAdmin}${seasonAdmin}`,false);
  document.getElementById('closeSettings').onclick=closeModal;
+ const hubUsers=document.getElementById('adminHubUsers');if(hubUsers)hubUsers.onclick=()=>openSiteManagement(false);
+ const hubBans=document.getElementById('adminHubBans');if(hubBans)hubBans.onclick=()=>openSiteManagement(true);
+ const hubAddTeam=document.getElementById('adminHubAddTeam');if(hubAddTeam)hubAddTeam.onclick=()=>{closeModal();editTeam();};
+ const hubToggle=document.getElementById('adminHubToggleUi');if(hubToggle)hubToggle.onclick=()=>{if(!admin)return;adminUiEnabled=!adminUiEnabled;localStorage.setItem('mvpAdminUiEnabled',adminUiEnabled?'1':'0');closeModal();render();};
+
  const languageSelect=document.getElementById('siteLanguageSelect');
  if(languageSelect){
    languageSelect.value=window.mvpGetLanguage?window.mvpGetLanguage():'en';
@@ -3223,7 +3235,8 @@ function render(){
   renderDailyDateNavigator();
   const readOnlySeason=isSeasonReadOnly();
   document.body.classList.toggle('admin-ui-hidden',admin&&!adminUiEnabled);
-  const adminUiToggle=document.getElementById('adminUiToggle');if(adminUiToggle){adminUiToggle.classList.toggle('hidden',!admin);adminUiToggle.textContent=adminUiEnabled?'Скрыть админку':'Включить админку';adminUiToggle.setAttribute('aria-pressed',String(adminUiEnabled));}
+  const adminPanelBtn=document.getElementById('adminPanelBtn');if(adminPanelBtn)adminPanelBtn.classList.toggle('hidden',!(admin||moderator));
+  const adminUiToggle=document.getElementById('adminUiToggle');if(adminUiToggle){adminUiToggle.classList.add('hidden');adminUiToggle.textContent=adminUiEnabled?'Скрыть админку':'Включить админку';adminUiToggle.setAttribute('aria-pressed',String(adminUiEnabled));}
   document.getElementById('adminBar').classList.toggle('hidden',!(admin||moderator)||readOnlySeason|| (admin&&!adminUiEnabled));
   document.getElementById('addBtn').classList.toggle('hidden',!can('manage_teams') || (admin&&!adminUiEnabled));
   document.getElementById('adminState').textContent=isViewingPastDay()?`Архив дня ${formatDailyDate(selectedRankDate,false)} · только просмотр`:isViewingArchivedSeason()?`Архив ${selectedSeasonYear} · только просмотр`:isFutureSeason()?`Сезон ${selectedSeasonYear} ещё не начался`:currentUser?(currentUser.username+(admin?' · Администратор':moderator?' · Модератор':' · Игрок')):'Публичный просмотр';
@@ -5604,6 +5617,7 @@ document.querySelectorAll('[data-team-ranking-mode]').forEach(button=>button.add
   setTeamRankingMode(button.dataset.teamRankingMode);
 }));
 document.getElementById('settingsBtn').onclick=openSettingsCenter;
+document.getElementById('adminPanelBtn').onclick=openSettingsCenter;
 document.getElementById('adminUiToggle').onclick=()=>{if(!admin)return;adminUiEnabled=!adminUiEnabled;localStorage.setItem('mvpAdminUiEnabled',adminUiEnabled?'1':'0');render();};
 applyThemeMode(getThemeMode());
  applyDesignMode(getDesignMode());
@@ -11719,4 +11733,9 @@ body[data-theme="day"] #mainWorkspacePanel.social-modal .social-empty{background
 .ranking-heading-ad small{font-size:8px;font-weight:900;letter-spacing:1.6px;color:#667789;white-space:nowrap}
 @media(max-width:900px){.ranking-heading-ad{flex-basis:100%;max-width:none;margin:8px 0 0;height:62px;order:3}.heading#rankingHeading{flex-wrap:wrap;align-items:center}}
 @media(max-width:650px){.ranking-heading-ad{height:54px;gap:6px;padding:4px}.ranking-heading-ad-copy{font-size:9px}.ranking-heading-ad strong{font-size:11px;padding:6px 9px}.ranking-heading-ad small{font-size:6px;letter-spacing:1px}}
+
+.admin-control-hub{border-color:#9bb8d7;background:linear-gradient(135deg,#f7fbff,#edf4fb)}
+.admin-control-hub .site-logo-admin-actions{display:flex;flex-wrap:wrap;gap:8px}
+.admin-control-hub .site-logo-admin-actions .btn{flex:1 1 170px}
+body[data-theme="night"] .admin-control-hub{background:#202d3b!important;border-color:#46617d!important}
 </style>
