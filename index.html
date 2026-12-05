@@ -5055,7 +5055,7 @@ async function createTournamentFromForm(event){
   const teamCount=Number(document.getElementById('tourneyTeamCount').value);
   if(!name)return alert('Укажи название турнира.');
   if(!['cstt','faceit'].includes(platform))return alert('Выбери формат турнира.');
-  if(platform==='faceit'){try{const u=new URL(faceitUrl);if(u.protocol!=='https:'||!/(^|\\.)faceit\\.com$/i.test(u.hostname))throw new Error();}catch(_){return alert('Укажи корректную HTTPS-ссылку на faceit.com.');}}
+  if(platform==='faceit'){try{const u=new URL(faceitUrl);if(u.protocol!=='https:'||!(u.hostname==='faceit.com'||u.hostname.endsWith('.faceit.com')) )throw new Error();}catch(_){return alert('Укажи корректную HTTPS-ссылку на faceit.com.');}}
   if(![1,3,5].includes(bestOf))return alert('Выбери BO1, BO3 или BO5.');
   if(![8,16].includes(teamCount))return alert('Выбери сетку на 8 или 16 команд.');
   let picked=[];
