@@ -3,7 +3,7 @@ import { getSessionUser } from "./auth.js";
 
 const json=(data,status=200,cors={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
 const fail=(error,status=400,cors={})=>json({ok:false,error},status,cors);
-const PERMISSIONS=["manage_teams","manage_matches","manage_players","manage_trophies","manage_streams","manage_support","manage_bans","manage_news","manage_site_settings"];
+const PERMISSIONS=["manage_teams","manage_matches","manage_players","manage_trophies","manage_streams","manage_support","manage_bans","manage_news","manage_site_settings","manage_tournament_applications"];
 const hasPermission=(user,name)=>Boolean(user&&(user.role==="admin"||(user.role==="moderator"&&user.permissions?.[name]===true)));
 const isAdmin=user=>Boolean(user&&user.role==="admin");
 const cleanPermissions=value=>Object.fromEntries(PERMISSIONS.map(key=>[key,value?.[key]===true]));
@@ -198,7 +198,7 @@ async function runRpc(sql,user,name,args,env){
       const inserted=await sql`INSERT INTO public.mvp_tournament_applications(tournament_id,team_id,captain_user_id) VALUES(${id}::uuid,${rows[0].team_id}::bigint,${user.id}::uuid) ON CONFLICT(tournament_id,team_id) DO NOTHING RETURNING id,status`;if(!inserted.length)throw new Error("Заявка этой команды уже существует.");return inserted[0];
     }
     case "admin_list_tournament_applications": {
-      if(!isAdmin(user))throw new Error("Только администратор может просматривать заявки.");const rows=await sql`SELECT a.id,a.tournament_id,a.team_id,a.status,a.created_at,a.reviewed_at,a.admin_note,t.name tournament_name,tm.name team_name,u.email captain_email FROM public.mvp_tournament_applications a JOIN public.mvp_tournaments t ON t.id=a.tournament_id JOIN public.teams tm ON tm.id=a.team_id JOIN public.mvp_auth_users u ON u.id=a.captain_user_id ORDER BY a.created_at DESC LIMIT 500`;return rows;
+      if(!hasPermission(user,"manage_tournament_applications"))throw new Error("Нет разрешения на просмотр заявок турнира.");const rows=await sql`SELECT a.id,a.tournament_id,a.team_id,a.status,a.created_at,a.reviewed_at,a.admin_note,t.name tournament_name,tm.name team_name,u.email captain_email FROM public.mvp_tournament_applications a JOIN public.mvp_tournaments t ON t.id=a.tournament_id JOIN public.teams tm ON tm.id=a.team_id JOIN public.mvp_auth_users u ON u.id=a.captain_user_id ORDER BY a.created_at DESC LIMIT 500`;return rows;
     }
     case "admin_delete_tournament_application": {
       if(!isAdmin(user))throw new Error("Только администратор может удалять заявки.");
@@ -226,7 +226,7 @@ async function runRpc(sql,user,name,args,env){
       return rows[0];
     }
     case "admin_review_tournament_application": {
-      if(!isAdmin(user))throw new Error("Только администратор может рассматривать заявки.");
+      if(!hasPermission(user,"manage_tournament_applications"))throw new Error("Нет разрешения на рассмотрение заявок турнира.");
       const id=String(p.p_application_id||""),status=String(p.p_status||"");
       if(!/^[0-9]+$/.test(id)||!["approved","rejected"].includes(status))throw new Error("Некорректное решение.");
       const note=String(p.p_admin_note||"").slice(0,500);
