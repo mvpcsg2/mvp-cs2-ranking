@@ -4040,7 +4040,7 @@ async function loadTeams(){
   else if(!admin)clearStatus();
 }
 async function openTeamHub(){
-  if(!currentUser){authModal('login');return;}
+  if(!currentUser){authModal('register');return;}
   navigateAppRoute('/team-hub');
   showMainWorkspace('<div class="page-head"><div><h2>Команды сообщества</h2><div class="page-intro">Создание команд, заявки на вступление и управление составом</div></div><button class="btn" id="teamHubRefresh">Обновить</button></div><div id="teamHubContent"><div class="stream-empty">Загружаем данные…</div></div>',true);
   const host=document.getElementById('teamHubContent');
