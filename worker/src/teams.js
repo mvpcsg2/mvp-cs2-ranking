@@ -131,15 +131,16 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/create-request"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request);
-    const name=clean(p.name,80),tag=clean(p.tag,12),logo=clean(p.logo_url,2000);
+    const name=clean(p.name,80),tag=clean(p.tag,12),logo=clean(p.logo_url,2000),telegram=clean(p.telegram,80);
     if(name.length<2||!/^[-A-Za-z0-9_]{2,12}$/.test(tag))return fail("Название должно быть от 2 до 80 символов, тег — 2–12 латинских букв, цифр, _ или -.",400,cors);
+    if(!/^@[A-Za-z0-9_]{5,32}$/.test(telegram))return fail("Укажи Telegram username в формате @username.",400,cors);
     if(!logo||!/^https:\/\//i.test(logo))return fail("Загрузи логотип команды в формате HTTPS.",400,cors);
     const existing=await sql`SELECT id FROM public.mvp_team_creation_requests WHERE user_id=${active.id}::uuid AND status='pending' LIMIT 1`;
     const alreadyCaptain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
     const activeMember=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE user_id=${active.id}::uuid AND status='active' LIMIT 1`;
     if(existing.length)return fail("У тебя уже есть заявка на создание команды.",409,cors);
     if(alreadyCaptain.length||activeMember.length)return fail("Перед созданием команды нужно выйти из текущей команды.",409,cors);
-    const rows=await sql`INSERT INTO public.mvp_team_creation_requests(user_id,name,tag,logo_url) VALUES(${active.id}::uuid,${name},${tag},${logo}) RETURNING id,status,created_at`;
+    const rows=await sql`INSERT INTO public.mvp_team_creation_requests(user_id,name,tag,logo_url,telegram) VALUES(${active.id}::uuid,${name},${tag},${logo},${telegram}) RETURNING id,status,created_at`;
     return json({ok:true,request:rows[0]},201,cors);
   }
   if(path==="/api/teams/join-request"&&method==="POST"){
@@ -188,7 +189,7 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/admin/requests"&&method==="GET"){
     const active=await currentUser(sql,request);if(!canReview(active))return fail("Недостаточно прав.",403,cors);
-    const rows=await sql`SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,r.status,r.created_at,u.username,u.email FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.status='pending' ORDER BY r.created_at ASC LIMIT 200`;
+    const rows=await sql`SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,r.telegram,r.status,r.created_at,u.username,u.email FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.status='pending' ORDER BY r.created_at ASC LIMIT 200`;
     return json({ok:true,requests:rows},200,cors);
   }
   if(path==="/api/teams/admin/review"&&method==="POST"){

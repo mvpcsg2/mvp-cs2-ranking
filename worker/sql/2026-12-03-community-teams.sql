@@ -80,3 +80,8 @@ REVOKE ALL ON public.mvp_steam_link_states, public.mvp_steam_openid_nonces,
   public.mvp_team_join_applications FROM PUBLIC;
 
 COMMIT;
+
+
+-- Require a Telegram contact for new community team creation requests.
+ALTER TABLE public.mvp_team_creation_requests
+  ADD COLUMN IF NOT EXISTS telegram text NOT NULL DEFAULT '';
