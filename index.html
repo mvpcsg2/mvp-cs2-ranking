@@ -2880,7 +2880,7 @@ function isViewingPastDay(){return String(selectedRankDate)<berlinTodayISO();}
 function isViewingHistoricalData(){return isViewingArchivedSeason()||isViewingPastDay();}
 function isSeasonReadOnly(){return isViewingArchivedSeason()||isFutureSeason()||isViewingPastDay();}
 function seasonRows(key){const value=seasonSnapshot?.[key];return Array.isArray(value)?value:[];}
-function snapshotRows(key){if(dailySnapshot&&String(dailySnapshot.snapshot_date||'')===String(selectedRankDate)){const value=dailySnapshot[key];if(Array.isArray(value))return value;}return seasonRows(key);}
+function snapshotRows(key){if(dailySnapshot){const value=dailySnapshot[key];if(Array.isArray(value))return value;}return seasonRows(key);}
 async function loadDailyArchiveIndex(){
   try{const data=await mvpApiGet('/api/daily-archive-dates');dailyArchiveDates=(data||[]).map(row=>String(row.snapshot_date).slice(0,10));dailyArchiveReady=true;}
   catch(error){dailyArchiveReady=false;dailyArchiveDates=[];console.warn('Ежедневные архивы Neon API пока недоступны.',error);}
@@ -2889,16 +2889,18 @@ async function loadDailyArchiveIndex(){
 async function captureCompletedDailySnapshot(){try{await loadDailyArchiveIndex();return true;}catch(error){console.warn('Не удалось обновить список дневных архивов. Снимки создаются планировщиком Neon Worker.',error);return false;}}
 function renderDailyDateNavigator(){
   const host=document.getElementById('dailyDateNav');if(!host)return;
-  const yearDates=dailyArchiveDates.filter(date=>date.startsWith(`${selectedSeasonYear}-`));
+  const yearDates=dailyArchiveDates.filter(date=>date.startsWith(`${selectedSeasonYear}-`)).sort();
   const today=berlinTodayISO();
-  const maxDate=Number(selectedSeasonYear)===Number(activeSeasonYear)?today:(yearDates.at(-1)||`${selectedSeasonYear}-12-31`);
-  const minDate=yearDates[0]||selectedRankDate;
-  const previous=shiftISODate(selectedRankDate,-1),next=shiftISODate(selectedRankDate,1);
-  const canPrev=dailyArchiveReady&&!isFutureSeason()&&previous>=minDate&&previous.slice(0,4)===String(selectedSeasonYear)&&selectedRankDate>minDate;
-  const canNext=dailyArchiveReady&&!isFutureSeason()&&next<=maxDate&&next.slice(0,4)===String(selectedSeasonYear);
+  const timeline=[...yearDates];
+  if(Number(selectedSeasonYear)===Number(activeSeasonYear)&&today.startsWith(`${selectedSeasonYear}-`)&&!timeline.includes(today))timeline.push(today);
+  const selectedIndex=timeline.indexOf(selectedRankDate);
+  const previous=selectedIndex>0?timeline[selectedIndex-1]:null;
+  const next=selectedIndex>=0&&selectedIndex<timeline.length-1?timeline[selectedIndex+1]:null;
+  const canPrev=dailyArchiveReady&&!isFutureSeason()&&!!previous;
+  const canNext=dailyArchiveReady&&!isFutureSeason()&&!!next;
   const status=isFutureSeason()?'БУДУЩИЙ СЕЗОН':selectedRankDate===today&&Number(selectedSeasonYear)===Number(activeSeasonYear)?'ТЕКУЩИЙ ДЕНЬ':dailyArchiveDates.includes(selectedRankDate)?'АРХИВ ДНЯ':isViewingArchivedSeason()?'ГОДОВОЙ АРХИВ':'ИСТОРИЯ ДНЯ';
   const currentSelected=selectedRankDate===today&&Number(selectedSeasonYear)===Number(activeSeasonYear);
-  host.innerHTML=`<div class="daily-date-controls"><button class="daily-date-arrow" id="rankDatePrev" type="button" aria-label="Предыдущий день" ${canPrev?'':'disabled'}>‹</button><div class="daily-date-title"><strong>${esc(formatDailyDate(selectedRankDate))}</strong><small>${status}${!dailyArchiveReady?' · НУЖНА SQL-МИГРАЦИЯ':''}</small></div><button class="daily-date-arrow" id="rankDateNext" type="button" aria-label="Следующий день" ${canNext?'':'disabled'}>›</button></div><button class="daily-date-today" id="rankDateToday" type="button" ${currentSelected||isFutureSeason()||Number(selectedSeasonYear)!==Number(activeSeasonYear)?'disabled':''}>Сегодня</button>`;
+  host.innerHTML=`<div class="daily-date-controls"><button class="daily-date-arrow" id="rankDatePrev" type="button" aria-label="Предыдущий день" ${canPrev?'':'disabled'}>‹</button><div class="daily-date-title"><strong>${esc(formatDailyDate(selectedRankDate))}</strong><small>${status}${!dailyArchiveReady?' · АРХИВЫ НЕДОСТУПНЫ':''}</small></div><button class="daily-date-arrow" id="rankDateNext" type="button" aria-label="Следующий день" ${canNext?'':'disabled'}>›</button></div><button class="daily-date-today" id="rankDateToday" type="button" ${currentSelected||isFutureSeason()||Number(selectedSeasonYear)!==Number(activeSeasonYear)?'disabled':''}>Сегодня</button>`;
   document.getElementById('rankDatePrev')?.addEventListener('click',()=>selectRankDate(previous));
   document.getElementById('rankDateNext')?.addEventListener('click',()=>selectRankDate(next));
   document.getElementById('rankDateToday')?.addEventListener('click',()=>selectRankDate(today));
@@ -2909,8 +2911,11 @@ async function selectRankDate(date){
   selectedRankDate=date;dailySnapshot=null;expandedTeamId=null;initialTeamExpansionDone=false;teamRankMovements=new Map();
   renderDailyDateNavigator();
   if(date<berlinTodayISO()){
-    try{const row=await mvpApiGet('/api/daily-archive?date='+encodeURIComponent(date));dailySnapshot=row?.snapshot||null;}
-    catch(error){alert(`Не удалось открыть статистику за ${formatDailyDate(date)}: ${niceError(error)}`);dailySnapshot=null;}
+    try{
+      const row=await mvpApiGet('/api/daily-archive?date='+encodeURIComponent(date));
+      dailySnapshot=row?.snapshot||row?.data?.snapshot||(Array.isArray(row?.teams)?row:null);
+      if(!dailySnapshot)throw new Error('Снимок за выбранную дату отсутствует в API.');
+    }catch(error){alert(`Не удалось открыть статистику за ${formatDailyDate(date)}: ${niceError(error)}`);dailySnapshot=null;}
   }
   await loadTeams();await loadNewsRail();
 }
