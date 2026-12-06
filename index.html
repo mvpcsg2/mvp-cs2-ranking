@@ -2872,7 +2872,7 @@ function berlinTodayISO(){const parts=new Intl.DateTimeFormat('en-GB',{timeZone:
 function shiftISODate(iso,days){const [y,m,d]=String(iso||'').split('-').map(Number);const date=new Date(Date.UTC(y,m-1,d+days,12));return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,'0')}-${String(date.getUTCDate()).padStart(2,'0')}`;}
 function formatDailyDate(iso,withWeekday=true){const [y,m,d]=String(iso||'').split('-').map(Number);if(!y||!m||!d)return String(iso||'');return new Date(Date.UTC(y,m-1,d,12)).toLocaleDateString(({ru:'ru-RU',en:'en-GB',uk:'uk-UA',de:'de-DE'}[document.documentElement.lang]||'ru-RU'),{timeZone:'UTC',...(withWeekday?{weekday:'long'}:{}),day:'numeric',month:'long',year:'numeric'});}
 let activeSeasonYear = new Date().getFullYear(), selectedSeasonYear = new Date().getFullYear();
-let selectedRankDate=berlinTodayISO(),dailyArchiveDates=[],dailyArchiveReady=false,dailySnapshot=null,dailyDateMonitor=null,lastDailyMonitorDate=berlinTodayISO();
+let selectedRankDate=berlinTodayISO(),dailyArchiveDates=[],dailyArchiveReady=false,dailySnapshot=null,dailySnapshotLoadSequence=0,dailyDateMonitor=null,lastDailyMonitorDate=berlinTodayISO();
 let seasonArchiveYears = new Set(), seasonSnapshot = null, seasonFeatureReady = false, seasonSwitchBusy = false;
 function isViewingArchivedSeason(){return Number(selectedSeasonYear)<Number(activeSeasonYear);}
 function isFutureSeason(){return Number(selectedSeasonYear)>Number(activeSeasonYear);}
@@ -2908,15 +2908,24 @@ function renderDailyDateNavigator(){
 async function selectRankDate(date){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date.slice(0,4)!==String(selectedSeasonYear)||date>berlinTodayISO()||seasonSwitchBusy)return;
   if(date===selectedRankDate)return;
+  const requestId=++dailySnapshotLoadSequence;
   selectedRankDate=date;dailySnapshot=null;expandedTeamId=null;initialTeamExpansionDone=false;teamRankMovements=new Map();
   renderDailyDateNavigator();
   if(date<berlinTodayISO()){
     try{
       const row=await mvpApiGet('/api/daily-archive?date='+encodeURIComponent(date));
-      dailySnapshot=row?.snapshot||row?.data?.snapshot||(Array.isArray(row?.teams)?row:null);
-      if(!dailySnapshot)throw new Error('Снимок за выбранную дату отсутствует в API.');
-    }catch(error){alert(`Не удалось открыть статистику за ${formatDailyDate(date)}: ${niceError(error)}`);dailySnapshot=null;}
+      if(requestId!==dailySnapshotLoadSequence||selectedRankDate!==date)return;
+      const snapshot=row?.snapshot||row?.data?.snapshot||(Array.isArray(row?.teams)?row:null);
+      if(!snapshot||!Array.isArray(snapshot.teams))throw new Error('Снимок за выбранную дату отсутствует или повреждён.');
+      dailySnapshot=snapshot;
+    }catch(error){
+      if(requestId!==dailySnapshotLoadSequence||selectedRankDate!==date)return;
+      console.error('Daily archive load failed',date,error);
+      dailySnapshot=null;
+      alert(`Не удалось открыть статистику за ${formatDailyDate(date)}: ${niceError(error)}`);
+    }
   }
+  if(requestId!==dailySnapshotLoadSequence||selectedRankDate!==date)return;
   await loadTeams();await loadNewsRail();
 }
 function startDailyDateMonitor(){if(dailyDateMonitor)clearInterval(dailyDateMonitor);lastDailyMonitorDate=berlinTodayISO();dailyDateMonitor=setInterval(async()=>{const now=berlinTodayISO();if(now===lastDailyMonitorDate)return;const wasOnCurrentDay=selectedRankDate===lastDailyMonitorDate&&Number(selectedSeasonYear)===Number(activeSeasonYear);lastDailyMonitorDate=now;await captureCompletedDailySnapshot();if(wasOnCurrentDay){selectedRankDate=now;dailySnapshot=null;expandedTeamId=null;initialTeamExpansionDone=false;await loadTeams();}else renderDailyDateNavigator();},30000);}
