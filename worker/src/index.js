@@ -458,7 +458,25 @@ export default {
         return json({ ok: false, error: "A valid date is required" }, 400, cors);
       }
       try {
-        const rows = await sql`SELECT snapshot FROM public.mvp_daily_archives WHERE snapshot_date = ${date}::date LIMIT 1`;
+        // Daily snapshots may contain multi-megabyte base64 photos repeated in site_news.
+        // Keep the historical news text, but omit duplicated image payloads from this endpoint
+        // so the response stays below Cloudflare's response-size limits.
+        const rows = await sql`SELECT
+          CASE
+            WHEN snapshot ? 'site_news' AND jsonb_typeof(snapshot->'site_news') = 'array'
+            THEN jsonb_set(
+              snapshot,
+              '{site_news}',
+              COALESCE((
+                SELECT jsonb_agg(item - 'player_photo_url' - 'team_logo' - 'from_team_logo' - 'to_team_logo')
+                FROM jsonb_array_elements(snapshot->'site_news') AS item
+              ), '[]'::jsonb)
+            )
+            ELSE snapshot
+          END AS snapshot
+          FROM public.mvp_daily_archives
+          WHERE snapshot_date = ${date}::date
+          LIMIT 1`;
         return json({ ok: true, data: rows[0] || null }, 200, cors);
       } catch (error) {
         console.error("Daily archive query failed", error);
