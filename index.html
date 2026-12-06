@@ -3615,7 +3615,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     let player;
     if(isFutureSeason())player=null;
     else if(isViewingHistoricalData())player=snapshotRows('players').find(row=>String(row.nickname||'').toLowerCase()===nickname.toLowerCase())||null;
-    else{player=[...rosterPlayerDirectory.values()].find(row=>String(row.nickname||'').toLowerCase()===nickname.toLowerCase())||null;}
+    else{player=[...rosterPlayerDirectory.values()].find(row=>String(row.nickname||'').toLowerCase()===nickname.toLowerCase())||null;if(!player){const allPlayers=await mvpApiGet('/api/players');player=(allPlayers||[]).find(row=>String(row.nickname||'').toLowerCase()===nickname.toLowerCase())||null;}}
     let stats=[],history=[],trophies=[],prizeRows=[];
     if(player){
       if(isViewingHistoricalData()){
