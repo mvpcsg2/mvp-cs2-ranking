@@ -12720,4 +12720,97 @@ html body[data-theme="day"] #helpFab .help-unread-count{
   color:#00276b!important;
   border:1px solid rgba(0,39,107,.18)!important;
 }
+
+/* Night appearance: override the HLTV profile's intentionally light dashboard
+   without affecting the Classic design or any day/light appearance. */
+html body[data-theme="night"] .modal.player-profile-modal .cstt-player-analytics{
+  background:linear-gradient(145deg,#202a35,#18232e)!important;
+  border:1px solid #3b4b5c!important;
+  color:#e7eef6!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .cstt-metric-card,
+html body[data-theme="night"] .modal.player-profile-modal .cstt-stat-totals>div,
+html body[data-theme="night"] .modal.player-profile-modal .cstt-stat-totals .faceit-elo-stat{
+  background:#293541!important;
+  color:#e6edf5!important;
+  border-color:#465565!important;
+  box-shadow:none!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .cstt-stat-totals{
+  background:#1b2631!important;
+  border-color:#3b4b5c!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .cstt-metric-head span,
+html body[data-theme="night"] .modal.player-profile-modal .cstt-metric-card>small,
+html body[data-theme="night"] .modal.player-profile-modal .cstt-stat-totals small{
+  color:#aebdcb!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .cstt-metric-head strong,
+html body[data-theme="night"] .modal.player-profile-modal .cstt-stat-totals strong{
+  color:#f0f5fa!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .cstt-meter{
+  background:#465565!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .player-role-editor,
+html body[data-theme="night"] .modal.player-profile-modal .player-admin-editor,
+html body[data-theme="night"] .modal.player-profile-modal .player-profile-admin-actions,
+html body[data-theme="night"] .modal.player-profile-modal .player-role-edit-row label,
+html body[data-theme="night"] .modal.player-profile-modal .player-role-edit-row .role-option{
+  background:#26323e!important;
+  color:#e7eef6!important;
+  border-color:#465565!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .player-role-editor label{
+  color:#b9c6d3!important;
+}
+html body[data-theme="night"] .modal.player-profile-modal .player-role-edit-row input{
+  accent-color:#42c4d5;
+}
+
+/* Help dialog and ticket cards: keep every surface dark in night appearance,
+   including controls nested inside the modal. */
+html body[data-theme="night"] #modalRoot .modal.modal-help,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-user-row,
+html body[data-theme="night"] #modalRoot .modal.modal-help .moderation-card,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-empty,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-thread{
+  background:#202a35!important;
+  background-image:none!important;
+  color:#e7eef6!important;
+  border-color:#465565!important;
+  box-shadow:none!important;
+}
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-thread{
+  background:#17212b!important;
+}
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-message,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-send textarea,
+html body[data-theme="night"] #modalRoot .modal.modal-help input,
+html body[data-theme="night"] #modalRoot .modal.modal-help select,
+html body[data-theme="night"] #modalRoot .modal.modal-help textarea{
+  background:#293541!important;
+  background-image:none!important;
+  color:#edf3f8!important;
+  border-color:#4b5b6b!important;
+}
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-user-row *,
+html body[data-theme="night"] #modalRoot .modal.modal-help .moderation-card *,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-message,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-header,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-header h2{
+  color:#e7eef6!important;
+}
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-user-meta,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-user-email,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-user-last,
+html body[data-theme="night"] #modalRoot .modal.modal-help .help-message-meta{
+  color:#aebdcb!important;
+}
+html body[data-theme="night"] #modalRoot .modal.modal-help button{
+  background:#293541!important;
+  color:#edf3f8!important;
+  border-color:#4b5b6b!important;
+}
 </style>
