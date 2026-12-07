@@ -2767,6 +2767,51 @@ body{font-size:13px;line-height:1.4}
 }
 </style>
 
+
+<style id="cstt-header-online-and-ticket-contrast">
+/* Keep the online counter visible and place navigation after it. */
+@media(min-width:901px){
+  header.top{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:10px!important}
+  header.top>.online-presence{position:static!important;inset:auto!important;transform:none!important;order:0!important;flex:0 0 auto!important;z-index:2!important;margin:0!important}
+  header.top>.main-nav{position:static!important;order:1!important;display:flex!important;flex:1 1 auto!important;min-width:0!important;margin:0 0 0 8px!important;justify-content:flex-start!important}
+  header.top>.topright{order:2!important;flex:0 0 auto!important;margin-left:auto!important}
+}
+@media(max-width:900px){
+  header.top>.online-presence{position:static!important;transform:none!important;order:0!important;flex:0 0 auto!important}
+  header.top>.main-nav{order:1!important;flex:1 1 100%!important;margin:0!important}
+}
+/* Circular, high-contrast unread ticket counter. */
+.help-unread-count{min-width:23px!important;width:23px!important;height:23px!important;padding:0!important;flex:0 0 23px!important;border-radius:50%!important;background:#ffd34e!important;color:#172638!important;border:2px solid #fff!important;box-shadow:0 1px 5px rgba(0,0,0,.35)!important;font-size:11px!important;font-weight:900!important}
+.help-unread-count[hidden]{display:none!important}
+/* Dark support window with readable text, ticket cards and form fields. */
+#modalRoot .modal.modal-help{background:#182330!important;color:#eef4fb!important;border:1px solid #40536a!important}
+#modalRoot .modal.modal-help h2,
+#modalRoot .modal.modal-help h3,
+#modalRoot .modal.modal-help b,
+#modalRoot .modal.modal-help label{color:#f4f7fc!important}
+#modalRoot .modal.modal-help .notice,
+#modalRoot .modal.modal-help .sub,
+#modalRoot .modal.modal-help .help-user-meta,
+#modalRoot .modal.modal-help .help-user-email,
+#modalRoot .modal.modal-help .help-user-last{color:#c2d0df!important}
+#modalRoot .modal.modal-help .help-user-row,
+#modalRoot .modal.modal-help .moderation-card,
+#modalRoot .modal.modal-help .help-empty{background:#243447!important;color:#edf4fc!important;border:1px solid #40536a!important}
+#modalRoot .modal.modal-help .help-user-name,
+#modalRoot .modal.modal-help .moderation-card small,
+#modalRoot .modal.modal-help .moderation-card p{color:#edf4fc!important}
+#modalRoot .modal.modal-help .help-user-row:hover{background:#30465d!important}
+#modalRoot .modal.modal-help .help-thread{background:#111c29!important;border-color:#40536a!important}
+#modalRoot .modal.modal-help .help-message{background:#26384b!important;color:#f2f6fb!important;border-color:#465b72!important}
+#modalRoot .modal.modal-help .help-message.mine{background:#39452f!important;color:#f5f8ee!important;border-color:#71844d!important}
+#modalRoot .modal.modal-help .help-message-meta{color:#bdcad8!important}
+#modalRoot .modal.modal-help input,
+#modalRoot .modal.modal-help select,
+#modalRoot .modal.modal-help textarea{background:#101b28!important;color:#f3f6fb!important;border:1px solid #53677e!important}
+#modalRoot .modal.modal-help input::placeholder,
+#modalRoot .modal.modal-help textarea::placeholder{color:#aab8c8!important}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
