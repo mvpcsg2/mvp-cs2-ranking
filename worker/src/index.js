@@ -504,6 +504,39 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/tournament-results") {
+      const tournamentId = url.searchParams.get("tournament_id");
+      if (!tournamentId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tournamentId)) {
+        return json({ ok: false, error: "A valid tournament_id is required" }, 400, cors);
+      }
+      try {
+        const tournaments = await sql`SELECT id, name, best_of, bracket_data, organizer_id, prize_pool, prize_currency, team_count, description, start_date, end_date, event_status FROM public.mvp_tournaments WHERE id = ${tournamentId}::uuid LIMIT 1`;
+        if (!tournaments.length) return json({ ok: false, error: "Tournament not found" }, 404, cors);
+        const tournament = tournaments[0];
+        const rosters = await sql`SELECT team_id, player_id, player_nickname, team_name, captured_at FROM public.mvp_tournament_team_players WHERE tournament_id = ${tournamentId}::uuid ORDER BY team_name, player_nickname`;
+        const stats = await sql`
+          SELECT s.player_id, COALESCE(p.nickname, 'Игрок #' || s.player_id::text) AS nickname,
+                 COALESCE(s.team_id, m.team_id) AS team_id,
+                 SUM(s.kills)::int AS kills, SUM(s.deaths)::int AS deaths,
+                 SUM(s.assists)::int AS assists, COUNT(DISTINCT s.match_id)::int AS maps,
+                 CASE WHEN SUM(s.deaths) > 0
+                      THEN ROUND(SUM(s.kills)::numeric / SUM(s.deaths), 2)
+                      ELSE SUM(s.kills)::numeric END AS kd
+          FROM public.match_player_stats s
+          JOIN public.team_matches m ON m.id = s.match_id
+          LEFT JOIN public.cs2_players p ON p.id = s.player_id
+          WHERE lower(trim(m.tournament_name)) = lower(trim(${tournament.name}))
+          GROUP BY s.player_id, p.nickname, COALESCE(s.team_id, m.team_id)
+          ORDER BY kd DESC, SUM(s.kills) DESC
+          LIMIT 200
+        `;
+        return json({ ok: true, data: { tournament, rosters, stats } }, 200, cors);
+      } catch (error) {
+        console.error("Tournament results query failed", error);
+        return json({ ok: false, error: "Could not load tournament results" }, 503, cors);
+      }
+    }
+
     if (url.pathname === "/api/player-trophies") {
       const playerId = url.searchParams.get("player_id");
       if (!playerId || !/^\d+$/.test(playerId)) return json({ ok: false, error: "A valid player_id is required" }, 400, cors);

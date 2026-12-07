@@ -3853,7 +3853,11 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       await loadRosterPlayerDirectory();await loadTeams();await openPlayerProfile(nickname,photo);
     }}
     if(can('manage_bans')&&document.getElementById('togglePlayerBan')){document.getElementById('togglePlayerBan').onclick=async()=>{const next=!player.is_banned;const reason=next?(prompt('Причина блокировки игрока:','Подозрение на использование читов')||''):'';if(next&&!reason)return;const {error}=await client.rpc('admin_set_player_ban',{p_player_id:player.id,p_banned:next,p_reason:reason});if(error){alert('Не удалось изменить блокировку: '+niceError(error));return}await loadTeams();openPlayerProfile(nickname,photo)}}
-    document.querySelectorAll('[data-open-trophy-event]').forEach(el=>el.onclick=async()=>{const id=el.dataset.openTrophyEvent;try{const {data,error}=await client.from('mvp_tournaments').select('id,organizer_id').eq('id',id).maybeSingle();if(error)throw error;if(!data)return alert('Связанный турнир не найден.');const orgs=await mvpApiGet('/api/tournament-organizers')||[];activeTournamentOrganizer=orgs.find(x=>String(x.id)===String(data.organizer_id))||null;if(!activeTournamentOrganizer)return alert('Организатор турнира недоступен.');openTournamentBracket(id);}catch(e){alert('Не удалось открыть турнир: '+niceError(e));}});
+    document.querySelectorAll('[data-open-trophy-event]').forEach(el=>{
+      const open=()=>openTournamentResultsPage(el.dataset.openTrophyEvent);
+      el.onclick=event=>{if(event.target.closest('[data-delete-trophy]'))return;open();};
+      el.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}};
+    });
     document.querySelectorAll('[data-delete-trophy]').forEach(btn=>btn.onclick=async()=>{if(!can('manage_trophies')||!confirm('Убрать эту награду?'))return;const {error}=await client.from('player_trophies').delete().eq('id',btn.dataset.deleteTrophy);if(error){alert('Не удалось удалить награду: '+niceError(error));return}openPlayerProfile(nickname,photo)});
     document.querySelectorAll('[data-delete-prize-money]').forEach(btn=>btn.onclick=async()=>{if(!admin||isSeasonReadOnly()||!confirm('Удалить эту запись о призовых?'))return;btn.disabled=true;const {error}=await client.from('player_prize_money').delete().eq('id',btn.dataset.deletePrizeMoney);if(error){alert('Не удалось удалить запись о призовых: '+niceError(error));btn.disabled=false;return}await openPlayerProfile(nickname,photo)});
   }catch(err){showMainWorkspace(`<h2>Профиль игрока</h2><div class="help-empty">Не удалось загрузить профиль, статистику или награды. Проверь SQL-миграции игрока и матчей. Ошибка: ${esc(niceError(err))}</div><div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть</button></div>`,true);document.getElementById('closePlayerProfile').onclick=closeModal;}
@@ -4988,7 +4992,63 @@ async function saveTournamentEvent(event){
     alert('Не удалось сохранить турнир: '+niceError(e));
     if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=id?'Сохранить изменения':'＋ Создать турнир';}
   }
-} async function openTournamentBracket(id){
+} function tournamentResultsStyles(){
+ return `<style>
+ .hltv-results{max-width:1120px;margin:0 auto}
+ .hltv-results-hero{padding:24px;border:1px solid rgba(135,164,205,.25);border-radius:16px;background:linear-gradient(125deg,#111e3b,#172e57);margin-bottom:18px}
+ .hltv-results-kicker{font-size:10px;letter-spacing:2px;color:#8fb5e7;font-weight:800}
+ .hltv-results-title{font-size:clamp(24px,4vw,38px);font-weight:900;margin:8px 0}
+ .hltv-results-meta{color:#a9bdd8;font-size:13px}
+ .hltv-results-facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:18px}
+ .hltv-results-facts strong{display:block;font-size:18px}.hltv-results-facts small{color:#8fa8ca;font-size:9px;letter-spacing:1px}
+ .hltv-results-section{background:rgba(12,27,51,.7);border:1px solid rgba(135,164,205,.2);border-radius:13px;padding:16px;margin:14px 0}
+ .hltv-results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+ .hltv-results-head strong{font-size:13px;letter-spacing:.8px}
+ .hltv-results-table{width:100%;border-collapse:collapse;font-size:13px}
+ .hltv-results-table th{text-align:left;color:#91a9c8;font-size:10px;letter-spacing:.8px;padding:10px;border-bottom:1px solid rgba(135,164,205,.2)}
+ .hltv-results-table td{padding:11px 10px;border-bottom:1px solid rgba(135,164,205,.12)}
+ .hltv-results-table tr:last-child td{border-bottom:0}
+ .hltv-results-place{font-weight:900;color:#e5c46e;width:48px}
+ .hltv-results-player{display:flex;flex-wrap:wrap;gap:7px 12px}
+ .hltv-results-player span{color:#c6d6eb}.hltv-player-link{border:0;background:none;color:#c6d6eb;padding:0;cursor:pointer;font:inherit}.hltv-player-link:hover{color:#fff;text-decoration:underline}
+ .hltv-results-empty{padding:16px;color:#9eb2ce;font-size:13px}
+ .hltv-results-table-wrap{overflow-x:auto}
+ @media(max-width:650px){.hltv-results-section{padding:10px}.hltv-results-table{min-width:560px}.hltv-results-hero{padding:17px}}
+ </style>`;
+}
+async function openTournamentResultsPage(id){
+ const safeId=String(id||'');
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(safeId))return;
+ setMainNavActive('tourname','/tournaments/results/'+encodeURIComponent(safeId));
+ showMainWorkspace('<div class="help-empty">Загружаем результаты турнира…</div>',true,'tourney-results-page');
+ try{
+  const payload=await mvpApiGet('/api/tournament-results?tournament_id='+encodeURIComponent(safeId));
+  const data=payload?.data||{},t=data.tournament;
+  if(!t)throw new Error('Турнир не найден');
+  const organizers=await mvpApiGet('/api/tournament-organizers')||[];
+  activeTournamentOrganizer=organizers.find(x=>String(x.id)===String(t.organizer_id))||null;
+  const bracket=t.bracket_data||{},placements=Array.isArray(bracket.placements)?bracket.placements:[];
+  const teams=new Map();
+  (Array.isArray(bracket.teams)?bracket.teams:[]).forEach(team=>{if(team?.id)teams.set(String(team.id),{id:String(team.id),name:team.name||'Команда'});});
+  (Array.isArray(bracket.lower_teams)?bracket.lower_teams:[]).forEach(team=>{if(team?.id&&!teams.has(String(team.id)))teams.set(String(team.id),{id:String(team.id),name:team.name||'Команда'});});
+  (data.rosters||[]).forEach(row=>{if(row.team_id&&!teams.has(String(row.team_id)))teams.set(String(row.team_id),{id:String(row.team_id),name:row.team_name||'Команда'});});
+  const standings=placements.map(x=>({team:teams.get(String(x.team_id))||{id:String(x.team_id),name:x.team_name||'Команда'},place:Number(x.place)})).filter(x=>Number.isFinite(x.place)&&x.place>0).sort((a,b)=>a.place-b.place);
+  const rosterByTeam=new Map();
+  (data.rosters||[]).forEach(row=>{const key=String(row.team_id);if(!rosterByTeam.has(key))rosterByTeam.set(key,[]);rosterByTeam.get(key).push(row.player_nickname);});
+  const stats=Array.isArray(data.stats)?data.stats:[];
+  const prize=t.prize_pool?formatPrizeMoney(t.prize_pool,t.prize_currency):'—';
+  const date=[t.start_date,t.end_date].filter(Boolean).map(fmtDate).join(' — ')||'Дата не указана';
+  const status=t.event_status==='completed'?'Завершён':t.event_status==='live'?'Идёт':'Предстоящий';
+  const placementHtml=standings.length?`<div class="hltv-results-table-wrap"><table class="hltv-results-table"><thead><tr><th>МЕСТО</th><th>КОМАНДА</th><th>СОСТАВ ТУРНИРА</th></tr></thead><tbody>${standings.map(x=>`<tr><td class="hltv-results-place">${x.place===1?'🏆 ':''}${x.place}</td><td><b>${esc(x.team.name)}</b></td><td><div class="hltv-results-player">${(rosterByTeam.get(x.team.id)||[]).map(n=>'<button type="button" class="hltv-player-link" data-open-results-player="'+esc(n)+'">'+esc(n)+'</button>').join('')||'Состав не сохранён'}</div></td></tr>`).join('')}</tbody></table></div>`:'<div class="hltv-results-empty">Итоговые места ещё не опубликованы организатором турнира.</div>';
+  const statsHtml=stats.length?`<div class="hltv-results-table-wrap"><table class="hltv-results-table"><thead><tr><th>#</th><th>ИГРОК</th><th>КАРТЫ</th><th>K</th><th>D</th><th>A</th><th>K/D</th></tr></thead><tbody>${stats.map((p,i)=>`<tr><td>${i+1}</td><td><button type="button" class="hltv-player-link" data-open-results-player="${esc(p.nickname)}">${esc(p.nickname)}</button></td><td>${Number(p.maps)||0}</td><td>${Number(p.kills)||0}</td><td>${Number(p.deaths)||0}</td><td>${Number(p.assists)||0}</td><td><b>${Number(p.kd||0).toFixed(2)}</b></td></tr>`).join('')}</tbody></table></div>`:'<div class="hltv-results-empty">Статистика K/D пока не привязана к матчам этого турнира. Она появится, когда матчи будут записываться с названием этого турнира.</div>';
+  const host=document.getElementById('mainWorkspace');
+  if(!host) return;
+  host.innerHTML=tournamentResultsStyles()+`<div class="hltv-results"><div class="page-head"><div><div class="hltv-results-kicker">CSTT · TOURNAMENT RESULTS</div><h2>Результаты турнира</h2></div><button class="btn" id="hltvResultsBack">← К турнирам</button></div><section class="hltv-results-hero"><div class="hltv-results-kicker">${esc(status)} · BO${Number(t.best_of)||3}</div><h1 class="hltv-results-title">${esc(t.name)}</h1><div class="hltv-results-meta">${esc(date)}</div><div class="hltv-results-facts"><div><strong>${esc(prize)}</strong><small>ПРИЗОВОЙ ФОНД</small></div><div><strong>${standings.length||'—'}</strong><small>КОМАНД С МЕСТАМИ</small></div><div><strong>${stats.length}</strong><small>ИГРОКОВ В СТАТИСТИКЕ</small></div></div></section><section class="hltv-results-section"><div class="hltv-results-head"><strong>ИТОГОВАЯ ТАБЛИЦА</strong><span>TEAM PLACEMENTS</span></div>${placementHtml}</section><section class="hltv-results-section"><div class="hltv-results-head"><strong>ЛУЧШИЕ ИГРОКИ</strong><span>PLAYER STATISTICS</span></div>${statsHtml}</section>${bracket.trophy?.name?`<section class="hltv-results-section"><div class="hltv-results-head"><strong>КУБОК ТУРНИРА</strong></div><div class="tourney-linked-trophy">${bracket.trophy.image_url?`<img src="${esc(bracket.trophy.image_url)}" alt="">`:'🏆'}<div><small>AWARD</small><strong>${esc(bracket.trophy.name)}</strong></div></div></section>`:''}</div>`;
+  document.getElementById('hltvResultsBack')?.addEventListener('click',()=>openTournamentCenter());
+  host.querySelectorAll('[data-open-results-player]').forEach(button=>button.addEventListener('click',()=>openPlayerProfile(button.dataset.openResultsPlayer)));
+ }catch(error){showMainWorkspace('<div class="help-empty">Не удалось загрузить результаты турнира: '+esc(niceError(error))+'</div>',true);}
+}
+async function openTournamentBracket(id){
  if(!activeTournamentOrganizer)return;
  selectedTournamentId=String(id);
  navigateAppRoute('/tournaments/organizers/'+encodeURIComponent(String(activeTournamentOrganizer.id))+'/events/'+encodeURIComponent(String(id)));
