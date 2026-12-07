@@ -44,13 +44,13 @@ const TABLES = {
     permission: "manage_site_settings",
   },
   mvp_trophy_catalog: {
-    read: ["id","name","description","image_url","created_at"],
-    write: ["name","description","image_url","created_at","updated_at","created_by"],
+    read: ["id","name","description","image_url","is_featured","created_at"],
+    write: ["name","description","image_url","is_featured","created_at","updated_at","created_by"],
     permission: "manage_trophies",
   },
   player_trophies: {
-    read: ["id","player_id","team_id","place","tournament_name","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","created_by"],
-    write: ["player_id","team_id","place","tournament_name","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","created_by"],
+    read: ["id","player_id","team_id","place","tournament_name","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","custom_trophy_is_featured","created_by"],
+    write: ["player_id","team_id","place","tournament_name","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","custom_trophy_is_featured","created_by"],
     permission: "manage_trophies",
   },
   player_prize_money: {
