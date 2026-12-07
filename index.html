@@ -3859,8 +3859,17 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         if(!id){
           const name=String(el.dataset.trophyTournamentName||'').trim();
           if(!name){alert('Для этой старой награды турнир не указан.');return;}
-          try{const {data,error}=await client.from('mvp_tournaments').select('id').eq('name',name).maybeSingle();if(error)throw error;if(!data?.id){alert('Турнир «'+name+'» не найден.');return;}id=data.id;}
-          catch(error){alert('Не удалось найти турнир: '+niceError(error));return;}
+          try{
+            const {data,error}=await client.from('mvp_tournaments').select('id,name,bracket_data').order('updated_at',{ascending:false});
+            if(error)throw error;
+            const key=value=>String(value||'').trim().toLocaleLowerCase();
+            const match=(data||[]).find(t=>{
+              const trophy=t.bracket_data?.trophy||{};
+              return key(t.name)===key(name)||key(trophy.name)===key(name)||key(trophy.description)===key(name);
+            });
+            if(!match?.id){alert('Турнир для награды «'+name+'» не найден.');return;}
+            id=match.id;
+          }catch(error){alert('Не удалось найти турнир: '+niceError(error));return;}
         }
         openTournamentResultsPage(id);
       };
