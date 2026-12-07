@@ -8,8 +8,8 @@ const TABLES = {
     permission: "manage_teams",
   },
   cs2_players: {
-    read: ["id","nickname","photo_url","created_at","role","team_id","is_reserve","is_banned","ban_reason","faceit_nickname","steam_id64","faceit_profile_url","faceit_elo","faceit_skill_level","faceit_last_synced_at","country_code"],
-    write: ["nickname","photo_url","role","team_id","faceit_nickname","steam_id64","faceit_profile_url","faceit_elo","faceit_skill_level","faceit_last_synced_at","country_code"],
+    read: ["id","nickname","photo_url","created_at","role","team_id","is_reserve","is_banned","ban_reason","faceit_nickname","steam_id64","faceit_profile_url","faceit_elo","faceit_skill_level","faceit_last_synced_at","country_code","real_name","age","contract_status","top20_history","profile_prize_money","x_url","twitch_url","instagram_url","hltv_url"],
+    write: ["nickname","photo_url","role","team_id","faceit_nickname","steam_id64","faceit_profile_url","faceit_elo","faceit_skill_level","faceit_last_synced_at","country_code","real_name","age","contract_status","top20_history","profile_prize_money","x_url","twitch_url","instagram_url","hltv_url"],
     permission: "manage_players",
   },
   team_matches: {
