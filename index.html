@@ -5074,17 +5074,53 @@ async function openTournamentBracket(id){
  showMainWorkspace(`<div class="page-head tourney-page-toolbar"><div><div class="tourney-kicker">${esc(activeTournamentOrganizer.name.toUpperCase())} · BRACKET</div><h2>Турнирная сетка</h2><div class="page-intro">Составы, матчи и результаты соревнования.</div></div><div class="tourney-toolbar-actions"><button class="btn" id="backToOrganizerEvents">← К турнирам</button><button class="btn" id="closeTournamentBracket">Закрыть</button></div></div><div id="tournamentContent">Загружаем сетку…</div>`,true,'tourney-modal');document.getElementById('backToOrganizerEvents').onclick=()=>openTournamentOrganizerPage(activeTournamentOrganizer.id);document.getElementById('closeTournamentBracket').onclick=()=>{closeMainWorkspace();};await loadTournamentIntoModal(true);if(!isSeasonReadOnly())tournamentRefreshTimer=setInterval(()=>loadTournamentIntoModal(),30000);
 }
 
+function deriveTournamentPlacements(tournament,resolved){
+ const state=tournament?.bracket_data||{};
+ const entries=[...(Array.isArray(state.teams)?state.teams:[]),...(Array.isArray(state.lower_teams)?state.lower_teams:[])];
+ const teamMap=new Map(entries.filter(team=>team?.id).map(team=>[String(team.id),team]));
+ Object.values(resolved.games||{}).forEach(game=>[game.a,game.b].forEach(team=>{if(team?.id&&!teamMap.has(String(team.id)))teamMap.set(String(team.id),team);}));
+ const gf=resolved.games?.gf;
+ if(!gf?.winner||!gf?.loser)return {ready:false,reason:'Сначала заверши гранд-финал.',placements:[]};
+ const pending=Object.values(resolved.games||{}).filter(game=>game.a&&game.b&&!game.winner);
+ if(pending.length)return {ready:false,reason:'Не все матчи, для которых определены обе команды, завершены.',placements:[]};
+ const champion=String(gf.winner.id),runnerUp=String(gf.loser.id),losses=new Map();
+ Object.values(resolved.games||{}).forEach((game,index)=>{
+  if(!game?.loser)return;
+  const id=String(game.loser.id),rawTime=Date.parse(game.raw?.saved_at||'');
+  const time=Number.isFinite(rawTime)?rawTime:index;
+  const previous=losses.get(id);
+  if(!previous||time>previous.time)losses.set(id,{time,index});
+ });
+ const remaining=[...teamMap.values()].filter(team=>String(team.id)!==champion&&String(team.id)!==runnerUp);
+ if(remaining.some(team=>!losses.has(String(team.id))))return {ready:false,reason:'Не удалось определить вылет каждой команды по сохранённым результатам матчей.',placements:[]};
+ remaining.sort((a,b)=>losses.get(String(b.id)).time-losses.get(String(a.id)).time||losses.get(String(b.id)).index-losses.get(String(a.id)).index);
+ const placements=[{team_id:champion,place:1},{team_id:runnerUp,place:2}];
+ let nextPlace=3;
+ for(let i=0;i<remaining.length;){
+  const first=losses.get(String(remaining[i].id)).time;
+  let j=i+1;
+  while(j<remaining.length&&losses.get(String(remaining[j].id)).time===first)j++;
+  for(let k=i;k<j;k++)placements.push({team_id:String(remaining[k].id),place:nextPlace});
+  nextPlace+=j-i;i=j;
+ }
+ return {ready:true,reason:'Места рассчитаны по времени последнего поражения каждой команды.',placements};
+}
 function tournamentPlacementsMarkup(tournament,resolved){
  const teams=[...new Map(Object.values(resolved.games).flatMap(game=>[game.a,game.b]).filter(team=>team?.id).map(team=>[String(team.id),team])).values()];
- const saved=Array.isArray(tournament?.bracket_data?.placements)?tournament.bracket_data.placements:[];
  if(!teams.length)return '';
- const rows=teams.map(team=>{const place=saved.find(item=>String(item.team_id)===String(team.id))?.place??'';return {team,place};});
- const standings=saved.map(item=>{const team=teams.find(entry=>String(entry.id)===String(item.team_id));return team?{team,place:Number(item.place)}:null;}).filter(Boolean).sort((a,b)=>a.place-b.place||a.team.name.localeCompare(b.team.name));
- if(!canManageActiveTournament())return standings.length?'<section class="tourney-section"><div class="tourney-section-head"><strong>ИТОГОВЫЕ МЕСТА</strong></div><div class="tourney-lower-seeds-list">'+standings.map(item=>'<span><i>'+item.place+'.</i> '+esc(item.team.name)+'</span>').join('')+'</div></section>':'';
- return '<section class="tourney-section"><div class="tourney-section-head"><strong>ИТОГОВЫЕ МЕСТА И НАГРАДЫ</strong><span>Назначь места командам — игроки получат кубок автоматически</span></div>'+
- (!resolved.champion?'<div class="tourney-public-note">Сначала заверши матчи сетки и гранд-финал. После этого можно зафиксировать итоговые места.</div>':'')+
- '<form id="tourneyPlacementsForm"><div class="tourney-create-grid">'+rows.map(({team,place})=>'<div class="field"><label>'+esc(team.name)+'</label><input type="number" min="1" max="16" step="1" data-placement-team="'+esc(team.id)+'" value="'+esc(place)+'" placeholder="Место" required></div>').join('')+
- '</div><div class="tourney-score-actions"><button class="btn primary" type="submit" '+(resolved.champion?'':'disabled')+'>Зафиксировать места и выдать кубки</button></div><div class="tourney-public-note">Повторное сохранение безопасно: игроки, уже получившие кубок этого турнира, не получат дубликат. Одинаковое место можно назначить нескольким командам.</div></form></section>';
+ const result=deriveTournamentPlacements(tournament,resolved);
+ const saved=Array.isArray(tournament?.bracket_data?.placements)?tournament.bracket_data.placements:[];
+ const savedByTeam=new Map(saved.map(item=>[String(item.team_id),Number(item.place)]));
+ const preview=result.placements.map(item=>({team:teams.find(entry=>String(entry.id)===String(item.team_id))||{id:item.team_id,name:'Команда'},place:item.place}));
+ const display=result.ready?preview:saved.map(item=>({team:teams.find(entry=>String(entry.id)===String(item.team_id)),place:Number(item.place)})).filter(item=>item.team).sort((a,b)=>a.place-b.place);
+ const rows=display.map(item=>'<span><i>'+item.place+'.</i> '+esc(item.team.name)+'</span>').join('');
+ if(!canManageActiveTournament())return display.length?'<section class="tourney-section"><div class="tourney-section-head"><strong>ИТОГОВЫЕ МЕСТА</strong></div><div class="tourney-lower-seeds-list">'+rows+'</div></section>':'';
+ const savedMatches=result.ready&&result.placements.length===saved.length&&result.placements.every(item=>savedByTeam.get(String(item.team_id))===item.place);
+ return '<section class="tourney-section"><div class="tourney-section-head"><strong>АВТОМАТИЧЕСКИЕ ИТОГОВЫЕ МЕСТА</strong><span>Чемпион — по гранд-финалу, остальные — по времени последнего поражения</span></div>'+
+ (!result.ready?'<div class="tourney-public-note">'+esc(result.reason)+'</div>':'<div class="tourney-public-note">'+esc(result.reason)+' Кто проиграл раньше, занимает более низкое место.</div>')+
+ (display.length?'<div class="tourney-lower-seeds-list">'+rows+'</div>':'')+
+ '<div class="tourney-score-actions"><button class="btn primary" type="button" id="tourneyAutoAwardBtn" '+(!result.ready||savedMatches?'disabled':'')+'>'+(savedMatches?'Места уже зафиксированы': 'Подтвердить места и автоматически выдать кубки')+'</button></div>'+
+ '<div class="tourney-public-note">При одинаковом времени последнего поражения команды делят место. Повторная выдача не создаёт дубликаты наград.</div></section>';
 }
 function tournamentMarkup(tournament){
  if(!tournament)return '<div class="tourney-empty">Турнир не найден.</div>';
@@ -5127,25 +5163,25 @@ function bindTournamentControls(host){
   if(editBtn)editBtn.onclick=()=>{const container=host.querySelector('#tourneyCreateHost');if(!container||!activeTournament)return;container.innerHTML=tournamentEditMarkup(activeTournament,true);const form=container.querySelector('#tourneyEditForm');form?.addEventListener('submit',saveTournamentEdits);container.querySelector('#cancelTourneyEdit')?.addEventListener('click',()=>{container.innerHTML='';});container.scrollIntoView({behavior:'smooth',block:'start'});};
   const deleteBtn=host.querySelector('#tourneyDeleteBtn');
   if(deleteBtn)deleteBtn.onclick=deleteActiveTournament;
-  const placementsForm=host.querySelector('#tourneyPlacementsForm');
-  if(placementsForm)placementsForm.addEventListener('submit',async event=>{
-    event.preventDefault();
+  const autoAwardBtn=host.querySelector('#tourneyAutoAwardBtn');
+  if(autoAwardBtn)autoAwardBtn.addEventListener('click',async()=>{
     if(!canManageActiveTournament()||!activeTournament?.id)return;
-    const inputs=[...placementsForm.querySelectorAll('[data-placement-team]')];
-    const placements=inputs.map(input=>({team_id:String(input.dataset.placementTeam),place:Number(input.value)}));
-    if(placements.some(item=>!Number.isInteger(item.place)||item.place<1||item.place>16))return alert('Укажи итоговое место для каждой команды (от 1 до 16).');
-    if(!placements.some(item=>item.place===1)||!placements.some(item=>item.place===2))return alert('Обязательно укажи 1-е и 2-е места.');
-    if(new Set(placements.map(item=>item.team_id)).size!==placements.length)return alert('В итоговой таблице есть повторяющиеся команды.');
-    if(!activeTournament?.bracket_data?.trophy?.name)return alert('Сначала укажи название и изображение кубка в настройках турнира.');
-    if(!confirm('Зафиксировать итоговые места и автоматически выдать кубки всем игрокам сохранённых составов команд? Уже выданные награды не будут дублироваться.'))return;
-    const button=placementsForm.querySelector('button[type="submit"]');if(button){button.disabled=true;button.textContent='Выдаём награды…';}
+    const resolved=activeTournament._resolved||resolveTournament(activeTournament);
+    const derived=deriveTournamentPlacements(activeTournament,resolved);
+    if(!derived.ready)return alert(derived.reason);
+    if(!activeTournament?.bracket_data?.trophy?.name)return alert('Сначала выбери кубок турнира в настройках.');
+    const saved=Array.isArray(activeTournament.bracket_data?.placements)?activeTournament.bracket_data.placements:[];
+    const unchanged=derived.placements.length===saved.length&&derived.placements.every(item=>saved.some(old=>String(old.team_id)===String(item.team_id)&&Number(old.place)===item.place));
+    if(unchanged)return alert('Итоговые места уже сохранены.');
+    if(!confirm('Сохранить автоматически рассчитанные места и выдать кубки игрокам составов команд? Уже выданные награды не будут дублироваться.'))return;
+    autoAwardBtn.disabled=true;autoAwardBtn.textContent='Выдаём награды…';
     try{
-      const {data,error}=await client.rpc('admin_award_tournament_placements',{p_tournament_id:activeTournament.id,p_placements:placements});
+      const {data,error}=await client.rpc('admin_award_tournament_placements',{p_tournament_id:activeTournament.id,p_placements:derived.placements});
       if(error)throw error;
       const result=data?.result??data;
-      alert('Итоговые места сохранены. Новых наград выдано: '+Number(result?.new_awards||0)+'. Повторные награды пропущены.');
+      alert('Места сохранены автоматически. Новых наград выдано: '+Number(result?.new_awards||0)+'.');
       await loadTournamentIntoModal(true);
-    }catch(error){alert('Не удалось выдать награды: '+niceError(error));if(button){button.disabled=false;button.textContent='Зафиксировать места и выдать кубки';}}
+    }catch(error){alert('Не удалось выдать награды: '+niceError(error));autoAwardBtn.disabled=false;autoAwardBtn.textContent='Подтвердить места и автоматически выдать кубки';}
   });
   const lowerSeedsForm=host.querySelector('#tourneyLowerSeedsForm');
   if(lowerSeedsForm)lowerSeedsForm.addEventListener('submit',saveTournamentLowerSeeds);
