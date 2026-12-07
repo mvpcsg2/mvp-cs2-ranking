@@ -4039,7 +4039,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       <div class="cstt-stat-totals"><div><small>МАТЧИ</small><strong>${stats.length}</strong></div><div><small>УБИЙСТВА</small><strong>${kills.toLocaleString('ru-RU')}</strong></div><div><small>СМЕРТИ</small><strong>${deaths.toLocaleString('ru-RU')}</strong></div><div><small>АССИСТЫ</small><strong>${assists.toLocaleString('ru-RU')}</strong></div><div><small>ПОСЛЕДНИЙ K/D</small><strong>${latest?formatKD(latest.kd):'0.00'}</strong></div>${faceitEloHtml}</div>
     </section>`;
     showMainWorkspace(`<div class="player-profile-layout player-profile-layout-hltv">
-      <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo">${countryMarker}${teamMarker}${avatar}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div><div class="player-hltv-awards-strip">${trophyHtml}</div></div>
+      <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo">${countryMarker}${teamMarker}${avatar}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div></div>
       <div class="player-profile-info">
         <div class="player-hltv-identity"><div><div class="player-profile-name">${esc(player?.nickname||nickname)}</div>${realNameHtml}</div>${playerExternalLinks}</div>
         ${ageHtml}
@@ -4051,11 +4051,11 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         ${bannedPlayerNotice}
         ${roleLine}
 
-        ${playerAwardsListHtml}
         ${prizeMoneyHtml}
         ${(can('manage_players')||can('manage_trophies')||can('manage_bans'))?`<div class="player-profile-admin-actions">${roleEditor}${can('manage_trophies')?'<button class="btn" id="givePlayerTrophy" type="button">＋ Выдать кубок</button>':''}${playerBanButton}</div>${playerAdminEditor}`:''}
       </div>
     </div>
+    <div class="player-hltv-awards-strip player-hltv-awards-strip-full">${trophyHtml}</div>
     <section class="cstt-player-stats-tab-panel" id="playerStatsTabPanel" hidden aria-label="Player stats">
       <div class="cstt-player-stats-tab-head"><div><strong>Player stats</strong><span>Статистика игрока за выбранный период</span></div><button class="btn" id="closePlayerStatsTab" type="button">Закрыть</button></div>
       ${analytics}
@@ -13019,12 +13019,15 @@ html body[data-theme="night"] .community-menu-list button:focus-visible{
 .player-hltv-social-links .player-external-link.faceit{background:#f07a24;border-color:#f07a24}
 .player-hltv-social-links .player-external-link.steam{background:#101a26;border-color:#647789}
 .player-hltv-social-links .twitch{background:#6441a5}.player-hltv-social-links .instagram{background:#d62976}.player-hltv-social-links .faceit{background:#df6a20}.player-hltv-social-links .hltv{font-size:10px}
-.player-hltv-awards-strip{min-height:55px;display:flex;align-items:center;padding:5px 7px;background:#344351;border-top:1px solid #536474;overflow:hidden}
-.player-hltv-awards-strip .player-trophies{gap:0;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
-.player-hltv-awards-strip .player-trophy{display:flex;flex:0 0 54px;width:54px;min-width:54px;height:46px;min-height:46px;padding:3px;justify-content:center;border:0;border-right:1px solid rgba(220,230,240,.12);border-radius:0;background:transparent}
-.player-hltv-awards-strip .player-trophy img{width:38px;height:38px}
+.player-hltv-awards-strip{box-sizing:border-box;width:100%;min-height:55px;display:flex;align-items:center;padding:5px 7px;background:#344351;border-top:1px solid #536474;overflow:hidden}
+.player-hltv-awards-strip-full{grid-column:1/-1;margin:0 0 10px;border:1px solid rgba(180,198,215,.18);border-top:0;border-radius:0 0 6px 6px}
+.player-hltv-awards-strip .player-trophies{display:flex;flex:1 1 auto;gap:0;margin:0;padding:0;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scroll-snap-type:x proximity}
+.player-hltv-awards-strip .player-trophy{display:flex;flex:0 0 54px;width:54px;min-width:54px;height:46px;min-height:46px;padding:3px;justify-content:center;border:0;border-right:1px solid rgba(220,230,240,.16);border-radius:0;background:transparent;scroll-snap-align:start}
+.player-hltv-awards-strip .player-trophy img{width:38px;height:38px;object-fit:contain}
 .player-hltv-awards-strip .player-trophy-copy{display:none}
 .player-hltv-awards-strip .player-trophy-remove{top:0;right:0}
+.player-hltv-awards-strip .player-trophies-empty{padding:7px 10px;color:#c1ccd6;font-size:11px}
+@media(max-width:700px){.player-hltv-awards-strip-full{margin-bottom:8px}.player-hltv-awards-strip .player-trophy{flex-basis:48px;width:48px;min-width:48px}.player-hltv-awards-strip .player-trophy img{width:34px;height:34px}}
 .player-hltv-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .player-profile-layout-hltv .player-profile-info{padding:15px 20px!important;gap:0!important}
 .player-profile-layout-hltv .player-hltv-identity{min-height:44px;align-items:center;margin-bottom:3px}
