@@ -12692,4 +12692,32 @@ body[data-theme="night"] .admin-control-hub{background:#202d3b!important;border-
 }
 @media(prefers-reduced-motion:reduce){.team-main,.team-card,.btn,.nav-btn{transition:none!important}}
 
+
+/* Help unread counter: truly circular, theme-aware, and hidden when empty. */
+html body #helpFab .help-unread-count[hidden]{display:none!important}
+html body #helpFab .help-unread-count{
+  display:inline-flex;
+  width:20px!important;
+  min-width:20px!important;
+  max-width:20px!important;
+  height:20px!important;
+  padding:0!important;
+  flex:0 0 20px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:50%!important;
+  line-height:20px!important;
+  text-align:center!important;
+  box-sizing:border-box!important;
+}
+html body[data-theme="night"] #helpFab .help-unread-count{
+  background:#303945!important;
+  color:#f0f3f7!important;
+  border:1px solid #536171!important;
+}
+html body[data-theme="day"] #helpFab .help-unread-count{
+  background:#fff!important;
+  color:#00276b!important;
+  border:1px solid rgba(0,39,107,.18)!important;
+}
 </style>
