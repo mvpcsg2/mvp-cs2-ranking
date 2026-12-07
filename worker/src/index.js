@@ -99,7 +99,8 @@ export default {
           await sql`INSERT INTO public.cstt_site_presence (visitor_id, last_seen_at)
             VALUES (${visitorId}, now())
             ON CONFLICT (visitor_id) DO UPDATE SET last_seen_at = now()`;
-          return json({ ok: true, data: { updated: true } }, 200, cors);
+          const rows = await sql`SELECT count(*)::int AS online FROM public.cstt_site_presence WHERE last_seen_at > now() - interval '2 minutes'`;
+          return json({ ok: true, data: { updated: true, online: Number(rows?.[0]?.online || 0) } }, 200, cors);
         }
         if (request.method === "GET") {
           const rows = await sql`SELECT count(*)::int AS online FROM public.cstt_site_presence WHERE last_seen_at > now() - interval '2 minutes'`;
