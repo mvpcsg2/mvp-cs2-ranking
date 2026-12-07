@@ -4985,8 +4985,49 @@ async function openTournamentApplications(){
  navigateAppRoute('/tournaments/applications');
  showMainWorkspace('<h2>Заявки команд на турниры</h2>'+(admin?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="adminAddTeam">＋ Добавить команду</button><button class="btn" id="adminReloadTeams">Обновить список</button></div><h3>Команды рейтинга</h3><div id="adminTeamsList">Загружаем…</div><hr style="margin:18px 0">':'')+'<div id="tourneyApplicationsList">Загружаем…</div><div class="modalfoot"><button class="btn" id="closeTourneyApplications">Закрыть</button></div>',true);
  document.getElementById('closeTourneyApplications').onclick=closeMainWorkspace;
- if(admin){document.getElementById('adminAddTeam').onclick=()=>editTeam();document.getElementById('adminReloadTeams').onclick=loadAdminTeamList;}
+ if(admin){document.getElementById('adminAddTeam').onclick=openAdminAddTeamToTournament;document.getElementById('adminReloadTeams').onclick=loadAdminTeamList;}
  await Promise.all([...(admin?[loadAdminTeamList()]:[]),loadAdminApplicationsList()]);
+}
+async function openAdminAddTeamToTournament(){
+ if(!admin)return;
+ const host=document.getElementById('adminTeamsList');if(!host)return;
+ host.innerHTML='<div class="notice">Загружаем турниры и команды…</div>';
+ try{
+  const [events,roster]=await Promise.all([mvpApiGet('/api/tournaments'),mvpApiGet('/api/teams')]);
+  const availableEvents=(Array.isArray(events)?events:[]).filter(t=>t.bracket_data?.platform!=='faceit'&&t.event_status!=='completed');
+  const availableTeams=Array.isArray(roster)?roster:[];
+  if(!availableEvents.length){host.innerHTML='<div class="notice">Нет активных или предстоящих CSTT-турниров с сеткой.</div>';return;}
+  if(!availableTeams.length){host.innerHTML='<div class="notice">В рейтинге пока нет команд.</div>';return;}
+  host.innerHTML='<section class="notice" style="margin:8px 0;padding:14px"><h3 style="margin:0 0 10px">Добавить существующую команду в сетку</h3><p style="margin:0 0 12px;color:var(--muted)">Выбери турнир и команду из рейтинга. Заявка от капитана не создаётся.</p><form id="adminAddBracketTeamForm"><div class="field"><label for="adminBracketTournament">Турнир</label><select id="adminBracketTournament" required>'+availableEvents.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+' · '+(t.event_status==='live'?'идёт':'предстоящий')+'</option>').join('')+'</select></div><div class="field"><label for="adminBracketTeam">Команда из рейтинга</label><select id="adminBracketTeam" required><option value="">Выбери команду</option>'+availableTeams.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+(t.tag?' · '+esc(t.tag):'')+'</option>').join('')+'</select></div><div id="adminBracketSlotsNote" class="tourney-public-note" style="margin:8px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit">Добавить в сетку</button><button class="btn" type="button" id="adminBracketCancel">Отмена</button></div></form></section>';
+  const form=host.querySelector('#adminAddBracketTeamForm'),eventSelect=form.querySelector('#adminBracketTournament'),teamSelect=form.querySelector('#adminBracketTeam'),note=form.querySelector('#adminBracketSlotsNote');
+  const selectedEvent=()=>availableEvents.find(t=>String(t.id)===eventSelect.value);
+  const refreshNote=()=>{const t=selectedEvent(),capacity=Math.max(8,Math.min(16,Number(t?.team_count||8))),seed=Array.isArray(t?.bracket_data?.teams)?t.bracket_data.teams:[],used=new Set(seed.filter(Boolean).map(x=>String(x.id)));note.textContent=seed.length>=capacity||used.size>=capacity?'В сетке уже заняты все '+capacity+' мест. Сначала измени состав сетки.':'Свободно мест: '+Math.max(0,capacity-used.size)+' из '+capacity+'. Новая команда займёт ближайшее свободное место.';};
+  eventSelect.addEventListener('change',refreshNote);refreshNote();
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();const tournament=selectedEvent(),team=availableTeams.find(t=>String(t.id)===teamSelect.value);if(!tournament||!team)return;
+   const capacity=Math.max(8,Math.min(16,Number(tournament.team_count||8))),button=form.querySelector('button[type="submit"]');
+   button.disabled=true;button.textContent='Добавляем…';
+   try{
+    const latest=await client.from('mvp_tournaments').select('id,team_count,bracket_data,event_status').eq('id',tournament.id).single();if(latest.error)throw latest.error;
+    if(latest.data.event_status==='completed')throw new Error('Нельзя добавлять команды в завершённый турнир.');
+    const bracket=latest.data.bracket_data&&typeof latest.data.bracket_data==='object'?{...latest.data.bracket_data}:{};
+    const seeds=Array.isArray(bracket.teams)?bracket.teams.slice():[];
+    const limit=Math.max(8,Math.min(16,Number(latest.data.team_count||tournament.team_count||8)));
+    if(seeds.some(x=>x&&String(x.id)===String(team.id)))throw new Error('Эта команда уже находится в сетке турнира.');
+    const slot=Array.from({length:limit},(_,i)=>i).find(i=>!seeds[i]);
+    if(slot===undefined)throw new Error('В сетке нет свободных мест. Измени размер или состав сетки.');
+    seeds[slot]=compactTournamentTeam(team);
+    bracket.teams=seeds;
+    const saved=await client.from('mvp_tournaments').update({bracket_data:bracket,updated_at:new Date().toISOString()}).eq('id',tournament.id).select('id').single();
+    if(saved.error)throw saved.error;
+    const verify=await client.from('mvp_tournaments').select('bracket_data').eq('id',tournament.id).single();if(verify.error)throw verify.error;
+    if(!(verify.data?.bracket_data?.teams||[]).some(x=>x&&String(x.id)===String(team.id)))throw new Error('Сохранение не подтвердилось. Обнови страницу и проверь сетку.');
+    alert('Команда «'+team.name+'» добавлена в сетку турнира «'+tournament.name+'». Заявка не создавалась.');
+    await openAdminAddTeamToTournament();
+   }catch(error){alert('Не удалось добавить команду: '+niceError(error));button.disabled=false;button.textContent='Добавить в сетку';}
+  });
+  host.querySelector('#adminBracketCancel').onclick=loadAdminTeamList;
+ }catch(error){host.innerHTML='<div class="notice">Не удалось загрузить список: '+esc(niceError(error))+'</div>';}
 }
 async function loadAdminTeamList(){
  const host=document.getElementById('adminTeamsList');if(!host)return;
