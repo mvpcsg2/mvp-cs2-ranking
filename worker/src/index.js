@@ -1,5 +1,6 @@
 import { handleFaceitRequest } from "./faceit.js";
 import { handleTeamsRequest } from "./teams.js";
+import { handleSupportRequest } from "./support.js";
 import { handleStorageRequest } from "./storage.js";
 import { handleRpcRequest } from "./rpc.js";
 import { handleDataRequest } from "./data.js";
@@ -113,6 +114,8 @@ export default {
       }
     }
 
+    const supportResponse = await handleSupportRequest(request, env, cors);
+    if (supportResponse) return supportResponse;
     const teamsResponse = await handleTeamsRequest(request, env, cors);
     if (teamsResponse) return teamsResponse;
     const myhudResponse = await handleMyhudRequest(request, env, cors);
