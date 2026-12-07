@@ -1459,6 +1459,10 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
  width:22px!important;height:22px!important;min-width:22px!important;
 }
 
+/* Align the online counter vertically with the navigation buttons. */
+@media(min-width:901px){
+  .top>.online-presence{top:50%!important;transform:translateY(-50%)!important}
+}
 /* Keep the online counter at the left; give navigation its own space to the right. */
 @media(min-width:901px){
   .top>.main-nav{margin-left:176px!important;justify-content:flex-start!important}
