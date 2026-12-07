@@ -12879,4 +12879,22 @@ html body[data-theme="night"] #modalRoot .modal.modal-help button{
   color:#edf3f8!important;
   border-color:#4b5b6b!important;
 }
+
+/* Community popover follows the selected site theme instead of staying white. */
+html body[data-theme="night"] .community-menu-list,
+html body[data-theme="night"] .community-menu-list[popover]{
+  background:#202a36!important;
+  color:#edf3f8!important;
+  border-color:#435366!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.42)!important;
+}
+html body[data-theme="night"] .community-menu-list button{
+  background:transparent!important;
+  color:#edf3f8!important;
+}
+html body[data-theme="night"] .community-menu-list button:hover,
+html body[data-theme="night"] .community-menu-list button:focus-visible{
+  background:#2d3b4a!important;
+  color:#fff!important;
+}
 </style>
