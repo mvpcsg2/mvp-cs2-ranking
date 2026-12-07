@@ -330,6 +330,21 @@ async function runRpc(sql,user,name,args,env){
       return await sql`SELECT email, COALESCE(ban_reason,'Аккаунт заблокирован администратором') AS reason FROM public.mvp_auth_users WHERE is_banned=true ORDER BY email LIMIT 500`;
     }
 
+    case "admin_award_tournament_placements": {
+      if(!user)throw new Error("Требуется вход.");
+      const tournamentId=String(p.p_tournament_id||"");
+      if(!/^\\d+$/.test(tournamentId))throw new Error("Некорректный турнир.");
+      const access=await sql`SELECT t.organizer_id,
+        EXISTS(SELECT 1 FROM public.mvp_tournament_organizer_owners o WHERE o.organizer_id=t.organizer_id AND o.user_id=${user.id}::uuid) AS is_owner
+        FROM public.mvp_tournaments t WHERE t.id=${tournamentId}::bigint LIMIT 1`;
+      if(!access.length)throw new Error("Турнир не найден.");
+      if(!access[0].is_owner&&!hasPermission(user,"manage_matches"))throw new Error("Нет разрешения фиксировать результаты турнира.");
+      const placements=Array.isArray(p.p_placements)?p.p_placements:[];
+      if(placements.length>32)throw new Error("Слишком много команд в итоговой таблице.");
+      const rows=await sql`SELECT public.mvp_award_tournament_placements(${tournamentId}::bigint,${JSON.stringify(placements)}::jsonb) AS result`;
+      return rows?.[0]?.result||null;
+    }
+
     case "mvp_wipe_and_advance_season": {
       if(!isAdmin(user))throw new Error("Годовой архив и вайп может выполнять только главный администратор.");
       const nextYear=Number(p.p_next_year);
