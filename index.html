@@ -3960,13 +3960,13 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const photo=player?.photo_url||fallback,role=parsePlayerRoles(player?.role),avg=stats.length?stats.reduce((sum,x)=>sum+Number(x.kd||0),0)/stats.length:0;
     const kills=stats.reduce((sum,x)=>sum+Number(x.kills||0),0),deaths=stats.reduce((sum,x)=>sum+Number(x.deaths||0),0),assists=stats.reduce((sum,x)=>sum+Number(x.assists||0),0),csttRating=deaths>0?(kills+assists*0.35)/deaths:kills+assists*0.35,latest=history[0];
     const playerTopPosition=player?await getPlayerTopPosition(player.id):null;
-    const team=findPlayerTeam(nickname)||teams.find(t=>String(t.id)===String(stats[0]?.team_id||''))||null;
+    const team=player?(player.team_id!=null&&String(player.team_id).trim()?teams.find(t=>String(t.id)===String(player.team_id))||null:null):findPlayerTeam(nickname);
     const avatar=photo?`<img class="player-main-avatar" src="${esc(photo)}" alt="Фото ${esc(nickname)}">`:`<span class="player-main-avatar-fallback">${esc(playerInitials(nickname))}</span>`;
     const hasRoleBadge=role.length>0;
     const teamMarker=team?.logo?`<img class="player-team-marker${hasRoleBadge?' has-role':' no-role'}" src="${esc(team.logo)}" alt="Логотип команды ${esc(team.name)}" title="${esc(team.name)}">`:'';
     const roleMarker=playerRoleMarkup(role);
     const countryMarker=countryFlagMarkup(player?.country_code,'player-country-marker');
-    const teamLine=team?`<div class="player-profile-teamline">${team.logo?`<img src="${esc(team.logo)}" alt="">`:`<span class="player-team-tag">${esc(team.tag||'CS2')}</span>`}<span>${esc(team.name)}</span>${isPlayerReserve(nickname,team)?'<small class="player-reserve-tag">RESERVE</small>':''}</div>`:'<div class="player-profile-teamline muted">Команда не указана</div>';
+    const teamLine=team?`<div class="player-profile-teamline">${team.logo?`<img src="${esc(team.logo)}" alt="">`:`<span class="player-team-tag">${esc(team.tag||'CS2')}</span>`}<span>${esc(team.name)}</span>${isPlayerReserve(nickname,team)?'<small class="player-reserve-tag">RESERVE</small>':''}</div>`:'<div class="player-profile-teamline muted">No team</div>';
     // Роль показывается только графическим значком поверх фотографии, без текстовых ярлыков.
     const roleLine='';
     const trophyHtml=trophies.length?`<div class="player-trophies">${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(label)}" aria-label="${esc(label)}" title="${esc(label)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
@@ -3989,7 +3989,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       ${photo?`<img class="player-hltv-hero-image" src="${esc(photo)}" alt="" aria-hidden="true">`:''}
       <div class="player-hltv-hero-shade"></div>
       <div class="player-hltv-hero-content">
-        <div class="player-hltv-identity">${countryMarker}<div><div class="player-hltv-kicker">COUNTER-STRIKE 2 · PLAYER PROFILE</div><h2>${esc(player?.nickname||nickname)}</h2><div class="player-hltv-team">${esc(team?.name||'Команда не указана')}</div></div></div>
+        <div class="player-hltv-identity">${countryMarker}<div><div class="player-hltv-kicker">COUNTER-STRIKE 2 · PLAYER PROFILE</div><h2>${esc(player?.nickname||nickname)}</h2><div class="player-hltv-team">${esc(team?.name||'No team')}</div></div></div>
         <div class="player-hltv-metrics">
           <div><small>CSTT RATING</small><strong>${csttRating.toFixed(2)}</strong></div>
           <div><small>K/D RATIO</small><strong>${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div>
