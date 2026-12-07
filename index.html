@@ -2809,6 +2809,72 @@ body[data-theme="night"] #modalRoot .modal.modal-help .help-empty{color:#c3ccd6!
    styling is handled separately by mvp-support-night-complete-fix. */
 </style>
 
+
+<style id="mvp-night-theme-last-specificity-fix">
+/* The HLTV design's later rules were overriding night-theme colors.
+   Combine both attributes and place this block last so night mode wins. */
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-player-analytics,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-metric-card,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-stat-totals,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-stat-totals>div,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-stat-totals .faceit-elo-stat,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .player-role-editor,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .player-admin-editor,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .player-profile-admin-actions,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .player-role-edit-row label,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .player-role-edit-row .role-option{
+  background:#263441!important;background-image:none!important;
+  color:#eaf1f7!important;border-color:#46596a!important;
+  box-shadow:none!important;
+}
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-metric-head span,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-metric-card>small,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-stat-totals small,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .player-role-editor label{
+  color:#b9c8d5!important;
+}
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-metric-head strong,
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-stat-totals strong{
+  color:#f1f6fa!important;
+}
+html body[data-theme="night"][data-design="ahltv"] .modal.player-profile-modal .cstt-meter{background:#46596a!important}
+
+/* Dark circular unread-ticket counter on the Help button. */
+html body[data-theme="night"] .help-fab .help-unread-count,
+html body[data-theme="night"][data-design="ahltv"] .help-fab .help-unread-count{
+  min-width:20px!important;width:20px!important;height:20px!important;
+  padding:0!important;border-radius:50%!important;
+  background:#263441!important;color:#f2f6fa!important;
+  border:1px solid #53677a!important;box-shadow:none!important;
+}
+html body[data-theme="night"] .help-fab.has-unread .help-unread-count,
+html body[data-theme="night"][data-design="ahltv"] .help-fab.has-unread .help-unread-count{
+  background:#172a3a!important;color:#f7d36b!important;border-color:#547086!important;
+}
+
+/* Help/support modal surfaces stay dark only in night mode. */
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help .help-thread,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help .moderation-card,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help .help-user-row,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help .help-empty,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help .help-message,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help input,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help textarea,
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help select{
+  background:#202c38!important;background-image:none!important;
+  color:#eaf1f7!important;border-color:#46596a!important;box-shadow:none!important;
+}
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help .help-thread{
+  background:#17232e!important;
+}
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help .help-message.mine{
+  background:#344432!important;color:#f0f5e9!important;border-color:#657d58!important;
+}
+html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help button{
+  background:#2b3b4a!important;color:#f1f5f9!important;border-color:#53677a!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
