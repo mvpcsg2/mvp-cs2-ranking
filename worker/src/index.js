@@ -84,6 +84,35 @@ export default {
       return json({ ok: false, error: "Предпросмотр доступен только для чтения, пока не подключена отдельная тестовая база." }, 409, cors);
     }
 
+    if (previewUrl.pathname === "/api/presence") {
+      if (!env.HYPERDRIVE?.connectionString && !env.DATABASE_URL) {
+        return json({ ok: false, error: "Database connection is not configured" }, 500, cors);
+      }
+      try {
+        const sql = getSql(env);
+        if (request.method === "POST") {
+          const body = await request.json().catch(() => ({}));
+          const visitorId = String(body?.visitor_id || "");
+          if (!/^[0-9a-f-]{36}$/i.test(visitorId)) {
+            return json({ ok: false, error: "Invalid visitor identifier" }, 400, cors);
+          }
+          await sql`INSERT INTO public.cstt_site_presence (visitor_id, last_seen_at)
+            VALUES (${visitorId}, now())
+            ON CONFLICT (visitor_id) DO UPDATE SET last_seen_at = now()`;
+          const rows = await sql`SELECT count(*)::int AS online FROM public.cstt_site_presence WHERE last_seen_at > now() - interval '2 minutes'`;
+          return json({ ok: true, data: { updated: true, online: Number(rows?.[0]?.online || 0) } }, 200, cors);
+        }
+        if (request.method === "GET") {
+          const rows = await sql`SELECT count(*)::int AS online FROM public.cstt_site_presence WHERE last_seen_at > now() - interval '2 minutes'`;
+          return json({ ok: true, data: { online: Number(rows?.[0]?.online || 0) } }, 200, cors);
+        }
+        return json({ ok: false, error: "Method not allowed" }, 405, cors);
+      } catch (error) {
+        console.error("Site presence request failed", error?.message || error);
+        return json({ ok: false, error: "Could not update online presence" }, 503, cors);
+      }
+    }
+
     const teamsResponse = await handleTeamsRequest(request, env, cors);
     if (teamsResponse) return teamsResponse;
     const myhudResponse = await handleMyhudRequest(request, env, cors);

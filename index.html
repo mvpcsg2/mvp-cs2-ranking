@@ -35,7 +35,9 @@
 <link rel="apple-touch-icon" href="/assets/cstt-logo.svg">
 <title>CSTT — Counter-Strike Top Team</title>
 <style>
-.side-ad-slot{position:fixed;z-index:20;top:0;left:0;width:168px;height:168px;display:none;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;overflow:hidden;background:transparent;border:0;box-shadow:none;transform:none;pointer-events:none}.side-ad-slot.right{left:auto;right:0}.side-ad-slot.has-ad{display:flex}.side-ad-slot a{display:flex;width:100%;height:100%;margin:0;padding:0;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer}.side-ad-slot img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;object-fit:fill;object-position:center;border-radius:7px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.2))}.side-ad-admin-preview{height:110px;display:flex;align-items:center;justify-content:center;border:1px dashed #aeb9c5;border-radius:7px;background:repeating-conic-gradient(#e9edf2 0 25%,#fff 0 50%) 50%/18px 18px;overflow:hidden;margin:8px 0}.side-ad-admin-preview img{max-width:100%;max-height:100%;object-fit:contain}@media(max-width:1420px) and (min-width:1300px){.side-ad-slot{width:100px;height:100px}}@media(max-width:1299px){.side-ad-slot{display:none!important}}
+.side-ad-slot{position:fixed;z-index:20;top:92px;left:0;width:clamp(190px,calc((100vw - 1120px)/2 - 24px),320px);height:min(72vh,650px);display:none;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;overflow:hidden;background:transparent;border:0;box-shadow:none;transform:none;pointer-events:none}.side-ad-slot.right{left:auto;right:0}.side-ad-slot.has-ad{display:flex}.side-ad-slot a{display:flex;width:100%;height:100%;margin:0;padding:0;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer}.side-ad-slot img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;object-fit:fill;object-position:center;border-radius:7px;filter:drop-shadow(0 5px 12px rgba(0,0,0,.2))}.side-ad-admin-preview{height:110px;display:flex;align-items:center;justify-content:center;border:1px dashed #aeb9c5;border-radius:7px;background:repeating-conic-gradient(#e9edf2 0 25%,#fff 0 50%) 50%/18px 18px;overflow:hidden;margin:8px 0}.side-ad-admin-preview img{max-width:100%;max-height:100%;object-fit:contain}@media(max-width:1420px) and (min-width:1300px){.side-ad-slot{width:100px;height:100px}}@media(max-width:1519px){.side-ad-slot{display:none!important}}
+@media(max-width:900px){.online-presence{position:static;transform:none;order:3;width:100%;justify-content:center;padding:2px 0}.top{position:relative;flex-wrap:wrap;height:auto;min-height:68px;padding-top:8px;padding-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.help-fab.has-unread{animation:none}}
 :root{--orange:#f2a900;--ink:#20242a;--muted:#737982;--line:#e5e7eb;--bg:#fff;--soft:#f6f7f8}*{box-sizing:border-box}body{margin:0;background-color:#121820;background-image:none;background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif}.top{height:68px;background:rgba(255,255,255,.90);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1120px)/2));gap:16px}.brand{font-weight:900;font-size:23px;letter-spacing:-1px}.brand b{background:var(--orange);padding:5px 7px;margin-right:6px}.topright{display:flex;gap:10px;align-items:center}.community-menu{position:relative;display:inline-flex;align-items:center}.community-menu-trigger{width:40px;height:40px;border:1px solid #d6d9de;border-radius:7px;background:#fff;cursor:pointer;font-size:19px;display:inline-flex;align-items:center;justify-content:center}.community-menu-trigger:hover{background:#f4f5f6}.community-menu-list{position:absolute;right:0;top:calc(100% + 8px);z-index:1000;min-width:190px;padding:6px;background:#fff;border:1px solid #dfe3e8;border-radius:8px;box-shadow:0 12px 30px #17202a22}.community-menu-list[hidden]{display:none}.community-menu-list button{display:block;width:100%;text-align:left;border:0;border-radius:5px;background:#fff;padding:10px 12px;font-weight:700;cursor:pointer;color:#20242a}.community-menu-list button:hover{background:#f1f3f5}.social-links{display:flex;align-items:center;gap:7px}.social-btn{display:inline-flex;width:38px;height:38px;align-items:center;justify-content:center;border:1px solid #d6d9de;border-radius:7px;background:rgba(255,255,255,.95);transition:transform .15s ease,background .15s ease}.social-btn:hover{background:#fff;transform:translateY(-2px)}.social-btn img{display:block;width:27px;height:27px;object-fit:contain}.btn{border:1px solid #d6d9de;background:#fff;border-radius:5px;padding:9px 12px;cursor:pointer;font-weight:700;color:var(--ink)}.btn:hover{background:#f4f5f6}.primary{background:var(--orange);border-color:var(--orange)}.wrap{max-width:1120px;margin:30px auto;padding:0 20px}.crumb{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:8px 0 20px}.heading h1{font-size:32px;margin:0;letter-spacing:-1px}.sub{color:var(--muted);margin-top:5px}.panel{background:rgba(255,255,255,.93);backdrop-filter:blur(5px);border:1px solid rgba(229,231,235,.92);border-radius:8px;overflow:hidden}.tablehead{display:grid;grid-template-columns:64px minmax(180px,1fr) 150px 130px;align-items:center;background:#f5f6f7;color:#646a73;font-size:11px;font-weight:bold;letter-spacing:1px;padding:13px 18px;text-transform:uppercase}.team{background:rgba(255,255,255,.62);display:grid;grid-template-columns:64px minmax(180px,1fr) 150px 130px;align-items:center;min-height:86px;padding:12px 18px;border-top:1px solid var(--line);gap:0}.rank{font-size:20px;font-weight:800;color:#747982}.teaminfo{display:flex;align-items:center;gap:15px;min-width:0}.logo{width:52px;height:52px;border-radius:6px;border:1px solid #e5e7eb;background:#fafafa;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:12px;color:#999;font-weight:bold}.logo img{width:100%;height:100%;object-fit:contain}.name{font-size:17px;font-weight:800}.players{color:#777e87;font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.points{font-size:20px;font-weight:800}.points small{display:block;font-size:11px;color:#888;font-weight:normal;margin-top:2px}.actions{display:flex;gap:6px;justify-content:flex-end}.tiny{width:34px;height:32px;border:1px solid #d9dde2;background:white;border-radius:4px;font-size:18px;cursor:pointer}.tiny:hover{background:#f1f2f3}.hidden{display:none!important}.adminbar{background:#fff8e4;border:1px solid #f2d58b;padding:12px 14px;border-radius:6px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}.adminbar strong{font-size:13px}.modalback{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}.modal{background:white;border-radius:9px;padding:24px;width:min(520px,100%);box-shadow:0 15px 60px #0003}.modal h2{margin:0 0 16px}.field{display:flex;flex-direction:column;gap:5px;margin:12px 0}.field label{font-size:12px;color:#666;font-weight:bold}.field input,.field textarea{font:inherit;border:1px solid #ccd0d6;border-radius:5px;padding:10px;width:100%}.field textarea{min-height:70px;resize:vertical}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.empty{text-align:center;padding:40px;color:#7c828b}.foot{color:#8b9098;font-size:12px;margin:18px 0 35px}.notice{font-size:12px;color:#777;margin-top:8px}
 .team-card{border-top:1px solid var(--line);background:rgba(255,255,255,.62)}
 .team-card:first-child{border-top:0}
@@ -165,6 +167,14 @@
 .wrap{max-width:900px;padding-left:14px;padding-right:14px}
 .help-fab{position:fixed;right:18px;bottom:18px;z-index:8;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;background:#20242a;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer}
 .help-fab:hover{background:#343a42;transform:translateY(-1px)}
+.help-fab.has-unread{background:#c91f32;box-shadow:0 0 0 3px rgba(220,38,55,.16),0 8px 28px rgba(0,0,0,.28);animation:helpBeaconPulse 1.5s ease-in-out infinite}
+.help-fab.has-unread:hover{background:#a91527}
+.help-fab.has-unread .help-fab-icon{background:#fff;color:#c91f32}
+.help-unread-count{display:inline-flex;min-width:20px;height:20px;padding:0 5px;align-items:center;justify-content:center;border-radius:999px;background:#fff;color:#c91f32;font-size:11px;font-weight:900}
+@keyframes helpBeaconPulse{0%,100%{box-shadow:0 0 0 3px rgba(220,38,55,.16),0 8px 28px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 8px rgba(220,38,55,.08),0 8px 28px rgba(0,0,0,.28)}}
+.online-presence{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap;color:#526070;font-size:11px;font-weight:700;letter-spacing:.1px}
+.online-presence strong{color:#152b45;font-size:13px;font-variant-numeric:tabular-nums}
+.online-presence-dot{width:8px;height:8px;border-radius:50%;background:#20b56b;box-shadow:0 0 0 3px rgba(32,181,107,.13)}
 .help-fab-icon{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:var(--orange);color:#20242a;font-size:15px;font-weight:900}
 .modal.modal-help{width:min(680px,100%);padding:18px;}
 .help-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -2731,6 +2741,7 @@ body{font-size:13px;line-height:1.4}
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <header class="top">
+  <div class="online-presence" id="onlinePresence" aria-live="polite"><span class="online-presence-dot"></span><span>Сейчас на сайте</span><strong id="onlineVisitorCount">—</strong></div>
   <nav class="main-nav" aria-label="Основная навигация">
     <button class="nav-btn active" type="button" data-main-nav="ranking" aria-current="page">Рейтинг</button>
     <button class="nav-btn" type="button" data-main-nav="live">LIVE</button>
@@ -2774,7 +2785,7 @@ body{font-size:13px;line-height:1.4}
   </div>
 </footer>
 </main><div id="modalRoot"></div>
-<button id="helpFab" class="help-fab" type="button" aria-label="Открыть помощь"><span class="help-fab-icon">?</span><span>Помощь</span></button>
+<button id="helpFab" class="help-fab" type="button" aria-label="Открыть помощь"><span class="help-fab-icon">?</span><span>Помощь</span><span class="help-unread-count" id="helpUnreadCount" hidden>0</span></button>
 
 <script>
 if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorized domain'); }
@@ -3011,7 +3022,35 @@ async function selectRankDate(date){
 function startDailyDateMonitor(){if(dailyDateMonitor)clearInterval(dailyDateMonitor);lastDailyMonitorDate=berlinTodayISO();dailyDateMonitor=setInterval(async()=>{const now=berlinTodayISO();if(now===lastDailyMonitorDate)return;const wasOnCurrentDay=selectedRankDate===lastDailyMonitorDate&&Number(selectedSeasonYear)===Number(activeSeasonYear);lastDailyMonitorDate=now;await captureCompletedDailySnapshot();if(wasOnCurrentDay){selectedRankDate=now;dailySnapshot=null;expandedTeamId=null;initialTeamExpansionDone=false;await loadTeams();}else renderDailyDateNavigator();},30000);}
 // Directory loaded from cs2_players so expanded team cards can reuse the player's canonical portrait and country flag.
 let rosterPlayerDirectory = new Map();
-let helpRefreshTimer = null, activeHelpProfile = null;
+let helpRefreshTimer = null, activeHelpProfile = null, helpUnreadPollTimer = null, sitePresenceTimer = null;
+function supportReadStorageKey(userId){return `cstt_support_read_${currentUser?.id||"staff"}_${String(userId)}`;}
+function setHelpUnreadCount(count){
+  const button=document.getElementById("helpFab"),badge=document.getElementById("helpUnreadCount");
+  if(!button||!badge)return;
+  const n=Math.max(0,Number(count)||0);button.classList.toggle("has-unread",n>0);badge.hidden=n===0;badge.textContent=n>99?"99+":String(n);
+  button.setAttribute("aria-label",n?`Помощь: ${n} непрочитанных обращений`:"Открыть помощь");
+}
+async function refreshHelpUnreadIndicator(){
+  if(!can("manage_support")){setHelpUnreadCount(0);return;}
+  try{
+    const {data,error}=await client.from("support_messages").select("id,user_id,sender_id,created_at").order("created_at",{ascending:false}).limit(1500);
+    if(error)throw error;
+    const latest=new Map();for(const m of data||[]){const key=String(m.user_id);if(!latest.has(key))latest.set(key,m);}
+    let unread=0;for(const [key,m] of latest){if(String(m.sender_id)!==key)continue;const readAt=Number(localStorage.getItem(supportReadStorageKey(key))||0);if(new Date(m.created_at).getTime()>readAt)unread++;}
+    setHelpUnreadCount(unread);
+  }catch(error){console.warn("Could not refresh support unread count",error);}
+}
+function startSitePresence(){
+  const count=document.getElementById("onlineVisitorCount");if(!count)return;
+  let visitorId="";try{visitorId=localStorage.getItem("cstt_presence_id")||"";if(!/^[0-9a-f-]{36}$/i.test(visitorId)){visitorId=crypto.randomUUID();localStorage.setItem("cstt_presence_id",visitorId);}}catch(_){visitorId=crypto.randomUUID?.()||"";}
+  if(!visitorId)return;
+  const ping=async()=>{try{const result=await mvpApiRequest("/api/presence",{method:"POST",body:JSON.stringify({visitor_id:visitorId})});const n=Number(result.data?.online||0);count.textContent=String(n);}catch(_){count.textContent="—";}};
+  ping();sitePresenceTimer=setInterval(ping,45000);
+}
+function startHelpUnreadPolling(){
+  if(helpUnreadPollTimer)clearInterval(helpUnreadPollTimer);
+  refreshHelpUnreadIndicator();helpUnreadPollTimer=setInterval(refreshHelpUnreadIndicator,30000);
+}
 let liveRealtimeChannel = null, liveRefreshTimer = null, liveLoadBusy = false;
 let activeTournament = null, activeTournamentOrganizer = null, selectedTournamentId = null, tournamentOrganizers = [], tournamentRealtimeChannel = null, tournamentRefreshTimer = null, tournamentLoadBusy = false;
 function can(permission){const allowed=admin || (moderator && userPermissions?.[permission] === true);return permission==='manage_site_settings'?allowed:(!isSeasonReadOnly()&&allowed)}
@@ -4176,6 +4215,7 @@ async function refreshSignedInUser(user){
   }
   render();
   await loadTeams();
+  refreshHelpUnreadIndicator();
 }
 async function migrateLocalTeamsIfNeeded(){
   if(!admin)return false;
@@ -6425,7 +6465,8 @@ async function loadAdminInbox(){
     return new Date(b.lastAt||0)-new Date(a.lastAt||0);
   });
   inbox.innerHTML=rows.map(row=>{
-    const hasPendingPlayerMessage=Boolean(row.playerMessage&&(!row.last||new Date(row.playerAt)>=new Date(row.last.created_at)));
+    const readAt=Number(localStorage.getItem(supportReadStorageKey(row.key))||0);
+    const hasPendingPlayerMessage=Boolean(row.playerMessage&&new Date(row.playerAt).getTime()>readAt&&(!row.last||String(row.last.sender_id)===row.key));
     const dateLabel=row.lastAt?new Date(row.lastAt).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Дата неизвестна';
     return `<button class="help-user-row ${hasPendingPlayerMessage?'has-player-message':''}" type="button" data-help-user="${esc(row.key)}"><span class="help-user-name">${esc(row.title)} ${hasPendingPlayerMessage?'<b class="help-new-message">НОВОЕ СООБЩЕНИЕ</b>':''}</span><span class="help-user-email">${esc(row.profile.email||'Email не указан')} · ID ${esc(row.key.slice(0,8))}</span><span class="help-user-last">${esc(row.lastText)}</span><span class="help-user-meta">${esc(row.lastAuthor)} · ${row.count} сообщ. · ${esc(dateLabel)}</span></button>`;
   }).join('')||'<div class="help-empty">Пока нет обращений.</div>';
@@ -6433,6 +6474,8 @@ async function loadAdminInbox(){
 }
 function openAdminThread(profile){
   if(!can('manage_support'))return;
+  try{localStorage.setItem(supportReadStorageKey(profile.id),String(Date.now()));}catch(_){}
+  refreshHelpUnreadIndicator();
   activeHelpProfile=profile;
   modal(supportThreadMarkup(profile,true),true);document.querySelector('#modalRoot .modal').classList.add('modal-help');
   document.getElementById('helpThreadClose').onclick=closeModal;
@@ -10652,6 +10695,8 @@ body[data-design="ahltv"] .ranking-with-news .mvp-news-rail .news-rail-section .
   setTimeout(schedule,250);
   setTimeout(schedule,800);
 })();
+startSitePresence();
+startHelpUnreadPolling();
 </script>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
