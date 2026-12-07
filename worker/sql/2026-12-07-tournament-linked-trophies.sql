@@ -1,6 +1,6 @@
 -- Add a stable optional link from a player's trophy to its tournament.
 ALTER TABLE public.player_trophies
-  ADD COLUMN IF NOT EXISTS tournament_id BIGINT;
+  ADD COLUMN IF NOT EXISTS tournament_id UUID;
 
 DO $$
 BEGIN
