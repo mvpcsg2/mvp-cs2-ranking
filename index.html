@@ -6806,6 +6806,16 @@ body[data-theme="night"] .custom-trophy-card-copy small,body[data-theme="night"]
 .tourney-list-heading span{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#4775ac}.tourney-list-heading h3{margin:3px 0 0;font-size:17px;color:#152d4c}.tourney-list-heading small{color:#8997aa;font-size:10px}
 .tourney-event-list{display:grid;gap:10px}
 .tourney-catalog-preview{display:flex;align-items:center;gap:12px;min-height:64px;margin-top:8px;padding:8px 10px;border:1px solid #dfe3e8;border-radius:7px;background:#f8fafc;color:#69717b;font-size:12px}.tourney-catalog-preview img{width:54px;height:54px;object-fit:contain;border-radius:6px;background:#fff}.tourney-catalog-preview b{color:#273142}
+/* Tournament trophy artwork must stay compact; catalog images may be very large source files. */
+.tourney-event-trophy,.tourney-linked-trophy{display:flex;align-items:center;gap:12px;min-width:0}
+.tourney-event-trophy{margin:10px 0;padding:8px 10px;border:1px solid rgba(135,164,205,.25);border-radius:8px;background:rgba(15,35,67,.28);font-size:12px;font-weight:700}
+.tourney-event-trophy img{display:block;width:52px;height:60px;max-width:52px;max-height:60px;flex:0 0 52px;object-fit:contain}
+.tourney-linked-trophy{margin-top:14px;padding:10px 12px;border:1px solid rgba(135,164,205,.3);border-radius:10px;background:rgba(9,25,49,.35)}
+.tourney-linked-trophy img{display:block;width:64px;height:76px;max-width:64px;max-height:76px;flex:0 0 64px;object-fit:contain}
+.tourney-linked-trophy>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tourney-linked-trophy small{font-size:9px;letter-spacing:1px;color:#a9bfdc;font-weight:800}
+.tourney-linked-trophy strong{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:600px){.tourney-linked-trophy img{width:52px;height:62px;max-width:52px;max-height:62px;flex-basis:52px}}
 .tourney-event-card{position:relative;display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:0;overflow:hidden;border:1px solid #dfe5ee;border-radius:10px;background:#fff;box-shadow:0 4px 15px rgba(25,46,72,.045);transition:transform .16s ease,box-shadow .16s ease}
 .tourney-event-card:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(25,46,72,.09)}
 .tourney-event-accent{background:linear-gradient(180deg,#2c77d5,#0b2f67)}.tourney-event-card.is-completed{background:#f8fafc;opacity:.84}.tourney-event-card.is-completed .tourney-event-accent{background:#a9b5c4}
