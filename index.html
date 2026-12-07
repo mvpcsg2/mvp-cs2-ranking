@@ -1458,6 +1458,14 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
 .team-name-points .faceit-level-icon .faceit-level-logo{
  width:22px!important;height:22px!important;min-width:22px!important;
 }
+
+/* Keep the online counter at the left; give navigation its own space to the right. */
+@media(min-width:901px){
+  .top>.main-nav{margin-left:176px!important;justify-content:flex-start!important}
+}
+@media(max-width:900px){
+  .top>.main-nav{margin-left:0!important}
+}
 </style>
 <style>
 /* Transparent photo/logo holders: never paint a white #fff tile behind cut-out assets. */
