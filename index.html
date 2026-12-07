@@ -179,6 +179,9 @@
 .help-inbox{display:grid;gap:7px;max-height:55vh;overflow:auto}
 .help-user-row{width:100%;text-align:left;display:flex;flex-direction:column;gap:3px;border:1px solid #e4e7eb;background:#fff;border-radius:8px;padding:10px 12px;cursor:pointer;min-width:0}
 .help-user-row:hover{background:#fff8e7;border-color:#e8c75d}
+.help-user-row.has-player-message{border-color:#e3b94f;background:#fffaf0}
+.help-new-message{display:inline-block;margin-left:6px;padding:2px 6px;border-radius:4px;background:#ffe5a3;color:#704900;font-size:9px;letter-spacing:.35px}
+.help-user-meta{font-size:10px;color:#8a919b;overflow-wrap:anywhere}
 .help-user-name{font-weight:800;overflow-wrap:anywhere}
 .help-user-email,.help-user-last{font-size:12px;color:#707782;overflow-wrap:anywhere}
 .help-user-last{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3856,8 +3859,8 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     document.querySelectorAll('[data-open-trophy-event]').forEach(el=>{
       const open=async()=>{
         let id=String(el.dataset.openTrophyEvent||'').trim();
+        const name=String(el.dataset.trophyTournamentName||'').trim();
         if(!id){
-          const name=String(el.dataset.trophyTournamentName||'').trim();
           if(!name){alert('Для этой старой награды турнир не указан.');return;}
           try{
             const {data,error}=await client.from('mvp_tournaments').select('id,name,bracket_data').order('updated_at',{ascending:false});
@@ -3871,7 +3874,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             id=match.id;
           }catch(error){alert('Не удалось найти турнир: '+niceError(error));return;}
         }
-        openTournamentResultsPage(id);
+        openTournamentResultsPage(id,name);
       };
       el.onclick=event=>{if(event.target.closest('[data-delete-trophy]'))return;open();};
       el.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}};
@@ -5034,13 +5037,14 @@ async function saveTournamentEvent(event){
  @media(max-width:650px){.hltv-results-section{padding:10px}.hltv-results-table{min-width:560px}.hltv-results-hero{padding:17px}}
  </style>`;
 }
-async function openTournamentResultsPage(id){
+async function openTournamentResultsPage(id,tournamentName=''){
  const safeId=String(id||'');
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(safeId))return;
  setMainNavActive('tourname','/tournaments/results/'+encodeURIComponent(safeId));
  showMainWorkspace('<div class="help-empty">Загружаем результаты турнира…</div>',true,'tourney-results-page');
  try{
-  const payload=await mvpApiGet('/api/tournament-results?tournament_id='+encodeURIComponent(safeId));
+  const resultQuery='tournament_id='+encodeURIComponent(safeId)+(tournamentName?'&tournament_name='+encodeURIComponent(tournamentName):'');
+  const payload=await mvpApiGet('/api/tournament-results?'+resultQuery);
   const data=payload?.data||{},t=data.tournament;
   if(!t)throw new Error('Турнир не найден');
   const organizers=await mvpApiGet('/api/tournament-organizers')||[];
@@ -6279,13 +6283,31 @@ async function loadAdminInbox(){
     client.from('support_messages').select('id,user_id,sender_id,message,created_at').order('created_at',{ascending:false}).limit(1000)
   ]);
   if(profilesError||messagesError){inbox.innerHTML=`<div class="help-empty">Не удалось загрузить обращения. Проверь таблицу support_messages и настройки авторизации Neon.<br>${esc(niceError(profilesError||messagesError))}</div>`;return}
-  const latest=new Map();for(const m of (messages||[])){if(!latest.has(String(m.user_id)))latest.set(String(m.user_id),m)}
+  const latestAny=new Map(),latestPlayer=new Map(),counts=new Map();
+  for(const m of (messages||[])){
+    const userKey=String(m.user_id);
+    counts.set(userKey,(counts.get(userKey)||0)+1);
+    if(!latestAny.has(userKey))latestAny.set(userKey,m);
+    if(String(m.sender_id)===userKey&&!latestPlayer.has(userKey))latestPlayer.set(userKey,m);
+  }
   if(!profiles?.length){inbox.innerHTML='<div class="help-empty">Пока нет зарегистрированных пользователей.</div>';return}
-  inbox.innerHTML=profiles.filter(p=>String(p.id)!==String(currentUser?.id)).map(p=>{
-    const m=latest.get(String(p.id));const title=p.username||p.email?.split('@')[0]||('Игрок '+String(p.id).slice(0,8));
-    const last=m?`${String(m.sender_id)===String(currentUser.id)?'Ты: ':''}${m.message}`:'Пока нет сообщений';
-    return `<button class="help-user-row" type="button" data-help-user="${esc(p.id)}"><span class="help-user-name">${esc(title)}</span><span class="help-user-email">${esc(p.email||'Email не указан')}</span><span class="help-user-last">${esc(last)}</span></button>`
-  }).join('');
+  const rows=profiles.filter(p=>String(p.id)!==String(currentUser?.id)).map(p=>{
+    const key=String(p.id),last=latestAny.get(key),playerMessage=latestPlayer.get(key);
+    const title=p.username||p.email?.split('@')[0]||('Игрок '+key.slice(0,8));
+    return {profile:p,key,title,last,lastText:last?last.message:'Пока нет сообщений',lastAuthor:last?(String(last.sender_id)===key?'Сообщение игрока':'Ответ администратора'):'Нет переписки',playerMessage,count:counts.get(key)||0,lastAt:last?.created_at||p.created_at||'',playerAt:playerMessage?.created_at||''};
+  }).sort((a,b)=>{
+    if(a.playerMessage&&!b.playerMessage)return -1;
+    if(!a.playerMessage&&b.playerMessage)return 1;
+    if(a.playerMessage&&b.playerMessage)return new Date(b.playerAt)-new Date(a.playerAt);
+    if(a.last&&!b.last)return -1;
+    if(!a.last&&b.last)return 1;
+    return new Date(b.lastAt||0)-new Date(a.lastAt||0);
+  });
+  inbox.innerHTML=rows.map(row=>{
+    const hasPendingPlayerMessage=Boolean(row.playerMessage&&(!row.last||new Date(row.playerAt)>=new Date(row.last.created_at)));
+    const dateLabel=row.lastAt?new Date(row.lastAt).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Дата неизвестна';
+    return `<button class="help-user-row ${hasPendingPlayerMessage?'has-player-message':''}" type="button" data-help-user="${esc(row.key)}"><span class="help-user-name">${esc(row.title)} ${hasPendingPlayerMessage?'<b class="help-new-message">НОВОЕ СООБЩЕНИЕ</b>':''}</span><span class="help-user-email">${esc(row.profile.email||'Email не указан')} · ID ${esc(row.key.slice(0,8))}</span><span class="help-user-last">${esc(row.lastText)}</span><span class="help-user-meta">${esc(row.lastAuthor)} · ${row.count} сообщ. · ${esc(dateLabel)}</span></button>`;
+  }).join('')||'<div class="help-empty">Пока нет обращений.</div>';
   inbox.addEventListener('click',e=>{const row=e.target.closest('[data-help-user]');if(!row)return;const profile=profiles.find(p=>String(p.id)===row.dataset.helpUser);if(profile)openAdminThread(profile)});
 }
 function openAdminThread(profile){

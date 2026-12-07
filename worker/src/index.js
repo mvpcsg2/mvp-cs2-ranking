@@ -506,14 +506,20 @@ export default {
 
     if (url.pathname === "/api/tournament-results") {
       const tournamentId = url.searchParams.get("tournament_id");
+      const tournamentName = String(url.searchParams.get("tournament_name") || "").trim().slice(0,160);
       if (!tournamentId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tournamentId)) {
         return json({ ok: false, error: "A valid tournament_id is required" }, 400, cors);
       }
       try {
-        const tournaments = await sql`SELECT id, name, best_of, bracket_data, organizer_id, prize_pool, prize_currency, team_count, description, start_date, end_date, event_status FROM public.mvp_tournaments WHERE id = ${tournamentId}::uuid LIMIT 1`;
+        let tournaments = await sql`SELECT id, name, best_of, bracket_data, organizer_id, prize_pool, prize_currency, team_count, description, start_date, end_date, event_status FROM public.mvp_tournaments WHERE id::text = ${tournamentId} LIMIT 1`;
+        // Older trophy records can retain an outdated tournament UUID. Resolve them by
+        // their stored tournament name instead of showing an empty "Tournament not found" page.
+        if (!tournaments.length && tournamentName) {
+          tournaments = await sql`SELECT id, name, best_of, bracket_data, organizer_id, prize_pool, prize_currency, team_count, description, start_date, end_date, event_status FROM public.mvp_tournaments WHERE lower(trim(name)) = lower(trim(${tournamentName})) OR lower(trim(COALESCE(bracket_data->'trophy'->>'name',''))) = lower(trim(${tournamentName})) ORDER BY updated_at DESC LIMIT 1`;
+        }
         if (!tournaments.length) return json({ ok: false, error: "Tournament not found" }, 404, cors);
         const tournament = tournaments[0];
-        const rosters = await sql`SELECT team_id, player_id, player_nickname, team_name, captured_at FROM public.mvp_tournament_team_players WHERE tournament_id = ${tournamentId}::uuid ORDER BY team_name, player_nickname`;
+        const rosters = await sql`SELECT team_id, player_id, player_nickname, team_name, captured_at FROM public.mvp_tournament_team_players WHERE tournament_id = ${tournament.id}::uuid ORDER BY team_name, player_nickname`;
         const stats = await sql`
           SELECT s.player_id, COALESCE(p.nickname, 'Игрок #' || s.player_id::text) AS nickname,
                  COALESCE(s.team_id, m.team_id) AS team_id,
