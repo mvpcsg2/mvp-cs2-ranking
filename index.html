@@ -3996,6 +3996,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         ${playerRankHtml}
         ${bannedPlayerNotice}
         ${teamLine}
+        <div class="player-hltv-meta-row"><span>PRIZE MONEY · ${selectedSeasonYear}</span><strong>${formatPrizeMoney(prizeTotal)}</strong></div>
         ${playerExternalLinks}
         ${primaryAchievementsHtml?`<div class="player-primary-achievements"><div class="player-profile-awards-head">Player achievements</div>${primaryAchievementsHtml}</div>`:''}
         <div class="player-hltv-awards-inline"><div class="player-profile-awards-head">Турнирные награды</div>${trophyHtml}</div>
@@ -12898,6 +12899,8 @@ html body[data-theme="night"] .community-menu-list button:focus-visible{
 .player-profile-layout-hltv .player-profile-name{font-size:clamp(25px,3vw,34px)!important;font-weight:900!important;line-height:1.08!important;margin:0!important;color:#f2f6fa!important}
 .player-profile-layout-hltv .player-profile-note{font-size:10px!important;letter-spacing:.5px!important;color:#a9b5c1!important}
 .player-profile-layout-hltv .player-profile-rank{align-self:flex-start!important;margin:3px 0!important}
+.player-profile-layout-hltv .player-hltv-meta-row{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:390px;padding:8px 0;border-top:1px solid rgba(180,198,215,.18);border-bottom:1px solid rgba(180,198,215,.18);color:#aebdca;font-size:11px}
+.player-profile-layout-hltv .player-hltv-meta-row strong{color:#f0c15b;font-size:17px;font-weight:900}
 .player-primary-achievements{display:flex;flex-direction:column;gap:7px;margin:6px 0 3px}
 .player-primary-achievements .player-profile-awards-head,.player-hltv-awards-inline .player-profile-awards-head{margin:0 0 3px!important;color:#b9c5d0!important;font-size:10px!important;font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase}
 .player-primary-achievement{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;max-width:100%;padding:7px 11px;border:1px solid rgba(226,181,70,.6);border-radius:5px;background:linear-gradient(180deg,#f0c44f,#dba82f);color:#382a0c;font-size:12px;font-weight:900;box-shadow:0 2px 7px rgba(0,0,0,.16)}
