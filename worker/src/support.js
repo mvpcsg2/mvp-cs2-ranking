@@ -43,6 +43,7 @@ async function route(request,env,cors,sql){
     if(!/^\d+$/.test(id)||!message)return fail("Напиши сообщение.",400,cors);
     const ticket=await ticketAccess(sql,user,id);
     if(ticket.status==="closed")return fail("Тикет закрыт. Создай новое обращение, если нужна дополнительная помощь.",409,cors);
+    if(isStaff(user)&&ticket.status==="claimed"&&String(ticket.assigned_to)!==String(user.id)&&user.role!=="admin")return fail("Тикет уже принят другим модератором.",403,cors);
     if(isStaff(user)&&ticket.status==="open"){
       const claimed=await sql`UPDATE public.support_tickets SET status='claimed',assigned_to=${user.id}::uuid,updated_at=now() WHERE id=${id}::bigint AND status='open' RETURNING id`;
       if(!claimed.length){const fresh=await ticketAccess(sql,user,id);if(String(fresh.assigned_to)!==String(user.id))return fail("Тикет уже принял другой модератор.",409,cors);}
@@ -61,6 +62,8 @@ async function route(request,env,cors,sql){
   if(path==="/api/support/tickets/close"&&method==="POST"){
     if(!isStaff(user))return fail("Нужны права поддержки.",403,cors);
     const p=await body(request),id=String(p.ticket_id||"");if(!/^\d+$/.test(id))return fail("Некорректный тикет.",400,cors);
+    const ticket=await ticketAccess(sql,user,id);
+    if(ticket.status==="claimed"&&String(ticket.assigned_to)!==String(user.id)&&user.role!=="admin")return fail("Закрыть тикет может назначенный модератор или администратор.",403,cors);
     const rows=await sql`UPDATE public.support_tickets SET status='closed',closed_at=now(),updated_at=now() WHERE id=${id}::bigint AND status<>'closed' RETURNING id,status`;
     if(!rows.length)return fail("Тикет уже закрыт или не найден.",404,cors);
     return json({ok:true,ticket:rows[0]},200,cors);
