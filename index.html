@@ -5119,7 +5119,7 @@ function tournamentPlacementsMarkup(tournament,resolved){
  return '<section class="tourney-section"><div class="tourney-section-head"><strong>АВТОМАТИЧЕСКИЕ ИТОГОВЫЕ МЕСТА</strong><span>Чемпион — по гранд-финалу, остальные — по времени последнего поражения</span></div>'+
  (!result.ready?'<div class="tourney-public-note">'+esc(result.reason)+'</div>':'<div class="tourney-public-note">'+esc(result.reason)+' Кто проиграл раньше, занимает более низкое место.</div>')+
  (display.length?'<div class="tourney-lower-seeds-list">'+rows+'</div>':'')+
- '<div class="tourney-score-actions"><button class="btn primary" type="button" id="tourneyAutoAwardBtn" '+(!result.ready||savedMatches?'disabled':'')+'>'+(savedMatches?'Места уже зафиксированы': 'Подтвердить места и автоматически выдать кубки')+'</button></div>'+
+ '<div class="tourney-score-actions"><button class="btn primary" type="button" id="tourneyAutoAwardBtn" '+(!result.ready?'disabled':'')+'>'+(savedMatches?'Повторно проверить и выдать недостающие кубки': 'Подтвердить места и автоматически выдать кубки')+'</button></div>'+
  '<div class="tourney-public-note">При одинаковом времени последнего поражения команды делят место. Повторная выдача не создаёт дубликаты наград.</div></section>';
 }
 function tournamentMarkup(tournament){
@@ -5172,8 +5172,7 @@ function bindTournamentControls(host){
     if(!activeTournament?.bracket_data?.trophy?.name)return alert('Сначала выбери кубок турнира в настройках.');
     const saved=Array.isArray(activeTournament.bracket_data?.placements)?activeTournament.bracket_data.placements:[];
     const unchanged=derived.placements.length===saved.length&&derived.placements.every(item=>saved.some(old=>String(old.team_id)===String(item.team_id)&&Number(old.place)===item.place));
-    if(unchanged)return alert('Итоговые места уже сохранены.');
-    if(!confirm('Сохранить автоматически рассчитанные места и выдать кубки игрокам составов команд? Уже выданные награды не будут дублироваться.'))return;
+    if(!confirm((unchanged?'Итоговые места уже сохранены. Повторно выдать только недостающие кубки игрокам команды-победителя? ':'Сохранить автоматически рассчитанные места и выдать кубки игрокам команды-победителя? ')+'Уже выданные награды не будут дублироваться.'))return;
     autoAwardBtn.disabled=true;autoAwardBtn.textContent='Выдаём награды…';
     try{
       const {data,error}=await client.rpc('admin_award_tournament_placements',{p_tournament_id:activeTournament.id,p_placements:derived.placements});
