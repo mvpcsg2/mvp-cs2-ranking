@@ -3859,8 +3859,8 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     document.querySelectorAll('[data-open-trophy-event]').forEach(el=>{
       const open=async()=>{
         let id=String(el.dataset.openTrophyEvent||'').trim();
+        const name=String(el.dataset.trophyTournamentName||'').trim();
         if(!id){
-          const name=String(el.dataset.trophyTournamentName||'').trim();
           if(!name){alert('Для этой старой награды турнир не указан.');return;}
           try{
             const {data,error}=await client.from('mvp_tournaments').select('id,name,bracket_data').order('updated_at',{ascending:false});
