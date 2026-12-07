@@ -36,7 +36,8 @@ BEGIN
   IF NOT FOUND THEN RAISE EXCEPTION 'Турнир не найден.'; END IF;
 
   v_trophies := v_tournament.bracket_data->'trophies';
-  IF jsonb_typeof(v_trophies) IS DISTINCT FROM 'array' OR jsonb_array_length(v_trophies) = 0 THEN
+  IF COALESCE(jsonb_typeof(v_trophies), 'null') <> 'array'
+     OR COALESCE(jsonb_array_length(CASE WHEN jsonb_typeof(v_trophies) = 'array' THEN v_trophies ELSE '[]'::jsonb END), 0) = 0 THEN
     v_trophy_name := NULLIF(btrim(v_tournament.bracket_data->'trophy'->>'name'), '');
     IF v_trophy_name IS NULL THEN
       RAISE EXCEPTION 'Сначала укажи хотя бы один кубок в настройках турнира.';
