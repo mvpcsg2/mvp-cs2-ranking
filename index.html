@@ -3436,7 +3436,7 @@ async function uploadCustomTrophyImage(file){
   return data.publicUrl;
 }
 function trophyCatalogCardMarkup(t){
-  return `<article class="custom-trophy-card"><img src="${esc(t.image_url)}" alt="${esc(t.name)}" loading="lazy"><div class="custom-trophy-card-copy"><strong>${esc(t.name)}</strong>${t.description?`<small>${esc(t.description)}</small>`:''}</div><div class="custom-trophy-card-actions"><button class="btn" type="button" data-edit-trophy-template="${t.id}">Изменить</button><button class="btn danger" type="button" data-delete-trophy-template="${t.id}">Удалить</button></div></article>`;
+  return `<article class="custom-trophy-card"><img src="${esc(t.image_url)}" alt="${esc(t.name)}" loading="lazy"><div class="custom-trophy-card-copy"><strong>${esc(t.name)}</strong>${t.is_featured?'<small class="featured-trophy-label">★ ГЛАВНЫЙ КУБОК</small>':''}${t.description?`<small>${esc(t.description)}</small>`:''}</div><div class="custom-trophy-card-actions"><button class="btn" type="button" data-edit-trophy-template="${t.id}">Изменить</button><button class="btn danger" type="button" data-delete-trophy-template="${t.id}">Удалить</button></div></article>`;
 }
 
 async function openSettingsCenter(){
@@ -3452,7 +3452,7 @@ async function openSettingsCenter(){
  ${can('manage_teams')?'<button class="btn primary" id="adminHubAddTeam" type="button">＋ Добавить команду</button>':''}
  <button class="btn" id="adminHubToggleUi" type="button">${adminUiEnabled?'Скрыть быстрые кнопки':'Показать быстрые кнопки'}</button>
  </div><div class="notice">Редактирование команды, состава игроков, матчей, турниров и новостей открывается в соответствующем разделе сайта. Настройки рекламы, логотипа, кубков и сезонного архива находятся ниже.</div></section>`:'';
- const trophyAdmin=can('manage_trophies')?`<section class="site-logo-admin trophy-catalog-admin"><div class="roster-heading">КОНСТРУКТОР КУБКОВ</div><p class="page-intro">Создавай собственные награды с названием и изображением. Затем выдавай их игрокам из профиля.</p>${trophyCatalogLoadError?`<div class="notice">Не удалось загрузить список кубков: ${esc(trophyCatalogLoadError)}. Проверь SQL-миграцию mvp_custom_trophy_catalog.sql.</div>`:''}<input type="hidden" id="customTrophyId"><div class="field"><label for="customTrophyName">Название кубка</label><input id="customTrophyName" maxlength="100" placeholder="Например, MVP Champions Cup"></div><div class="field"><label for="customTrophyDescription">Описание (необязательно)</label><input id="customTrophyDescription" maxlength="240" placeholder="Победитель весеннего турнира"></div><div class="field"><label for="customTrophyImageUrl">Ссылка на фото (необязательно)</label><input id="customTrophyImageUrl" type="url" maxlength="2048" placeholder="https://..."></div><div class="field"><label for="customTrophyImageFile">Или загрузить фото кубка с компьютера</label><input id="customTrophyImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="custom-trophy-form-preview" id="customTrophyPreview"></div><div class="site-logo-admin-actions"><button class="btn primary" id="saveCustomTrophy" type="button">Сохранить кубок</button><button class="btn" id="resetCustomTrophy" type="button">Очистить форму</button></div><div class="notice">Поддерживаются PNG, JPG, WebP и GIF до 8 МБ. Выданные игрокам кубки сохраняют копию названия и изображения, даже если шаблон позже изменить или удалить.</div><div class="custom-trophy-catalog-list" id="customTrophyCatalogList">${trophyCatalogRows.length?trophyCatalogRows.map(trophyCatalogCardMarkup).join(''):'<div class="player-trophies-empty">Пока нет собственных кубков. Создай первый выше.</div>'}</div></section>`:'';
+ const trophyAdmin=can('manage_trophies')?`<section class="site-logo-admin trophy-catalog-admin"><div class="roster-heading">КОНСТРУКТОР КУБКОВ</div><p class="page-intro">Создавай собственные награды с названием и изображением. Затем выдавай их игрокам из профиля.</p>${trophyCatalogLoadError?`<div class="notice">Не удалось загрузить список кубков: ${esc(trophyCatalogLoadError)}. Проверь SQL-миграцию mvp_custom_trophy_catalog.sql.</div>`:''}<input type="hidden" id="customTrophyId"><div class="field"><label for="customTrophyName">Название кубка</label><input id="customTrophyName" maxlength="100" placeholder="Например, MVP Champions Cup"></div><div class="field"><label for="customTrophyDescription">Описание (необязательно)</label><input id="customTrophyDescription" maxlength="240" placeholder="Победитель весеннего турнира"></div><div class="field custom-trophy-featured-field"><label><input id="customTrophyFeatured" type="checkbox"> Сделать главным кубком профиля</label><small>Если игроку выдать этот кубок, в его профиле появится достижение «N x НАЗВАНИЕ winner».</small></div><div class="field"><label for="customTrophyImageUrl">Ссылка на фото (необязательно)</label><input id="customTrophyImageUrl" type="url" maxlength="2048" placeholder="https://..."></div><div class="field"><label for="customTrophyImageFile">Или загрузить фото кубка с компьютера</label><input id="customTrophyImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="custom-trophy-form-preview" id="customTrophyPreview"></div><div class="site-logo-admin-actions"><button class="btn primary" id="saveCustomTrophy" type="button">Сохранить кубок</button><button class="btn" id="resetCustomTrophy" type="button">Очистить форму</button></div><div class="notice">Поддерживаются PNG, JPG, WebP и GIF до 8 МБ. Выданные игрокам кубки сохраняют копию названия и изображения, даже если шаблон позже изменить или удалить.</div><div class="custom-trophy-catalog-list" id="customTrophyCatalogList">${trophyCatalogRows.length?trophyCatalogRows.map(trophyCatalogCardMarkup).join(''):'<div class="player-trophies-empty">Пока нет собственных кубков. Создай первый выше.</div>'}</div></section>`:'';
  const seasonAdmin=admin&&!isSeasonReadOnly()?`<section class="season-admin-card"><div class="roster-heading">АРХИВ И ГОДОВОЙ ВАЙП</div><p>Активный сезон: <b>${activeSeasonYear}</b>. Перед запуском ${activeSeasonYear+1} сайт сохранит архив ${activeSeasonYear}, затем обнулит очки и турнирные победы, архивирует матчи, статистику K/D, награды и турнирную сетку. Составы команд и профили игроков останутся.</p><div class="notice">Архив будет доступен всем посетителям в левой панели. Прошлые сезоны доступны только для просмотра.</div>${seasonFeatureReady?`<button class="btn danger" id="wipeAndAdvanceSeason" type="button">Сохранить ${activeSeasonYear} и начать ${activeSeasonYear+1}</button>`:`<div class="notice">Для годовых архивов сначала выполни SQL-файл mvp_year_archive_migration.sql в Neon.</div>`}</section>`:'';
  const siteAdmin=can('manage_site_settings')?`
  <div class="site-logo-admin">
@@ -3535,13 +3535,13 @@ async function openSettingsCenter(){
  document.getElementById('removeTopAd').onclick=async()=>{try{await saveTopAdSetting('site_ad_top_url','');await saveTopAdSetting('site_ad_top_target','');u.value='';t.value='';f.value='';p.innerHTML='<span>Реклама не настроена</span>';alert('Реклама удалена.')}catch(e){alert(niceError(e))}};
  }
  if(can('manage_trophies')&&document.getElementById('saveCustomTrophy')){
-   const idInput=document.getElementById('customTrophyId'),nameInput=document.getElementById('customTrophyName'),descInput=document.getElementById('customTrophyDescription'),urlInput=document.getElementById('customTrophyImageUrl'),fileInput=document.getElementById('customTrophyImageFile'),preview=document.getElementById('customTrophyPreview');
+   const idInput=document.getElementById('customTrophyId'),nameInput=document.getElementById('customTrophyName'),descInput=document.getElementById('customTrophyDescription'),featuredInput=document.getElementById('customTrophyFeatured'),urlInput=document.getElementById('customTrophyImageUrl'),fileInput=document.getElementById('customTrophyImageFile'),preview=document.getElementById('customTrophyPreview');
    const showPreview=(url)=>{preview.innerHTML=url?`<img src="${esc(url)}" alt="Предпросмотр кубка" onerror="this.style.display='none'">`:''};
    urlInput.addEventListener('input',()=>showPreview(urlInput.value.trim()));
    fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(file){const localUrl=URL.createObjectURL(file);showPreview(localUrl)}});
-   document.getElementById('resetCustomTrophy').onclick=()=>{idInput.value='';nameInput.value='';descInput.value='';urlInput.value='';fileInput.value='';showPreview('');document.getElementById('saveCustomTrophy').textContent='Сохранить кубок'};
+   document.getElementById('resetCustomTrophy').onclick=()=>{idInput.value='';nameInput.value='';descInput.value='';featuredInput.checked=false;urlInput.value='';fileInput.value='';showPreview('');document.getElementById('saveCustomTrophy').textContent='Сохранить кубок'};
    document.getElementById('saveCustomTrophy').onclick=async()=>{
-     const id=idInput.value.trim(),name=nameInput.value.trim(),description=descInput.value.trim(),url=urlInput.value.trim(),file=fileInput.files?.[0];
+     const id=idInput.value.trim(),name=nameInput.value.trim(),description=descInput.value.trim(),is_featured=featuredInput.checked,url=urlInput.value.trim(),file=fileInput.files?.[0];
      if(!name)return alert('Укажи название кубка.');
      if(name.length>100||description.length>240)return alert('Проверь длину названия или описания.');
      if(!file&&!url)return alert('Добавь ссылку на фото или загрузи изображение кубка.');
@@ -3549,7 +3549,7 @@ async function openSettingsCenter(){
      const btn=document.getElementById('saveCustomTrophy');btn.disabled=true;btn.textContent='Сохраняю…';
      try{
        const image_url=file?await uploadCustomTrophyImage(file):url;
-       const payload={name,description,image_url,updated_at:new Date().toISOString()};
+       const payload={name,description,image_url,is_featured,updated_at:new Date().toISOString()};
        let result;
        if(id)result=await client.from('mvp_trophy_catalog').update(payload).eq('id',Number(id));
        else result=await client.from('mvp_trophy_catalog').insert({...payload,created_by:currentUser.id});
@@ -3559,7 +3559,7 @@ async function openSettingsCenter(){
    };
    document.querySelectorAll('[data-edit-trophy-template]').forEach(btn=>btn.onclick=()=>{
      const row=trophyCatalogRows.find(x=>String(x.id)===btn.dataset.editTrophyTemplate);if(!row)return;
-     idInput.value=row.id;nameInput.value=row.name||'';descInput.value=row.description||'';urlInput.value=row.image_url||'';fileInput.value='';showPreview(row.image_url||'');nameInput.scrollIntoView({behavior:'smooth',block:'center'});
+     idInput.value=row.id;nameInput.value=row.name||'';descInput.value=row.description||'';featuredInput.checked=!!row.is_featured;urlInput.value=row.image_url||'';fileInput.value='';showPreview(row.image_url||'');nameInput.scrollIntoView({behavior:'smooth',block:'center'});
      document.getElementById('saveCustomTrophy').textContent='Сохранить изменения';
    });
    document.querySelectorAll('[data-delete-trophy-template]').forEach(btn=>btn.onclick=async()=>{
@@ -3970,6 +3970,8 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     // Роль показывается только графическим значком поверх фотографии, без текстовых ярлыков.
     const roleLine='';
     const trophyHtml=trophies.length?`<div class="player-trophies">${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(label)}" aria-label="${esc(label)}" title="${esc(label)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
+    const primaryAchievementCounts=trophies.filter(t=>t.custom_trophy_is_featured&&t.custom_trophy_name).reduce((groups,t)=>{const key=String(t.custom_trophy_name).trim();if(key)groups[key]=(groups[key]||0)+1;return groups;},{});
+    const primaryAchievementsHtml=Object.entries(primaryAchievementCounts).map(([name,count])=>`<span class="player-primary-achievement"><b>${count} x</b> ${esc(name)} <strong>winner</strong></span>`).join('');
     const prizeTotal=prizeRows.reduce((sum,row)=>sum+Math.max(0,Number(row.amount)||0),0);
     const prizeMoneyHtml=`<section class="player-prize-money"><div class="player-prize-total"><div><small>ПРИЗОВЫЕ ЗА ВЫБРАННЫЙ СЕЗОН</small><strong>${formatPrizeMoney(prizeTotal)}</strong></div>${admin&&!isSeasonReadOnly()?'<button class="btn primary" id="addPlayerPrizeMoney" type="button">＋ Добавить призовые</button>':''}</div>${prizeRows.length?`<div class="player-prize-records">${prizeRows.map(row=>`<div class="player-prize-record"><div class="player-prize-record-info"><strong>${esc(row.tournament_name||'Турнир')}</strong><small>${esc(fmtDate(row.awarded_at))}${row.team_id?` · ${esc(teams.find(t=>String(t.id)===String(row.team_id))?.name||'Команда')}`:''}</small></div><b>${formatPrizeMoney(row.amount)}</b>${admin&&!isSeasonReadOnly()?`<button class="btn player-prize-remove" type="button" data-delete-prize-money="${row.id}" aria-label="Удалить запись о призовых">×</button>`:''}</div>`).join('')}</div>`:'<div class="player-prize-empty">Пока нет записей о призовых за турниры.</div>'}</section>`;
     const historyHtml=history.length?history.slice(0,30).map(x=>{const isHome=String(x.team_id||x.match.team_id)===String(x.match.team_id);const own=teams.find(t=>String(t.id)===String(x.team_id||x.match.team_id));const opp=teams.find(t=>String(t.id)===String(isHome?x.match.opponent_team_id:x.match.team_id));const leftScore=isHome?x.match.team_score:x.match.opponent_score,rightScore=isHome?x.match.opponent_score:x.match.team_score;return `<div class="match-card"><div class="match-card-head"><div><div class="match-opponent">${esc(own?.name||'Команда')} vs ${esc(opp?.name||x.match.opponent_name||'Соперник')}</div><div class="match-meta">${esc(fmtDate(x.match.played_at))}${x.match.map_name?' · '+esc(x.match.map_name):''}</div></div><div class="match-score">${Number(leftScore)}<span class="score-dash">:</span>${Number(rightScore)}</div></div><div class="match-card-body"><strong>K/D за матч: ${formatKD(x.kd)}</strong><span class="match-meta"> · ${Number(x.kills)} убийств / ${Number(x.deaths)} смертей</span></div></div>`}).join(''):'<div class="help-empty">Матчей пока нет. После записи боёв здесь появится история игрока.</div>';
@@ -3985,37 +3987,18 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const playerAdminEditor=player&&can('manage_players')?`<div class="player-admin-editor"><div class="notice">Постоянный ID игрока: <b>#${player.id}</b>. Переименование не сбрасывает K/D и историю матчей.</div><div class="field"><label for="renamePlayerNick">Изменить ник игрока</label><input id="renamePlayerNick" maxlength=50 value="${esc(player.nickname)}"></div><button class="btn primary" id="savePlayerNickname" type="button">Сохранить новый ник</button><div class="player-links-editor"><div class="field"><label for="playerFaceitUrl">Ссылка на профиль FACEIT</label><input id="playerFaceitUrl" type="url" maxlength="300" value="${esc(faceitAdminValue)}" placeholder="https://www.faceit.com/ru/players/username"></div><div class="field"><label for="playerSteamId">SteamID64 (17 цифр)</label><input id="playerSteamId" inputmode="numeric" maxlength="17" value="${esc(player.steam_id64||'')}" placeholder="7656119…"></div><div class="field"><label for="playerCountryCode">Страна игрока (ISO, 2 буквы)</label><input id="playerCountryCode" maxlength="2" value="${esc(player.country_code||'')}" placeholder="DE, RU, PL, UA…" autocapitalize="characters"><button class="btn" id="savePlayerCountryCode" type="button">Сохранить флаг страны</button></div></div><button class="btn" id="savePlayerExternalLinks" type="button">Сохранить ссылки FACEIT и Steam</button>${faceitUrl?`<button class="btn faceit-sync-btn" id="syncFaceitElo" type="button">↻ Обновить FACEIT Elo</button>`:''}</div>`:'';
     const playerBanButton=player&&can('manage_bans')?`<button class="btn" id="togglePlayerBan" type="button">${player.is_banned?'Разблокировать игрока':'Заблокировать игрока'}</button>`:'';
     const bannedPlayerNotice=player?.is_banned?`<div class="notice" style="color:#a12b2b;font-weight:800">ИГРОК ЗАБЛОКИРОВАН · ${esc(player.ban_reason||'Причина не указана')}</div>`:'';
-    showMainWorkspace(`<section class="player-hltv-hero" aria-label="Основная статистика игрока">
-      ${photo?`<img class="player-hltv-hero-image" src="${esc(photo)}" alt="" aria-hidden="true">`:''}
-      <div class="player-hltv-hero-shade"></div>
-      <div class="player-hltv-hero-content">
-        <div class="player-hltv-identity">${countryMarker}<div><div class="player-hltv-kicker">COUNTER-STRIKE 2 · PLAYER PROFILE</div><h2>${esc(player?.nickname||nickname)}</h2><div class="player-hltv-team">${esc(team?.name||'No team')}</div></div></div>
-        <div class="player-hltv-metrics">
-          <div><small>CSTT RATING</small><strong>${csttRating.toFixed(2)}</strong></div>
-          <div><small>K/D RATIO</small><strong>${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div>
-          <div><small>AVG K/D</small><strong>${formatKD(avg)}</strong></div>
-          <div><small>KILLS</small><strong>${kills.toLocaleString('ru-RU')}</strong></div>
-          <div><small>DEATHS</small><strong>${deaths.toLocaleString('ru-RU')}</strong></div>
-          <div><small>ASSISTS</small><strong>${assists.toLocaleString('ru-RU')}</strong></div>
-          <div><small>MATCHES</small><strong>${stats.length}</strong></div>
-          <div><small>LAST K/D</small><strong>${latest?formatKD(latest.kd):'0.00'}</strong></div>
-        </div>
-      </div>
-    </section>
-    <section class="player-hltv-awards" aria-label="Турнирные награды">
-      <div class="player-profile-awards-head">Турнирные награды</div>
-      ${trophyHtml}
-    </section>
-    <div class="player-hltv-details-label">Профиль и дополнительные данные</div>
-    <div class="player-profile-layout">
+    showMainWorkspace(`<div class="player-profile-layout player-profile-layout-hltv">
       <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo">${countryMarker}${avatar}</div></div>
       <div class="player-profile-info">
+        <div class="player-hltv-kicker">COUNTER-STRIKE 2 · PLAYER PROFILE</div>
         <div class="player-profile-name">${esc(player?.nickname||nickname)}</div>
         ${player?`<div class="player-profile-note">PLAYER ID #${player.id}</div>`:''}
         ${playerRankHtml}
         ${bannedPlayerNotice}
         ${teamLine}
         ${playerExternalLinks}
+        ${primaryAchievementsHtml?`<div class="player-primary-achievements"><div class="player-profile-awards-head">Player achievements</div>${primaryAchievementsHtml}</div>`:''}
+        <div class="player-hltv-awards-inline"><div class="player-profile-awards-head">Турнирные награды</div>${trophyHtml}</div>
         ${roleLine}
         <section class="cstt-player-analytics" aria-label="Расширенная статистика игрока">
           <div class="cstt-rating-card"><div class="cstt-rating-copy"><small>ОБЩИЙ РЕЙТИНГ CSTT</small><span>Рейтинг игрока</span></div>
@@ -12930,4 +12913,28 @@ html body[data-theme="night"] .community-menu-list button:focus-visible{
   background:#2d3b4a!important;
   color:#fff!important;
 }
+</style>
+
+<style id="cstt-hltv-player-profile-refresh">
+.player-profile-layout-hltv{display:grid!important;grid-template-columns:230px minmax(0,1fr)!important;gap:18px!important;align-items:start!important;margin:0 0 18px!important;padding:18px!important;background:linear-gradient(145deg,#202c38,#17232f)!important;border:1px solid #3c4b5a!important;border-radius:10px!important;box-shadow:0 12px 30px rgba(0,0,0,.2)!important}
+.player-profile-layout-hltv .player-profile-portrait{width:100%!important;margin:0!important;height:auto!important;min-height:0!important;max-height:none!important}
+.player-profile-layout-hltv .player-profile-photo{width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:3/4!important;min-height:0!important;max-height:420px!important;background:#101d2a!important;border:1px solid #34495d!important;border-radius:8px!important;overflow:hidden!important}
+.player-profile-layout-hltv .player-profile-photo .player-main-avatar{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important}
+.player-profile-layout-hltv .player-profile-info{min-width:0!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+.player-profile-layout-hltv .player-hltv-kicker{font-size:10px!important;font-weight:900!important;letter-spacing:1.6px!important;color:#aab8c6!important}
+.player-profile-layout-hltv .player-profile-name{font-size:clamp(25px,3vw,34px)!important;font-weight:900!important;line-height:1.08!important;margin:0!important;color:#f2f6fa!important}
+.player-profile-layout-hltv .player-profile-note{font-size:10px!important;letter-spacing:.5px!important;color:#a9b5c1!important}
+.player-profile-layout-hltv .player-profile-rank{align-self:flex-start!important;margin:3px 0!important}
+.player-primary-achievements{display:flex;flex-direction:column;gap:7px;margin:6px 0 3px}
+.player-primary-achievements .player-profile-awards-head,.player-hltv-awards-inline .player-profile-awards-head{margin:0 0 3px!important;color:#b9c5d0!important;font-size:10px!important;font-weight:900!important;letter-spacing:1px!important;text-transform:uppercase}
+.player-primary-achievement{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;max-width:100%;padding:7px 11px;border:1px solid rgba(226,181,70,.6);border-radius:5px;background:linear-gradient(180deg,#f0c44f,#dba82f);color:#382a0c;font-size:12px;font-weight:900;box-shadow:0 2px 7px rgba(0,0,0,.16)}
+.player-primary-achievement b{font-size:13px}.player-primary-achievement strong{font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+.player-hltv-awards-inline{margin:6px 0 2px;padding:8px 10px 5px;background:rgba(7,13,20,.26);border:1px solid rgba(180,198,215,.12);border-radius:7px}
+.player-hltv-awards-inline .player-trophies{margin:0!important;max-width:100%!important}
+.player-profile-layout-hltv .cstt-player-analytics{margin-top:8px!important}
+.featured-trophy-label{display:inline-block;margin-top:3px;padding:3px 6px;border-radius:4px;background:#e8bc4e;color:#35290f!important;font-weight:900;font-size:9px!important;letter-spacing:.5px}
+.custom-trophy-featured-field label{display:flex;align-items:center;gap:8px}
+.custom-trophy-featured-field input{width:auto!important}
+.custom-trophy-featured-field small{color:#8e9baa;font-size:11px}
+@media(max-width:700px){.player-profile-layout-hltv{grid-template-columns:104px minmax(0,1fr)!important;gap:12px!important;padding:11px!important}.player-profile-layout-hltv .player-profile-photo{max-width:104px!important;max-height:156px!important}.player-profile-layout-hltv .player-profile-name{font-size:21px!important}.player-primary-achievement{font-size:10px;padding:6px 7px}.player-hltv-awards-inline{padding:6px 5px}.player-hltv-awards-inline .player-trophy{flex-basis:54px!important;width:54px!important;min-width:54px!important;max-width:54px!important;height:54px!important;min-height:54px!important;max-height:54px!important}.player-hltv-awards-inline .player-trophy img{width:48px!important;height:48px!important;max-width:48px!important;max-height:48px!important}}
 </style>
