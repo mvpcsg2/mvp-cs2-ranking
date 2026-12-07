@@ -4020,34 +4020,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     <div class="roster-heading">История матчей игрока</div><div class="match-list">${historyHtml}</div>
     <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть профиль</button></div>`,true);
     document.getElementById('mainWorkspacePanel').classList.add('player-profile-modal');
-    // Keep the portrait exactly aligned to the analytics panel, regardless of the
-    // amount of player metadata above it or the current viewport width.
-    const syncPlayerPortrait = () => {
-      const panel = document.querySelector('.modal.player-profile-modal');
-      const portrait = panel?.querySelector('.player-profile-portrait');
-      const photo = portrait?.querySelector('.player-profile-photo');
-      const info = panel?.querySelector('.player-profile-info');
-      const analytics = info?.querySelector('.cstt-player-analytics');
-      if (!portrait || !photo || !info || !analytics) return;
-      const top = analytics.getBoundingClientRect().top - info.getBoundingClientRect().top;
-      const height = analytics.getBoundingClientRect().height;
-      portrait.style.setProperty('margin-top', Math.max(0, top) + 'px', 'important');
-      portrait.style.setProperty('height', height + 'px', 'important');
-      portrait.style.setProperty('min-height', height + 'px', 'important');
-      portrait.style.setProperty('max-height', height + 'px', 'important');
-      photo.style.setProperty('height', height + 'px', 'important');
-      photo.style.setProperty('min-height', height + 'px', 'important');
-      photo.style.setProperty('max-height', height + 'px', 'important');
-    };
-    requestAnimationFrame(() => requestAnimationFrame(syncPlayerPortrait));
-    if (window.ResizeObserver) {
-      const portraitPanel = document.querySelector('.modal.player-profile-modal .cstt-player-analytics');
-      if (portraitPanel) {
-        const portraitObserver = new ResizeObserver(syncPlayerPortrait);
-        portraitObserver.observe(portraitPanel);
-      }
-    }
-    window.addEventListener('resize', syncPlayerPortrait);
+    // The HLTV-style profile header keeps the portrait aligned with the identity block.
     document.getElementById('closePlayerProfile').onclick=closeMainWorkspace;
     if(can('manage_trophies')&&document.getElementById('givePlayerTrophy')){document.getElementById('givePlayerTrophy').onclick=()=>openAwardTrophy(nickname,photo,team?.id||null)}
     if(admin&&!isSeasonReadOnly()&&document.getElementById('addPlayerPrizeMoney')){document.getElementById('addPlayerPrizeMoney').onclick=()=>openAwardPrizeMoney(nickname,photo,team?.id||null)}
