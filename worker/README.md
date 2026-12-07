@@ -42,3 +42,8 @@ A database migration alone does not recreate Supabase Auth, Storage, Realtime, o
 - Restrict CORS to the production origin; CORS is not authentication.
 - Deploy this Worker and verify the four endpoints before switching any page reads.
 - Migrate page features in small groups; preserve a tested rollback to the current site until parity is proven.
+
+
+## Featured player trophies (2026-12-08)
+
+The player profile supports featured trophy achievements. Apply `sql/2026-12-08-featured-player-trophies.sql` before using the editor checkbox. The Worker returns the featured flag for player trophy records and snapshots the catalog flag when an admin awards a custom trophy.
