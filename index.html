@@ -3033,11 +3033,9 @@ function setHelpUnreadCount(count){
 async function refreshHelpUnreadIndicator(){
   if(!can("manage_support")){setHelpUnreadCount(0);return;}
   try{
-    const {data,error}=await client.from("support_messages").select("id,user_id,sender_id,created_at").order("created_at",{ascending:false}).limit(1500);
-    if(error)throw error;
-    const latest=new Map();for(const m of data||[]){const key=String(m.user_id);if(!latest.has(key))latest.set(key,m);}
-    let unread=0;for(const [key,m] of latest){if(String(m.sender_id)!==key)continue;const readAt=Number(localStorage.getItem(supportReadStorageKey(key))||0);if(new Date(m.created_at).getTime()>readAt)unread++;}
-    setHelpUnreadCount(unread);
+    const result=await mvpApiRequest('/api/support/tickets',{method:'GET'});
+    const ticketUnread=(result.tickets||[]).filter(t=>t.status!=='closed'&&String(t.last_sender_id||'')!==String(currentUser.id)&&new Date(t.last_message_at||t.updated_at).getTime()>Number(localStorage.getItem(ticketReadStorageKey(t.id))||0)).length;
+    setHelpUnreadCount(ticketUnread);
   }catch(error){console.warn("Could not refresh support unread count",error);}
 }
 function startSitePresence(){
@@ -6439,9 +6437,98 @@ function showHelpNotice(title, message, showLogin=true){
   if(showLogin){document.getElementById('helpNoticeLogin').onclick=()=>{closeModal();authModal('login')};document.getElementById('helpNoticeRegister').onclick=()=>{closeModal();authModal('register')}}
 }
 function openHelpCenter(){
-  if(!currentUser){showHelpNotice('Помощь','Чтобы написать сообщение администратору, войди в аккаунт или зарегистрируйся.');return}
-  if(can('manage_support'))openAdminInbox();
-  else openPlayerSupport();
+  if(!currentUser){showHelpNotice('Помощь','Чтобы создать обращение, войди в аккаунт или зарегистрируйся.');return}
+  if(can('manage_support'))openStaffTicketInbox();
+  else openPlayerTicketCenter();
+}
+const SUPPORT_CATEGORY_LABELS={support:'Вопрос в поддержку',bug:'Сообщить об ошибке сайта',player_report:'Жалоба на игрока'};
+function ticketReadStorageKey(id){return 'cstt_ticket_read_'+String(currentUser?.id||'staff')+'_'+String(id);}
+async function refreshTicketUnreadIndicator(){
+  if(!can('manage_support'))return;
+  try{
+    const result=await mvpApiRequest('/api/support/tickets',{method:'GET'});
+    const unread=(result.tickets||[]).filter(t=>t.status!=='closed'&&String(t.last_sender_id||'')!==String(currentUser.id)&&new Date(t.last_message_at||t.updated_at).getTime()>Number(localStorage.getItem(ticketReadStorageKey(t.id))||0)).length;
+    setHelpUnreadCount(unread);
+  }catch(error){console.warn('Не удалось обновить счётчик тикетов',error);}
+}
+function ticketStatusLabel(ticket){
+  if(ticket.status==='closed')return 'Закрыт';
+  if(ticket.status==='claimed')return ticket.assigned_name?'Принял: '+ticket.assigned_name:'В работе';
+  return 'Ожидает модератора';
+}
+async function openPlayerTicketCenter(){
+  stopHelpPolling();
+  modal('<div class="help-header"><div><h2>Центр помощи</h2><div class="notice">Создай обращение и следи за ответами модераторов.</div></div><button class="btn help-back" id="ticketCenterClose">Закрыть</button></div><section class="moderation-section"><h3>Новое обращение</h3><form id="newSupportTicketForm"><div class="field"><label for="supportTicketCategory">Тип обращения</label><select id="supportTicketCategory" required><option value="support">Вопрос в поддержку</option><option value="bug">Сообщить об ошибке сайта</option><option value="player_report">Жалоба на игрока</option></select></div><div class="field" id="reportedPlayerField" hidden><label for="reportedPlayerName">Ник игрока</label><input id="reportedPlayerName" maxlength="80" placeholder="Ник игрока"></div><div class="field"><label for="supportTicketSubject">Тема</label><input id="supportTicketSubject" maxlength="120" minlength="3" required placeholder="Кратко опиши проблему"></div><div class="field"><label for="supportTicketDescription">Подробности</label><textarea id="supportTicketDescription" rows="4" maxlength="4000" minlength="10" required placeholder="Опиши ситуацию, шаги воспроизведения ошибки или причину жалобы…"></textarea></div><button class="btn primary" type="submit">Отправить тикет</button></form></section><h3>Мои обращения</h3><div id="playerTicketList" class="help-inbox"><div class="help-empty">Загружаем…</div></div>',true);
+  document.querySelector('#modalRoot .modal').classList.add('modal-help');
+  document.getElementById('ticketCenterClose').onclick=closeModal;
+  const category=document.getElementById('supportTicketCategory'),reported=document.getElementById('reportedPlayerField');
+  category.onchange=()=>{reported.hidden=category.value!=='player_report';};
+  document.getElementById('newSupportTicketForm').onsubmit=async e=>{
+    e.preventDefault();const button=e.currentTarget.querySelector('[type=submit]');button.disabled=true;button.textContent='Отправляем…';
+    try{
+      const result=await mvpApiRequest('/api/support/tickets',{method:'POST',body:JSON.stringify({category:category.value,reported_player:document.getElementById('reportedPlayerName').value,subject:document.getElementById('supportTicketSubject').value,description:document.getElementById('supportTicketDescription').value})});
+      await openPlayerTicketThread(result.ticket);
+    }catch(error){alert(error.message||'Не удалось создать тикет.');button.disabled=false;button.textContent='Отправить тикет';}
+  };
+  await loadPlayerTicketList();
+}
+async function loadPlayerTicketList(){
+  const host=document.getElementById('playerTicketList');if(!host)return;
+  try{
+    const result=await mvpApiRequest('/api/support/tickets',{method:'GET'}),rows=result.tickets||[];
+    host.innerHTML=rows.map(t=>'<button class="help-user-row" type="button" data-player-ticket="'+esc(t.id)+'"><span class="help-user-name">#'+esc(t.id)+' · '+esc(SUPPORT_CATEGORY_LABELS[t.category]||'Обращение')+'</span><span class="help-user-last">'+esc(t.subject)+'</span><span class="help-user-meta">'+esc(ticketStatusLabel(t))+' · '+esc(t.updated_at?new Date(t.updated_at).toLocaleString('ru-RU'):'')+'</span></button>').join('')||'<div class="help-empty">Ты ещё не создавал обращения.</div>';
+    host.querySelectorAll('[data-player-ticket]').forEach(b=>b.onclick=()=>openPlayerTicketThread(rows.find(t=>String(t.id)===b.dataset.playerTicket)));
+  }catch(error){host.innerHTML='<div class="help-empty">Не удалось загрузить тикеты: '+esc(error.message)+'</div>';}
+}
+async function loadTicketMessages(ticketId){
+  const host=document.getElementById('helpMessages');if(!host)return;
+  try{
+    const result=await mvpApiRequest('/api/support/tickets/messages?id='+encodeURIComponent(ticketId),{method:'GET'});
+    host.innerHTML=(result.messages||[]).map(m=>'<div class="help-message '+(String(m.sender_id)===String(currentUser.id)?'mine':'')+'">'+esc(m.message)+'<span class="help-message-meta">'+esc(m.sender_name||'Участник')+' · '+esc(new Date(m.created_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))+'</span></div>').join('')||'<div class="help-empty">Сообщений пока нет.</div>';
+    host.scrollTop=host.scrollHeight;
+  }catch(error){host.innerHTML='<div class="help-empty">Не удалось загрузить сообщения: '+esc(error.message)+'</div>';}
+}
+async function openPlayerTicketThread(ticket){
+  if(!ticket)return;
+  stopHelpPolling();
+  try{localStorage.setItem(ticketReadStorageKey(ticket.id),String(Date.now()));}catch(_){}
+  modal('<div class="help-header"><div><h2>Тикет #'+esc(ticket.id)+'</h2><div class="notice">'+esc(SUPPORT_CATEGORY_LABELS[ticket.category]||'Обращение')+' · '+esc(ticket.subject)+'</div></div><div style="display:flex;gap:6px"><button class="btn help-back" id="ticketThreadBack">Назад</button><button class="btn help-back" id="ticketThreadClose">Закрыть</button></div></div><div id="helpMessages" class="help-thread"><div class="help-empty">Загружаем переписку…</div></div>'+(ticket.status==='closed'?'<div class="notice">Тикет закрыт модератором.</div>':'<form id="ticketReplyForm" class="help-send"><textarea id="ticketReplyInput" maxlength="4000" placeholder="Напиши ответ…" required></textarea><button class="btn primary" type="submit">Отправить</button></form>'),true);
+  document.querySelector('#modalRoot .modal').classList.add('modal-help');
+  document.getElementById('ticketThreadClose').onclick=closeModal;
+  document.getElementById('ticketThreadBack').onclick=openPlayerTicketCenter;
+  await loadTicketMessages(ticket.id);
+  document.getElementById('ticketReplyForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('ticketReplyInput'),button=e.currentTarget.querySelector('[type=submit]');if(!input.value.trim())return;button.disabled=true;try{await mvpApiRequest('/api/support/tickets/message',{method:'POST',body:JSON.stringify({ticket_id:ticket.id,message:input.value})});input.value='';await loadTicketMessages(ticket.id);}catch(error){alert(error.message);}finally{button.disabled=false;}});
+  helpRefreshTimer=setInterval(()=>loadTicketMessages(ticket.id),15000);
+}
+async function openStaffTicketInbox(){
+  if(!can('manage_support'))return;
+  stopHelpPolling();
+  modal('<div class="help-header"><div><h2>Тикеты игроков</h2><div class="notice">Модераторы могут принять тикет в работу, ответить и закрыть его.</div></div><button class="btn help-back" id="staffTicketClose">Закрыть</button></div><div id="staffTicketList" class="help-inbox"><div class="help-empty">Загружаем тикеты…</div></div>',true);
+  document.querySelector('#modalRoot .modal').classList.add('modal-help');
+  document.getElementById('staffTicketClose').onclick=closeModal;
+  await loadStaffTicketList();
+}
+async function loadStaffTicketList(){
+  const host=document.getElementById('staffTicketList');if(!host||!can('manage_support'))return;
+  try{
+    const result=await mvpApiRequest('/api/support/tickets',{method:'GET'}),rows=result.tickets||[];
+    host.innerHTML=rows.map(t=>'<article class="moderation-card"><div class="moderation-card-head"><b>#'+esc(t.id)+' · '+esc(SUPPORT_CATEGORY_LABELS[t.category]||'Обращение')+'<small>'+esc(t.player_name||'Игрок')+' · '+esc(t.subject)+'</small></b><span class="moderation-role">'+esc(ticketStatusLabel(t))+'</span></div><p class="sub">'+esc(String(t.last_message||t.description||'').slice(0,240))+'</p><div class="moderation-actions">'+(t.status==='open'?'<button class="btn primary" data-ticket-claim="'+esc(t.id)+'">Принять тикет</button>':'')+'<button class="btn" data-ticket-open="'+esc(t.id)+'">Открыть</button></div></article>').join('')||'<div class="help-empty">Новых тикетов пока нет.</div>';
+    host.querySelectorAll('[data-ticket-claim]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await mvpApiRequest('/api/support/tickets/claim',{method:'POST',body:JSON.stringify({ticket_id:b.dataset.ticketClaim})});await loadStaffTicketList();}catch(error){alert(error.message);b.disabled=false;}});
+    host.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>openStaffTicketThread(rows.find(t=>String(t.id)===b.dataset.ticketOpen)));
+  }catch(error){host.innerHTML='<div class="help-empty">Не удалось загрузить тикеты: '+esc(error.message)+'</div>';}
+}
+async function openStaffTicketThread(ticket){
+  if(!ticket||!can('manage_support'))return;
+  stopHelpPolling();try{localStorage.setItem(ticketReadStorageKey(ticket.id),String(Date.now()));}catch(_){}
+  const canReply=ticket.status!=='closed'&&(ticket.status==='open'||String(ticket.assigned_to)===String(currentUser.id)||admin);
+  modal('<div class="help-header"><div><h2>Тикет #'+esc(ticket.id)+'</h2><div class="notice">'+esc(ticket.player_name||'Игрок')+' · '+esc(SUPPORT_CATEGORY_LABELS[ticket.category]||'Обращение')+' · '+esc(ticket.subject)+'</div></div><div style="display:flex;gap:6px"><button class="btn help-back" id="staffTicketBack">К списку</button><button class="btn help-back" id="staffTicketClose">Закрыть</button></div></div><div class="notice">Статус: '+esc(ticketStatusLabel(ticket))+'</div><div id="helpMessages" class="help-thread"><div class="help-empty">Загружаем переписку…</div></div>'+(canReply?'<form id="ticketReplyForm" class="help-send"><textarea id="ticketReplyInput" maxlength="4000" placeholder="Ответ игроку…" required></textarea><button class="btn primary" type="submit">Ответить</button></form>':'<div class="notice">Тикет принят другим модератором или закрыт. Можно просмотреть переписку.</div>')+(ticket.status!=='closed'&&(String(ticket.assigned_to)===String(currentUser.id)||admin)?'<div class="modalfoot"><button class="btn" id="closeSupportTicket">Закрыть тикет</button></div>':'') ,true);
+  document.querySelector('#modalRoot .modal').classList.add('modal-help');
+  document.getElementById('staffTicketClose').onclick=closeModal;
+  document.getElementById('staffTicketBack').onclick=openStaffTicketInbox;
+  document.getElementById('closeSupportTicket')?.addEventListener('click',async()=>{try{await mvpApiRequest('/api/support/tickets/close',{method:'POST',body:JSON.stringify({ticket_id:ticket.id})});await openStaffTicketInbox();}catch(error){alert(error.message);}});
+  await loadTicketMessages(ticket.id);
+  document.getElementById('ticketReplyForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('ticketReplyInput'),button=e.currentTarget.querySelector('[type=submit]');if(!input.value.trim())return;button.disabled=true;try{await mvpApiRequest('/api/support/tickets/message',{method:'POST',body:JSON.stringify({ticket_id:ticket.id,message:input.value})});input.value='';await loadTicketMessages(ticket.id);}catch(error){alert(error.message);}finally{button.disabled=false;}});
+  helpRefreshTimer=setInterval(()=>loadTicketMessages(ticket.id),15000);
 }
 async function loadSupportMessages(userId,scrollToBottom=false){
   const container=document.getElementById('helpMessages');if(!container)return;
