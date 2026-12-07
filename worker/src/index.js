@@ -528,7 +528,7 @@ export default {
 
     if (url.pathname === "/api/trophy-catalog") {
       try {
-        const rows = await sql`SELECT id, name, description, image_url, created_at FROM public.mvp_trophy_catalog ORDER BY created_at DESC LIMIT 100`;
+        const rows = await sql`SELECT id, name, description, image_url, is_featured, created_at FROM public.mvp_trophy_catalog ORDER BY created_at DESC LIMIT 100`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Trophy catalog query failed", error);
@@ -579,7 +579,7 @@ export default {
       const playerId = url.searchParams.get("player_id");
       if (!playerId || !/^\d+$/.test(playerId)) return json({ ok: false, error: "A valid player_id is required" }, 400, cors);
       try {
-        const rows = await sql`SELECT id, player_id, team_id, place, tournament_name, awarded_at, custom_trophy_name, custom_trophy_image_url, custom_trophy_description, tournament_id FROM public.player_trophies WHERE player_id = ${playerId}::bigint ORDER BY awarded_at DESC LIMIT 300`;
+        const rows = await sql`SELECT id, player_id, team_id, place, tournament_name, awarded_at, custom_trophy_name, custom_trophy_image_url, custom_trophy_description, custom_trophy_is_featured, tournament_id FROM public.player_trophies WHERE player_id = ${playerId}::bigint ORDER BY awarded_at DESC LIMIT 300`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Player trophies query failed", error);
