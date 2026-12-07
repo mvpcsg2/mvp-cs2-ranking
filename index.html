@@ -4015,6 +4015,19 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const top20Html=top20Entries.length?`<div class="player-hltv-detail-row"><span>Top 20</span><strong>${top20Entries.map(item=>`#${item.rank} ('${item.year.slice(-2)})`).join(', ')}</strong></div>`:'';
     const ageHtml=`<div class="player-hltv-detail-row"><span>Age</span><strong>${player?.age?esc(String(player.age)+' years'):'—'}</strong></div>`;
     const realNameHtml=player?.real_name?`<div class="player-profile-real-name">${esc(player.real_name)}</div>`:''; 
+    // Build the statistics dashboard before rendering its dedicated Player stats tab.
+    const analytics=`<section class="cstt-player-analytics" aria-label="Расширенная статистика игрока">
+      <div class="cstt-rating-card"><div class="cstt-rating-copy"><small>ОБЩИЙ РЕЙТИНГ CSTT</small><span>Рейтинг игрока</span></div>
+        <div class="cstt-rating-gauge" style="--rating-progress:${Math.min(100,Math.max(0,csttRating/2*100))}%"><div><strong>${csttRating.toFixed(2)}</strong><small>CSTT</small></div></div>
+      </div>
+      <div class="cstt-metric-grid">
+        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>K/D RATIO</span><strong>${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(deaths>0?kills/deaths:0)/2*100))}%"></i></div><small>Шкала 0–2.00</small></div>
+        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>СРЕДНИЙ K/D</span><strong>${formatKD(avg)}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(Number(avg)||0)/2*100))}%"></i></div><small>Среднее за матч · шкала 0–2.00</small></div>
+        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>УБИЙСТВ ЗА МАТЧ</span><strong>${stats.length?(kills/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?kills/stats.length:0)/30*100))}%"></i></div><small>Шкала 0–30</small></div>
+        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>АССИСТОВ ЗА МАТЧ</span><strong>${stats.length?(assists/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?assists/stats.length:0)/15*100))}%"></i></div><small>Шкала 0–15</small></div>
+      </div>
+      <div class="cstt-stat-totals"><div><small>МАТЧИ</small><strong>${stats.length}</strong></div><div><small>УБИЙСТВА</small><strong>${kills.toLocaleString('ru-RU')}</strong></div><div><small>СМЕРТИ</small><strong>${deaths.toLocaleString('ru-RU')}</strong></div><div><small>АССИСТЫ</small><strong>${assists.toLocaleString('ru-RU')}</strong></div><div><small>ПОСЛЕДНИЙ K/D</small><strong>${latest?formatKD(latest.kd):'0.00'}</strong></div>${faceitEloHtml}</div>
+    </section>`;
     showMainWorkspace(`<div class="player-profile-layout player-profile-layout-hltv">
       <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo">${countryMarker}${teamMarker}${avatar}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div><div class="player-hltv-awards-strip">${trophyHtml}</div></div>
       <div class="player-profile-info">
