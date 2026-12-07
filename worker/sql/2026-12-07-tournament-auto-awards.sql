@@ -3,7 +3,7 @@
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS public.mvp_tournament_team_players (
-  tournament_id BIGINT NOT NULL REFERENCES public.mvp_tournaments(id) ON DELETE CASCADE,
+  tournament_id UUID NOT NULL REFERENCES public.mvp_tournaments(id) ON DELETE CASCADE,
   team_id BIGINT NOT NULL,
   player_id BIGINT NOT NULL,
   player_nickname TEXT NOT NULL,
@@ -79,7 +79,7 @@ FOR EACH ROW
 EXECUTE FUNCTION public.mvp_capture_tournament_team_rosters();
 
 CREATE OR REPLACE FUNCTION public.mvp_award_tournament_placements(
-  p_tournament_id BIGINT,
+  p_tournament_id UUID,
   p_placements JSONB
 )
 RETURNS JSONB
@@ -207,5 +207,5 @@ BEGIN
 END
 $fn$;
 
-REVOKE ALL ON FUNCTION public.mvp_award_tournament_placements(BIGINT, JSONB) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.mvp_award_tournament_placements(UUID, JSONB) FROM PUBLIC;
 COMMIT;
