@@ -3970,10 +3970,20 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     // Роль показывается только графическим значком поверх фотографии, без текстовых ярлыков.
     const roleLine='';
     const trophyHtml=trophies.length?`<div class="player-trophies">${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(label)}" aria-label="${esc(label)}" title="${esc(label)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
+    const playerAwardsListHtml=trophies.length?`<section class="player-awards-list" aria-label="Награды игрока">
+      <div class="player-awards-list-head"><strong>Награды и достижения</strong><span>${trophies.length} ${trophies.length===1?'награда':trophies.length<5?'награды':'наград'}</span></div>
+      <div class="player-awards-list-items">${trophies.map(t=>{
+        const place=Number(t.place),name=t.custom_trophy_name||(place>0?`${place} место`:'Награда');
+        const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';
+        const teamName=t.team_id?teams.find(team=>String(team.id)===String(t.team_id))?.name:'';
+        const details=[t.tournament_name&&t.tournament_name!==name?t.tournament_name:'',place>0?`${place} место`:'',t.awarded_at?fmtDate(t.awarded_at):'',teamName||'',t.custom_trophy_description||''].filter(Boolean);
+        return `<div class="player-award-list-item">${image?`<img src="${esc(image)}" alt="" loading="lazy">`:'<span class="player-award-list-placeholder">🏆</span>'}<div class="player-award-list-copy"><strong>${esc(name)}</strong><small>${esc(details.join(' · ')||'Турнирная награда')}</small></div>${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`;
+      }).join('')}</div>
+    </section>`:'<section class="player-awards-list"><div class="player-awards-list-head"><strong>Награды и достижения</strong></div><div class="player-awards-list-empty">У игрока пока нет кубков и турнирных наград.</div></section>';
     const primaryAchievementCounts=trophies.filter(t=>t.custom_trophy_is_featured&&t.custom_trophy_name).reduce((groups,t)=>{const key=String(t.custom_trophy_name).trim();if(key)groups[key]=(groups[key]||0)+1;return groups;},{});
     const primaryAchievementsHtml=Object.entries(primaryAchievementCounts).map(([name,count])=>`<span class="player-primary-achievement"><b>${count} x</b> ${esc(name)} <strong>winner</strong></span>`).join('');
     const prizeTotal=prizeRows.reduce((sum,row)=>sum+Math.max(0,Number(row.amount)||0),0);
-    const prizeMoneyHtml=`<section class="player-prize-money"><div class="player-prize-total"><div><small>ПРИЗОВЫЕ ЗА ВЫБРАННЫЙ СЕЗОН</small><strong>${formatPrizeMoney(prizeTotal)}</strong></div>${admin&&!isSeasonReadOnly()?'<button class="btn primary" id="addPlayerPrizeMoney" type="button">＋ Добавить призовые</button>':''}</div>${prizeRows.length?`<div class="player-prize-records">${prizeRows.map(row=>`<div class="player-prize-record"><div class="player-prize-record-info"><strong>${esc(row.tournament_name||'Турнир')}</strong><small>${esc(fmtDate(row.awarded_at))}${row.team_id?` · ${esc(teams.find(t=>String(t.id)===String(row.team_id))?.name||'Команда')}`:''}</small></div><b>${formatPrizeMoney(row.amount)}</b>${admin&&!isSeasonReadOnly()?`<button class="btn player-prize-remove" type="button" data-delete-prize-money="${row.id}" aria-label="Удалить запись о призовых">×</button>`:''}</div>`).join('')}</div>`:'<div class="player-prize-empty">Пока нет записей о призовых за турниры.</div>'}</section>`;
+    const prizeMoneyHtml=admin?`<section class="player-prize-money"><div class="player-prize-total"><div><small>ПРИЗОВЫЕ ЗА ВЫБРАННЫЙ СЕЗОН · ТОЛЬКО АДМИНИСТРАТОР</small><strong>${formatPrizeMoney(prizeTotal)}</strong></div>${!isSeasonReadOnly()?'<button class="btn primary" id="addPlayerPrizeMoney" type="button">＋ Добавить призовые</button>':''}</div>${prizeRows.length?`<div class="player-prize-records">${prizeRows.map(row=>`<div class="player-prize-record"><div class="player-prize-record-info"><strong>${esc(row.tournament_name||'Турнир')}</strong><small>${esc(fmtDate(row.awarded_at))}${row.team_id?` · ${esc(teams.find(t=>String(t.id)===String(row.team_id))?.name||'Команда')}`:''}</small></div><b>${formatPrizeMoney(row.amount)}</b>${admin&&!isSeasonReadOnly()?`<button class="btn player-prize-remove" type="button" data-delete-prize-money="${row.id}" aria-label="Удалить запись о призовых">×</button>`:''}</div>`).join('')}</div>`:'<div class="player-prize-empty">Пока нет записей о призовых за турниры.</div>'}</section>`:'';
     const historyHtml=history.length?history.slice(0,30).map(x=>{const isHome=String(x.team_id||x.match.team_id)===String(x.match.team_id);const own=teams.find(t=>String(t.id)===String(x.team_id||x.match.team_id));const opp=teams.find(t=>String(t.id)===String(isHome?x.match.opponent_team_id:x.match.team_id));const leftScore=isHome?x.match.team_score:x.match.opponent_score,rightScore=isHome?x.match.opponent_score:x.match.team_score;return `<div class="match-card"><div class="match-card-head"><div><div class="match-opponent">${esc(own?.name||'Команда')} vs ${esc(opp?.name||x.match.opponent_name||'Соперник')}</div><div class="match-meta">${esc(fmtDate(x.match.played_at))}${x.match.map_name?' · '+esc(x.match.map_name):''}</div></div><div class="match-score">${Number(leftScore)}<span class="score-dash">:</span>${Number(rightScore)}</div></div><div class="match-card-body"><strong>K/D за матч: ${formatKD(x.kd)}</strong><span class="match-meta"> · ${Number(x.kills)} убийств / ${Number(x.deaths)} смертей</span></div></div>`}).join(''):'<div class="help-empty">Матчей пока нет. После записи боёв здесь появится история игрока.</div>';
     const roleEditor=can('manage_players')?`<div class="player-role-editor"><label>Игровые роли (можно выбрать несколько)</label><div class="player-role-edit-row">${playerRoleOptions(role)}<button class="btn primary" id="savePlayerRole" type="button">Сохранить роли</button></div></div>`:'';
     const legacyFaceitUrl=player?.faceit_nickname?`https://www.faceit.com/en/players/${encodeURIComponent(player.faceit_nickname)}`:'';
@@ -4041,7 +4051,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         ${bannedPlayerNotice}
         ${roleLine}
 
-        <div class="player-profile-awards-head">Призовые за ${selectedSeasonYear} год</div>
+        ${playerAwardsListHtml}
         ${prizeMoneyHtml}
         ${(can('manage_players')||can('manage_trophies')||can('manage_bans'))?`<div class="player-profile-admin-actions">${roleEditor}${can('manage_trophies')?'<button class="btn" id="givePlayerTrophy" type="button">＋ Выдать кубок</button>':''}${playerBanButton}</div>${playerAdminEditor}`:''}
       </div>
@@ -12977,6 +12987,26 @@ html body[data-theme="night"] .community-menu-list button:focus-visible{
 .player-hltv-identity{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .player-profile-real-name{margin-top:3px;color:#aab8c6;font-size:13px}
 .player-hltv-detail-row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:38px;padding:7px 0;border-bottom:1px solid rgba(180,198,215,.18);color:#aebdca;font-size:13px}
+.player-profile-layout-hltv .player-profile-info{box-sizing:border-box!important;padding-right:20px!important}
+.player-profile-layout-hltv .player-hltv-detail-row{gap:20px!important;padding:9px 14px 9px 0!important;min-width:0!important}
+.player-profile-layout-hltv .player-hltv-detail-row>span{min-width:0;flex:1 1 auto}
+.player-profile-layout-hltv .player-hltv-detail-row>strong{flex:0 1 58%;min-width:0;padding-right:5px!important;overflow-wrap:anywhere}
+.player-profile-layout-hltv .player-hltv-achievements-row>strong{max-width:58%!important}
+.player-awards-list{display:flex;flex-direction:column;gap:9px;margin:12px 0 4px;min-width:0}
+.player-awards-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:7px;border-bottom:1px solid rgba(180,198,215,.2)}
+.player-awards-list-head strong{font-size:12px;font-weight:900;letter-spacing:.55px;text-transform:uppercase;color:#dbe5ef}
+.player-awards-list-head span{font-size:10px;color:#91a4b5;white-space:nowrap}
+.player-awards-list-items{display:flex;flex-direction:column;gap:7px;min-width:0}
+.player-award-list-item{position:relative;display:flex;align-items:center;gap:11px;min-width:0;min-height:58px;padding:8px 34px 8px 10px;border:1px solid rgba(180,198,215,.18);border-radius:7px;background:rgba(255,255,255,.045)}
+.player-award-list-item>img,.player-award-list-placeholder{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;object-fit:contain}
+.player-award-list-placeholder{font-size:26px}
+.player-award-list-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.player-award-list-copy strong{font-size:12px;line-height:1.25;color:#edf3f8;overflow-wrap:anywhere}
+.player-award-list-copy small{font-size:10px;line-height:1.35;color:#9eafbf;overflow-wrap:anywhere}
+.player-award-list-item .player-trophy-remove{top:50%;right:7px;transform:translateY(-50%)}
+.player-awards-list-empty{padding:12px;border:1px dashed rgba(180,198,215,.24);border-radius:7px;color:#9eafbf;font-size:11px}
+.player-prize-money{margin-top:10px}
+@media(max-width:700px){.player-profile-layout-hltv .player-profile-info{padding-right:10px!important}.player-profile-layout-hltv .player-hltv-detail-row{gap:10px!important;padding-right:8px!important}.player-profile-layout-hltv .player-hltv-detail-row>strong{flex-basis:54%}.player-award-list-item{gap:8px;padding-left:7px}.player-award-list-copy strong{font-size:11px}}
 .player-hltv-detail-row>strong{display:flex;align-items:center;justify-content:flex-end;gap:7px;text-align:right;color:#e1e8ef;font-size:13px;font-weight:700}
 .player-hltv-detail-row small{color:#8797a6;font-weight:500}
 .player-hltv-detail-row .player-profile-teamline{margin:0;color:#e1e8ef}
