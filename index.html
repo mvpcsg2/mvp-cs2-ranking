@@ -3909,7 +3909,7 @@ async function openAwardTrophy(nickname,photo,teamId){
       let playerRow;const {data:found,error:findError}=await client.from('cs2_players').select('id,photo_url').eq('nickname',nickname).maybeSingle();if(findError)throw findError;
       if(found)playerRow=found;else{const {data:created,error:createError}=await client.from('cs2_players').insert({nickname,photo_url:photo||''}).select('id,photo_url').single();if(createError)throw createError;playerRow=created}
       const eventId=document.getElementById("awardTournamentId")?.value||"";
-      const payload={player_id:playerRow.id,place,tournament_name,team_id:teamVal?Number(teamVal):null,tournament_id:eventId?Number(eventId):null,created_by:currentUser.id,custom_trophy_name:custom?.name||null,custom_trophy_image_url:custom?.image_url||null,custom_trophy_description:custom?.description||null};
+      const payload={player_id:playerRow.id,place,tournament_name,team_id:teamVal?Number(teamVal):null,tournament_id:eventId||null,created_by:currentUser.id,custom_trophy_name:custom?.name||null,custom_trophy_image_url:custom?.image_url||null,custom_trophy_description:custom?.description||null};
       const {error}=await client.from('player_trophies').insert(payload);if(error)throw error;
       await openPlayerProfile(nickname,photo);
     }catch(err){alert('Не удалось выдать кубок. Проверь SQL-миграцию mvp_custom_trophy_catalog.sql. Ошибка: '+niceError(err));saveBtn.disabled=false;saveBtn.textContent='Выдать кубок'}
