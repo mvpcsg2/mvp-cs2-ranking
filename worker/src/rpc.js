@@ -330,6 +330,38 @@ async function runRpc(sql,user,name,args,env){
       return await sql`SELECT email, COALESCE(ban_reason,'Аккаунт заблокирован администратором') AS reason FROM public.mvp_auth_users WHERE is_banned=true ORDER BY email LIMIT 500`;
     }
 
+    case "admin_award_player_trophy": {
+      if(!hasPermission(user,"manage_trophies"))throw new Error("Нет разрешения на выдачу кубков.");
+      const playerId=String(p.p_player_id||"");
+      const place=Number(p.p_place);
+      const tournamentName=String(p.p_tournament_name||"").trim().slice(0,100);
+      const teamId=String(p.p_team_id||"");
+      const tournamentId=String(p.p_tournament_id||"");
+      const customTrophyId=String(p.p_custom_trophy_id||"");
+      if(!/^\d+$/.test(playerId)||!Number.isInteger(place)||place<1||place>16||!tournamentName)throw new Error("Проверь игрока, место и название события.");
+      if(teamId&&!/^\d+$/.test(teamId))throw new Error("Некорректная команда.");
+      if(tournamentId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tournamentId))throw new Error("Некорректный турнир.");
+      const player=await sql\`SELECT id FROM public.cs2_players WHERE id=\${playerId}::bigint LIMIT 1\`;
+      if(!player.length)throw new Error("Игрок не найден.");
+      if(teamId){const team=await sql\`SELECT id FROM public.teams WHERE id=\${teamId}::bigint LIMIT 1\`;if(!team.length)throw new Error("Команда не найдена.");}
+      if(tournamentId){const tournament=await sql\`SELECT id FROM public.mvp_tournaments WHERE id=\${tournamentId}::uuid LIMIT 1\`;if(!tournament.length)throw new Error("Турнир не найден.");}
+      let custom=null;
+      if(customTrophyId){
+        if(!/^\d+$/.test(customTrophyId))throw new Error("Некорректный собственный кубок.");
+        const rows=await sql\`SELECT id,name,description,image_url FROM public.mvp_trophy_catalog WHERE id=\${customTrophyId}::bigint LIMIT 1\`;
+        if(!rows.length)throw new Error("Кубок не найден в каталоге.");
+        custom=rows[0];
+      }
+      const rows=await sql\`INSERT INTO public.player_trophies(
+        player_id,team_id,place,tournament_name,created_by,
+        custom_trophy_name,custom_trophy_image_url,custom_trophy_description,tournament_id
+      ) VALUES(
+        \${playerId}::bigint,\${teamId?Number(teamId):null},\${place},\${tournamentName},\${user.id}::uuid,
+        \${custom?.name||null},\${custom?.image_url||null},\${custom?.description||null},\${tournamentId||null}::uuid
+      ) RETURNING id,player_id,team_id,place,tournament_name,tournament_id,custom_trophy_name,custom_trophy_image_url,custom_trophy_description,awarded_at\`;
+      return rows[0];
+    }
+
     case "admin_award_tournament_placements": {
       if(!user)throw new Error("Требуется вход.");
       const tournamentId=String(p.p_tournament_id||"");
