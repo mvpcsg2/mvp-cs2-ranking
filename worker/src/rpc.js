@@ -348,17 +348,17 @@ async function runRpc(sql,user,name,args,env){
       let custom=null;
       if(customTrophyId){
         if(!/^\d+$/.test(customTrophyId))throw new Error("Некорректный собственный кубок.");
-        const rows=await sql`SELECT id,name,description,image_url FROM public.mvp_trophy_catalog WHERE id=${customTrophyId}::bigint LIMIT 1`;
+        const rows=await sql`SELECT id,name,description,image_url,is_featured FROM public.mvp_trophy_catalog WHERE id=${customTrophyId}::bigint LIMIT 1`;
         if(!rows.length)throw new Error("Кубок не найден в каталоге.");
         custom=rows[0];
       }
       const rows=await sql`INSERT INTO public.player_trophies(
         player_id,team_id,place,tournament_name,created_by,
-        custom_trophy_name,custom_trophy_image_url,custom_trophy_description,tournament_id
+        custom_trophy_name,custom_trophy_image_url,custom_trophy_description,custom_trophy_is_featured,tournament_id
       ) VALUES(
         ${playerId}::bigint,${teamId?Number(teamId):null},${place},${tournamentName},${user.id}::uuid,
-        ${custom?.name||null},${custom?.image_url||null},${custom?.description||null},${tournamentId||null}::uuid
-      ) RETURNING id,player_id,team_id,place,tournament_name,tournament_id,custom_trophy_name,custom_trophy_image_url,custom_trophy_description,awarded_at`;
+        ${custom?.name||null},${custom?.image_url||null},${custom?.description||null},${!!custom?.is_featured},${tournamentId||null}::uuid
+      ) RETURNING id,player_id,team_id,place,tournament_name,tournament_id,custom_trophy_name,custom_trophy_image_url,custom_trophy_description,custom_trophy_is_featured,awarded_at`;
       return rows[0];
     }
 
