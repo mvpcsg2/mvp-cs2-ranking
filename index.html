@@ -3868,7 +3868,8 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             const key=value=>String(value||'').trim().toLocaleLowerCase();
             const match=(data||[]).find(t=>{
               const trophy=t.bracket_data?.trophy||{};
-              return key(t.name)===key(name)||key(trophy.name)===key(name)||key(trophy.description)===key(name);
+              const trophies=Array.isArray(t.bracket_data?.trophies)?t.bracket_data.trophies:[];
+              return key(t.name)===key(name)||key(trophy.name)===key(name)||key(trophy.description)===key(name)||trophies.some(item=>key(item.name)===key(name)||key(item.description)===key(name));
             });
             if(!match?.id){alert('Турнир для награды «'+name+'» не найден.');return;}
             id=match.id;
@@ -4816,7 +4817,7 @@ function tournamentOrganizerFormMarkup(org=null){
  const leaderField=admin?`<div class="field full"><label>Лидер компании · email подтверждённого аккаунта CSTT</label><input id="tourneyOrganizerLeaderEmail" type="email" maxlength="254" placeholder="leader@example.com" ${edit?'':'required'}></div>`:'';
  return `<form id="tourneyOrganizerForm" class="tourney-editor-form"><input type="hidden" id="tourneyOrganizerId" value="${esc(org?.id||'')}"><div class="tourney-form-grid"><div class="field"><label>Название компании</label><input id="tourneyOrganizerName" maxlength="80" value="${esc(org?.name||'')}" placeholder="ECT Esports" required></div><div class="field"><label>Короткий код</label><input id="tourneyOrganizerSlug" maxlength="80" value="${esc(org?.slug||'')}" placeholder="ect" pattern="[a-z0-9-]{2,80}" required></div><div class="field full"><label>Описание</label><textarea id="tourneyOrganizerDescription" rows="3" maxlength="800">${esc(org?.description||'')}</textarea></div>${leaderField}<div class="field"><label>Ссылка на логотип</label><input id="tourneyOrganizerLogoUrl" type="url" value="${esc(org?.logo_url||'')}" placeholder="https://..."></div><div class="field"><label>Загрузить логотип</label><input id="tourneyOrganizerLogoFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div></div><div class="tourney-editor-actions"><button class="btn primary" type="submit">${edit?'Сохранить компанию':'Создать компанию'}</button><button class="btn" type="button" id="cancelOrganizerEdit">Отмена</button></div><div class="tourney-editor-note">PNG, JPG, WebP или GIF · до 8 МБ.</div></form>`;
 }
-function tournamentEventFormMarkup(row=null){const edit=!!row;return `<form id="tourneyEventForm" class="tourney-editor-form" data-current-trophy="${esc(JSON.stringify(row?.bracket_data?.trophy||null))}"><input type="hidden" id="tourneyEventId" value="${esc(row?.id||'')}"><div class="tourney-form-grid"><div class="field"><label>Название турнира</label><input id="tourneyEventName" maxlength="100" value="${esc(row?.name||'')}" placeholder="ECT Winter Cup" required></div><div class="field"><label>Призовой фонд</label><div class="tourney-input-inline"><input id="tourneyEventPrize" type="number" min="0" max="100000000" step="0.01" value="${esc(row?.prize_pool??'0')}" required><select id="tourneyEventCurrency"><option value="USD" ${String(row?.prize_currency||'USD')==='USD'?'selected':''}>USD $</option><option value="EUR" ${String(row?.prize_currency||'')==='EUR'?'selected':''}>EUR €</option><option value="RUB" ${String(row?.prize_currency||'')==='RUB'?'selected':''}>RUB ₽</option></select></div></div><div class="field" id="tourneyEventTeamsWrap"><label>Команд в сетке</label><select id="tourneyEventTeams"><option value="8" ${Number(row?.team_count||8)===8?'selected':''}>8 команд</option><option value="16" ${Number(row?.team_count||8)===16?'selected':''}>16 команд</option></select></div><div class="field" id="tourneyEventFormatWrap"><label>Формат матчей</label><div class="tourney-editor-note">8 команд — одна сетка; 16 команд — верхняя и нижняя ветки.</div><select id="tourneyEventFormat"><option value="1" ${Number(row?.best_of||3)===1?'selected':''}>BO1</option><option value="3" ${Number(row?.best_of||3)===3?'selected':''}>BO3</option><option value="5" ${Number(row?.best_of||3)===5?'selected':''}>BO5</option></select></div><div class="field"><label>Статус</label><select id="tourneyEventStatus"><option value="upcoming" ${String(row?.event_status||'upcoming')==='upcoming'?'selected':''}>Предстоящий</option><option value="live" ${row?.event_status==='live'?'selected':''}>Идёт сейчас</option><option value="completed" ${row?.event_status==='completed'?'selected':''}>Завершён</option></select></div><div class="field"><label>Дата начала</label><input id="tourneyEventStart" type="date" value="${esc(String(row?.start_date||'').slice(0,10))}"></div><div class="field"><label>Дата окончания</label><input id="tourneyEventEnd" type="date" value="${esc(String(row?.end_date||'').slice(0,10))}"></div><div class="field full"><label>Платформа проведения</label><select id="tourneyEventPlatform"><option value="cstt" ${row?.bracket_data?.platform!=='faceit'?'selected':''}>Сетка CSTT</option><option value="faceit" ${row?.bracket_data?.platform==='faceit'?'selected':''}>Турнир FACEIT</option></select><small class="tourney-editor-note">Для FACEIT вставь ссылку на турнир или регистрацию, созданную на FACEIT.</small></div><div class="field full" id="tourneyFaceitUrlWrap" ${row?.bracket_data?.platform==='faceit'?'':'hidden'}><label for="tourneyFaceitUrl">Ссылка на регистрацию FACEIT</label><input id="tourneyFaceitUrl" type="url" maxlength="500" value="${esc(row?.bracket_data?.registration_url||'')}" placeholder="https://www.faceit.com/en/championship/..."><small>Регистрация, сетка и матчи будут проходить на FACEIT.</small></div><div class="field full"><label>Подробности турнира</label><textarea id="tourneyEventDescription" rows="3" maxlength="1800">${esc(row?.description||'')}</textarea></div><div class="field full"><label for="tourneyEventTrophyId">Кубок из конструктора наград</label><select id="tourneyEventTrophyId"><option value="">Без кубка</option></select><small class="tourney-editor-note" id="tourneyEventTrophyHelp">Выбери готовый кубок, созданный в настройках сайта → Конструктор кубков.</small><div class="tourney-catalog-preview" id="tourneyEventTrophyPreview"></div></div><div class="field full tourney-registration-field"><label class="tourney-registration-toggle"><input id="tourneyAllowCaptainRegistration" name="allow_captain_registration" type="checkbox" ${[true,1,"1","true","t"].includes(row?.allow_captain_registration)?"checked":""}><span class="tourney-registration-switch" aria-hidden="true"></span><span><b>Приём заявок от капитанов</b><small>Капитаны смогут отправлять заявки, администратор подтверждает допуск</small></span></label></div></div><div class="tourney-editor-actions"><button class="btn primary" type="submit">${edit?'Сохранить изменения':'＋ Создать турнир'}</button><button class="btn" type="button" id="cancelEventEdit">Отмена</button></div></form>`;}
+function tournamentEventFormMarkup(row=null){const edit=!!row;return `<form id="tourneyEventForm" class="tourney-editor-form" data-current-trophies="${esc(JSON.stringify(Array.isArray(row?.bracket_data?.trophies)&&row.bracket_data.trophies.length?row.bracket_data.trophies:(row?.bracket_data?.trophy?[{...row.bracket_data.trophy,place:1}]:[])))}"><input type="hidden" id="tourneyEventId" value="${esc(row?.id||'')}"><div class="tourney-form-grid"><div class="field"><label>Название турнира</label><input id="tourneyEventName" maxlength="100" value="${esc(row?.name||'')}" placeholder="ECT Winter Cup" required></div><div class="field"><label>Призовой фонд</label><div class="tourney-input-inline"><input id="tourneyEventPrize" type="number" min="0" max="100000000" step="0.01" value="${esc(row?.prize_pool??'0')}" required><select id="tourneyEventCurrency"><option value="USD" ${String(row?.prize_currency||'USD')==='USD'?'selected':''}>USD $</option><option value="EUR" ${String(row?.prize_currency||'')==='EUR'?'selected':''}>EUR €</option><option value="RUB" ${String(row?.prize_currency||'')==='RUB'?'selected':''}>RUB ₽</option></select></div></div><div class="field" id="tourneyEventTeamsWrap"><label>Команд в сетке</label><select id="tourneyEventTeams"><option value="8" ${Number(row?.team_count||8)===8?'selected':''}>8 команд</option><option value="16" ${Number(row?.team_count||8)===16?'selected':''}>16 команд</option></select></div><div class="field" id="tourneyEventFormatWrap"><label>Формат матчей</label><div class="tourney-editor-note">8 команд — одна сетка; 16 команд — верхняя и нижняя ветки.</div><select id="tourneyEventFormat"><option value="1" ${Number(row?.best_of||3)===1?'selected':''}>BO1</option><option value="3" ${Number(row?.best_of||3)===3?'selected':''}>BO3</option><option value="5" ${Number(row?.best_of||3)===5?'selected':''}>BO5</option></select></div><div class="field"><label>Статус</label><select id="tourneyEventStatus"><option value="upcoming" ${String(row?.event_status||'upcoming')==='upcoming'?'selected':''}>Предстоящий</option><option value="live" ${row?.event_status==='live'?'selected':''}>Идёт сейчас</option><option value="completed" ${row?.event_status==='completed'?'selected':''}>Завершён</option></select></div><div class="field"><label>Дата начала</label><input id="tourneyEventStart" type="date" value="${esc(String(row?.start_date||'').slice(0,10))}"></div><div class="field"><label>Дата окончания</label><input id="tourneyEventEnd" type="date" value="${esc(String(row?.end_date||'').slice(0,10))}"></div><div class="field full"><label>Платформа проведения</label><select id="tourneyEventPlatform"><option value="cstt" ${row?.bracket_data?.platform!=='faceit'?'selected':''}>Сетка CSTT</option><option value="faceit" ${row?.bracket_data?.platform==='faceit'?'selected':''}>Турнир FACEIT</option></select><small class="tourney-editor-note">Для FACEIT вставь ссылку на турнир или регистрацию, созданную на FACEIT.</small></div><div class="field full" id="tourneyFaceitUrlWrap" ${row?.bracket_data?.platform==='faceit'?'':'hidden'}><label for="tourneyFaceitUrl">Ссылка на регистрацию FACEIT</label><input id="tourneyFaceitUrl" type="url" maxlength="500" value="${esc(row?.bracket_data?.registration_url||'')}" placeholder="https://www.faceit.com/en/championship/..."><small>Регистрация, сетка и матчи будут проходить на FACEIT.</small></div><div class="field full"><label>Подробности турнира</label><textarea id="tourneyEventDescription" rows="3" maxlength="1800">${esc(row?.description||'')}</textarea></div><div class="field full"><label>Кубки из конструктора наград</label><div id="tourneyEventTrophyList" class="tourney-event-trophy-list"><div class="tourney-catalog-preview">Загружаем каталог кубков…</div></div><small class="tourney-editor-note" id="tourneyEventTrophyHelp">Отметь несколько кубков и назначь каждому место, за которое он будет выдан игрокам команды.</small><div class="tourney-catalog-preview" id="tourneyEventTrophyPreview"></div></div><div class="field full tourney-registration-field"><label class="tourney-registration-toggle"><input id="tourneyAllowCaptainRegistration" name="allow_captain_registration" type="checkbox" ${[true,1,"1","true","t"].includes(row?.allow_captain_registration)?"checked":""}><span class="tourney-registration-switch" aria-hidden="true"></span><span><b>Приём заявок от капитанов</b><small>Капитаны смогут отправлять заявки, администратор подтверждает допуск</small></span></label></div></div><div class="tourney-editor-actions"><button class="btn primary" type="submit">${edit?'Сохранить изменения':'＋ Создать турнир'}</button><button class="btn" type="button" id="cancelEventEdit">Отмена</button></div></form>`;}
 async function saveTournamentOrganizer(event){
  event.preventDefault();if(!currentUser)return;
  const form=event.currentTarget,id=document.getElementById('tourneyOrganizerId').value,name=document.getElementById('tourneyOrganizerName').value.trim(),slug=document.getElementById('tourneyOrganizerSlug').value.trim().toLowerCase();
@@ -4916,39 +4917,43 @@ function tournamentEventCardMarkup(row){const status=String(row.event_status||'u
 function bindTournamentEventForm(host){
  const f=host.querySelector('#tourneyEventForm');
  if(f)f.addEventListener('submit',saveTournamentEvent);
- const trophySelect=f?.querySelector('#tourneyEventTrophyId');
+ const trophyList=f?.querySelector('#tourneyEventTrophyList');
  const trophyPreview=f?.querySelector('#tourneyEventTrophyPreview');
  const trophyHelp=f?.querySelector('#tourneyEventTrophyHelp');
  const renderTrophyPreview=()=>{
-   const option=trophySelect?.selectedOptions?.[0];
-   const image=option?.dataset?.image||'';
-   const name=option?.dataset?.name||option?.textContent||'';
-   if(trophyPreview)trophyPreview.innerHTML=image?'<img src="'+esc(image)+'" alt=""><b>'+esc(name)+'</b>':'<span>Кубок не выбран</span>';
+   const selected=Array.from(f?.querySelectorAll('.tourney-event-trophy-check:checked')||[]);
+   if(!trophyPreview)return;
+   trophyPreview.innerHTML=selected.length?selected.map(input=>{
+     const card=input.closest('.tourney-event-trophy-option');
+     const image=input.dataset.image||'';
+     const name=input.dataset.name||'Кубок';
+     const place=card?.querySelector('.tourney-event-trophy-place')?.value||'1';
+     return '<div class="tourney-catalog-preview-item">'+(image?'<img src="'+esc(image)+'" alt="">':'<span>🏆</span>')+'<b>'+esc(name)+'</b><small>'+place+' место</small></div>';
+   }).join(''):'<span>Кубки не выбраны</span>';
  };
- if(trophySelect){
-   trophySelect.disabled=true;
-   trophySelect.innerHTML='<option value="">Загружаем готовые кубки…</option>';
+ if(trophyList){
+   trophyList.innerHTML='<div class="tourney-catalog-preview">Загружаем готовые кубки…</div>';
    mvpApiGet('/api/trophy-catalog').then(rows=>{
      const catalog=Array.isArray(rows)?rows:[];
-     const current=f.dataset.currentTrophy?JSON.parse(f.dataset.currentTrophy):null;
-     const options=['<option value="">Без кубка</option>'];
-     catalog.forEach(t=>{
-       const selected=String(current?.catalog_id||'')===String(t.id)||
-         (!current?.catalog_id&&current?.name===t.name&&current?.image_url===t.image_url);
-       options.push('<option value="'+esc(t.id)+'" data-name="'+esc(t.name)+'" data-image="'+esc(t.image_url||'')+'" data-description="'+esc(t.description||'')+'" '+(selected?'selected':'')+'>'+esc(t.name)+'</option>');
+     let current=[];
+     try{current=JSON.parse(f.dataset.currentTrophies||'[]');}catch(_){current=[];}
+     if(!Array.isArray(current))current=current?[current]:[];
+     const matched=new Set();
+     const placeOptions=Array.from({length:16},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' место</option>').join('');
+     const cards=catalog.map(t=>{
+       const old=current.find(x=>String(x.catalog_id||'')===String(t.id)||( !x.catalog_id&&x.name===t.name&&x.image_url===t.image_url));
+       if(old)matched.add(old);
+       return '<label class="tourney-event-trophy-option"><input class="tourney-event-trophy-check" type="checkbox" data-catalog-id="'+esc(t.id)+'" data-name="'+esc(t.name)+'" data-image="'+esc(t.image_url||'')+'" data-description="'+esc(t.description||'')+'" '+(old?'checked':'')+'><span class="tourney-event-trophy-option-image">'+(t.image_url?'<img src="'+esc(t.image_url)+'" alt="">':'🏆')+'</span><span class="tourney-event-trophy-option-info"><b>'+esc(t.name)+'</b>'+(t.description?'<small>'+esc(t.description)+'</small>':'')+'</span><select class="tourney-event-trophy-place" aria-label="Место для кубка">'+placeOptions.replace('value="'+(old?.place||1)+'"','value="'+(old?.place||1)+'" selected')+'</select></label>';
      });
-     if(current?.name&&!catalog.some(t=>String(t.id)===String(current.catalog_id)||(!current.catalog_id&&t.name===current.name&&t.image_url===current.image_url))){
-       options.splice(1,0,'<option value="legacy" data-name="'+esc(current.name)+'" data-image="'+esc(current.image_url||'')+'" selected>Текущий кубок: '+esc(current.name)+' (старый)</option>');
-     }
-     trophySelect.innerHTML=options.join('');
-     trophySelect.disabled=false;
+     const legacy=current.filter(x=>!matched.has(x)).map((t,i)=>'<label class="tourney-event-trophy-option"><input class="tourney-event-trophy-check" type="checkbox" data-name="'+esc(t.name||'Старый кубок')+'" data-image="'+esc(t.image_url||'')+'" data-description="'+esc(t.description||'')+'" checked><span class="tourney-event-trophy-option-image">'+(t.image_url?'<img src="'+esc(t.image_url)+'" alt="">':'🏆')+'</span><span class="tourney-event-trophy-option-info"><b>'+esc(t.name||'Старый кубок')+'</b><small>Сохранённая награда</small></span><select class="tourney-event-trophy-place" aria-label="Место для кубка">'+placeOptions.replace('value="'+(t.place||1)+'"','value="'+(t.place||1)+'" selected')+'</select></label>');
+     trophyList.innerHTML=cards.concat(legacy).join('')||'<div class="tourney-catalog-preview">В конструкторе кубков пока нет наград. Сначала создай кубок в настройках сайта.</div>';
+     trophyList.querySelectorAll('.tourney-event-trophy-check,.tourney-event-trophy-place').forEach(el=>el.addEventListener('change',renderTrophyPreview));
      if(!catalog.length&&trophyHelp)trophyHelp.textContent='В конструкторе кубков пока нет наград. Сначала создай кубок в настройках сайта.';
      renderTrophyPreview();
    }).catch(error=>{
-     trophySelect.innerHTML='<option value="">Не удалось загрузить кубки</option>';
+     trophyList.innerHTML='<div class="tourney-catalog-preview">Не удалось загрузить кубки</div>';
      if(trophyHelp)trophyHelp.textContent='Ошибка загрузки каталога: '+niceError(error);
    });
-   trophySelect.addEventListener('change',renderTrophyPreview);
  }
 const platform=f?.querySelector('#tourneyEventPlatform'),wrap=f?.querySelector('#tourneyFaceitUrlWrap'),url=f?.querySelector('#tourneyFaceitUrl'),teamsWrap=f?.querySelector('#tourneyEventTeamsWrap'),formatWrap=f?.querySelector('#tourneyEventFormatWrap');const sync=()=>{const faceit=platform?.value==='faceit';if(wrap){wrap.hidden=!faceit;wrap.style.display=faceit?'':'none';}if(url)url.required=faceit;if(teamsWrap){teamsWrap.hidden=faceit;teamsWrap.style.display=faceit?'none':'';}if(formatWrap){formatWrap.hidden=faceit;formatWrap.style.display=faceit?'none':'';}};platform?.addEventListener('change',sync);sync();const c=host.querySelector('#cancelEventEdit');if(c)c.onclick=()=>{host.querySelector('#tourneyEventEditor').innerHTML='';};}
 async function saveTournamentEvent(event){
@@ -4970,16 +4975,20 @@ async function saveTournamentEvent(event){
   const start_date=field('tourneyEventStart')?.value||null;
   const end_date=field('tourneyEventEnd')?.value||null;
   const description=field('tourneyEventDescription')?.value.trim()||'';
-  const trophySelect=field('tourneyEventTrophyId');
-  if(trophySelect?.disabled){alert('Каталог кубков ещё загружается. Подожди немного и попробуй снова.');return;}
-  const selectedTrophy=trophySelect?.selectedOptions?.[0];
-  const trophyValue=trophySelect?.value||'';
-  const selectedTrophySnapshot=selectedTrophy&&trophyValue&&trophyValue!=='legacy'?{
-    catalog_id:Number(trophyValue),
-    name:selectedTrophy.dataset.name||selectedTrophy.textContent.trim(),
-    image_url:selectedTrophy.dataset.image||'',
-    description:selectedTrophy.dataset.description||''
-  }:trophyValue==='legacy'?(JSON.parse(form.dataset.currentTrophy||'null')):null;
+  const trophyChecks=Array.from(form.querySelectorAll('.tourney-event-trophy-check:checked'));
+  const selectedTrophiesSnapshot=trophyChecks.map(input=>{
+    const card=input.closest('.tourney-event-trophy-option');
+    const catalogId=input.dataset.catalogId||'';
+    return {
+      ...(catalogId?{catalog_id:Number(catalogId)}:{}),
+      name:input.dataset.name||'',
+      image_url:input.dataset.image||'',
+      description:input.dataset.description||'',
+      place:Number(card?.querySelector('.tourney-event-trophy-place')?.value||1)
+    };
+  });
+  const selectedPlaces=selectedTrophiesSnapshot.map(t=>t.place);
+  if(new Set(selectedPlaces).size!==selectedPlaces.length){alert('Назначь каждому выбранному кубку своё место. Одно место нельзя назначить двум кубкам.');return;}
   const registrationUrl=field('tourneyFaceitUrl')?.value.trim()||'';
   if(!['cstt','faceit'].includes(platform)){alert('Выбери платформу проведения турнира.');return;}
   if(platform==='faceit'){try{const u=new URL(registrationUrl);if(u.protocol!=='https:'||!/(^|\.)faceit\.com$/i.test(u.hostname))throw new Error();}catch(_){alert('Укажи корректную HTTPS-ссылку на faceit.com.');return;}}
@@ -4994,7 +5003,7 @@ async function saveTournamentEvent(event){
   try{
     let bracket_data={version:2,teams:[],lower_teams:[],scores:{}};
     if(id){const existing=await client.from('mvp_tournaments').select('bracket_data').eq('id',id).single();if(existing.error)throw existing.error;bracket_data=existing.data?.bracket_data&&typeof existing.data.bracket_data==='object'?existing.data.bracket_data:bracket_data;}
-    bracket_data={...bracket_data,platform,registration_url:platform==='faceit'?registrationUrl:'',trophy:selectedTrophySnapshot};
+    bracket_data={...bracket_data,platform,registration_url:platform==='faceit'?registrationUrl:'',trophies:selectedTrophiesSnapshot,trophy:selectedTrophiesSnapshot.find(t=>t.place===1)||selectedTrophiesSnapshot[0]||null};
     const p={name,prize_pool:prize,prize_currency,team_count,best_of,event_status,description,start_date,end_date,allow_captain_registration:allowCaptainRegistration,bracket_data,organizer_id:activeTournamentOrganizer.id,updated_at:new Date().toISOString()};
     if(id)delete p.organizer_id;
     const r=id
@@ -5202,7 +5211,7 @@ function bindTournamentControls(host){
     const resolved=activeTournament._resolved||resolveTournament(activeTournament);
     const derived=deriveTournamentPlacements(activeTournament,resolved);
     if(!derived.ready)return alert(derived.reason);
-    if(!activeTournament?.bracket_data?.trophy?.name)return alert('Сначала выбери кубок турнира в настройках.');
+    if(!(Array.isArray(activeTournament?.bracket_data?.trophies)&&activeTournament.bracket_data.trophies.length)&&!activeTournament?.bracket_data?.trophy?.name)return alert('Сначала выбери хотя бы один кубок в настройках турнира.');
     const saved=Array.isArray(activeTournament.bracket_data?.placements)?activeTournament.bracket_data.placements:[];
     const unchanged=derived.placements.length===saved.length&&derived.placements.every(item=>saved.some(old=>String(old.team_id)===String(item.team_id)&&Number(old.place)===item.place));
     if(unchanged)return alert('Итоговые места уже сохранены.');
