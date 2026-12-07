@@ -14,18 +14,7 @@ CREATE TABLE IF NOT EXISTS public.mvp_tournament_team_players (
 CREATE INDEX IF NOT EXISTS mvp_tournament_team_players_player_idx
   ON public.mvp_tournament_team_players(player_id, tournament_id);
 
--- Keep the earliest linked trophy for each player/tournament before enforcing idempotency.
-WITH duplicates AS (
-  SELECT id, row_number() OVER (
-    PARTITION BY tournament_id, player_id
-    ORDER BY awarded_at ASC NULLS LAST, id ASC
-  ) AS rn
-  FROM public.player_trophies
-  WHERE tournament_id IS NOT NULL
-)
-DELETE FROM public.player_trophies p
-USING duplicates d
-WHERE p.id = d.id AND d.rn > 1;
+-- Existing trophy rows are never deleted by this migration.
 
 CREATE UNIQUE INDEX IF NOT EXISTS player_trophies_tournament_player_uidx
   ON public.player_trophies(tournament_id, player_id)
