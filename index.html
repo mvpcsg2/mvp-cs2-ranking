@@ -1480,7 +1480,15 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
 ):not(button):not(input):not(select):not(textarea):not(a){
   border-radius:0!important;
 }
-</style>
+/* CSTT holiday theme */
+.cstt-holiday-garland{position:fixed;inset:0 0 auto;height:54px;z-index:10001;pointer-events:none;overflow:hidden}
+.cstt-holiday-garland:before{content:"";position:absolute;left:-2%;right:-2%;top:-27px;height:58px;border-bottom:3px solid #236b43;border-radius:0 0 50% 50%}
+.cstt-holiday-lights{position:absolute;inset:0;display:flex;justify-content:space-around;padding:20px 2% 0}
+.cstt-holiday-bulb{width:9px;height:13px;border-radius:50%;display:block;box-shadow:0 0 9px currentColor;animation:csttHolidayGlow 1.8s ease-in-out infinite alternate}
+.cstt-holiday-bulb:nth-child(4n+1){color:#ff334d;background:#ff334d}.cstt-holiday-bulb:nth-child(4n+2){color:#ffd447;background:#ffd447;animation-delay:.4s}.cstt-holiday-bulb:nth-child(4n+3){color:#36d7ff;background:#36d7ff;animation-delay:.8s}.cstt-holiday-bulb:nth-child(4n){color:#62e58a;background:#62e58a;animation-delay:1.2s}
+@keyframes csttHolidayGlow{from{opacity:.55}to{opacity:1;filter:brightness(1.4)}}
+#csttHolidaySnow{position:fixed;inset:0;width:100%;height:100%;z-index:10000;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.cstt-holiday-bulb{animation:none}}</style>
 <style>
 /* Transparent photo/logo holders: never paint a white #fff tile behind cut-out assets. */
 .roster-player-photo,.player-profile-photo,.player-photo-preview,.logo,.profile-logo,
@@ -3086,6 +3094,7 @@ function applyDesignMode(mode){
   try{localStorage.setItem(DESIGN_STORAGE_KEY,design)}catch(_){}
   document.querySelectorAll('[data-design-choice]').forEach(b=>b.classList.toggle('active',b.dataset.designChoice===design));
 }
+let currentHolidayThemeEnabled=false;
 let currentSiteLogoUrl='/assets/cstt-logo.svg', currentSiteBackgroundUrl='', currentSideAdLeftUrl='', currentSideAdRightUrl='', currentSideAdLeftTarget='', currentSideAdRightTarget='', currentTopAdUrl='', currentTopAdTarget='', currentSideAdsEnabled=true, currentTopAdEnabled=true;
 function renderSiteBrand(){
   const host=document.getElementById('siteBrandLogo');
@@ -3111,6 +3120,13 @@ function applySiteBackground(url){
     delete document.body.dataset.customBackground;
   }
 }
+function applyHolidayTheme(enabled){
+ currentHolidayThemeEnabled=Boolean(enabled);
+ let canvas=document.getElementById('csttHolidaySnow'),garland=document.getElementById('csttHolidayGarland');
+ if(!currentHolidayThemeEnabled){canvas?.remove();garland?.remove();return;}
+ if(!garland){garland=document.createElement('div');garland.id='csttHolidayGarland';garland.className='cstt-holiday-garland';garland.setAttribute('aria-hidden','true');const lights=document.createElement('div');lights.className='cstt-holiday-lights';for(let i=0;i<42;i++){const bulb=document.createElement('i');bulb.className='cstt-holiday-bulb';lights.appendChild(bulb);}garland.appendChild(lights);document.body.appendChild(garland);}
+ if(!canvas){canvas=document.createElement('canvas');canvas.id='csttHolidaySnow';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);const ctx=canvas.getContext('2d');let width=0,height=0,flakes=[];const resize=()=>{const ratio=Math.min(window.devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=width*ratio;canvas.height=height*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);flakes=Array.from({length:Math.min(95,Math.max(35,Math.floor(width/16)))},()=>({x:Math.random()*width,y:Math.random()*height,r:1+Math.random()*2.4,v:.45+Math.random()*1.25,drift:(Math.random()-.5)*.55,phase:Math.random()*6.28}));};const draw=()=>{if(!document.getElementById('csttHolidaySnow'))return;ctx.clearRect(0,0,width,height);for(const q of flakes){q.phase+=.012;q.x+=q.drift+Math.sin(q.phase)*.22;q.y+=q.v;if(q.y>height+5){q.y=-6;q.x=Math.random()*width;}if(q.x>width+5)q.x=-5;if(q.x< -5)q.x=width+5;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.82)';ctx.fill();}requestAnimationFrame(draw);};resize();window.addEventListener('resize',resize,{passive:true});draw();}
+}
 async function loadSiteBrand(){
   try{
     const rows=await mvpApiGet('/api/site-brand')||[];
@@ -3124,10 +3140,11 @@ async function loadSiteBrand(){
     currentTopAdTarget=String(rows.find(x=>x.setting_key==='site_ad_top_target')?.setting_value||'').trim();
     currentSideAdsEnabled=String(rows.find(x=>x.setting_key==='site_ad_sides_enabled')?.setting_value??'true')!=='false';
     currentTopAdEnabled=String(rows.find(x=>x.setting_key==='site_ad_top_enabled')?.setting_value??'true')!=='false';
-    renderSiteBrand();applySiteBackground(currentSiteBackgroundUrl);applySideAds();applyTopAd();
+    currentHolidayThemeEnabled=String(rows.find(x=>x.setting_key==='site_holiday_theme_enabled')?.setting_value??'false')==='true';
+    renderSiteBrand();applySiteBackground(currentSiteBackgroundUrl);applySideAds();applyTopAd();applyHolidayTheme(currentHolidayThemeEnabled);
   }catch(error){
     console.warn('Настройки бренда Neon API пока не загружены.',error);
-    renderSiteBrand();applySiteBackground('');applySideAds();
+    renderSiteBrand();applySiteBackground('');applySideAds();applyHolidayTheme(false);
   }
 }
 async function loadSeasonState(){
@@ -3314,7 +3331,14 @@ async function openSettingsCenter(){
    <div class="notice">Фон появится за панелями сайта. Для удобной читаемости NIGHT автоматически затемняет изображение, DAY слегка осветляет его. Если убрать фон, останется базовый цвет темы.</div>
  </div>
  <div class="site-logo-admin site-background-admin">
-   <div class="roster-heading">ВЕРХНЯЯ РЕКЛАМНАЯ ПАНЕЛЬ</div>
+   <div class="roster-heading"><div class="site-logo-admin site-background-admin">
+<div class="roster-heading">НОВОГОДНЕЕ ОФОРМЛЕНИЕ</div>
+<p class="page-intro">Снегопад и праздничная гирлянда для всех посетителей сайта.</p>
+<label class="field"><span><input id="holidayThemeEnabled" type="checkbox" ${currentHolidayThemeEnabled?'checked':''}> Включить новогодний стиль</span></label>
+<div class="site-logo-admin-actions"><button class="btn primary" id="saveHolidayTheme" type="button">Сохранить оформление</button></div>
+<div class="notice">Отключение убирает снег и гирлянду у всех посетителей. Эффект не блокирует нажатия.</div>
+</div>
+<div class="roster-heading">ВЕРХНЯЯ РЕКЛАМНАЯ ПАНЕЛЬ</div>
    <div class="notice">Загрузи изображение или вставь прямую HTTPS-ссылку на него. Укажи HTTPS-адрес, который откроется при нажатии. PNG, JPG, WebP и GIF до 8 МБ.</div>
    <div class="side-ad-admin-preview" id="topAdPreview">${currentTopAdUrl?`<img src="${esc(currentTopAdUrl)}" alt="Верхняя реклама">`:'<span>Реклама не настроена</span>'}</div>
    <div class="field"><label for="topAdUrl">Ссылка на изображение</label><input id="topAdUrl" type="url" placeholder="Прямая HTTPS-ссылка на изображение" value="${esc(currentTopAdUrl)}"></div>
@@ -3354,6 +3378,9 @@ async function openSettingsCenter(){
      const selected=event.currentTarget.value;
      if(window.mvpSetLanguage)window.mvpSetLanguage(selected);
    });
+ }
+ if(can('manage_site_settings')&&document.getElementById('saveHolidayTheme')){
+ document.getElementById('saveHolidayTheme').onclick=async()=>{const b=document.getElementById('saveHolidayTheme');b.disabled=true;try{const enabled=document.getElementById('holidayThemeEnabled').checked;const {error}=await client.from('mvp_site_settings').upsert({setting_key:'site_holiday_theme_enabled',setting_value:enabled?'true':'false',updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});if(error)throw error;applyHolidayTheme(enabled);alert(enabled?'Новогоднее оформление включено для всех посетителей.':'Новогоднее оформление выключено для всех посетителей.');}catch(e){alert('Не удалось сохранить новогоднее оформление: '+niceError(e));}finally{b.disabled=false;}};
  }
  if(can('manage_site_settings')&&document.getElementById('saveAdVisibility')){
    document.getElementById('saveAdVisibility').onclick=async()=>{try{const side=document.getElementById('sideAdsEnabled').checked?'true':'false',top=document.getElementById('topAdEnabled').checked?'true':'false';for(const [setting_key,setting_value] of [['site_ad_sides_enabled',side],['site_ad_top_enabled',top]]){const {error}=await client.from('mvp_site_settings').upsert({setting_key,setting_value,updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});if(error)throw error;}currentSideAdsEnabled=side==='true';currentTopAdEnabled=top==='true';applySideAds();applyTopAd();alert('Видимость рекламных панелей сохранена.')}catch(e){alert(niceError(e))}};
