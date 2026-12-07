@@ -3980,7 +3980,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const faceitUrl=safeFaceitProfileUrl(player?.faceit_profile_url)||safeFaceitProfileUrl(legacyFaceitUrl);
     const steamUrl=player?.steam_id64?`https://steamcommunity.com/profiles/${encodeURIComponent(player.steam_id64)}`:'';
     const socialLinks=[['X',player?.x_url,'x'],['Twitch',player?.twitch_url,'twitch'],['Instagram',player?.instagram_url,'instagram'],['HLTV',player?.hltv_url,'hltv'],['FACEIT',faceitUrl,'faceit'],['Steam',steamUrl,'steam']].filter(item=>item[1]&&/^https:\/\//i.test(String(item[1])));
-    const playerExternalLinks=socialLinks.length?`<div class="player-external-links player-hltv-social-links">${socialLinks.map(([label,url,kind])=>`<a class="player-external-link ${kind}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}" aria-label="${esc(label)}">${kind==='x'?'𝕏':kind==='twitch'?'▣':kind==='instagram'?'◎':kind==='hltv'?'HLTV':kind==='faceit'?'F':'S'}</a>`).join('')}</div>`:'';
+    const playerExternalLinks=socialLinks.length?`<div class="player-external-links player-hltv-social-links">${socialLinks.map(([label,url,kind])=>`<a class="player-external-link ${kind}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}" aria-label="${esc(label)}">${kind==='faceit'?'<img src="https://i.imgur.com/zuarQiP.png" alt="FACEIT">':kind==='steam'?'<img src="https://i.imgur.com/GX8xlM9.png" alt="Steam">':kind==='x'?'𝕏':kind==='twitch'?'▣':kind==='instagram'?'◎':'HLTV'}</a>`).join('')}</div>`:'';
     const faceitAdminValue=player?.faceit_profile_url||legacyFaceitUrl;
     const playerRankHtml=player?`<div class="player-profile-rank">${playerTopPosition?`#${playerTopPosition} В ТОПЕ ИГРОКОВ`:'НЕ ВХОДИТ В ТОП ИГРОКОВ'}</div>`:'';
     const effectiveFaceitElo=getEffectiveFaceitElo(player),effectiveFaceitLevel=getEffectiveFaceitLevel(player);
@@ -4016,7 +4016,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const ageHtml=`<div class="player-hltv-detail-row"><span>Age</span><strong>${player?.age?esc(String(player.age)+' years'):'—'}</strong></div>`;
     const realNameHtml=player?.real_name?`<div class="player-profile-real-name">${esc(player.real_name)}</div>`:''; 
     showMainWorkspace(`<div class="player-profile-layout player-profile-layout-hltv">
-      <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo">${countryMarker}${teamMarker}${avatar}<span class="player-hltv-stats-tab">Player stats</span></div><div class="player-hltv-awards-strip">${trophyHtml}</div></div>
+      <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo">${countryMarker}${teamMarker}${avatar}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div><div class="player-hltv-awards-strip">${trophyHtml}</div></div>
       <div class="player-profile-info">
         <div class="player-hltv-identity"><div><div class="player-profile-name">${esc(player?.nickname||nickname)}</div>${realNameHtml}</div>${playerExternalLinks}</div>
         ${ageHtml}
@@ -4027,28 +4027,33 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         ${playerRankHtml}
         ${bannedPlayerNotice}
         ${roleLine}
-        <section class="cstt-player-analytics" aria-label="Расширенная статистика игрока">
-          <div class="cstt-rating-card"><div class="cstt-rating-copy"><small>ОБЩИЙ РЕЙТИНГ CSTT</small><span>Рейтинг игрока</span></div>
-            <div class="cstt-rating-gauge" style="--rating-progress:${Math.min(100,Math.max(0,csttRating/2*100))}%"><div><strong>${csttRating.toFixed(2)}</strong><small>CSTT</small></div></div>
-          </div>
-          <div class="cstt-metric-grid">
-            <div class="cstt-metric-card"><div class="cstt-metric-head"><span>K/D RATIO</span><strong>${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(deaths>0?kills/deaths:0)/2*100))}%"></i></div><small>Шкала 0–2.00</small></div>
-            <div class="cstt-metric-card"><div class="cstt-metric-head"><span>СРЕДНИЙ K/D</span><strong>${formatKD(avg)}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(Number(avg)||0)/2*100))}%"></i></div><small>Среднее за матч · шкала 0–2.00</small></div>
-            <div class="cstt-metric-card"><div class="cstt-metric-head"><span>УБИЙСТВ ЗА МАТЧ</span><strong>${stats.length?(kills/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?kills/stats.length:0)/30*100))}%"></i></div><small>Шкала 0–30</small></div>
-            <div class="cstt-metric-card"><div class="cstt-metric-head"><span>АССИСТОВ ЗА МАТЧ</span><strong>${stats.length?(assists/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?assists/stats.length:0)/15*100))}%"></i></div><small>Шкала 0–15</small></div>
-          </div>
-          <div class="cstt-stat-totals"><div><small>МАТЧИ</small><strong>${stats.length}</strong></div><div><small>УБИЙСТВА</small><strong>${kills.toLocaleString('ru-RU')}</strong></div><div><small>СМЕРТИ</small><strong>${deaths.toLocaleString('ru-RU')}</strong></div><div><small>АССИСТЫ</small><strong>${assists.toLocaleString('ru-RU')}</strong></div><div><small>ПОСЛЕДНИЙ K/D</small><strong>${latest?formatKD(latest.kd):'0.00'}</strong></div>${faceitEloHtml}</div>
-        </section>
+
         <div class="player-profile-awards-head">Призовые за ${selectedSeasonYear} год</div>
         ${prizeMoneyHtml}
         ${(can('manage_players')||can('manage_trophies')||can('manage_bans'))?`<div class="player-profile-admin-actions">${roleEditor}${can('manage_trophies')?'<button class="btn" id="givePlayerTrophy" type="button">＋ Выдать кубок</button>':''}${playerBanButton}</div>${playerAdminEditor}`:''}
       </div>
     </div>
+    <section class="cstt-player-stats-tab-panel" id="playerStatsTabPanel" hidden aria-label="Player stats">
+      <div class="cstt-player-stats-tab-head"><div><strong>Player stats</strong><span>Статистика игрока за выбранный период</span></div><button class="btn" id="closePlayerStatsTab" type="button">Закрыть</button></div>
+      ${analytics}
+    </section>
     <div class="roster-heading">История матчей игрока</div><div class="match-list">${historyHtml}</div>
     <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть профиль</button></div>`,true);
     document.getElementById('mainWorkspacePanel').classList.add('player-profile-modal');
     // The HLTV-style profile header keeps the portrait aligned with the identity block.
     document.getElementById('closePlayerProfile').onclick=closeMainWorkspace;
+    const playerStatsTabButton=document.getElementById('playerStatsTabButton');
+    const playerStatsTabPanel=document.getElementById('playerStatsTabPanel');
+    const closePlayerStatsTab=document.getElementById('closePlayerStatsTab');
+    const setPlayerStatsTab=visible=>{
+      if(!playerStatsTabButton||!playerStatsTabPanel)return;
+      playerStatsTabPanel.hidden=!visible;
+      playerStatsTabButton.setAttribute('aria-expanded',String(visible));
+      playerStatsTabButton.textContent=visible?'Hide stats':'Player stats';
+      if(visible)playerStatsTabPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+    };
+    playerStatsTabButton?.addEventListener('click',()=>setPlayerStatsTab(playerStatsTabPanel.hidden));
+    closePlayerStatsTab?.addEventListener('click',()=>setPlayerStatsTab(false));
     if(can('manage_trophies')&&document.getElementById('givePlayerTrophy')){document.getElementById('givePlayerTrophy').onclick=()=>openAwardTrophy(nickname,photo,team?.id||null)}
     if(admin&&!isSeasonReadOnly()&&document.getElementById('addPlayerPrizeMoney')){document.getElementById('addPlayerPrizeMoney').onclick=()=>openAwardPrizeMoney(nickname,photo,team?.id||null)}
     if(can('manage_players')&&document.getElementById('savePlayerRole')){
@@ -12946,7 +12951,16 @@ html body[data-theme="night"] .community-menu-list button:focus-visible{
 .player-profile-layout-hltv .player-profile-photo{position:relative!important;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:4/5!important;min-height:0!important;max-height:420px!important;background:#101d2a!important;border:0!important;border-radius:0!important;overflow:hidden!important}
 .player-profile-layout-hltv .player-profile-portrait{display:flex!important;flex-direction:column!important;min-width:0!important;background:#12212c!important;border-right:1px solid #465563!important}
 .player-profile-layout-hltv .player-profile-photo .player-main-avatar{object-fit:cover!important;object-position:center top!important}
-.player-hltv-stats-tab{position:absolute;bottom:0;left:12%;padding:5px 12px;background:#526c82;color:#fff;font-size:11px;font-weight:800;border-radius:4px 4px 0 0}
+.player-hltv-stats-tab{position:absolute!important;z-index:5!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:118px!important;min-height:29px!important;padding:5px 15px!important;margin:0!important;border:0!important;border-radius:5px 5px 0 0!important;background:#526c82!important;color:#fff!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important;cursor:pointer!important;box-shadow:0 -2px 8px #0003!important}
+.player-hltv-stats-tab:hover{background:#66839c!important}
+.cstt-player-stats-tab-panel{margin:0 0 18px;padding:14px;background:linear-gradient(145deg,#202c38,#17232f);border:1px solid #3c4b5a;border-radius:9px;box-shadow:0 10px 24px #0002}
+.cstt-player-stats-tab-panel[hidden]{display:none!important}
+.cstt-player-stats-tab-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cstt-player-stats-tab-head>div{display:flex;flex-direction:column;gap:3px}
+.cstt-player-stats-tab-head strong{font-size:15px;color:#f0f4f8}
+.cstt-player-stats-tab-head span{font-size:11px;color:#aab8c6}
+.cstt-player-stats-tab-panel .cstt-player-analytics{margin:0!important}
+.cstt-player-stats-tab-panel .cstt-rating-card,.cstt-player-stats-tab-panel .cstt-metric-card,.cstt-player-stats-tab-panel .cstt-stat-totals>div{min-width:0}
 .player-hltv-identity{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .player-profile-real-name{margin-top:3px;color:#aab8c6;font-size:13px}
 .player-hltv-detail-row{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:38px;padding:7px 0;border-bottom:1px solid rgba(180,198,215,.18);color:#aebdca;font-size:13px}
@@ -12957,7 +12971,10 @@ html body[data-theme="night"] .community-menu-list button:focus-visible{
 .player-hltv-achievements-row>strong{max-width:70%}
 .player-hltv-achievements-row .player-primary-achievement{padding:6px 10px}
 .player-hltv-social-links{display:flex;align-items:center;gap:8px;margin:0}
-.player-hltv-social-links .player-external-link{display:grid;place-items:center;width:34px;height:34px;border-radius:5px;background:#111a24;color:#fff;font-size:16px;font-weight:900;text-decoration:none}
+.player-hltv-social-links .player-external-link{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;padding:4px;border:1px solid #536474;border-radius:5px;background:#111a24;color:#fff;font-size:16px;font-weight:900;text-decoration:none}
+.player-hltv-social-links .player-external-link img{display:block;width:28px;height:28px;object-fit:contain}
+.player-hltv-social-links .player-external-link.faceit{background:#f07a24;border-color:#f07a24}
+.player-hltv-social-links .player-external-link.steam{background:#101a26;border-color:#647789}
 .player-hltv-social-links .twitch{background:#6441a5}.player-hltv-social-links .instagram{background:#d62976}.player-hltv-social-links .faceit{background:#df6a20}.player-hltv-social-links .hltv{font-size:10px}
 .player-hltv-awards-strip{min-height:55px;display:flex;align-items:center;padding:5px 7px;background:#344351;border-top:1px solid #536474;overflow:hidden}
 .player-hltv-awards-strip .player-trophies{gap:0;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
@@ -12966,6 +12983,11 @@ html body[data-theme="night"] .community-menu-list button:focus-visible{
 .player-hltv-awards-strip .player-trophy-copy{display:none}
 .player-hltv-awards-strip .player-trophy-remove{top:0;right:0}
 .player-hltv-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.player-profile-layout-hltv .player-profile-info{padding:15px 20px!important;gap:0!important}
+.player-profile-layout-hltv .player-hltv-identity{min-height:44px;align-items:center;margin-bottom:3px}
+.player-profile-layout-hltv .player-hltv-detail-row{min-height:42px}
+.player-profile-layout-hltv .player-hltv-achievements-row>strong{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+@media(max-width:700px){.player-profile-layout-hltv .player-profile-info{padding:10px!important}.player-hltv-social-links .player-external-link{width:30px;height:30px;flex-basis:30px}.player-hltv-social-links .player-external-link img{width:23px;height:23px}.cstt-player-stats-tab-panel{padding:9px}.cstt-player-stats-tab-panel .cstt-stat-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .player-profile-layout-hltv .player-profile-photo .player-main-avatar{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center center!important}
 .player-profile-layout-hltv .player-profile-info{min-width:0!important;display:flex!important;flex-direction:column!important;gap:8px!important}
 .player-profile-layout-hltv .player-profile-info{padding:13px 18px!important}
