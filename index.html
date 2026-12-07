@@ -2875,6 +2875,38 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
   background:#2b3b4a!important;color:#f1f5f9!important;border-color:#53677a!important;
 }
 </style>
+
+<style id="cstt-ranking-rail-header-fit">
+/* Keep the ranking side rail inside the outer frame and align the brand bar
+   with the full width of that frame on desktop only. */
+@media (min-width: 901px) {
+  main.wrap > .site-brand-bar {
+    width: calc(100% + 24px) !important;
+    max-width: none !important;
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+    box-sizing: border-box !important;
+  }
+  .ranking-with-news {
+    grid-template-columns: 156px minmax(0, 1fr) 144px !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+  }
+  .ranking-with-news > .mvp-news-rail {
+    width: 144px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .mvp-news-rail > .news-rail-section {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
