@@ -1470,6 +1470,16 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
 @media(max-width:900px){
   .top>.main-nav{margin-left:0!important}
 }
+
+/* Square corners for content panels, cards, sidebars and advertising blocks.
+   Interactive controls keep their existing rounded shape. */
+:where(
+  [class*="panel"],[class*="card"],[class*="banner"],[class*="advert"],
+  [class*="ad-"],[class*="sidebar"],[class*="section"],[class*="widget"],
+  [class*="promo"],[class*="sponsor"],[class*="box"]
+):not(button):not(input):not(select):not(textarea):not(a){
+  border-radius:0!important;
+}
 </style>
 <style>
 /* Transparent photo/logo holders: never paint a white #fff tile behind cut-out assets. */
