@@ -5045,7 +5045,7 @@ async function openTournamentResultsPage(id,tournamentName=''){
  try{
   const resultQuery='tournament_id='+encodeURIComponent(safeId)+(tournamentName?'&tournament_name='+encodeURIComponent(tournamentName):'');
   const payload=await mvpApiGet('/api/tournament-results?'+resultQuery);
-  const data=payload?.data||{},t=data.tournament;
+  const data=payload||{},t=data.tournament;
   if(!t)throw new Error('Турнир не найден');
   const organizers=await mvpApiGet('/api/tournament-organizers')||[];
   activeTournamentOrganizer=organizers.find(x=>String(x.id)===String(t.organizer_id))||null;
