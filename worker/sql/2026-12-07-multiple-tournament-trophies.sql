@@ -22,6 +22,7 @@ DECLARE
   v_allowed_ids BIGINT[];
   v_seen_ids BIGINT[] := ARRAY[]::BIGINT[];
   v_seen_places INTEGER[] := ARRAY[]::INTEGER[];
+  v_placement_places INTEGER[] := ARRAY[]::INTEGER[];
   v_trophy_name TEXT;
   v_trophy_image TEXT;
 BEGIN
@@ -75,7 +76,11 @@ BEGIN
     IF v_team_id = ANY(v_seen_ids) THEN
       RAISE EXCEPTION 'Одна команда указана несколько раз.';
     END IF;
+    IF v_place = ANY(v_placement_places) THEN
+      RAISE EXCEPTION 'Одно итоговое место нельзя назначить нескольким командам.';
+    END IF;
     v_seen_ids := array_append(v_seen_ids, v_team_id);
+    v_placement_places := array_append(v_placement_places, v_place);
   END LOOP;
 
   IF NOT EXISTS (
