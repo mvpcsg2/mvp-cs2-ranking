@@ -42,6 +42,11 @@ DECLARE
   v_team_id BIGINT;
   v_team_name TEXT;
 BEGIN
+  IF COALESCE(NEW.event_status,'') NOT IN ('live','completed')
+     AND COALESCE(NEW.status,'') NOT IN ('live','completed') THEN
+    RETURN NEW;
+  END IF;
+
   FOR v_team IN
     SELECT value
     FROM jsonb_array_elements(
@@ -69,7 +74,7 @@ $fn$;
 
 DROP TRIGGER IF EXISTS mvp_tournament_capture_rosters ON public.mvp_tournaments;
 CREATE TRIGGER mvp_tournament_capture_rosters
-AFTER INSERT OR UPDATE OF bracket_data ON public.mvp_tournaments
+AFTER INSERT OR UPDATE OF bracket_data, event_status, status ON public.mvp_tournaments
 FOR EACH ROW
 EXECUTE FUNCTION public.mvp_capture_tournament_team_rosters();
 
