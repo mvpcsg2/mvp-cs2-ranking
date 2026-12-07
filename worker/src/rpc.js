@@ -3,7 +3,7 @@ import { getSessionUser } from "./auth.js";
 
 const json=(data,status=200,cors={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
 const fail=(error,status=400,cors={})=>json({ok:false,error},status,cors);
-const PERMISSIONS=["manage_teams","manage_matches","manage_players","manage_trophies","manage_streams","manage_support","manage_bans","manage_news","manage_site_settings","manage_tournament_applications"];
+const PERMISSIONS=["manage_teams","manage_matches","manage_players","manage_trophies","manage_streams","manage_support","manage_bans","manage_news","manage_site_settings","manage_tournament_applications","manage_team_applications"];
 const hasPermission=(user,name)=>Boolean(user&&(user.role==="admin"||(user.role==="moderator"&&user.permissions?.[name]===true)));
 const isAdmin=user=>Boolean(user&&user.role==="admin");
 const cleanPermissions=value=>Object.fromEntries(PERMISSIONS.map(key=>[key,value?.[key]===true]));

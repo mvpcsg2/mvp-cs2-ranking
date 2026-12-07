@@ -208,6 +208,70 @@ async function handleApi(request,env,cors,sql){
     }
     return json({ok:true,status:decision,team},200,cors);
   }
+  if(path==="/api/teams/admin/join-applications"&&method==="GET"){
+    const active=await currentUser(sql,request);
+    if(!(active.role==="admin"||(active.role==="moderator"&&active.permissions?.manage_team_applications===true)))return fail("Недостаточно прав для рассмотрения заявок на вступление.",403,cors);
+    const rows=await sql`SELECT a.id,a.team_id,a.user_id,a.telegram,a.message,a.created_at,t.name AS team_name,t.tag AS team_tag,u.username,u.email,u.steam_id64 FROM public.mvp_team_join_applications a JOIN public.teams t ON t.id=a.team_id JOIN public.mvp_auth_users u ON u.id=a.user_id WHERE a.status='pending' ORDER BY a.created_at ASC LIMIT 300`;
+    return json({ok:true,applications:rows},200,cors);
+  }
+  if(path==="/api/teams/admin/review-join"&&method==="POST"){
+    const active=await currentUser(sql,request);
+    if(!(active.role==="admin"||(active.role==="moderator"&&active.permissions?.manage_team_applications===true)))return fail("Недостаточно прав для рассмотрения заявок на вступление.",403,cors);
+    const p=await readJson(request),id=String(p.application_id||""),decision=p.decision==="accept"?"accepted":p.decision==="reject"?"rejected":"";
+    if(!/^\\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
+    const note=clean(p.note,500);
+    if(decision==="rejected"){
+      const rows=await sql`UPDATE public.mvp_team_join_applications SET status='rejected',reviewed_at=now(),reviewed_by=${active.id}::uuid WHERE id=${id}::bigint AND status='pending' RETURNING id,status`;
+      if(!rows.length)return fail("Заявка уже рассмотрена или не найдена.",404,cors);
+      return json({ok:true,status:rows[0].status,note},200,cors);
+    }
+    const rows=await sql`
+      WITH locked AS MATERIALIZED (
+        SELECT a.id,a.team_id,a.user_id,a.status,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,
+          (SELECT count(*)::int FROM public.mvp_team_memberships m WHERE m.team_id=a.team_id AND m.status='active') AS member_count
+        FROM public.mvp_team_join_applications a
+        JOIN public.mvp_auth_users u ON u.id=a.user_id
+        JOIN public.teams t ON t.id=a.team_id AND t.is_banned=false
+        WHERE a.id=${id}::bigint AND a.status='pending'
+          AND u.email_verified_at IS NOT NULL AND u.is_banned=false AND u.steam_id64 IS NOT NULL
+        FOR UPDATE OF a
+      ), updated AS (
+        UPDATE public.mvp_team_join_applications a
+        SET status='accepted',reviewed_at=now(),reviewed_by=${active.id}::uuid
+        FROM locked l
+        WHERE a.id=l.id AND l.member_count<5
+          AND NOT EXISTS(SELECT 1 FROM public.mvp_team_memberships m WHERE m.user_id=l.user_id AND m.status='active')
+        RETURNING a.team_id,a.user_id
+      ), applicant AS MATERIALIZED (
+        SELECT u.team_id,u.user_id,l.username,l.steam_id64,l.faceit_nickname,l.faceit_elo,l.faceit_profile_url
+        FROM updated u JOIN locked l ON l.team_id=u.team_id AND l.user_id=u.user_id
+      ), membership AS (
+        INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status)
+        SELECT team_id,user_id,'player','active' FROM applicant
+        ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player'
+        RETURNING user_id
+      ), team_roster AS (
+        UPDATE public.teams t SET players=CASE
+          WHEN btrim(coalesce(t.players,''))='' THEN applicant.username
+          WHEN EXISTS(SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item WHERE lower(btrim(item))=lower(applicant.username)) THEN t.players
+          ELSE t.players||', '||applicant.username END
+        FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
+      ), player_updated AS (
+        UPDATE public.cs2_players p SET team_id=applicant.team_id,
+          faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
+          faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
+          faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
+        FROM applicant WHERE p.steam_id64=applicant.steam_id64 RETURNING p.id
+      ), player_inserted AS (
+        INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
+        SELECT applicant.username,'',applicant.steam_id64,applicant.team_id,applicant.faceit_nickname,applicant.faceit_elo,applicant.faceit_profile_url
+        FROM applicant WHERE NOT EXISTS(SELECT 1 FROM player_updated) RETURNING id
+      )
+      SELECT u.team_id,u.user_id,'accepted'::text AS status FROM updated u
+    `;
+    if(!rows.length)return fail("Не удалось принять заявку: она уже рассмотрена, игрок уже состоит в команде, нет подтверждённого Steam или заполнено 5 мест.",409,cors);
+    return json({ok:true,status:rows[0].status},200,cors);
+  }
   return null;
 }
 
