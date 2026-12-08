@@ -5996,7 +5996,7 @@ function compactTournamentData(state){
 }
 function tournamentTeamById(state,id){return (state?.teams||[]).find(t=>String(t.id)===String(id))||null;}
 function tournamentWinTarget(bestOf){return Math.floor(Number(bestOf||3)/2)+1;}
-function tournamentMatchBestOf(key,tournament){return key==='gf'?5:Number(tournament?.best_of||3);}
+function tournamentMatchBestOf(key,tournament){return key==='gf'||key==='gf2'?5:Number(tournament?.best_of||3);}
 function resolveTournamentV3(tournament){
   const state=tournament?.bracket_data||{};
   const seeds=Array.isArray(state.teams)?state.teams:[];
@@ -6082,8 +6082,11 @@ function resolveTournamentV3(tournament){
   const upperChampion=upperByRound[upperByRound.length-1][0]?.winner||null;
   const lowerChampion=lowerPrevious[0]?.winner||null;
   const gf=game('gf','Гранд-финал',upperChampion,lowerChampion);
+  const reset=gf.winner&&String(gf.winner.id)===String(lowerChampion?.id)
+    ?game('gf2','Гранд-финал · переигровка',upperChampion,lowerChampion)
+    :null;
   return {
-    games:out,champion:gf.winner,bestOf:bo,seeds,
+    games:out,champion:reset?reset.winner:gf.winner,bestOf:bo,seeds,
     lowerSeeds:upperByRound[0].map(match=>match.loser).filter(Boolean),
     upperRounds,lowerRounds,upperSize,lowerSize:upperSize/2
   };
@@ -6597,7 +6600,8 @@ function deriveTournamentPlacements(tournament,resolved){
  if(!gf?.winner||!gf?.loser)return {ready:false,reason:'Сначала заверши гранд-финал.',placements:[]};
  const pending=Object.values(resolved.games||{}).filter(game=>game.a&&game.b&&!game.winner);
  if(pending.length)return {ready:false,reason:'Не все матчи, для которых определены обе команды, завершены.',placements:[]};
- const champion=String(gf.winner.id),runnerUp=String(gf.loser.id),losses=new Map();
+ const final=resolved.games?.gf2?.winner?resolved.games.gf2:gf;
+ const champion=String(final.winner.id),runnerUp=String(final.loser.id),losses=new Map();
  Object.values(resolved.games||{}).forEach((game,index)=>{
   if(!game?.loser)return;
   const id=String(game.loser.id),rawTime=Date.parse(game.raw?.saved_at||'');
@@ -6644,7 +6648,7 @@ function tournamentMarkup(tournament){
  }
  const r=resolveTournament(tournament);tournament._resolved=r;
  const champ=r.champion,oneBracket=r.upperSize===8,allKeys=Object.keys(r.games),n=allKeys.filter(k=>r.games[k]?.winner).length,label=tournamentStatusLabel(tournament.event_status||'upcoming'),cls=tournamentStatusClass(tournament.event_status||'upcoming');
- return `<div class="tourney-adminbar"><span><b>Управление сеткой</b><br><small>Составы команд, формат серий и результаты матчей.</small></span><div class="tourney-admin-actions">${canManageActiveTournament()?'<button type="button" class="btn" id="tourneyEditBtn">✎ Состав сетки</button><button type="button" class="btn danger" id="tourneyDeleteBtn">Удалить турнир</button>':''}</div></div><div id="tourneyCreateHost"></div><div class="tourney-hero"><div class="tourney-hero-top"><div><div class="tourney-kicker">${esc(activeTournamentOrganizer?.name||'CSTT')} · BO${r.bestOf}</div><h2 class="tourney-title">${esc(tournament.name)}</h2><div class="tourney-subtitle">${champ?'Чемпион определён':n?'Завершено матчей: '+n+' из '+allKeys.length:'Матчи ещё не сыграны'} · ${tournamentDateRange(tournament)}</div></div><span class="tourney-status-pill ${cls}"><i></i>${label}</span></div><div class="tourney-hero-facts"><div><strong>${tournamentPrize(tournament)}</strong><small>ПРИЗОВОЙ ФОНД</small></div><div><strong>${r.upperSize}</strong><small>КОМАНД В ВЕРХНЕЙ СЕТКЕ</small></div><div><strong>BO${r.bestOf}</strong><small>ФОРМАТ</small></div></div>${tournamentTrophyMarkup(tournament.bracket_data,'tourney-linked-trophy')}${champ?'<div class="tourney-champion"><span class="cup">🏆</span><div><small>ЧЕМПИОН CSTT</small><strong>'+esc(champ.name)+'</strong></div></div>':''}</div><section class="tourney-section"><div class="tourney-section-head"><strong>ВЕРХНЯЯ СЕТКА · ${r.upperSize} КОМАНД</strong><span>Все команды начинают здесь</span></div><div class="tourney-rounds">${r.upperRounds.map(x=>tournamentRoundHtml(x,tournament)).join('')}</div></section><section class="tourney-section"><div class="tourney-section-head"><strong>НИЖНЯЯ СЕТКА · ${r.lowerSize} МЕСТ</strong><span>Проигравшие первого раунда верхней сетки</span></div>${tournamentLowerSeedsMarkup(tournament)}<div class="tourney-rounds">${r.lowerRounds.map(x=>tournamentRoundHtml(x,tournament)).join('')}</div></section><section class="tourney-section"><div class="tourney-section-head"><strong>ГРАНД-ФИНАЛ</strong><span>Победители верхней и нижней сетки</span></div><div class="tourney-rounds" style="grid-auto-columns:minmax(245px,390px);justify-content:center"><div class="tourney-round"><div class="tourney-round-title">Финал · за чемпионство</div>${tournamentMatchCard(r.games.gf,tournament)}</div></div></section>${tournamentPlacementsMarkup(tournament,r)}`;
+ return `<div class="tourney-adminbar"><span><b>Управление сеткой</b><br><small>Составы команд, формат серий и результаты матчей.</small></span><div class="tourney-admin-actions">${canManageActiveTournament()?'<button type="button" class="btn" id="tourneyEditBtn">✎ Состав сетки</button><button type="button" class="btn danger" id="tourneyDeleteBtn">Удалить турнир</button>':''}</div></div><div id="tourneyCreateHost"></div><div class="tourney-hero"><div class="tourney-hero-top"><div><div class="tourney-kicker">${esc(activeTournamentOrganizer?.name||'CSTT')} · BO${r.bestOf}</div><h2 class="tourney-title">${esc(tournament.name)}</h2><div class="tourney-subtitle">${champ?'Чемпион определён':n?'Завершено матчей: '+n+' из '+allKeys.length:'Матчи ещё не сыграны'} · ${tournamentDateRange(tournament)}</div></div><span class="tourney-status-pill ${cls}"><i></i>${label}</span></div><div class="tourney-hero-facts"><div><strong>${tournamentPrize(tournament)}</strong><small>ПРИЗОВОЙ ФОНД</small></div><div><strong>${r.upperSize}</strong><small>КОМАНД В ВЕРХНЕЙ СЕТКЕ</small></div><div><strong>BO${r.bestOf}</strong><small>ФОРМАТ</small></div></div>${tournamentTrophyMarkup(tournament.bracket_data,'tourney-linked-trophy')}${champ?'<div class="tourney-champion"><span class="cup">🏆</span><div><small>ЧЕМПИОН CSTT</small><strong>'+esc(champ.name)+'</strong></div></div>':''}</div><section class="tourney-section"><div class="tourney-section-head"><strong>ВЕРХНЯЯ СЕТКА · ${r.upperSize} КОМАНД</strong><span>Все команды начинают здесь</span></div><div class="tourney-rounds">${r.upperRounds.map(x=>tournamentRoundHtml(x,tournament)).join('')}</div></section><section class="tourney-section"><div class="tourney-section-head"><strong>НИЖНЯЯ СЕТКА · ${r.lowerSize} МЕСТ</strong><span>Проигравшие первого раунда верхней сетки</span></div>${tournamentLowerSeedsMarkup(tournament)}<div class="tourney-rounds">${r.lowerRounds.map(x=>tournamentRoundHtml(x,tournament)).join('')}</div></section><section class="tourney-section"><div class="tourney-section-head"><strong>ГРАНД-ФИНАЛ</strong><span>Победители верхней и нижней сетки</span></div><div class="tourney-rounds" style="grid-auto-columns:minmax(245px,390px);justify-content:center"><div class="tourney-round"><div class="tourney-round-title">Финал · за чемпионство</div>${tournamentMatchCard(r.games.gf,tournament)}</div></div></section>${r.games.gf2?`<section class="tourney-section"><div class="tourney-section-head"><strong>ПЕРЕИГРОВКА ГРАНД-ФИНАЛА</strong><span>Нужна, если чемпион верхней сетки проиграл первый финал</span></div><div class="tourney-rounds" style="grid-auto-columns:minmax(245px,390px);justify-content:center"><div class="tourney-round"><div class="tourney-round-title">Решающий матч · BO5</div>${tournamentMatchCard(r.games.gf2,tournament)}</div></div></section>`:''}${tournamentPlacementsMarkup(tournament,r)}`;
 }
 async function loadTournamentIntoModal(force=false){
   const host=document.getElementById('tournamentContent');if(!host||tournamentLoadBusy)return;
