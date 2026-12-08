@@ -6062,22 +6062,28 @@ function resolveTournamentV3(tournament){
       [upperByRound[0][4].loser,upperByRound[0][5].loser],
       [upperByRound[0][6].loser,upperByRound[0][7].loser]
     ]);
+    // Matchups follow the 16-team double-elimination bracket:
+    // LB20-23 pair LB16-19 winners against upper quarter-final losers
+    // in reverse order (U12, U11, U10, U9).
     addLowerRound('Нижняя сетка · раунд 2',[
-      [lowerPrevious[0].winner,upperByRound[1][0].loser],
-      [lowerPrevious[1].winner,upperByRound[1][1].loser],
-      [lowerPrevious[2].winner,upperByRound[1][2].loser],
-      [lowerPrevious[3].winner,upperByRound[1][3].loser]
+      [lowerPrevious[0].winner,upperByRound[1][3].loser],
+      [lowerPrevious[1].winner,upperByRound[1][2].loser],
+      [lowerPrevious[2].winner,upperByRound[1][1].loser],
+      [lowerPrevious[3].winner,upperByRound[1][0].loser]
     ]);
+    // LB24-25: winners of the four previous lower-bracket matches.
     addLowerRound('Нижняя сетка · раунд 3',[
       [lowerPrevious[0].winner,lowerPrevious[1].winner],
       [lowerPrevious[2].winner,lowerPrevious[3].winner]
     ]);
+    // LB26-27: upper semi-final losers (U13/U14) drop in here.
     addLowerRound('Нижняя сетка · раунд 4',[
       [lowerPrevious[0].winner,upperByRound[2][0].loser],
       [lowerPrevious[1].winner,upperByRound[2][1].loser]
     ]);
+    // LB28 is the lower-bracket final. The upper-bracket champion
+    // waits for its winner in the grand final; it does not drop here.
     addLowerRound('Нижняя сетка · раунд 5',[[lowerPrevious[0].winner,lowerPrevious[1].winner]]);
-    addLowerRound('Нижняя сетка · раунд 6',[[lowerPrevious[0].winner,upperByRound[3][0].loser]]);
   }
   const upperChampion=upperByRound[upperByRound.length-1][0]?.winner||null;
   const lowerChampion=lowerPrevious[0]?.winner||null;
