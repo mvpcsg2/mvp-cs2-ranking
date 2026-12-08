@@ -4403,9 +4403,26 @@ function countryFlagMarkup(countryCode,className='country-flag'){
   const code=String(countryCode||'').trim().toUpperCase();
   if(!/^[A-Z]{2}$/.test(code))return '';
   const emoji=[...code].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
-  const lower=code.toLowerCase();
-  const flagImage=`<img src="https://flagcdn.com/w40/${lower}.png" alt="" loading="eager" decoding="async" onerror="this.style.display='none'">`;
-  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span>${flagImage}</span>`;
+  const flags={
+    RU:'<rect width="30" height="6.67" fill="#fff"/><rect y="6.67" width="30" height="6.66" fill="#0039a6"/><rect y="13.33" width="30" height="6.67" fill="#d52b1e"/>',
+    UA:'<rect width="30" height="10" fill="#0057b7"/><rect y="10" width="30" height="10" fill="#ffd700"/>',
+    BY:'<rect width="30" height="13.3" fill="#d22730"/><rect y="13.3" width="30" height="6.7" fill="#009739"/><rect width="4" height="20" fill="#fff"/><path d="M1 0v20M3 0v20" stroke="#d22730" stroke-width=".8"/>',
+    KZ:'<rect width="30" height="20" fill="#00afca"/><circle cx="15" cy="8" r="3.1" fill="#fecd00"/><path d="M15 3.8v8.4M10.8 8h8.4M12 5l6 6m0-6-6 6" stroke="#fecd00" stroke-width=".65"/><path d="M10 15q5-4 10 0-5 3-10 0" fill="#fecd00"/>',
+    MN:'<rect width="7" height="20" fill="#c4272f"/><rect x="7" width="16" height="20" fill="#0066b3"/><rect x="23" width="7" height="20" fill="#c4272f"/><circle cx="3.5" cy="5" r="1.5" fill="#f5d033"/><path d="M2 8h3v7H2zM1.5 10h4M2 13h3" stroke="#f5d033" stroke-width=".8" fill="none"/>',
+    BB:'<rect width="10" height="20" fill="#00267f"/><rect x="10" width="10" height="20" fill="#ffc726"/><rect x="20" width="10" height="20" fill="#00267f"/><path d="M15 4v11m-3-7 3 3 3-3m-6 7h6" stroke="#111" stroke-width="1.1" fill="none"/>',
+    CN:'<rect width="30" height="20" fill="#de2910"/><path d="M6 3.1l.8 2.1 2.2.1-1.7 1.4.6 2.1L6 7.6l-1.9 1.2.6-2.1L3 5.3l2.2-.1z" fill="#ffde00"/><g fill="#ffde00"><circle cx="11" cy="2.7" r=".8"/><circle cx="13.3" cy="5" r=".8"/><circle cx="13.1" cy="8" r=".8"/><circle cx="10.8" cy="10" r=".8"/></g>',
+    DE:'<rect width="30" height="6.67" fill="#111"/><rect y="6.67" width="30" height="6.66" fill="#d00"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>',
+    JP:'<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="5.8" fill="#bc002d"/>',
+    KI:'<rect width="30" height="10" fill="#ce1126"/><rect y="10" width="30" height="10" fill="#003f87"/><path d="M0 13q5-3 10 0t10 0 10 0M0 16q5-3 10 0t10 0 10 0" stroke="#fff" stroke-width="1.2" fill="none"/><circle cx="15" cy="5" r="2.3" fill="#ffce00"/><path d="M15 1v8M11 5h8" stroke="#ffce00" stroke-width=".7"/>',
+    LT:'<rect width="30" height="6.67" fill="#fdb913"/><rect y="6.67" width="30" height="6.66" fill="#006a44"/><rect y="13.33" width="30" height="6.67" fill="#c1272d"/>',
+    MD:'<rect width="10" height="20" fill="#003da5"/><rect x="10" width="10" height="20" fill="#ffd900"/><rect x="20" width="10" height="20" fill="#cc092f"/><path d="M15 6l3 2v4l-3 2-3-2V8z" fill="#a32127" stroke="#f5d442" stroke-width=".7"/><path d="M15 7v6m-2-3h4" stroke="#f5d442" stroke-width=".7"/>',
+    PG:'<path d="M0 0h30L0 20z" fill="#111"/><path d="M30 0v20H0z" fill="#ce1126"/><g fill="#fff"><path d="M7 3l.7 1.6 1.8.1-1.4 1.1.5 1.7L7 6.6 5.4 7.5l.5-1.7-1.4-1.1 1.8-.1z"/><path d="M15 12l.7 1.6 1.8.1-1.4 1.1.5 1.7-1.6-.9-1.6.9.5-1.7-1.4-1.1 1.8-.1z"/></g><path d="M20 3q4 1 5 5-3-1-5-5m1 4-2 4m2-4 3 2" stroke="#ffdf00" stroke-width="1.1" fill="none"/>',
+    PT:'<rect width="12" height="20" fill="#046a38"/><rect x="12" width="18" height="20" fill="#da291c"/><circle cx="12" cy="10" r="4.1" fill="#ffcd00"/><circle cx="12" cy="10" r="2.8" fill="#fff" stroke="#da291c" stroke-width=".5"/>',
+    TR:'<rect width="30" height="20" fill="#e30a17"/><circle cx="12" cy="10" r="5.8" fill="#fff"/><circle cx="14" cy="8.8" r="4.7" fill="#e30a17"/><path d="M20 6.1l1.1 2.8 3 .1-2.3 1.8.8 2.9-2.6-1.7-2.6 1.7.8-2.9-2.3-1.8 3-.1z" fill="#fff"/>'
+  };
+  const drawing=flags[code];
+  if(!drawing)return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span></span>`;
+  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><svg class="country-flag-inline" viewBox="0 0 30 20" role="img" aria-label="Флаг ${code}" xmlns="http://www.w3.org/2000/svg">${drawing}</svg></span>`;
 }
 function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   const key=String(nickname||'').trim().toLowerCase();
