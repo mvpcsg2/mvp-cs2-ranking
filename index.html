@@ -5997,8 +5997,100 @@ function compactTournamentData(state){
 function tournamentTeamById(state,id){return (state?.teams||[]).find(t=>String(t.id)===String(id))||null;}
 function tournamentWinTarget(bestOf){return Math.floor(Number(bestOf||3)/2)+1;}
 function tournamentMatchBestOf(key,tournament){return key==='gf'?5:Number(tournament?.best_of||3);}
+function resolveTournamentV3(tournament){
+  const state=tournament?.bracket_data||{};
+  const seeds=Array.isArray(state.teams)?state.teams:[];
+  const scores=state.scores&&typeof state.scores==='object'?state.scores:{};
+  const upperSize=Number(tournament?.team_count||seeds.length)===16?16:8;
+  const bo=Number(tournament?.best_of||state.best_of||3),out={};
+  function game(key,label,a,b){
+    const raw=scores[key];let score=null,winner=null,loser=null,stale=false;
+    if(raw&&a&&b){
+      const sameA=String(raw.team_a_id)===String(a.id),sameB=String(raw.team_b_id)===String(b.id);
+      stale=!(sameA&&sameB);
+      const sa=Number(raw.a),sb=Number(raw.b),target=tournamentWinTarget(tournamentMatchBestOf(key,tournament));
+      const valid=sameA&&sameB&&Number.isInteger(sa)&&Number.isInteger(sb)&&sa>=0&&sb>=0&&sa!==sb&&Math.max(sa,sb)===target&&Math.min(sa,sb)<target;
+      if(valid){score={a:sa,b:sb};winner=sa>sb?a:b;loser=sa>sb?b:a;}else if(!stale)stale=true;
+    }else if(raw)stale=true;
+    out[key]={key,label,a,b,score,winner,loser,stale,raw:raw||null};
+    return out[key];
+  }
+  const firstPairs=upperSize===16
+    ?[[1,16],[8,9],[5,12],[4,13],[3,14],[6,11],[7,10],[2,15]]
+    :[[1,8],[4,5],[2,7],[3,6]];
+  const upperRounds=[],upperByRound=[];
+  let previous=[],upperKey=0;
+  for(let r=0;r<Math.log2(upperSize);r++){
+    const count=upperSize/Math.pow(2,r+1),keys=[],roundGames=[];
+    for(let i=0;i<count;i++){
+      const key='u'+(++upperKey);
+      const a=r===0?seeds[firstPairs[i][0]-1]||null:previous[i*2]?.winner||null;
+      const b=r===0?seeds[firstPairs[i][1]-1]||null:previous[i*2+1]?.winner||null;
+      const match=game(key,'Верхняя · раунд '+(r+1)+' · матч '+(i+1),a,b);
+      keys.push(key);roundGames.push(match);
+    }
+    upperRounds.push({title:'Верхняя сетка · раунд '+(r+1),keys,labels:keys.map((_,i)=>'Матч '+(i+1))});
+    upperByRound.push(roundGames);previous=roundGames;
+  }
+  const lowerRounds=[];
+  let lowerPrevious=[],lowerKey=0;
+  function addLowerRound(title,pairs){
+    const keys=[],roundGames=[];
+    pairs.forEach((pair,i)=>{
+      const key='lb'+(++lowerKey);
+      const match=game(key,title+' · матч '+(i+1),pair[0]||null,pair[1]||null);
+      keys.push(key);roundGames.push(match);
+    });
+    lowerRounds.push({title,keys,labels:keys.map((_,i)=>'Матч '+(i+1))});
+    lowerPrevious=roundGames;
+  }
+  if(upperSize===8){
+    addLowerRound('Нижняя сетка · раунд 1',[
+      [upperByRound[0][0].loser,upperByRound[0][1].loser],
+      [upperByRound[0][2].loser,upperByRound[0][3].loser]
+    ]);
+    addLowerRound('Нижняя сетка · раунд 2',[
+      [lowerPrevious[0].winner,upperByRound[1][0].loser],
+      [lowerPrevious[1].winner,upperByRound[1][1].loser]
+    ]);
+    addLowerRound('Нижняя сетка · раунд 3',[[lowerPrevious[0].winner,lowerPrevious[1].winner]]);
+    addLowerRound('Нижняя сетка · раунд 4',[[lowerPrevious[0].winner,upperByRound[2][0].loser]]);
+  }else{
+    addLowerRound('Нижняя сетка · раунд 1',[
+      [upperByRound[0][0].loser,upperByRound[0][1].loser],
+      [upperByRound[0][2].loser,upperByRound[0][3].loser],
+      [upperByRound[0][4].loser,upperByRound[0][5].loser],
+      [upperByRound[0][6].loser,upperByRound[0][7].loser]
+    ]);
+    addLowerRound('Нижняя сетка · раунд 2',[
+      [lowerPrevious[0].winner,upperByRound[1][0].loser],
+      [lowerPrevious[1].winner,upperByRound[1][1].loser],
+      [lowerPrevious[2].winner,upperByRound[1][2].loser],
+      [lowerPrevious[3].winner,upperByRound[1][3].loser]
+    ]);
+    addLowerRound('Нижняя сетка · раунд 3',[
+      [lowerPrevious[0].winner,lowerPrevious[1].winner],
+      [lowerPrevious[2].winner,lowerPrevious[3].winner]
+    ]);
+    addLowerRound('Нижняя сетка · раунд 4',[
+      [lowerPrevious[0].winner,upperByRound[2][0].loser],
+      [lowerPrevious[1].winner,upperByRound[2][1].loser]
+    ]);
+    addLowerRound('Нижняя сетка · раунд 5',[[lowerPrevious[0].winner,lowerPrevious[1].winner]]);
+    addLowerRound('Нижняя сетка · раунд 6',[[lowerPrevious[0].winner,upperByRound[3][0].loser]]);
+  }
+  const upperChampion=upperByRound[upperByRound.length-1][0]?.winner||null;
+  const lowerChampion=lowerPrevious[0]?.winner||null;
+  const gf=game('gf','Гранд-финал',upperChampion,lowerChampion);
+  return {
+    games:out,champion:gf.winner,bestOf:bo,seeds,
+    lowerSeeds:upperByRound[0].map(match=>match.loser).filter(Boolean),
+    upperRounds,lowerRounds,upperSize,lowerSize:upperSize/2
+  };
+}
 function resolveTournament(tournament){
   const state=tournament?.bracket_data||{};
+  if(Number(state.version)>=3)return resolveTournamentV3(tournament);
   const seeds=Array.isArray(state.teams)?state.teams:[];
   const scores=state.scores&&typeof state.scores==='object'?state.scores:{};
   const size=Math.max(8,Math.min(16,Number(tournament?.team_count||seeds.length||8)));
