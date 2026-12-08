@@ -3368,6 +3368,60 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
 }
 </style>
 
+
+<style id="cstt-player-awards-return-20261208">
+/* Restore the awards strip to its original position inside the main profile column,
+   immediately after the player information card. Keep matches in the lower-right. */
+#mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:start!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column{
+  display:block!important;
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column .player-profile-layout-hltv{
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column .player-hltv-awards-strip-full{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0 0 10px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail{
+  grid-column:2!important;
+  grid-row:2!important;
+}
+#mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel:not([hidden]){
+  grid-column:1 / -1!important;
+  grid-row:3!important;
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-main-column{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-match-rail{
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel:not([hidden]){
+    grid-column:1!important;
+    grid-row:3!important;
+  }
+}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
