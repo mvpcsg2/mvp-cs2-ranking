@@ -3274,6 +3274,100 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
 }
 </style>
 
+
+<style id="cstt-player-profile-lower-two-column-20261208">
+/*
+  Preserve the player statistics/info card as the untouched full-width top row.
+  Reserve the lower-left column for future profile content; keep recent matches
+  in the lower-right column. No profile data, stats, or behavior is changed.
+*/
+#mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:start!important;
+  column-gap:14px!important;
+  row-gap:14px!important;
+  width:100%!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column{
+  display:contents!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv{
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-hltv-awards-strip-full{
+  grid-column:1!important;
+  grid-row:2!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel:not([hidden]){
+  grid-column:1 / -1!important;
+  grid-row:3!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail{
+  grid-column:2!important;
+  grid-row:2!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  position:relative!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail-list{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:6px!important;
+  max-height:380px!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  padding:7px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail-card{
+  width:100%!important;
+  min-width:0!important;
+  padding:9px 11px 8px 8px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail-card:before{
+  left:auto!important;
+  right:0!important;
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto!important;
+    row-gap:10px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-awards-strip-full{
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-match-rail{
+    grid-column:1!important;
+    grid-row:3!important;
+    max-width:none!important;
+    width:100%!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel:not([hidden]){
+    grid-column:1!important;
+    grid-row:4!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-match-rail-list{
+    max-height:380px!important;
+  }
+}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
