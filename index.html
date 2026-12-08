@@ -3666,24 +3666,10 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
 .country-flag-wrap>img{
   position:absolute!important;inset:0!important;z-index:2!important;
   display:block!important;width:100%!important;height:100%!important;
-  object-fit:cover!important;visibility:hidden!important;
+  object-fit:cover!important;visibility:visible!important;
 }
-.country-flag-wrap>img.is-loaded{visibility:visible!important}
 </style>
-<script id="cstt-country-flag-load-events">
-(function(){
-  if(window.__csttCountryFlagLoadEventsBound)return;
-  window.__csttCountryFlagLoadEventsBound=true;
-  document.addEventListener('load',function(event){
-    const img=event.target;
-    if(img instanceof HTMLImageElement && img.matches('.country-flag-wrap > img')) img.classList.add('is-loaded');
-  },true);
-  document.addEventListener('error',function(event){
-    const img=event.target;
-    if(img instanceof HTMLImageElement && img.matches('.country-flag-wrap > img')) img.remove();
-  },true);
-})();
-</script>
+
 
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -4410,7 +4396,7 @@ function countryFlagMarkup(countryCode,className='country-flag'){
   if(!/^[A-Z]{2}$/.test(code))return '';
   const emoji=[...code].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
   const lower=code.toLowerCase();
-  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://flagcdn.com/w40/${lower}.png" alt="" loading="lazy"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span></span>`;
+  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://cdn.jsdelivr.net/npm/flag-icons@7.3.2/flags/4x3/${lower}.svg" alt="${code}" loading="lazy" referrerpolicy="no-referrer"></span>`;
 }
 function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   const key=String(nickname||'').trim().toLowerCase();
