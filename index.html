@@ -6168,7 +6168,7 @@ function tournamentTeamOptions(selectedId=''){
 function tournamentLowerSeedsMarkup(tournament){
   const resolved=tournament?._resolved||resolveTournament(tournament);
   const names=resolved.lowerSeeds||[];
-  return '<div class="tourney-public-note">В нижнюю сетку автоматически переходят проигравшие первого раунда верхней сетки. Если мест нет, команда выбывает.</div><div class="tourney-lower-seeds-view"><b>Автоматические участники нижней сетки</b><div class="tourney-lower-seeds-list">'+Array.from({length:resolved.lowerSize},(_,i)=>'<span><i>'+(i+1)+'.</i> '+esc(names[i]?.name||'Ожидает проигравшего')+'</span>').join('')+'</div></div>';
+  return '<div class="tourney-public-note">Это полноценная Double Elimination: проигравшие переходят в нижнюю сетку по раундам, а не выбывают после первого поражения.</div><div class="tourney-lower-seeds-view"><b>Первые участники нижней сетки</b><div class="tourney-lower-seeds-list">'+Array.from({length:resolved.lowerSize},(_,i)=>'<span><i>'+(i+1)+'.</i> '+esc(names[i]?.name||'Ожидает проигравшего')+'</span>').join('')+'</div></div>';
 }
 function tournamentCreateMarkup(open=false){
   const count=Number(document.getElementById('tourneyTeamCount')?.value||8);
@@ -6194,11 +6194,38 @@ function bindTournamentCreateCount(form){
   const sync=()=>{const faceit=platform?.value==='faceit',count=Number(countSelect.value||8);if(urlWrap)urlWrap.hidden=!faceit;if(url)url.required=faceit;if(countWrap){countWrap.hidden=faceit;countWrap.style.display=faceit?'none':'';}if(boWrap){boWrap.hidden=faceit;boWrap.style.display=faceit?'none':'';}if(seedGrid){seedGrid.hidden=faceit;seedGrid.style.display=faceit?'none':'';}if(submit){submit.disabled=!faceit&&teams.length<count;submit.textContent=faceit?'Создать турнир FACEIT':`Создать сетку на ${count} команд`;}if(note)note.textContent=faceit?'Карточка турнира будет создана на CSTT, регистрация и матчи проходят на FACEIT.':teams.length>=count?'Выбери разные команды из общего рейтинга. Предыдущий активный турнир будет сохранён в архиве.':`Для сетки на ${count} команд необходимо минимум ${count} команд в рейтинге.`;};
   platform?.addEventListener('change',sync);sync();
 }
+function tournamentEditSeedGridMarkup(count,selected=[]){
+  return Array.from({length:count},(_,i)=>{
+    const id=String(selected[i]?.id??'');
+    const hasOption=teams.some(t=>String(t.id)===id);
+    const missing=id&&!hasOption?`<option value="${esc(id)}" selected>${esc(selected[i]?.name||'Команда вне рейтинга')} (нет в рейтинге)</option>`:'';
+    return `<div class="field"><label for="tourneyEditSeed${i+1}">Посев ${i+1}</label><select id="tourneyEditSeed${i+1}" required>${missing}${tournamentTeamOptions(id)}</select></div>`;
+  }).join('');
+}
 function tournamentEditMarkup(tournament,open=false){
   const current=tournament?.bracket_data||{};
   const selected=Array.isArray(current.teams)?current.teams:[];
-  const available=teams.length>=8;
-  return `<details class="tourney-create" id="tourneyEditDetails" ${open?'open':''}><summary>✎ Редактировать созданную сетку</summary><form id="tourneyEditForm"><div class="field" style="margin-top:12px"><label for="tourneyEditName">Название турнира</label><input id="tourneyEditName" maxlength="100" value="${esc(tournament?.name||'')}" required></div><div class="field"><label for="tourneyEditBestOf">Формат матчей</label><select id="tourneyEditBestOf"><option value="1" ${Number(tournament?.best_of)===1?'selected':''}>BO1 — до 1 победы</option><option value="3" ${Number(tournament?.best_of)===3?'selected':''}>BO3 — до 2 побед</option><option value="5" ${Number(tournament?.best_of)===5?'selected':''}>BO5 — до 3 побед</option></select></div><div class="tourney-public-note">Изменение названия не сбрасывает результаты. Если изменить состав, порядок посева или BO, результаты матчей будут очищены, чтобы не оставить неверную сетку.</div><div class="tourney-create-grid">${Array.from({length:8},(_,i)=>{const id=selected[i]?.id??'';const hasOption=teams.some(t=>String(t.id)===String(id));const missing=id&&!hasOption?`<option value="${esc(id)}" selected>${esc(selected[i]?.name||'Команда вне рейтинга')} (нет в рейтинге)</option>`:'';return `<div class="field"><label for="tourneyEditSeed${i+1}">Посев ${i+1}</label><select id="tourneyEditSeed${i+1}" required>${missing}${tournamentTeamOptions(id)}</select></div>`}).join('')}</div><div class="tourney-score-actions" style="margin-top:10px"><button class="btn primary" type="submit" ${available?'':'disabled'}>Сохранить изменения</button><button class="btn" type="button" id="cancelTourneyEdit">Отмена</button></div><div class="tourney-public-note">В сетке должны быть выбраны 8 разных команд.</div></form></details>`;
+  const teamCount=Number(tournament?.team_count)===16?16:8;
+  const available=teams.length>=teamCount;
+  return `<details class="tourney-create" id="tourneyEditDetails" ${open?'open':''}><summary>✎ Редактировать созданную сетку</summary><form id="tourneyEditForm"><div class="field" style="margin-top:12px"><label for="tourneyEditName">Название турнира</label><input id="tourneyEditName" maxlength="100" value="${esc(tournament?.name||'')}" required></div><div class="field"><label for="tourneyEditTeamCount">Количество команд</label><select id="tourneyEditTeamCount"><option value="8" ${teamCount===8?'selected':''}>8 команд</option><option value="16" ${teamCount===16?'selected':''}>16 команд</option></select></div><div class="field"><label for="tourneyEditBestOf">Формат матчей</label><select id="tourneyEditBestOf"><option value="1" ${Number(tournament?.best_of)===1?'selected':''}>BO1 — до 1 победы</option><option value="3" ${Number(tournament?.best_of)===3?'selected':''}>BO3 — до 2 побед</option><option value="5" ${Number(tournament?.best_of)===5?'selected':''}>BO5 — до 3 побед</option></select></div><div class="tourney-public-note">При изменении состава, посева, количества команд или формата BO результаты сетки будут сброшены после подтверждения. Название можно менять без сброса.</div><div class="tourney-create-grid" id="tourneyEditSeedGrid">${tournamentEditSeedGridMarkup(teamCount,selected)}</div><div class="tourney-score-actions" style="margin-top:10px"><button class="btn primary" type="submit" ${available?'':'disabled'}>Сохранить изменения</button><button class="btn" type="button" id="cancelTourneyEdit">Отмена</button></div><div class="tourney-public-note">В сетке должны быть выбраны ${teamCount} разных команд.</div></form></details>`;
+}
+function bindTournamentEditCount(form){
+  const countSelect=form?.querySelector('#tourneyEditTeamCount');
+  const grid=form?.querySelector('#tourneyEditSeedGrid');
+  if(!countSelect||!grid)return;
+  countSelect.addEventListener('change',()=>{
+    const previous=Array.from(grid.querySelectorAll('select')).map(select=>select.value);
+    const count=Number(countSelect.value||8);
+    const selected=previous.slice(0,count).map(id=>{
+      const team=teams.find(item=>String(item.id)===String(id));
+      return id?{id,name:team?.name||'Команда вне рейтинга'}:null;
+    });
+    grid.innerHTML=tournamentEditSeedGridMarkup(count,selected);
+    const submit=form.querySelector('button[type="submit"]');
+    if(submit)submit.disabled=teams.length<count;
+    const note=form.querySelectorAll('.tourney-public-note');
+    if(note.length)note[note.length-1].textContent='В сетке должны быть выбраны '+count+' разных команд.';
+  });
 }
 
 function tournamentStatusLabel(v){return v==='completed'?'Завершён':v==='live'?'Идёт сейчас':'Скоро';}
@@ -6647,7 +6674,7 @@ function bindTournamentControls(host){
   const newBtn=host.querySelector('#tourneyNewBtn');
   if(newBtn)newBtn.onclick=()=>{const container=host.querySelector('#tourneyCreateHost');if(!container)return;container.innerHTML=tournamentCreateMarkup(true);const form=container.querySelector('#tourneyCreateForm');if(form){form.addEventListener('submit',createTournamentFromForm);bindTournamentCreateCount(form);}container.scrollIntoView({behavior:'smooth',block:'start'});};
   const editBtn=host.querySelector('#tourneyEditBtn');
-  if(editBtn)editBtn.onclick=()=>{const container=host.querySelector('#tourneyCreateHost');if(!container||!activeTournament)return;container.innerHTML=tournamentEditMarkup(activeTournament,true);const form=container.querySelector('#tourneyEditForm');form?.addEventListener('submit',saveTournamentEdits);container.querySelector('#cancelTourneyEdit')?.addEventListener('click',()=>{container.innerHTML='';});container.scrollIntoView({behavior:'smooth',block:'start'});};
+  if(editBtn)editBtn.onclick=()=>{const container=host.querySelector('#tourneyCreateHost');if(!container||!activeTournament)return;container.innerHTML=tournamentEditMarkup(activeTournament,true);const form=container.querySelector('#tourneyEditForm');if(form){form.addEventListener('submit',saveTournamentEdits);bindTournamentEditCount(form);}container.querySelector('#cancelTourneyEdit')?.addEventListener('click',()=>{container.innerHTML='';});container.scrollIntoView({behavior:'smooth',block:'start'});};
   const deleteBtn=host.querySelector('#tourneyDeleteBtn');
   if(deleteBtn)deleteBtn.onclick=deleteActiveTournament;
   const autoAwardBtn=host.querySelector('#tourneyAutoAwardBtn');
@@ -6706,26 +6733,28 @@ async function saveTournamentEdits(event){
   const form=event.currentTarget;
   const name=document.getElementById('tourneyEditName').value.trim();
   const bestOf=Number(document.getElementById('tourneyEditBestOf').value);
-  const ids=Array.from({length:8},(_,i)=>document.getElementById(`tourneyEditSeed${i+1}`).value);
+  const teamCount=Number(document.getElementById('tourneyEditTeamCount').value);
+  const ids=Array.from({length:teamCount},(_,i)=>document.getElementById(`tourneyEditSeed${i+1}`)?.value||'');
   if(!name)return alert('Укажи название турнира.');
+  if(![8,16].includes(teamCount))return alert('Выбери сетку на 8 или 16 команд.');
   if(![1,3,5].includes(bestOf))return alert('Выбери BO1, BO3 или BO5.');
-  if(ids.some(x=>!x)||new Set(ids).size!==8)return alert('Выбери 8 разных команд.');
+  if(ids.some(x=>!x)||new Set(ids).size!==teamCount)return alert(`Выбери ${teamCount} разных команд.`);
   const picked=ids.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean);
-  if(picked.length!==8)return alert('Одна из команд больше недоступна в рейтинге. Выбери её заново.');
+  if(picked.length!==teamCount)return alert('Одна из команд больше недоступна в рейтинге. Выбери её заново.');
   const oldData=activeTournament.bracket_data||{};
   const oldTeams=Array.isArray(oldData.teams)?oldData.teams:[];
-  const lineupChanged=bestOf!==Number(activeTournament.best_of)||ids.some((id,i)=>String(oldTeams[i]?.id??'')!==String(id));
+  const lineupChanged=teamCount!==Number(activeTournament.team_count)||bestOf!==Number(activeTournament.best_of)||Number(oldData.version)<3||ids.some((id,i)=>String(oldTeams[i]?.id??'')!==String(id));
   const hadScores=Object.keys(oldData.scores||{}).length>0;
-  if(lineupChanged&&hadScores&&!confirm('Изменяется состав, посев или формат BO. Все результаты матчей этой сетки будут сброшены. Продолжить?'))return;
-  if(lineupChanged&&!hadScores&&!confirm('Сохранить новый состав, посев и формат турнира?'))return;
-  const nextData=compactTournamentData({...oldData,version:1,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),scores:lineupChanged?{}:{...(oldData.scores||{})}});
-  const resolved=resolveTournament({...activeTournament,name,best_of:bestOf,bracket_data:nextData});
+  if(lineupChanged&&hadScores&&!confirm('Изменяется формат сетки, состав, порядок посева или BO. Все результаты матчей будут сброшены, чтобы не перенести старые счёты в другие пары. Продолжить?'))return;
+  if(lineupChanged&&!hadScores&&!confirm('Сохранить новый состав, количество команд и формат турнира?'))return;
+  const nextData=compactTournamentData({...oldData,version:3,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),lower_teams:[],scores:lineupChanged?{}:{...(oldData.scores||{})}});
+  const resolved=resolveTournament({...activeTournament,team_count:teamCount,name,best_of:bestOf,bracket_data:nextData});
   const hasResults=Object.values(resolved.games).some(g=>g.winner);
   const status=resolved.champion?'completed':hasResults?'live':'registration';
   const submit=form.querySelector('button[type="submit"]');
   if(submit){submit.disabled=true;submit.textContent='Сохраняем…';}
   try{
-    const {error}=await client.from('mvp_tournaments').update({name,best_of:bestOf,status,bracket_data:nextData,updated_at:new Date().toISOString()}).eq('id',activeTournament.id);
+    const {error}=await client.from('mvp_tournaments').update({name,team_count:teamCount,best_of:bestOf,status,bracket_data:nextData,updated_at:new Date().toISOString()}).eq('id',activeTournament.id);
     if(error)throw error;
     await loadTournamentIntoModal(true);
   }catch(e){alert('Не удалось изменить турнир: '+niceError(e));if(submit){submit.disabled=false;submit.textContent='Сохранить изменения';}}
@@ -6760,7 +6789,7 @@ async function createTournamentFromForm(event){
   if(platform==='cstt'){const ids=Array.from({length:teamCount},(_,i)=>document.getElementById(`tourneySeed${i+1}`)?.value||'');if(ids.some(x=>!x)||new Set(ids).size!==teamCount)return alert(`Выбери ${teamCount} разных команд.`);picked=ids.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean);if(picked.length!==teamCount)return alert('Не удалось найти все выбранные команды. Обнови страницу и повтори.');}
   const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Создаём…';
   try{
-    const bracket_data=compactTournamentData({version:2,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),lower_teams:[],scores:{},platform,registration_url:platform==='faceit'?faceitUrl:''});
+    const bracket_data=compactTournamentData({version:3,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),lower_teams:[],scores:{},platform,registration_url:platform==='faceit'?faceitUrl:''});
     const {data:created,error:insertError}=await client.from('mvp_tournaments').insert({name,best_of:bestOf,team_count:platform==='faceit'?0:teamCount,status:'registration',is_active:false,bracket_data,created_by:currentUser.id,organizer_id:activeTournamentOrganizer.id}).select('id').single();
     if(insertError)throw insertError;
     const {error:archiveError}=await client.from('mvp_tournaments').update({is_active:false}).eq('organizer_id',activeTournamentOrganizer.id).eq('is_active',true);
