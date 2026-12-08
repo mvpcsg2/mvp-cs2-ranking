@@ -3118,6 +3118,98 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
   }
 }
 </style>
+
+<style id="cstt-player-profile-layout-correction-20261208">
+/* Keep the featured achievement badge on one line and give the profile room to breathe. */
+#mainWorkspacePanel.player-profile-modal{
+  width:min(1360px,calc(100vw - 48px))!important;
+  max-width:1360px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+  grid-template-columns:minmax(0,1fr) 300px!important;
+  column-gap:18px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column,
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv,
+#mainWorkspacePanel.player-profile-modal .player-profile-info{
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv{
+  grid-template-columns:minmax(190px,32%) minmax(0,1fr)!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:14px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row>span{
+  flex:0 0 132px!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row>strong{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  flex-wrap:nowrap!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  gap:6px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  width:max-content!important;
+  max-width:none!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+  padding:7px 10px!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement b,
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement strong{
+  white-space:nowrap!important;
+  word-break:keep-all!important;
+}
+@media(max-width:980px){
+  #mainWorkspacePanel.player-profile-modal{
+    width:calc(100vw - 28px)!important;
+    max-width:none!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+    grid-template-columns:minmax(0,1fr) 270px!important;
+    gap:12px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv{
+    grid-template-columns:minmax(150px,30%) minmax(0,1fr)!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row>span{
+    flex-basis:112px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-primary-achievement{
+    font-size:10px!important;
+    padding:6px 7px!important;
+  }
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv{
+    grid-template-columns:112px minmax(0,1fr)!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row>span{
+    flex:0 0 95px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-primary-achievement{
+    white-space:normal!important;
+    max-width:100%!important;
+  }
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
