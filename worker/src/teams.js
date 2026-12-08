@@ -107,12 +107,8 @@ async function handleApi(request,env,cors,sql){
       sql`SELECT id,name,tag,logo,points,created_at,is_banned FROM public.teams WHERE is_banned=false ORDER BY points DESC NULLS LAST LIMIT 300`
     ]);
     const captain=member[0]&&await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
-    let teamApplications=[],roster=[],legacyPlayers=[];
+    let teamApplications=[],roster=[];
     const rosterTeamId=member[0]?.team_id||null;
-    if(rosterTeamId){
-      const legacy=await sql`SELECT players FROM public.teams WHERE id=${rosterTeamId}::bigint LIMIT 1`;
-      legacyPlayers=String(legacy[0]?.players||'').split(/[,;\\n\\r·•|]+/).map(x=>x.trim()).filter(Boolean);
-    }
     if(captain?.length){
       teamApplications=await sql`SELECT a.id,a.user_id,a.telegram,a.message,a.created_at,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_join_applications a JOIN public.mvp_auth_users u ON u.id=a.user_id WHERE a.team_id=${captain[0].team_id} AND a.status='pending' ORDER BY a.created_at ASC LIMIT 100`;
     }
@@ -120,7 +116,7 @@ async function handleApi(request,env,cors,sql){
       roster=await sql`SELECT m.user_id,m.role,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id WHERE m.team_id=${rosterTeamId}::bigint AND m.status='active' ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     }
     const faceit=active.steam_id64?await sql`SELECT faceit_nickname,faceit_profile_url,faceit_elo,faceit_skill_level FROM public.cs2_players WHERE steam_id64=${active.steam_id64} LIMIT 1`:[];
-    return json({ok:true,is_captain:Boolean(captain?.length),steam_id64:active.steam_id64||null,faceit_nickname:faceit[0]?.faceit_nickname||active.faceit_nickname||null,faceit_elo:faceit[0]?.faceit_elo??active.faceit_elo??null,faceit_profile_url:faceit[0]?.faceit_profile_url||active.faceit_profile_url||null,creation_requests:mine,membership:member[0]||null,my_applications:applications,teams:creation,team_applications:teamApplications,roster,legacy_players:legacyPlayers},200,cors);
+    return json({ok:true,is_captain:Boolean(captain?.length),steam_id64:active.steam_id64||null,faceit_nickname:faceit[0]?.faceit_nickname||active.faceit_nickname||null,faceit_elo:faceit[0]?.faceit_elo??active.faceit_elo??null,faceit_profile_url:faceit[0]?.faceit_profile_url||active.faceit_profile_url||null,creation_requests:mine,membership:member[0]||null,my_applications:applications,teams:creation,team_applications:teamApplications,roster},200,cors);
   }
   if(path==="/api/teams/faceit-link"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request);
