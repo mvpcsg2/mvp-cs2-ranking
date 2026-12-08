@@ -4665,14 +4665,14 @@ function openTeamProfile(t){
   mvpApiRequest('/api/teams/public-roster?team_id='+encodeURIComponent(t.id),{method:'GET'}).then(result=>{
     const members=result.roster||[];
     const list=document.querySelector('#mainWorkspacePanel .hltv-roster-list');if(!list)return;
-    const uniqueNames=new Set([...roster,...members.map(member=>member.username||'')].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
+    const uniqueNames=new Set([...roster,...members.map(member=>member.player_nickname||member.username||'')].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
     const memberCount=uniqueNames.size;
     const countLabel=memberCount===1?'игрок':memberCount>=2&&memberCount<=4?'игрока':'игроков';
     const rankingCount=document.querySelector('#mainWorkspacePanel .hltv-team-ranking > div:nth-child(3) strong');
     if(rankingCount)rankingCount.textContent=String(memberCount);
     const factCounts=document.querySelectorAll('#mainWorkspacePanel .hltv-team-facts .hltv-team-fact strong');
     if(factCounts[1])factCounts[1].textContent=memberCount+' '+countLabel;
-    const displayedMembers=members.filter(member=>!roster.some(name=>String(name||'').trim().toLocaleLowerCase()===String(member.username||'').trim().toLocaleLowerCase()));
+    const displayedMembers=members.filter(member=>!roster.some(name=>String(name||'').trim().toLocaleLowerCase()===String(member.player_nickname||member.username||'').trim().toLocaleLowerCase()));
     if(!displayedMembers.length)return;
     const section=document.createElement('section');section.className='registered-team-members';
     const roleNames={captain:'Капитан',vice_captain:'Вице-капитан',coach:'Тренер',player:'Игрок'};
