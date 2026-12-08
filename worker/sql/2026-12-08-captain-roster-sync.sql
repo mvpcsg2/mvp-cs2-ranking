@@ -57,6 +57,10 @@ BEGIN
     RAISE EXCEPTION 'В команде уже заполнен основной состав из пяти игроков.';
   END IF;
 
+  UPDATE public.mvp_team_memberships
+  SET role='player'
+  WHERE team_id=p_team_id AND role='captain' AND user_id<>p_user_id AND status='active';
+
   INSERT INTO public.mvp_team_captains(team_id,user_id,assigned_by)
   VALUES(p_team_id,p_user_id,p_assigned_by)
   ON CONFLICT(team_id) DO UPDATE
