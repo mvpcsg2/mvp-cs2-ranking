@@ -3647,6 +3647,52 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
 }
 </style>
 
+
+<style id="cstt-country-flags-fallback-visible-20261208">
+/* Keep the Unicode country flag visible as a fallback beneath the CDN image.
+   If the image fails or its inline onerror is blocked, the flag is still shown. */
+.country-flag-wrap{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden!important;
+}
+.country-flag-wrap .country-flag-emoji{
+  display:inline-flex!important;
+  position:absolute!important;
+  inset:0!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;
+  font-size:16px!important;
+  line-height:1!important;
+  z-index:0!important;
+  background:transparent!important;
+}
+.country-flag-wrap > img{
+  position:relative!important;
+  z-index:1!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+.player-profile-photo > .player-country-marker{
+  flex:0 0 27px!important;
+  width:27px!important;
+  height:18px!important;
+  min-width:27px!important;
+  min-height:18px!important;
+  overflow:hidden!important;
+}
+.player-profile-photo > .player-country-marker .country-flag-emoji{
+  font-size:18px!important;
+}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
