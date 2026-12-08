@@ -3679,11 +3679,11 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
 </style>
 
 
-</head><body data-theme="night">
+\n<style id="admin-online-users-styles">\n.online-presence{position:relative}.online-presence #onlinePresenceToggle{border:0;background:transparent;color:inherit;padding:0 2px;cursor:pointer;font:inherit}.online-presence #onlinePresenceToggle:focus-visible{outline:2px solid #e0a000;outline-offset:3px;border-radius:4px}.online-users-panel{position:absolute;top:calc(100% + 12px);right:0;z-index:5000;width:min(340px,calc(100vw - 24px));max-height: min(440px,70vh);overflow:auto;padding:14px;background:#fff;color:#20242a;border:1px solid #dfe3e8;border-radius:10px;box-shadow:0 14px 40px #10182030;text-align:left}.online-users-panel[hidden]{display:none}.online-users-heading{display:flex;align-items:center;justify-content:space-between;font-size:14px}.online-users-heading button{border:0;background:transparent;font-size:23px;cursor:pointer;color:#68707b}.online-users-meta{font-size:11px;color:#7a818b;margin:4px 0 10px}.online-users-list{display:grid;gap:7px}.online-user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 9px;border:1px solid #edf0f3;border-radius:7px;font-size:13px}.online-user-name{font-weight:700;overflow-wrap:anywhere}.online-user-status{font-size:11px;color:#16834a;white-space:nowrap}.online-users-empty{padding:18px 8px;text-align:center;color:#747b85;font-size:12px}@media(max-width:900px){.online-users-panel{right:auto;left:50%;transform:translateX(-50%)}}\n</style>\n</head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <header class="top">
-  <div class="online-presence" id="onlinePresence" aria-live="polite"><span class="online-presence-dot"></span><span>Сейчас на сайте</span><strong id="onlineVisitorCount">—</strong></div>
+  <div class="online-presence" id="onlinePresence" aria-live="polite"><span class="online-presence-dot"></span><span>Сейчас на сайте</span><button id="onlinePresenceToggle" type="button" aria-expanded="false" aria-controls="onlineUsersPanel"><strong id="onlineVisitorCount">—</strong></button><section id="onlineUsersPanel" class="online-users-panel" hidden><div class="online-users-heading"><strong>Пользователи на сайте</strong><button type="button" id="onlineUsersClose" aria-label="Закрыть">×</button></div><div class="online-users-meta" id="onlineUsersMeta">Обновление каждые 45 секунд</div><div id="onlineUsersList" class="online-users-list">Загрузка…</div></section></div>
   <nav class="main-nav" aria-label="Основная навигация">
     <button class="nav-btn active" type="button" data-main-nav="ranking" aria-current="page">Рейтинг</button>
     <button class="nav-btn" type="button" data-main-nav="live">LIVE</button>
@@ -3981,12 +3981,54 @@ async function refreshHelpUnreadIndicator(){
     setHelpUnreadCount(ticketUnread);
   }catch(error){console.warn("Could not refresh support unread count",error);}
 }
+let onlineUsersRefreshTimer=null;
+function setOnlineUsersAdminAccess(){
+  const toggle=document.getElementById("onlinePresenceToggle");
+  if(toggle)toggle.hidden=!admin;
+  if(!admin)closeOnlineUsersPanel();
+}
+function closeOnlineUsersPanel(){
+  const panel=document.getElementById("onlineUsersPanel"),toggle=document.getElementById("onlinePresenceToggle");
+  if(panel)panel.hidden=true;
+  if(toggle)toggle.setAttribute("aria-expanded","false");
+  if(onlineUsersRefreshTimer){clearInterval(onlineUsersRefreshTimer);onlineUsersRefreshTimer=null;}
+}
+function renderOnlineUsers(users){
+  const list=document.getElementById("onlineUsersList");if(!list)return;
+  if(!Array.isArray(users)||!users.length){list.innerHTML='<div class="online-users-empty">Сейчас нет авторизованных пользователей онлайн.</div>';return;}
+  list.innerHTML=users.map(user=>'<div class="online-user-row"><span class="online-user-name">'+esc(user.username||'Игрок')+'</span><span class="online-user-status">● Онлайн</span></div>').join('');
+}
+async function refreshOnlineUsers(){
+  if(!admin)return;
+  const list=document.getElementById("onlineUsersList");if(!list)return;
+  try{
+    const result=await mvpApiRequest("/api/presence/users",{method:"GET"});
+    renderOnlineUsers(result.data?.users||[]);
+    const meta=document.getElementById("onlineUsersMeta");
+    if(meta)meta.textContent='Онлайн: '+Number(result.data?.count||0)+' · активность за последние 2 минуты';
+  }catch(error){list.innerHTML='<div class="online-users-empty">'+esc(error?.message||'Не удалось загрузить список.')+'</div>';}
+}
+function openOnlineUsersPanel(){
+  if(!admin)return;
+  const panel=document.getElementById("onlineUsersPanel"),toggle=document.getElementById("onlinePresenceToggle");
+  if(!panel||!toggle)return;
+  panel.hidden=false;toggle.setAttribute("aria-expanded","true");
+  refreshOnlineUsers();
+  if(onlineUsersRefreshTimer)clearInterval(onlineUsersRefreshTimer);
+  onlineUsersRefreshTimer=setInterval(refreshOnlineUsers,45000);
+}
 function startSitePresence(){
   const count=document.getElementById("onlineVisitorCount");if(!count)return;
   let visitorId="";try{visitorId=localStorage.getItem("cstt_presence_id")||"";if(!/^[0-9a-f-]{36}$/i.test(visitorId)){visitorId=crypto.randomUUID();localStorage.setItem("cstt_presence_id",visitorId);}}catch(_){visitorId=crypto.randomUUID?.()||"";}
   if(!visitorId)return;
   const ping=async()=>{try{const result=await mvpApiRequest("/api/presence",{method:"POST",body:JSON.stringify({visitor_id:visitorId})});const n=Number(result.data?.online||0);count.textContent=String(n);}catch(_){count.textContent="—";}};
   ping();sitePresenceTimer=setInterval(ping,45000);
+  const toggle=document.getElementById("onlinePresenceToggle"),close=document.getElementById("onlineUsersClose");
+  toggle?.addEventListener("click",()=>{const panel=document.getElementById("onlineUsersPanel");if(panel?.hidden)openOnlineUsersPanel();else closeOnlineUsersPanel();});
+  close?.addEventListener("click",closeOnlineUsersPanel);
+  document.addEventListener("click",event=>{const root=document.getElementById("onlinePresence");if(root&&!root.contains(event.target))closeOnlineUsersPanel();});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeOnlineUsersPanel();});
+  setOnlineUsersAdminAccess();
 }
 function startHelpUnreadPolling(){
   if(helpUnreadPollTimer)clearInterval(helpUnreadPollTimer);
@@ -5281,7 +5323,7 @@ async function refreshSignedInUser(user){
     if(!banError&&banned===true){await client.auth.signOut();currentUser=null;setStatus('Этот email заблокирован на CSTT. Доступ к аккаунту закрыт.','error');render();await loadTeams();return}
     const {data:profile,error}=await client.from('profiles').select('role,permissions').eq('id',user.id).maybeSingle();
     if(error){setStatus('Аккаунт вошёл, но не удалось прочитать роль профиля: '+niceError(error),'error')}
-    admin=profile?.role==='admin';moderator=profile?.role==='moderator';userPermissions=profile?.permissions||{};
+    admin=profile?.role==='admin';moderator=profile?.role==='moderator';userPermissions=profile?.permissions||{};setOnlineUsersAdminAccess();
     if(user.email && !profile && !error){setStatus('Профиль не найден. Проверь, что SQL-настройка Neon была выполнена полностью.','error')}
   }
   render();
