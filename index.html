@@ -6810,10 +6810,16 @@ async function persistTournamentData(nextState){
   const {data,error}=await client.from('mvp_tournaments').update({bracket_data:nextState,status,event_status,updated_at:new Date().toISOString()}).eq('id',activeTournament.id).select('id').single();
   if(error)throw error;
 }
-function clearDownstreamScores(scores,key){
-  // Any changed winner can alter every later pairing in this simplified
-  // double-elimination flow; clear dependent and potentially shifted results.
-  for(const child of Object.keys(scores))if(child!==key)delete scores[child];
+function pruneStaleTournamentScores(tournament,nextState){
+  const resolved=resolveTournament({...tournament,bracket_data:nextState});
+  const scores={...(nextState.scores||{})};
+  for(const key of Object.keys(scores)){
+    const match=resolved.games[key];
+    // Keep every result whose exact two participants still occupy this match.
+    // Only remove results invalidated by a changed upstream winner or format.
+    if(!match||match.stale)delete scores[key];
+  }
+  return scores;
 }
 async function saveTournamentScore(event){
   event.preventDefault();if(!canManageActiveTournament())return;
@@ -6826,10 +6832,9 @@ async function saveTournamentScore(event){
   if(!match?.a||!match?.b){alert('Обе команды ещё не определены.');return;}
   const newWinner=a>b?match.a:match.b;
   scores[key]={a,b,team_a_id:String(match.a.id),team_b_id:String(match.b.id),saved_at:new Date().toISOString()};
-  // A newly recorded result must not erase results from other independent matches.
-  // Clear dependent results only when an already-saved winner is actually changed.
-  if(before?.winner && String(before.winner.id)!==String(newWinner.id))clearDownstreamScores(scores,key);
-  const next={...current,scores};
+  const candidate={...current,scores};
+  candidate.scores=pruneStaleTournamentScores(activeTournament,candidate);
+  const next=candidate;
   const submit=form.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent='Сохраняем…';
   try{await persistTournamentData(next);await loadTournamentIntoModal(true);}
   catch(e){alert('Не удалось сохранить счёт: '+niceError(e));submit.disabled=false;submit.textContent='Сохранить';}
@@ -6837,8 +6842,9 @@ async function saveTournamentScore(event){
 async function clearTournamentScore(key){
   if(!canManageActiveTournament()||!activeTournament)return;
   if(!confirm('Сбросить счёт этого матча и результаты всех последующих матчей, зависящих от него?'))return;
-  const current=activeTournament.bracket_data||{},scores={...(current.scores||{})};delete scores[key];clearDownstreamScores(scores,key);
-  try{await persistTournamentData({...current,scores});await loadTournamentIntoModal(true);}
+  const current=activeTournament.bracket_data||{},scores={...(current.scores||{})};delete scores[key];
+  const next={...current,scores};next.scores=pruneStaleTournamentScores(activeTournament,next);
+  try{await persistTournamentData(next);await loadTournamentIntoModal(true);}
   catch(e){alert('Не удалось сбросить результат: '+niceError(e));}
 }
 
