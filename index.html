@@ -4280,10 +4280,10 @@ function trophyCatalogCardMarkup(t){
    const renderPanel=()=>{
      const cards=rows.map(p=>{
        const searchText=[p.nickname,p.id,p.steam_id64,p.team_name].filter(Boolean).join(' ').toLocaleLowerCase();
-       return '<article class="custom-trophy-card synthetic-player-row" data-player-search="'+esc(searchText)+'"><div class="custom-trophy-card-copy"><strong>'+esc(p.nickname||'Без ника')+'</strong><small>ID: '+esc(p.id)+' · Steam: '+esc(p.steam_id64||'не указан')+'</small><small>Команда: '+esc(p.team_name||'нет')+' · Матчи: '+esc(p.match_stats)+' · Кубки: '+esc(p.trophies)+' · Призовые: '+esc(p.prize_rows)+'</small></div><div class="custom-trophy-card-actions"><button class="btn danger" type="button" data-delete-synthetic-player="'+esc(p.id)+'">Удалить полностью</button></div></article>';
+       return '<article class="custom-trophy-card synthetic-player-row" data-player-search="'+esc(searchText)+'"><div class="custom-trophy-card-copy"><strong>'+esc(p.nickname||'Без ника')+'</strong><small>ID: '+esc(p.id)+' · Steam: '+esc(p.steam_id64||'не указан')+'</small><small>Команда: '+esc(p.team_name||'нет')+' · Матчи: '+esc(p.match_stats)+' · Кубки: '+esc(p.trophies)+' · Призовые: '+esc(p.prize_rows)+'</small></div><div class="custom-trophy-card-actions"><label class="synthetic-player-link-field">Email реального аккаунта CSTT<input type="email" autocomplete="off" placeholder="player@email.com" data-link-email-for="'+esc(p.id)+'"></label><button class="btn primary" type="button" data-link-synthetic-player="'+esc(p.id)+'">Объединить с аккаунтом</button><button class="btn danger" type="button" data-delete-synthetic-player="'+esc(p.id)+'">Удалить полностью</button></div></article>';
      }).join('');
      const body=loading?'<div class="notice">Загружаю список профилей…</div>':loadError?'<div class="notice">Не удалось загрузить список: '+esc(loadError)+'</div>':rows.length?'<div class="synthetic-player-search"><label for="syntheticPlayerSearch">Поиск игрока</label><input id="syntheticPlayerSearch" type="search" autocomplete="off" placeholder="Ник, ID, Steam ID или команда…"><small id="syntheticPlayerSearchCount">Найдено: '+rows.length+' из '+rows.length+'</small></div><div class="synthetic-player-list-scroll" id="syntheticPlayerList">'+cards+'<div class="player-trophies-empty" id="syntheticPlayerNoMatches" hidden>По этому запросу игроки не найдены.</div></div>':'<div class="player-trophies-empty">Искусственных профилей не найдено.</div>';
-     modal('<div class="synthetic-player-panel"><div class="synthetic-player-panel-head"><div><div class="roster-heading">ИСКУССТВЕННЫЕ ПРОФИЛИ ИГРОКОВ</div><p class="page-intro">Всего профилей: '+(loading?'…':rows.length)+'. Зарегистрированные Steam-аккаунты защищены от удаления.</p></div><button class="btn" id="closeSyntheticPlayersPanel" type="button">Закрыть</button></div>'+body+'</div>',true);
+     modal('<div class="synthetic-player-panel"><div class="synthetic-player-panel-head"><div><div class="roster-heading">ИСКУССТВЕННЫЕ ПРОФИЛИ ИГРОКОВ</div><p class="page-intro">Всего профилей: '+(loading?'…':rows.length)+'. Укажи email подтверждённого игрока из этой команды, чтобы привязать его Steam к искусственному профилю и сохранить всю историю, ID и фотографию.</p></div><button class="btn" id="closeSyntheticPlayersPanel" type="button">Закрыть</button></div>'+body+'</div>',true);
      const close=document.getElementById('closeSyntheticPlayersPanel');if(close)close.onclick=closeModal;
      const search=document.getElementById('syntheticPlayerSearch');
      if(search)search.oninput=()=>{
@@ -4294,6 +4294,23 @@ function trophyCatalogCardMarkup(t){
        const count=document.getElementById('syntheticPlayerSearchCount');if(count)count.textContent='Найдено: '+visible+' из '+rows.length;
        const empty=document.getElementById('syntheticPlayerNoMatches');if(empty)empty.hidden=visible!==0;
      };
+     document.querySelectorAll('[data-link-synthetic-player]').forEach(button=>button.onclick=async()=>{
+       if(!admin)return;
+       const player=rows.find(row=>String(row.id)===button.dataset.linkSyntheticPlayer);
+       if(!player)return;
+       const emailInput=document.querySelector('[data-link-email-for="'+player.id+'"]');
+       const email=String(emailInput?.value||'').trim();
+       if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){alert('Укажи email подтверждённого аккаунта CSTT.');emailInput?.focus();return;}
+       if(!confirm('Объединить искусственный профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') с аккаунтом '+email+'?\\n\\nСохранится ID профиля, история матчей, кубки, призовые и фотография. Steam будет привязан к этому профилю.'))return;
+       button.disabled=true;button.textContent='Объединяю…';
+       try{
+         const result=await client.rpc('admin_link_synthetic_player',{p_player_id:player.id,p_email:email});
+         if(result.error)throw result.error;
+         const linked=result.data||{};
+         alert('Профили объединены.\\nИгрок: '+(linked.nickname||player.nickname)+'\\nID профиля сохранён: '+(linked.player_id||player.id)+'\\nПеренесено матчей: '+(linked.moved_match_stats||0)+', кубков: '+(linked.moved_trophies||0)+', призовых: '+(linked.moved_prize_rows||0)+'.');
+         await loadRows();
+       }catch(error){alert('Не удалось объединить профили: '+niceError(error));button.disabled=false;button.textContent='Объединить с аккаунтом';}
+     });
      document.querySelectorAll('[data-delete-synthetic-player]').forEach(button=>button.onclick=async()=>{
        if(!admin)return;
        const player=rows.find(row=>String(row.id)===button.dataset.deleteSyntheticPlayer);
