@@ -134,7 +134,7 @@ BEGIN
   UPDATE public.teams t
   SET players=CASE
     WHEN EXISTS(
-      SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') AS item(value)
+      SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;|·•]+') AS item(value)
       WHERE lower(btrim(item.value))=lower(v_nickname)
     ) THEN t.players
     ELSE concat_ws(', ',nullif(btrim(t.players),''),v_nickname)
