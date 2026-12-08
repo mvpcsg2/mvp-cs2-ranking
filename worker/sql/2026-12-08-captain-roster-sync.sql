@@ -114,7 +114,7 @@ BEGIN
       v_nickname:=v_base;
       IF EXISTS(SELECT 1 FROM public.cs2_players p WHERE lower(btrim(p.nickname))=lower(v_nickname)) THEN
         v_suffix:=right(coalesce(nullif(v_user.steam_id64,''),replace(p_user_id::text,'-','')),6);
-        v_nickname:=left(v_base, max(1,32-length(v_suffix)-3))||' #'||v_suffix;
+        v_nickname:=left(v_base, greatest(1,32-length(v_suffix)-3))||' #'||v_suffix;
       END IF;
       WHILE EXISTS(SELECT 1 FROM public.cs2_players p WHERE lower(btrim(p.nickname))=lower(v_nickname)) LOOP
         v_nickname:=left(v_base,24)||' #'||right(md5(clock_timestamp()::text||p_user_id::text),6);
