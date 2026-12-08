@@ -13,6 +13,16 @@ AUTH_API_URL = "https://mvp-cs2-api.mvpcsgo2.workers.dev"
 MAIL_RELAY_URL = "https://script.google.com/macros/s/AKfycbwP4-YQVLw_4RHiiqowK9mOPvje3fBRNrebVdObCTvCrAGiD2yUDuW6OQooOhnwv_6jSA/exec"
 
 
+# Generous per-IP API throttle to slow bulk scraping without affecting normal browsing.
+[[ratelimits]]
+name = "API_RATE_LIMITER"
+namespace_id = "5739656701"
+
+  [ratelimits.simple]
+  limit = 300
+  period = 60
+
+
 # Check every 15 minutes; SQL stores each completed Berlin day only once.
 [triggers]
 crons = ["*/15 * * * *"]
