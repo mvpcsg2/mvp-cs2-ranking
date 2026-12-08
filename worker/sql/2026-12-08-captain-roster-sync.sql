@@ -73,7 +73,7 @@ BEGIN
 
   -- Prefer the existing player record linked by Steam ID.
   IF coalesce(v_user.steam_id64,'')<>'' THEN
-    SELECT p.id,p.nickname INTO v_player
+    SELECT p.id,p.nickname,p.team_id INTO v_player
     FROM public.cs2_players p
     WHERE p.steam_id64=v_user.steam_id64
     ORDER BY p.id
@@ -132,8 +132,8 @@ BEGIN
   UPDATE public.teams t
   SET players=CASE
     WHEN EXISTS(
-      SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item
-      WHERE lower(btrim(item))=lower(v_nickname)
+      SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') AS item(value)
+      WHERE lower(btrim(item.value))=lower(v_nickname)
     ) THEN t.players
     ELSE concat_ws(', ',nullif(btrim(t.players),''),v_nickname)
   END
