@@ -18,6 +18,8 @@ DECLARE
   v_base text;
   v_suffix text;
 BEGIN
+  SELECT NULL::bigint AS id,NULL::text AS nickname,NULL::bigint AS team_id INTO v_player;
+
   SELECT u.id,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url
     INTO v_user
   FROM public.mvp_auth_users u
