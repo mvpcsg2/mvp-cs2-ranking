@@ -28,7 +28,7 @@ async function runRpc(sql,user,name,args,env){
 
     case "admin_list_synthetic_players": {
       if(!isAdmin(user))throw new Error("Список искусственных профилей доступен только администратору.");
-      return await sql\`
+      return await sqlTAG
         SELECT p.id,p.nickname,p.steam_id64,p.team_id,t.name AS team_name,p.created_at,
           (SELECT count(*)::int FROM public.match_player_stats s WHERE s.player_id=p.id) AS match_stats,
           (SELECT count(*)::int FROM public.player_trophies pt WHERE pt.player_id=p.id) AS trophies,
@@ -42,18 +42,18 @@ async function runRpc(sql,user,name,args,env){
         )
         ORDER BY p.created_at DESC NULLS LAST,p.id DESC
         LIMIT 1000
-      \`;
+      `;
     }
 
     case "admin_delete_synthetic_player": {
       if(!isAdmin(user))throw new Error("Удалять искусственные профили может только администратор.");
       const id=String(p.p_player_id||"");
       if(!/^\d+$/.test(id))throw new Error("Некорректный ID профиля.");
-      const rows=await sql\`
+      const rows=await sqlTAG
         WITH target AS MATERIALIZED (
           SELECT p.id,p.nickname,p.team_id
           FROM public.cs2_players p
-          WHERE p.id=\${id}::bigint
+          WHERE p.id=${id}::bigint
             AND NOT EXISTS (
               SELECT 1 FROM public.mvp_auth_users u
               WHERE nullif(btrim(u.steam_id64),'') IS NOT NULL
@@ -61,29 +61,56 @@ async function runRpc(sql,user,name,args,env){
             )
           FOR UPDATE
         ),
+        team_tokens AS (
+          SELECT t.id AS team_id,s.value,s.ordinality
+          FROM public.teams t
+          CROSS JOIN LATERAL regexp_split_to_table(COALESCE(t.players,''),'[,;|\\n\\r·•]+')
+            WITH ORDINALITY AS s(value,ordinality)
+        ),
         cleaned_teams AS (
           UPDATE public.teams t
           SET players=COALESCE((
                 SELECT string_agg(btrim(s.value),', ' ORDER BY s.ordinality)
-                FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS s(value,ordinality)
-                WHERE btrim(s.value)<>'' AND lower(btrim(s.value))<>lower(btrim(target.nickname))
+                FROM regexp_split_to_table(COALESCE(t.players,''),'[,;|\\n\\r·•]+')
+                  WITH ORDINALITY AS s(value,ordinality)
+                WHERE btrim(s.value)<>''
+                  AND lower(btrim(s.value))<>lower(btrim(target.nickname))
               ),''),
               reserve_players=COALESCE((
                 SELECT string_agg(btrim(s.value),', ' ORDER BY s.ordinality)
-                FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS s(value,ordinality)
-                WHERE btrim(s.value)<>'' AND lower(btrim(s.value))<>lower(btrim(target.nickname))
+                FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;|\\n\\r·•]+')
+                  WITH ORDINALITY AS s(value,ordinality)
+                WHERE btrim(s.value)<>''
+                  AND lower(btrim(s.value))<>lower(btrim(target.nickname))
               ),''),
-              player_photos=CASE WHEN jsonb_typeof(t.player_photos)='array' THEN COALESCE((
-                SELECT jsonb_agg(photo.value ORDER BY photo.ordinality)
-                FROM jsonb_array_elements(t.player_photos) WITH ORDINALITY AS photo(value,ordinality)
-                WHERE photo.ordinality NOT IN (
-                  SELECT s.ordinality
-                  FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS s(value,ordinality)
-                  WHERE lower(btrim(s.value))=lower(btrim(target.nickname))
-                )
-              ),'[]'::jsonb) ELSE t.player_photos END
+              player_photos=CASE
+                WHEN jsonb_typeof(t.player_photos)='array'
+                  AND EXISTS (
+                    SELECT 1 FROM team_tokens s
+                    WHERE s.team_id=t.id AND lower(btrim(s.value))=lower(btrim(target.nickname))
+                  )
+                THEN COALESCE((
+                  SELECT jsonb_agg(photo.value ORDER BY photo.ordinality)
+                  FROM jsonb_array_elements(t.player_photos) WITH ORDINALITY AS photo(value,ordinality)
+                  WHERE photo.ordinality NOT IN (
+                    SELECT s.ordinality FROM team_tokens s
+                    WHERE s.team_id=t.id AND lower(btrim(s.value))=lower(btrim(target.nickname))
+                  )
+                ),'[]'::jsonb)
+                ELSE t.player_photos
+              END
           FROM target
-          WHERE t.id=target.team_id
+          WHERE (target.team_id IS NOT NULL AND t.id=target.team_id)
+             OR (target.team_id IS NULL AND (
+               EXISTS (
+                 SELECT 1 FROM regexp_split_to_table(COALESCE(t.players,''),'[,;|\\n\\r·•]+') AS s(value)
+                 WHERE lower(btrim(s.value))=lower(btrim(target.nickname))
+               )
+               OR EXISTS (
+                 SELECT 1 FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;|\\n\\r·•]+') AS s(value)
+                 WHERE lower(btrim(s.value))=lower(btrim(target.nickname))
+               )
+             ))
           RETURNING t.id
         ),
         deleted AS (
@@ -94,7 +121,7 @@ async function runRpc(sql,user,name,args,env){
           RETURNING p.id,p.nickname
         )
         SELECT deleted.id,deleted.nickname FROM deleted
-      \`;
+      `;
       if(!rows.length)throw new Error("Профиль не найден или защищён: к нему привязан зарегистрированный Steam-аккаунт.");
       return rows[0];
     }
