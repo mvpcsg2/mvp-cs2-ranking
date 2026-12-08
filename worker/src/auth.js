@@ -195,47 +195,47 @@ export async function handleAuthRequest(request, env, cors) {
       }
       const rows = await sql`
         WITH username_lock AS MATERIALIZED (
-          SELECT pg_advisory_xact_lock(hashtext(lower(\${username})))
+          SELECT pg_advisory_xact_lock(hashtext(lower(${username})))
         ),
         availability AS MATERIALIZED (
           SELECT NOT EXISTS (
             SELECT 1 FROM public.mvp_auth_users other_user
-            WHERE lower(other_user.username) = lower(\${username})
-              AND other_user.id <> \${activeUser.id}::uuid
+            WHERE lower(other_user.username) = lower(${username})
+              AND other_user.id <> ${activeUser.id}::uuid
           ) AS allowed
           FROM username_lock
         ),
         updated_user AS (
           UPDATE public.mvp_auth_users u
-          SET username = \${username}, updated_at = now()
+          SET username = ${username}, updated_at = now()
           FROM availability a
-          WHERE u.id = \${activeUser.id}::uuid AND a.allowed
+          WHERE u.id = ${activeUser.id}::uuid AND a.allowed
           RETURNING u.id, u.username, u.steam_id64
         ),
         updated_social_profile AS (
           UPDATE public.mvp_social_profiles p
-          SET display_name = \${username}, updated_at = now()
+          SET display_name = ${username}, updated_at = now()
           FROM updated_user u
           WHERE p.user_id = u.id
             AND (p.display_name IS NULL OR btrim(p.display_name) = ''
-              OR lower(p.display_name) = lower(\${activeUser.username}))
+              OR lower(p.display_name) = lower(${activeUser.username}))
           RETURNING p.user_id
         ),
         updated_linked_player AS (
           UPDATE public.cs2_players p
-          SET nickname = \${username}
+          SET nickname = ${username}
           FROM updated_user u
           WHERE u.steam_id64 IS NOT NULL
             AND p.steam_id64 = u.steam_id64
-            AND lower(btrim(p.nickname)) = lower(\${activeUser.username})
+            AND lower(btrim(p.nickname)) = lower(${activeUser.username})
           RETURNING p.id
         ),
         updated_team_rosters AS (
           UPDATE public.teams t
           SET players = regexp_replace(
             t.players,
-            '(^|[,;[:space:]·•|])' || \${activeUser.username} || '($|[,;[:space:]·•|])',
-            '\\1' || \${username} || '\\2',
+            '(^|[,;[:space:]·•|])' || ${activeUser.username} || '($|[,;[:space:]·•|])',
+            '\\1' || ${username} || '\\2',
             'gi'
           )
           FROM updated_user u
@@ -243,7 +243,7 @@ export async function handleAuthRequest(request, env, cors) {
             SELECT 1 FROM public.mvp_team_memberships m
             WHERE m.team_id = t.id AND m.user_id = u.id AND m.status = 'active'
           )
-            AND t.players ~* ('(^|[,;[:space:]·•|])' || \${activeUser.username} || '($|[,;[:space:]·•|])')
+            AND t.players ~* ('(^|[,;[:space:]·•|])' || ${activeUser.username} || '($|[,;[:space:]·•|])')
           RETURNING t.id
         )
         SELECT id, username FROM updated_user
@@ -251,8 +251,8 @@ export async function handleAuthRequest(request, env, cors) {
       if (!rows.length) {
         const exists = await sql`
           SELECT 1 FROM public.mvp_auth_users
-          WHERE lower(username) = lower(\${username})
-            AND id <> \${activeUser.id}::uuid
+          WHERE lower(username) = lower(${username})
+            AND id <> ${activeUser.id}::uuid
           LIMIT 1
         `;
         if (exists.length) return json({ ok: false, error: "Это имя пользователя уже занято. Выбери другое." }, 409, cors);
@@ -261,7 +261,7 @@ export async function handleAuthRequest(request, env, cors) {
       const refreshed = await sql`
         SELECT id, email, username, role, permissions, is_banned, email_verified_at,
           steam_id64, faceit_nickname, faceit_elo, faceit_profile_url
-        FROM public.mvp_auth_users WHERE id = \${activeUser.id}::uuid LIMIT 1
+        FROM public.mvp_auth_users WHERE id = ${activeUser.id}::uuid LIMIT 1
       `;
       return json({ ok: true, user: publicUser(refreshed[0]) }, 200, cors);
     }
