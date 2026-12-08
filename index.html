@@ -3993,8 +3993,8 @@ function setOnlineUsersAdminAccess(){
   if(!admin)closeOnlineUsersPanel();
 }
 function closeOnlineUsersPanel(){
-  const panel=document.getElementById("onlineUsersPanel"),toggle=document.getElementById("onlinePresenceToggle");
-  if(panel)panel.hidden=true;
+  const panel=document.getElementById("onlineUsersPanel"),toggle=document.getElementById("onlinePresenceToggle"),root=document.getElementById("onlinePresence");
+  if(panel){panel.hidden=true;panel.style.position="";panel.style.left="";panel.style.top="";panel.style.right="";if(root&&panel.parentElement!==root)root.appendChild(panel);}
   if(toggle)toggle.setAttribute("aria-expanded","false");
   if(onlineUsersRefreshTimer){clearInterval(onlineUsersRefreshTimer);onlineUsersRefreshTimer=null;}
 }
@@ -4017,6 +4017,10 @@ function openOnlineUsersPanel(){
   if(!admin)return;
   const panel=document.getElementById("onlineUsersPanel"),toggle=document.getElementById("onlinePresenceToggle");
   if(!panel||!toggle)return;
+  document.body.appendChild(panel);
+  const rect=toggle.getBoundingClientRect(),width=Math.min(340,window.innerWidth-24);
+  panel.style.position="fixed";panel.style.left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12))+"px";
+  panel.style.top=Math.min(rect.bottom+10,window.innerHeight-180)+"px";panel.style.right="auto";
   panel.hidden=false;toggle.setAttribute("aria-expanded","true");
   refreshOnlineUsers();
   if(onlineUsersRefreshTimer)clearInterval(onlineUsersRefreshTimer);
@@ -4031,7 +4035,8 @@ function startSitePresence(){
   const toggle=document.getElementById("onlinePresenceToggle"),close=document.getElementById("onlineUsersClose");
   toggle?.addEventListener("click",()=>{const panel=document.getElementById("onlineUsersPanel");if(panel?.hidden)openOnlineUsersPanel();else closeOnlineUsersPanel();});
   close?.addEventListener("click",closeOnlineUsersPanel);
-  document.addEventListener("click",event=>{const root=document.getElementById("onlinePresence");if(root&&!root.contains(event.target))closeOnlineUsersPanel();});
+  document.addEventListener("click",event=>{const root=document.getElementById("onlinePresence"),panel=document.getElementById("onlineUsersPanel");if(root&&!root.contains(event.target)&&!panel?.contains(event.target))closeOnlineUsersPanel();});
+  window.addEventListener("resize",closeOnlineUsersPanel);
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeOnlineUsersPanel();});
   setOnlineUsersAdminAccess();
 }
