@@ -95,7 +95,7 @@ async function handleApi(request,env,cors,sql){
   if(path==='/api/teams/public-roster'&&method==='GET'){
     const teamId=String(url.searchParams.get('team_id')||'');
     if(!/^\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
-    const roster=await sql`SELECT m.user_id,m.role,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
+    const roster=await sql`SELECT m.user_id,m.role,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false LEFT JOIN public.cs2_players p ON p.steam_id64=u.steam_id64 AND p.team_id=m.team_id WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     return json({ok:true,roster},200,cors);
   }
   if(path==="/api/teams/overview"&&method==="GET"){
