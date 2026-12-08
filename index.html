@@ -2403,7 +2403,8 @@ body[data-theme="night"] .news-card:hover{
 #mainWorkspacePanel.social-modal .social-player-copy span,#mainWorkspacePanel.social-modal .social-team-card span{color:#e5b578;font-size:10px}
 #mainWorkspacePanel.social-modal .social-open-lfg{padding:5px 8px;border-radius:5px;background:rgba(52,157,111,.13);border:1px solid #357c60;color:#85ddb3;font-size:8px;font-weight:900}
 #mainWorkspacePanel.social-modal .social-profile-editor{padding:22px}
-#mainWorkspacePanel.social-modal .social-profile-editor-head{padding:0 0 17px;margin:0 0 17px;border-bottom:1px solid var(--soc-border)}
+#mainWorkspacePanel.social-modal .social-account-username-form{display:grid;gap:9px;padding:14px;margin:14px 0;border:1px solid #d8e0ea;border-radius:10px;background:#f7f9fc}.social-account-username-form h4{margin:0;font-size:15px}.social-account-username-form p{margin:0;color:#64748b;font-size:12px;line-height:1.5}.social-account-username-form label{display:grid;gap:5px;font-weight:700;font-size:13px}.social-account-username-form input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}.social-account-username-form button{justify-self:start}
+.social-profile-editor-head{padding:0 0 17px;margin:0 0 17px;border-bottom:1px solid var(--soc-border)}
 #mainWorkspacePanel.social-modal .social-profile-editor-head h3{color:var(--soc-text)!important;font-size:19px;font-weight:850}
 #mainWorkspacePanel.social-modal .social-profile-editor-head p{color:var(--soc-muted)!important;font-size:11px}
 #mainWorkspacePanel.social-modal .social-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
@@ -7267,6 +7268,7 @@ async function loadSocialProfileEditor(host){
   try{
     const result=await mvpApiGet('/api/social/profile/me');const p=result.profile||{};
     host.innerHTML='<section class="social-profile-editor"><div class="social-profile-editor-head"><div><h3>Профиль игрока</h3><p>Укажи игровые данные, чтобы другие участники CSTT могли найти тебя.</p></div>'+socialAvatar(p.avatar_url,p.display_name,'large')+'</div>'+
+    '<form id="accountUsernameForm" class="social-account-username-form"><h4>Имя пользователя сайта</h4><p>Это имя будет отображаться в рейтинге, составе команды, профиле и сообществе. Только английские буквы, цифры, _ и -.</p><label>Новое имя пользователя<input id="accountUsernameInput" maxlength="24" minlength="2" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,23}" autocomplete="nickname" required value="'+esc(currentUser.username||'')+'"></label><button class="btn" type="submit">Изменить имя пользователя</button></form>'+
     '<form id="socialProfileForm"><div class="social-form-grid">'+
       '<label>Отображаемое имя<input id="socialDisplayName" maxlength="32" required value="'+esc(p.display_name||currentUser.username||'')+'"></label>'+
       '<label>Ссылка на аватар (HTTPS)<input id="socialAvatarUrl" type="url" placeholder="https://…" value="'+esc(p.avatar_url||'')+'"></label>'+
@@ -7278,6 +7280,22 @@ async function loadSocialProfileEditor(host){
       '<label class="full">О себе<textarea id="socialBio" rows="3" maxlength="500" placeholder="Роль, опыт, любимые карты, когда играешь…">'+esc(p.bio||'')+'</textarea></label>'+
     '</div><label class="social-check social-profile-lfg"><input id="socialProfileLfg" type="checkbox" '+(p.looking_for_team?'checked':'')+'> Открыт для предложений от команд</label>'+
     '<div class="social-profile-actions"><small>Профиль виден другим участникам CSTT. Не указывай личные контакты.</small><button class="btn primary" type="submit">Сохранить профиль</button></div></form></section>';
+    document.getElementById('accountUsernameForm').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const form=e.currentTarget,button=form.querySelector('button[type="submit"]'),input=document.getElementById('accountUsernameInput');
+      const username=input.value.trim();
+      if(username===String(currentUser.username||'')){alert('Это уже твоё имя пользователя.');return;}
+      button.disabled=true;button.textContent='Изменяем…';
+      try{
+        const result=await mvpApiRequest('/api/auth/username',{method:'POST',body:JSON.stringify({username})});
+        currentUser={...currentUser,...result.user,user_metadata:{...(currentUser.user_metadata||{}),username:result.user.username}};
+        const saved=getSavedAccounts().map(account=>String(account.userId)===String(currentUser.id)?{...account,username:result.user.username}:account);
+        localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(saved));
+        render();
+        alert('Имя пользователя изменено. Оно обновлено в профиле, команде и на страницах сайта.');
+        await loadSocialProfileEditor(host);
+      }catch(error){alert(niceError(error));button.disabled=false;button.textContent='Изменить имя пользователя';}
+    });
     document.getElementById('socialProfileForm').addEventListener('submit',async e=>{
       e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Сохраняем…';
       const payload={
