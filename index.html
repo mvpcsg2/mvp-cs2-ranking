@@ -3422,6 +3422,109 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
 }
 </style>
 
+
+<style id="cstt-player-rank-row-and-photo-fill-20261208">
+/* Match the Top Players rank to the existing profile detail rows. */
+#mainWorkspacePanel.player-profile-modal .player-profile-rank{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  align-self:stretch!important;
+  width:100%!important;
+  max-width:none!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:8px 0!important;
+  border:0!important;
+  border-top:1px solid rgba(180,198,215,.18)!important;
+  border-bottom:1px solid rgba(180,198,215,.18)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#aebdca!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  text-align:left!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-rank strong,
+#mainWorkspacePanel.player-profile-modal .player-profile-rank b{
+  color:#f0f3f6!important;
+  font-size:12px!important;
+  font-weight:800!important;
+}
+/* Fill the full marked portrait area instead of leaving the empty strip below it. */
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+  width:100%!important;
+  height:100%!important;
+  min-height:215px!important;
+  max-height:none!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo .player-main-avatar,
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo img{
+  width:100%!important;
+  height:100%!important;
+  min-height:215px!important;
+  object-fit:cover!important;
+  object-position:center top!important;
+}
+/* Keep the awards strip in its original flow below the player card;
+   recent matches remain in the lower-right area. */
+#mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:start!important;
+  column-gap:14px!important;
+  row-gap:14px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column{
+  display:block!important;
+  grid-column:1 / -1!important;
+  grid-row:1!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column .player-hltv-awards-strip-full{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail{
+  grid-column:2!important;
+  grid-row:2!important;
+}
+#mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel:not([hidden]){
+  grid-column:1 / -1!important;
+  grid-row:3!important;
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv{
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr)!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+    min-height:215px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-main-column{
+    grid-column:1!important;
+    grid-row:1!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-match-rail{
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel:not([hidden]){
+    grid-column:1!important;
+    grid-row:3!important;
+  }
+}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
