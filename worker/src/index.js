@@ -319,7 +319,9 @@ export default {
           SELECT id, nickname, photo_url, created_at, role, team_id,
                  is_banned, ban_reason, faceit_nickname, steam_id64,
                  faceit_profile_url, faceit_elo, faceit_skill_level,
-                 faceit_last_synced_at, country_code
+                 faceit_last_synced_at, country_code,
+                 real_name, age, contract_status, top20_history,
+                 profile_prize_money, x_url, twitch_url, instagram_url, hltv_url
           FROM public.cs2_players
           ORDER BY nickname ASC
           LIMIT 2000
