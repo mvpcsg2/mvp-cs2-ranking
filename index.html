@@ -4300,14 +4300,14 @@ function trophyCatalogCardMarkup(t){
        if(!player)return;
        const emailInput=document.querySelector('[data-link-email-for="'+player.id+'"]');
        const email=String(emailInput?.value||'').trim();
-       if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){alert('Укажи email подтверждённого аккаунта CSTT.');emailInput?.focus();return;}
-       if(!confirm('Объединить искусственный профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') с аккаунтом '+email+'?\\n\\nСохранится ID профиля, история матчей, кубки, призовые и фотография. Steam будет привязан к этому профилю.'))return;
+       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('Укажи email подтверждённого аккаунта CSTT.');emailInput?.focus();return;}
+       if(!confirm('Объединить искусственный профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') с аккаунтом '+email+'?\n\nСохранится ID профиля, история матчей, кубки, призовые и фотография. Steam будет привязан к этому профилю.'))return;
        button.disabled=true;button.textContent='Объединяю…';
        try{
          const result=await client.rpc('admin_link_synthetic_player',{p_player_id:player.id,p_email:email});
          if(result.error)throw result.error;
          const linked=result.data||{};
-         alert('Профили объединены.\\nИгрок: '+(linked.nickname||player.nickname)+'\\nID профиля сохранён: '+(linked.player_id||player.id)+'\\nПеренесено матчей: '+(linked.moved_match_stats||0)+', кубков: '+(linked.moved_trophies||0)+', призовых: '+(linked.moved_prize_rows||0)+'.');
+         alert('Профили объединены.\nИгрок: '+(linked.nickname||player.nickname)+'\nID профиля сохранён: '+(linked.player_id||player.id)+'\nПеренесено матчей: '+(linked.moved_match_stats||0)+', кубков: '+(linked.moved_trophies||0)+', призовых: '+(linked.moved_prize_rows||0)+'.');
          await loadRows();
        }catch(error){alert('Не удалось объединить профили: '+niceError(error));button.disabled=false;button.textContent='Объединить с аккаунтом';}
      });
