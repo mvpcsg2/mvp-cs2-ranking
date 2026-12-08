@@ -28,7 +28,7 @@ async function runRpc(sql,user,name,args,env){
 
     case "admin_list_synthetic_players": {
       if(!isAdmin(user))throw new Error("Список искусственных профилей доступен только администратору.");
-      return await sqlTAG
+      return await sql`
         SELECT p.id,p.nickname,p.steam_id64,p.team_id,t.name AS team_name,p.created_at,
           (SELECT count(*)::int FROM public.match_player_stats s WHERE s.player_id=p.id) AS match_stats,
           (SELECT count(*)::int FROM public.player_trophies pt WHERE pt.player_id=p.id) AS trophies,
@@ -49,7 +49,7 @@ async function runRpc(sql,user,name,args,env){
       if(!isAdmin(user))throw new Error("Удалять искусственные профили может только администратор.");
       const id=String(p.p_player_id||"");
       if(!/^\d+$/.test(id))throw new Error("Некорректный ID профиля.");
-      const rows=await sqlTAG
+      const rows=await sql`
         WITH target AS MATERIALIZED (
           SELECT p.id,p.nickname,p.team_id
           FROM public.cs2_players p
