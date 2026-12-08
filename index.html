@@ -4786,7 +4786,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const faceitEloHtml=player?`<div class="player-profile-stat faceit-elo-stat"><small>FACEIT ELO</small><strong>${effectiveFaceitElo.toLocaleString('ru-RU')}</strong><span class="faceit-level">LEVEL ${effectiveFaceitLevel}</span>${faceitBadgeMarkup(effectiveFaceitLevel)}</div>`:'';
     const playerAdminEditor=player&&can('manage_players')?`<div class="player-admin-editor">
       <div class="notice">Постоянный ID игрока: <b>#${player.id}</b>. Данные ниже вручную управляют шапкой профиля в стиле HLTV.</div>
-      <div class="field"><label for="renamePlayerNick">Ник игрока</label><input id="renamePlayerNick" maxlength="50" value="${esc(player.nickname)}"></div><button class="btn primary" id="savePlayerNickname" type="button">Сохранить новый ник</button>
+      <div class="field"><label for="renamePlayerNick">Ник игрока</label><input id="renamePlayerNick" maxlength="50" value="${esc(player.nickname)}"></div><span class="player-admin-save-hint">Ник и остальные поля сохраняются общей кнопкой ниже.</span>
       <div class="player-hltv-admin-grid">
         <div class="field"><label for="playerRealName">Настоящее имя</label><input id="playerRealName" maxlength="100" value="${esc(player.real_name||'')}" placeholder="Maksim Lukin"></div>
         <div class="field"><label for="playerAge">Возраст</label><input id="playerAge" type="number" min="13" max="80" value="${player.age??''}" placeholder="18"></div>
@@ -4797,14 +4797,13 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       <div class="player-links-editor">
         <div class="field"><label for="playerFaceitUrl">Ссылка на профиль FACEIT</label><input id="playerFaceitUrl" type="url" maxlength="300" value="${esc(faceitAdminValue)}" placeholder="https://www.faceit.com/ru/players/username"></div>
         <div class="field"><label for="playerSteamId">SteamID64 (17 цифр)</label><input id="playerSteamId" inputmode="numeric" maxlength="17" value="${esc(player.steam_id64||'')}" placeholder="7656119…"></div>
-        <div class="field"><label for="playerCountryCode">Страна игрока (ISO, 2 буквы)</label><input id="playerCountryCode" maxlength="2" value="${esc(player.country_code||'')}" placeholder="DE, RU, PL, UA…" autocapitalize="characters"><button class="btn" id="savePlayerCountryCode" type="button">Сохранить флаг страны</button></div>
+        <div class="field"><label for="playerCountryCode">Страна игрока (ISO, 2 буквы)</label><input id="playerCountryCode" maxlength="2" value="${esc(player.country_code||'')}" placeholder="DE, RU, PL, UA…" autocapitalize="characters"><small>Флаг сохранится вместе с остальными данными профиля.</small></div>
         <div class="field"><label for="playerXUrl">X (Twitter)</label><input id="playerXUrl" type="url" maxlength="300" value="${esc(player.x_url||'')}" placeholder="https://x.com/player"></div>
         <div class="field"><label for="playerTwitchUrl">Twitch</label><input id="playerTwitchUrl" type="url" maxlength="300" value="${esc(player.twitch_url||'')}" placeholder="https://twitch.tv/player"></div>
         <div class="field"><label for="playerInstagramUrl">Instagram</label><input id="playerInstagramUrl" type="url" maxlength="300" value="${esc(player.instagram_url||'')}" placeholder="https://instagram.com/player"></div>
         <div class="field"><label for="playerHltvUrl">HLTV</label><input id="playerHltvUrl" type="url" maxlength="300" value="${esc(player.hltv_url||'')}" placeholder="https://www.hltv.org/player/..."></div>
       </div>
-      <button class="btn primary" id="savePlayerHltvDetails" type="button">Сохранить данные профиля HLTV</button>
-      <button class="btn" id="savePlayerExternalLinks" type="button">Сохранить ссылки FACEIT и Steam</button>
+      <button class="btn primary" id="saveAllPlayerProfile" type="button" style="width:100%;margin-top:12px">Сохранить все изменения профиля</button>
       ${faceitUrl?`<button class="btn faceit-sync-btn" id="syncFaceitElo" type="button">↻ Обновить FACEIT Elo</button>`:''}
     </div>`:'';
     const playerBanButton=player&&can('manage_bans')?`<button class="btn" id="togglePlayerBan" type="button">${player.is_banned?'Разблокировать игрока':'Заблокировать игрока'}</button>`:'';
@@ -4978,6 +4977,58 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
           alert('Не удалось сохранить флаг страны: '+niceError(error));
         }finally{
           saveCountryBtn.disabled=false;saveCountryBtn.textContent='Сохранить флаг страны';
+        }
+      };
+    }
+    if(can('manage_players')&&player&&document.getElementById('saveAllPlayerProfile')){
+      const countryInput=document.getElementById('playerCountryCode');
+      countryInput?.addEventListener('input',()=>{
+        const start=countryInput.selectionStart;
+        countryInput.value=countryInput.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);
+        try{countryInput.setSelectionRange(Math.min(start,countryInput.value.length),Math.min(start,countryInput.value.length))}catch(_){}
+      });
+      document.getElementById('saveAllPlayerProfile').onclick=async()=>{
+        const btn=document.getElementById('saveAllPlayerProfile');
+        const newNick=document.getElementById('renamePlayerNick').value.trim();
+        const ageValue=document.getElementById('playerAge').value.trim();
+        const prizeValue=document.getElementById('playerPrizeMoney').value.trim();
+        const faceit_profile_url=document.getElementById('playerFaceitUrl').value.trim();
+        const steam_id64=document.getElementById('playerSteamId').value.trim();
+        const country_code=document.getElementById('playerCountryCode').value.trim().toUpperCase();
+        const payload={
+          real_name:document.getElementById('playerRealName').value.trim(),
+          age:ageValue?Number(ageValue):null,
+          contract_status:document.getElementById('playerContractStatus').value.trim(),
+          top20_history:document.getElementById('playerTop20History').value.trim(),
+          profile_prize_money:prizeValue?Number(prizeValue):null,
+          faceit_profile_url,steam_id64,country_code:country_code||null,
+          x_url:document.getElementById('playerXUrl').value.trim(),
+          twitch_url:document.getElementById('playerTwitchUrl').value.trim(),
+          instagram_url:document.getElementById('playerInstagramUrl').value.trim(),
+          hltv_url:document.getElementById('playerHltvUrl').value.trim()
+        };
+        if(!newNick){alert('Введи ник игрока.');return}
+        if(ageValue&&(!Number.isInteger(payload.age)||payload.age<13||payload.age>80)){alert('Возраст должен быть целым числом от 13 до 80.');return}
+        if(prizeValue&&(!Number.isFinite(payload.profile_prize_money)||payload.profile_prize_money<0)){alert('Проверь сумму призовых.');return}
+        if(country_code&&!/^[A-Z]{2}$/.test(country_code)){alert('Код страны должен состоять из двух букв: RU, UA, DE, PL и т. д.');return}
+        if(faceit_profile_url&&!safeFaceitProfileUrl(faceit_profile_url)){alert('Укажи полную HTTPS-ссылку на профиль FACEIT.');return}
+        if(steam_id64&&!/^\d{17}$/.test(steam_id64)){alert('SteamID64 должен состоять ровно из 17 цифр.');return}
+        for(const [label,url] of [['X',payload.x_url],['Twitch',payload.twitch_url],['Instagram',payload.instagram_url],['HLTV',payload.hltv_url]]){
+          if(url){try{const parsed=new URL(url);if(parsed.protocol!=='https:')throw new Error()}catch(_){alert('Для '+label+' укажи полную HTTPS-ссылку.');return}}
+        }
+        btn.disabled=true;btn.textContent='Сохраняю все изменения…';
+        try{
+          if(newNick.toLowerCase()!==nickname.toLowerCase()){
+            const renamed=await client.rpc('admin_rename_player',{p_player_id:player.id,p_new_nickname:newNick});
+            if(renamed.error)throw renamed.error;
+          }
+          const {data,error}=await client.from('cs2_players').update(payload).eq('id',player.id).select('id,nickname,real_name,age,contract_status,top20_history,profile_prize_money,faceit_profile_url,steam_id64,country_code,x_url,twitch_url,instagram_url,hltv_url').single();
+          if(error)throw error;
+          if(!data)throw new Error('База не подтвердила сохранение профиля.');
+          await loadRosterPlayerDirectory();await loadTeams();await openPlayerProfile(newNick,photo);
+        }catch(error){
+          alert('Не удалось сохранить все изменения профиля: '+niceError(error));
+          btn.disabled=false;btn.textContent='Сохранить все изменения профиля';
         }
       };
     }
