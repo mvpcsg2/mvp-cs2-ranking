@@ -4410,7 +4410,7 @@ function countryFlagMarkup(countryCode,className='country-flag'){
   if(!/^[A-Z]{2}$/.test(code))return '';
   const emoji=[...code].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
   const lower=code.toLowerCase();
-  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://flagcdn.com/24x18/${lower}.png" alt="" loading="lazy"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span></span>`;
+  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://flagcdn.com/w40/${lower}.png" alt="" loading="lazy"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span></span>`;
 }
 function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   const key=String(nickname||'').trim().toLowerCase();
