@@ -205,6 +205,11 @@ export async function handleAuthRequest(request, env, cors) {
           ) AS allowed
           FROM username_lock
         ),
+        linked_player_names AS MATERIALIZED (
+          SELECT p.id, p.nickname, p.team_id
+          FROM public.cs2_players p
+          WHERE p.steam_id64 = (SELECT steam_id64 FROM public.mvp_auth_users WHERE id = ${activeUser.id}::uuid)
+        ),
         updated_user AS (
           UPDATE public.mvp_auth_users u
           SET username = ${username}, updated_at = now()
@@ -227,23 +232,30 @@ export async function handleAuthRequest(request, env, cors) {
           FROM updated_user u
           WHERE u.steam_id64 IS NOT NULL
             AND p.steam_id64 = u.steam_id64
-            AND lower(btrim(p.nickname)) = lower(${activeUser.username})
           RETURNING p.id
         ),
         updated_team_rosters AS (
           UPDATE public.teams t
-          SET players = regexp_replace(
-            t.players,
-            '(^|[,;[:space:]·•|])' || ${activeUser.username} || '($|[,;[:space:]·•|])',
-            '\\1' || ${username} || '\\2',
-            'gi'
+          SET players = replace(
+            replace(t.players, ${activeUser.username}, ${username}),
+            COALESCE((SELECT old.nickname FROM linked_player_names old WHERE old.team_id = t.id LIMIT 1), ''),
+            ${username}
           )
           FROM updated_user u
-          WHERE EXISTS (
-            SELECT 1 FROM public.mvp_team_memberships m
-            WHERE m.team_id = t.id AND m.user_id = u.id AND m.status = 'active'
+          WHERE (
+            EXISTS (
+              SELECT 1 FROM public.mvp_team_memberships m
+              WHERE m.team_id = t.id AND m.user_id = u.id AND m.status = 'active'
+            )
+            OR EXISTS (SELECT 1 FROM linked_player_names old WHERE old.team_id = t.id)
           )
-            AND t.players ~* ('(^|[,;[:space:]·•|])' || ${activeUser.username} || '($|[,;[:space:]·•|])')
+            AND (
+              t.players ILIKE '%' || ${activeUser.username} || '%'
+              OR EXISTS (
+                SELECT 1 FROM linked_player_names old
+                WHERE old.team_id = t.id AND old.nickname <> '' AND position(old.nickname in t.players) > 0
+              )
+            )
           RETURNING t.id
         )
         SELECT id, username FROM updated_user
