@@ -184,6 +184,88 @@ export async function handleAuthRequest(request, env, cors) {
       return json({ ok: true, user: user ? publicUser(user) : null }, 200, cors);
     }
 
+    if (path === "/api/auth/username" && request.method === "POST") {
+      const activeUser = await getSessionUser(sql, request);
+      if (!activeUser) return json({ ok: false, error: "Войди в аккаунт и подтверди email." }, 401, cors);
+      if (!(await rateLimit(sql, request, "change-username", 5))) return json({ ok: false, error: "Слишком много попыток. Попробуй позже." }, 429, cors);
+      const body = await readBody(request);
+      const username = String(body.username || "").trim();
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{1,23}$/.test(username)) {
+        return json({ ok: false, error: "Имя должно содержать 2–24 английских буквы, цифры, _ или -. Первый символ — буква или цифра." }, 400, cors);
+      }
+      const rows = await sql`
+        WITH username_lock AS MATERIALIZED (
+          SELECT pg_advisory_xact_lock(hashtext(lower(\${username})))
+        ),
+        availability AS MATERIALIZED (
+          SELECT NOT EXISTS (
+            SELECT 1 FROM public.mvp_auth_users other_user
+            WHERE lower(other_user.username) = lower(\${username})
+              AND other_user.id <> \${activeUser.id}::uuid
+          ) AS allowed
+          FROM username_lock
+        ),
+        updated_user AS (
+          UPDATE public.mvp_auth_users u
+          SET username = \${username}, updated_at = now()
+          FROM availability a
+          WHERE u.id = \${activeUser.id}::uuid AND a.allowed
+          RETURNING u.id, u.username, u.steam_id64
+        ),
+        updated_social_profile AS (
+          UPDATE public.mvp_social_profiles p
+          SET display_name = \${username}, updated_at = now()
+          FROM updated_user u
+          WHERE p.user_id = u.id
+            AND (p.display_name IS NULL OR btrim(p.display_name) = ''
+              OR lower(p.display_name) = lower(\${activeUser.username}))
+          RETURNING p.user_id
+        ),
+        updated_linked_player AS (
+          UPDATE public.cs2_players p
+          SET nickname = \${username}
+          FROM updated_user u
+          WHERE u.steam_id64 IS NOT NULL
+            AND p.steam_id64 = u.steam_id64
+            AND lower(btrim(p.nickname)) = lower(\${activeUser.username})
+          RETURNING p.id
+        ),
+        updated_team_rosters AS (
+          UPDATE public.teams t
+          SET players = regexp_replace(
+            t.players,
+            '(^|[,;[:space:]·•|])' || \${activeUser.username} || '($|[,;[:space:]·•|])',
+            '\\1' || \${username} || '\\2',
+            'gi'
+          )
+          FROM updated_user u
+          WHERE EXISTS (
+            SELECT 1 FROM public.mvp_team_memberships m
+            WHERE m.team_id = t.id AND m.user_id = u.id AND m.status = 'active'
+          )
+            AND t.players ~* ('(^|[,;[:space:]·•|])' || \${activeUser.username} || '($|[,;[:space:]·•|])')
+          RETURNING t.id
+        )
+        SELECT id, username FROM updated_user
+      `;
+      if (!rows.length) {
+        const exists = await sql`
+          SELECT 1 FROM public.mvp_auth_users
+          WHERE lower(username) = lower(\${username})
+            AND id <> \${activeUser.id}::uuid
+          LIMIT 1
+        `;
+        if (exists.length) return json({ ok: false, error: "Это имя пользователя уже занято. Выбери другое." }, 409, cors);
+        return json({ ok: false, error: "Не удалось изменить имя пользователя. Обнови страницу и попробуй снова." }, 409, cors);
+      }
+      const refreshed = await sql`
+        SELECT id, email, username, role, permissions, is_banned, email_verified_at,
+          steam_id64, faceit_nickname, faceit_elo, faceit_profile_url
+        FROM public.mvp_auth_users WHERE id = \${activeUser.id}::uuid LIMIT 1
+      `;
+      return json({ ok: true, user: publicUser(refreshed[0]) }, 200, cors);
+    }
+
     if (path === "/api/auth/register" && request.method === "POST") {
       if (!(await rateLimit(sql, request, "register", 5))) return json({ ok: false, error: "Слишком много попыток. Попробуй позже." }, 429, cors);
       const body = await readBody(request);
