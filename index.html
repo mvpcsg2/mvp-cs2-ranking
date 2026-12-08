@@ -3525,6 +3525,63 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
 }
 </style>
 
+
+<style id="cstt-player-photo-only-fix-20261208">
+/* Only the player's portrait is resized. Team crest and country flag are overlays. */
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+  position:relative!important;
+  height:255px!important;
+  min-height:255px!important;
+  max-height:255px!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:255px!important;
+  max-width:100%!important;
+  max-height:255px!important;
+  object-fit:cover!important;
+  object-position:center top!important;
+}
+/* Do not stretch overlay images: preserve their dedicated size and position. */
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker{
+  position:absolute!important;
+  width:27px!important;
+  height:27px!important;
+  max-width:27px!important;
+  max-height:27px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-country-marker{
+  position:absolute!important;
+  width:27px!important;
+  height:18px!important;
+  max-width:27px!important;
+  max-height:18px!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
+  z-index:9!important;
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+    height:255px!important;
+    min-height:255px!important;
+    max-height:255px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
+    height:255px!important;
+    min-height:255px!important;
+    max-height:255px!important;
+  }
+}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
