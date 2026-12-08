@@ -5531,12 +5531,11 @@ async function openCaptainPanel(){
    <button class="btn" type="button" data-cap-remove-photo="${i}">Убрать</button>
  </div>`).join('');
  showMainWorkspace(`<h2>Управление командой</h2>
- <div class="notice" style="margin:6px 0 12px;padding:8px 10px;font-size:13px">Меняй название, тег, состав и загружай изображения прямо с устройства. Очки и результаты турниров недоступны.</div>
+ <div class="notice" style="margin:6px 0 12px;padding:8px 10px;font-size:13px">Меняй название, тег и изображения команды. Игроки вступают в команду только по заявке после одобрения капитаном. Очки и результаты турниров недоступны.</div>
  <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,1fr);gap:8px">
   <div class="field" style="margin:0"><label>Название команды</label><input id="capName" maxlength="80"></div>
   <div class="field" style="margin:0"><label>Тег</label><input id="capTag" maxlength="12"></div>
  </div>
- <div class="field" style="margin:9px 0"><label>Состав — до 5 ников через запятую</label><textarea id="capPlayers" rows="2" maxlength="300" style="min-height:54px"></textarea></div>
  <details style="margin:8px 0;padding:8px 10px;border:1px solid #ccd0d6;border-radius:8px">
   <summary style="cursor:pointer;font-weight:600">Изображения команды</summary>
   <div class="field" style="margin:8px 0"><label>Логотип команды</label>
@@ -5553,8 +5552,7 @@ async function openCaptainPanel(){
  <div class="modalfoot" style="margin-top:10px"><button class="btn" id="capCancel">Отмена</button><button class="btn primary" id="capSave">Сохранить</button></div>`,true);
  document.getElementById('capName').value=t.name||'';
  document.getElementById('capTag').value=t.tag||'';
- document.getElementById('capPlayers').value=t.players||'';
- document.getElementById('capCancel').onclick=closeMainWorkspace;
+  document.getElementById('capCancel').onclick=closeMainWorkspace;
  document.getElementById('capLogoFile').onchange=async ev=>{
    const file=ev.target.files?.[0];if(!file)return;
    if(file.size>2*1024*1024){alert('Логотип должен быть меньше 2 МБ.');ev.target.value='';return}
@@ -5581,7 +5579,7 @@ async function openCaptainPanel(){
    // Migrate any legacy embedded images to public storage URLs, so base64 never returns to the database.
    if(logo.startsWith('data:image/'))logo=await uploadCaptainImage(logo,'team-logos','team-logo');
    for(let i=0;i<5;i++)if(String(photos[i]||'').startsWith('data:image/'))photos[i]=await uploadCaptainImage(photos[i],'team-players','player-'+(i+1));
-   const saved=await client.rpc('captain_save_my_team',{p_name:document.getElementById('capName').value,p_tag:document.getElementById('capTag').value,p_players:document.getElementById('capPlayers').value,p_logo:logo,p_player_photos:photos.slice(0,5)});
+   const saved=await client.rpc('captain_save_my_team',{p_name:document.getElementById('capName').value,p_tag:document.getElementById('capTag').value,p_players:t.players||'',p_logo:logo,p_player_photos:photos.slice(0,5)});
    if(saved.error)throw saved.error;
    closeMainWorkspace();await loadTeams();alert('Команда обновлена.');
   }catch(err){alert('Не удалось сохранить команду: '+niceError(err));button.disabled=false;button.textContent='Сохранить'}
