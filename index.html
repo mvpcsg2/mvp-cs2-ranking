@@ -6742,16 +6742,19 @@ async function saveTournamentEdits(event){
   if(!name)return alert('Укажи название турнира.');
   if(![8,16].includes(teamCount))return alert('Выбери сетку на 8 или 16 команд.');
   if(![1,3,5].includes(bestOf))return alert('Выбери BO1, BO3 или BO5.');
-  if(ids.some(x=>!x)||new Set(ids).size!==teamCount)return alert(`Выбери ${teamCount} разных команд.`);
-  const picked=ids.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean);
-  if(picked.length!==teamCount)return alert('Одна из команд больше недоступна в рейтинге. Выбери её заново.');
   const oldData=activeTournament.bracket_data||{};
   const oldTeams=Array.isArray(oldData.teams)?oldData.teams:[];
-  const lineupChanged=teamCount!==Number(activeTournament.team_count)||bestOf!==Number(activeTournament.best_of)||Number(oldData.version)<3||ids.some((id,i)=>String(oldTeams[i]?.id??'')!==String(id));
+  const lineupChanged=teamCount!==Number(activeTournament.team_count)||bestOf!==Number(activeTournament.best_of)||ids.some((id,i)=>String(oldTeams[i]?.id??'')!==String(id));
+  const completeLineup=ids.every(Boolean)&&new Set(ids).size===teamCount;
+  if(lineupChanged&&!completeLineup)return alert(`Выбери ${teamCount} разных команд для новой сетки.`);
+  const picked=lineupChanged?ids.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean):oldTeams;
+  if(lineupChanged&&picked.length!==teamCount)return alert('Одна из команд больше недоступна в рейтинге. Выбери её заново.');
   const hadScores=Object.keys(oldData.scores||{}).length>0;
   if(lineupChanged&&hadScores&&!confirm('Изменяется формат сетки, состав, порядок посева или BO. Все результаты матчей будут сброшены, чтобы не перенести старые счёты в другие пары. Продолжить?'))return;
   if(lineupChanged&&!hadScores&&!confirm('Сохранить новый состав, количество команд и формат турнира?'))return;
-  const nextData=compactTournamentData({...oldData,version:3,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),lower_teams:[],scores:lineupChanged?{}:{...(oldData.scores||{})}});
+  const nextData=compactTournamentData(lineupChanged
+    ?{...oldData,version:3,teams:picked.map(t=>({id:String(t.id),name:String(t.name||''),tag:String(t.tag||''),logo:String(t.logo||'')})),lower_teams:[],scores:{}}
+    :oldData);
   const resolved=resolveTournament({...activeTournament,team_count:teamCount,name,best_of:bestOf,bracket_data:nextData});
   const hasResults=Object.values(resolved.games).some(g=>g.winner);
   const status=resolved.champion?'completed':hasResults?'live':'registration';
