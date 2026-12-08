@@ -1,0 +1,27 @@
+# CSTT site content policy: allow search indexing, disallow known AI training crawlers.
+# These directives are voluntary and do not replace technical access controls.
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+# Keep ordinary search engines and user-directed assistants available.
+User-agent: *
+Allow: /
