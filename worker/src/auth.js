@@ -236,15 +236,15 @@ export async function handleAuthRequest(request, env, cors) {
         ),
         updated_team_rosters AS (
           UPDATE public.teams t
-          SET players = replace(
-            replace(
-              replace(t.players, ${activeUser.username}, ${username}),
-              COALESCE((SELECT old.nickname FROM linked_player_names old WHERE old.team_id = t.id LIMIT 1), ''),
-              ${username}
-            ),
-            ${username} || ' ' || COALESCE((SELECT substring(old.nickname from '#[0-9]+') FROM linked_player_names old WHERE old.team_id = t.id LIMIT 1), ''),
-            ${username}
-          )
+          SET players = CASE
+            WHEN EXISTS (SELECT 1 FROM linked_player_names old WHERE old.team_id = t.id) THEN
+              replace(
+                replace(t.players, ${activeUser.username}, ${username}),
+                ${username} || ' ' || COALESCE((SELECT substring(old.nickname from '#[0-9]+') FROM linked_player_names old WHERE old.team_id = t.id LIMIT 1), ''),
+                ${username}
+              )
+            ELSE replace(t.players, ${activeUser.username}, ${username})
+          END
           FROM updated_user u
           WHERE (
             EXISTS (
