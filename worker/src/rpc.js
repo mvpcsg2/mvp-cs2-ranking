@@ -279,9 +279,9 @@ async function runRpc(sql,user,name,args,env){
     }
     case "admin_assign_team_captain": {
       if(!hasPermission(user,"manage_teams"))throw new Error("Нет разрешения на управление командами.");const id=String(p.p_team_id||""),email=String(p.p_email||"").trim().toLowerCase();if(!/^[0-9]+$/.test(id))throw new Error("Некорректная команда.");
-      if(!email){await sql.query("DELETE FROM public.mvp_team_captains WHERE team_id=$1::bigint",[id]);return null;}
+      if(!email){await sql`DELETE FROM public.mvp_team_captains WHERE team_id=${id}::bigint`;await sql`UPDATE public.mvp_team_memberships SET role='player' WHERE team_id=${id}::bigint AND role='captain' AND status='active'`;return null;}
       const rows=await sql`SELECT id,email,username FROM public.mvp_auth_users WHERE lower(email)=${email} AND email_verified_at IS NOT NULL AND is_banned=false LIMIT 1`;if(!rows.length)throw new Error("Пользователь не найден или email не подтверждён.");
-      await sql`INSERT INTO public.mvp_team_captains(team_id,user_id,assigned_by) VALUES(${id}::bigint,${rows[0].id}::uuid,${user.id}::uuid) ON CONFLICT(team_id) DO UPDATE SET user_id=EXCLUDED.user_id,assigned_by=EXCLUDED.assigned_by,assigned_at=now()`;return rows[0];
+      const synced=await sql`SELECT public.mvp_sync_team_captain(${id}::bigint,${rows[0].id}::uuid,${user.id}::uuid) AS result`;return {...rows[0],captain_sync:synced[0].result};
     }
     case "captain_get_my_team": {
       if(!user)throw new Error("Требуется вход.");const rows=await sql`SELECT t.id,t.name,t.tag,t.players,t.logo,t.player_photos FROM public.mvp_team_captains c JOIN public.teams t ON t.id=c.team_id WHERE c.user_id=${user.id}::uuid LIMIT 1`;return rows[0]||null;
