@@ -124,7 +124,23 @@ export default {
             ORDER BY max(p.last_seen_at) DESC
             LIMIT 200
           `;
-          return json({ ok: true, data: { users: rows, count: rows.length } }, 200, cors);
+          const [presenceCounts] = await sql`
+            SELECT
+              count(DISTINCT visitor_id)::int AS total_visitors,
+              count(DISTINCT visitor_id) FILTER (WHERE user_id IS NULL)::int AS guest_visitors,
+              count(DISTINCT user_id) FILTER (WHERE user_id IS NOT NULL)::int AS registered_users
+            FROM public.cstt_site_presence
+            WHERE last_seen_at > now() - interval '2 minutes'
+          `;
+          return json({ ok: true, data: {
+            users: rows,
+            count: rows.length,
+            totals: {
+              visitors: Number(presenceCounts?.total_visitors || 0),
+              guests: Number(presenceCounts?.guest_visitors || 0),
+              registered: Number(presenceCounts?.registered_users || 0)
+            }
+          } }, 200, cors);
         }
         if (request.method === "POST") {
           const body = await request.json().catch(() => ({}));

@@ -4010,7 +4010,10 @@ async function refreshOnlineUsers(){
     const result=await mvpApiRequest("/api/presence/users",{method:"GET"});
     renderOnlineUsers(result.data?.users||[]);
     const meta=document.getElementById("onlineUsersMeta");
-    if(meta)meta.textContent='Онлайн: '+Number(result.data?.count||0)+' · активность за последние 2 минуты';
+    if(meta){
+      const totals=result.data?.totals||{};
+      meta.textContent='Всего посетителей: '+Number(totals.visitors||0)+' · аккаунты: '+Number(totals.registered||0)+' · гости: '+Number(totals.guests||0)+' · активность за последние 2 минуты';
+    }
   }catch(error){list.innerHTML='<div class="online-users-empty">'+esc(error?.message||'Не удалось загрузить список.')+'</div>';}
 }
 function openOnlineUsersPanel(){
