@@ -3652,6 +3652,39 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
 
 
 
+
+<style id="cstt-country-flag-load-state">
+/* Keep the fallback visible until the real country-flag image has loaded. */
+.country-flag-wrap{position:relative!important;overflow:hidden!important}
+.country-flag-wrap>.country-flag-emoji{
+  display:inline-flex!important;position:absolute!important;inset:0!important;
+  align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;z-index:1!important;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;
+  line-height:1!important;background:transparent!important;
+}
+.country-flag-wrap>img{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;visibility:hidden!important;
+}
+.country-flag-wrap>img.is-loaded{visibility:visible!important}
+</style>
+<script id="cstt-country-flag-load-events">
+(function(){
+  if(window.__csttCountryFlagLoadEventsBound)return;
+  window.__csttCountryFlagLoadEventsBound=true;
+  document.addEventListener('load',function(event){
+    const img=event.target;
+    if(img instanceof HTMLImageElement && img.matches('.country-flag-wrap > img')) img.classList.add('is-loaded');
+  },true);
+  document.addEventListener('error',function(event){
+    const img=event.target;
+    if(img instanceof HTMLImageElement && img.matches('.country-flag-wrap > img')) img.remove();
+  },true);
+})();
+</script>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -4377,7 +4410,7 @@ function countryFlagMarkup(countryCode,className='country-flag'){
   if(!/^[A-Z]{2}$/.test(code))return '';
   const emoji=[...code].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
   const lower=code.toLowerCase();
-  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://flagcdn.com/24x18/${lower}.png" alt="${code}" loading="lazy" onerror="this.remove();this.nextElementSibling.style.display='inline-flex'"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span></span>`;
+  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://flagcdn.com/24x18/${lower}.png" alt="" loading="lazy"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span></span>`;
 }
 function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   const key=String(nickname||'').trim().toLowerCase();
