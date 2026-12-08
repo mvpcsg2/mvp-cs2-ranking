@@ -75,6 +75,25 @@ export default {
     // Until Preview has its own Neon branch, prevent accidental writes to production data.
     // Uploads are allowed because the Preview uses a dedicated R2 bucket.
     const previewUrl = new URL(request.url);
+
+    // Best-effort per-IP API throttling. The limit is intentionally generous
+    // for normal browsing and fails open if the Cloudflare binding is unavailable.
+    if (previewUrl.pathname.startsWith("/api/") && env.API_RATE_LIMITER) {
+      try {
+        const clientIp = request.headers.get("cf-connecting-ip") || "unknown";
+        const { success } = await env.API_RATE_LIMITER.limit({ key: clientIp });
+        if (!success) {
+          return json(
+            { ok: false, error: "Слишком много запросов. Повтори попытку немного позже." },
+            429,
+            { ...cors, "retry-after": "60" }
+          );
+        }
+      } catch (error) {
+        console.warn("API rate limiter unavailable; allowing request", error?.message || error);
+      }
+    }
+
     const previewReadOnly = env.PREVIEW_READ_ONLY === "true";
     const previewAssetUpload = request.method === "POST" && previewUrl.pathname === "/api/storage/upload";
     const previewUnsafeGet = request.method === "GET" && (
