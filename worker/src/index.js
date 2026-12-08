@@ -113,7 +113,7 @@ export default {
         if (previewUrl.pathname === "/api/presence/users") {
           if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, cors);
           const activeUser = await getSessionUser(sql, request);
-          if (!activeUser || activeUser.role !== "admin") return json({ ok: false, error: "Доступ только для администратора." }, 403, cors);
+          if (!activeUser || !["admin", "moderator"].includes(String(activeUser.role || "").toLowerCase())) return json({ ok: false, error: "Доступ только для администратора и модератора." }, 403, cors);
           const rows = await sql`
             SELECT u.id, u.username, max(p.last_seen_at) AS last_seen_at
             FROM public.cstt_site_presence p
