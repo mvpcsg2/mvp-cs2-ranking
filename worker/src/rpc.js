@@ -45,6 +45,16 @@ async function runRpc(sql,user,name,args,env){
       `;
     }
 
+    case "admin_link_synthetic_player": {
+      if(!isAdmin(user))throw new Error("Объединять искусственные профили с аккаунтами может только администратор.");
+      const id=String(p.p_player_id||"");
+      const email=String(p.p_email||"").trim().toLowerCase();
+      if(!/^\\d+$/.test(id)||!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||email.length>254)throw new Error("Укажи корректный ID профиля и email аккаунта.");
+      const rows=await sql`SELECT public.mvp_admin_link_synthetic_player(${id}::bigint,${email}) AS linked`;
+      if(!rows.length||!rows[0].linked)throw new Error("Не удалось объединить профили.");
+      return rows[0].linked;
+    }
+
     case "admin_delete_synthetic_player": {
       if(!isAdmin(user))throw new Error("Удалять искусственные профили может только администратор.");
       const id=String(p.p_player_id||"");
