@@ -4272,13 +4272,39 @@ function trophyCatalogCardMarkup(t){
   return `<article class="custom-trophy-card"><img src="${esc(t.image_url)}" alt="${esc(t.name)}" loading="lazy"><div class="custom-trophy-card-copy"><strong>${esc(t.name)}</strong>${t.is_featured?'<small class="featured-trophy-label">★ ГЛАВНЫЙ КУБОК</small>':''}${t.description?`<small>${esc(t.description)}</small>`:''}</div><div class="custom-trophy-card-actions"><button class="btn" type="button" data-edit-trophy-template="${t.id}">Изменить</button><button class="btn danger" type="button" data-delete-trophy-template="${t.id}">Удалить</button></div></article>`;
 }
 
+
+ async function openSyntheticPlayersPanel(){
+   if(!admin)return;
+   let rows=[],loadError='',loading=true;
+   const renderPanel=()=>{
+     const body=loading?'<div class="notice">Загружаю список профилей…</div>':loadError?'<div class="notice">Не удалось загрузить список: '+esc(loadError)+'</div>':rows.length?'<div class="synthetic-player-list-scroll">'+rows.map(p=>'<article class="custom-trophy-card"><div class="custom-trophy-card-copy"><strong>'+esc(p.nickname||'Без ника')+'</strong><small>ID: '+esc(p.id)+' · Steam: '+esc(p.steam_id64||'не указан')+'</small><small>Команда: '+esc(p.team_name||'нет')+' · Матчи: '+esc(p.match_stats)+' · Кубки: '+esc(p.trophies)+' · Призовые: '+esc(p.prize_rows)+'</small></div><div class="custom-trophy-card-actions"><button class="btn danger" type="button" data-delete-synthetic-player="'+esc(p.id)+'">Удалить полностью</button></div></article>').join('')+'</div>':'<div class="player-trophies-empty">Искусственных профилей не найдено.</div>';
+     modal('<div class="synthetic-player-panel"><div class="synthetic-player-panel-head"><div><div class="roster-heading">ИСКУССТВЕННЫЕ ПРОФИЛИ ИГРОКОВ</div><p class="page-intro">Всего профилей: '+(loading?'…':rows.length)+'. Зарегистрированные Steam-аккаунты защищены от удаления.</p></div><button class="btn" id="closeSyntheticPlayersPanel" type="button">Закрыть</button></div>'+body+'</div>',true);
+     const close=document.getElementById('closeSyntheticPlayersPanel');if(close)close.onclick=closeModal;
+     document.querySelectorAll('[data-delete-synthetic-player]').forEach(button=>button.onclick=async()=>{
+       if(!admin)return;
+       const player=rows.find(row=>String(row.id)===button.dataset.deleteSyntheticPlayer);
+       if(!player)return;
+       const warning='Удалить профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') полностью?\\n\\nБудут безвозвратно удалены его статистика матчей, кубки и призовые. Из состава команды он тоже будет убран. Это действие нельзя отменить.';
+       if(!confirm(warning))return;
+       button.disabled=true;button.textContent='Удаляю…';
+       try{
+         const result=await client.rpc('admin_delete_synthetic_player',{p_player_id:player.id});
+         if(result.error)throw result.error;
+         await loadRows();
+       }catch(error){alert('Не удалось удалить профиль: '+niceError(error));button.disabled=false;button.textContent='Удалить полностью';}
+     });
+   };
+   const loadRows=async()=>{
+     loading=true;loadError='';renderPanel();
+     try{const result=await client.rpc('admin_list_synthetic_players',{});if(result.error)throw result.error;rows=Array.isArray(result.data)?result.data:[];}
+     catch(error){loadError=niceError(error);}
+     loading=false;renderPanel();
+   };
+   await loadRows();
+ }
+
 async function openSettingsCenter(){
  const current=getThemeMode();
- let syntheticPlayerRows=[],syntheticPlayerLoadError='';
- if(admin){
-   try{const result=await client.rpc('admin_list_synthetic_players',{});if(result.error)throw result.error;syntheticPlayerRows=Array.isArray(result.data)?result.data:[];}
-   catch(error){syntheticPlayerLoadError=niceError(error);}
- }
  let trophyCatalogRows=[],trophyCatalogLoadError='';
  if(can('manage_trophies')){
    try{trophyCatalogRows=await mvpApiGet('/api/trophy-catalog')||[];}catch(error){trophyCatalogLoadError=niceError(error);}
@@ -4291,7 +4317,7 @@ async function openSettingsCenter(){
  <button class="btn" id="adminHubToggleUi" type="button">${adminUiEnabled?'Скрыть быстрые кнопки':'Показать быстрые кнопки'}</button>
  </div><div class="notice">Редактирование команды, состава игроков, матчей, турниров и новостей открывается в соответствующем разделе сайта. Настройки рекламы, логотипа, кубков и сезонного архива находятся ниже.</div></section>`:'';
  const trophyAdmin=can('manage_trophies')?`<section class="site-logo-admin trophy-catalog-admin"><div class="roster-heading">КОНСТРУКТОР КУБКОВ</div><p class="page-intro">Создавай собственные награды с названием и изображением. Затем выдавай их игрокам из профиля.</p>${trophyCatalogLoadError?`<div class="notice">Не удалось загрузить список кубков: ${esc(trophyCatalogLoadError)}. Проверь SQL-миграцию mvp_custom_trophy_catalog.sql.</div>`:''}<input type="hidden" id="customTrophyId"><div class="field"><label for="customTrophyName">Название кубка</label><input id="customTrophyName" maxlength="100" placeholder="Например, MVP Champions Cup"></div><div class="field"><label for="customTrophyDescription">Описание (необязательно)</label><input id="customTrophyDescription" maxlength="240" placeholder="Победитель весеннего турнира"></div><div class="field custom-trophy-featured-field"><label><input id="customTrophyFeatured" type="checkbox"> Сделать главным кубком профиля</label><small>Если игроку выдать этот кубок, в его профиле появится достижение «N x НАЗВАНИЕ winner».</small></div><div class="field"><label for="customTrophyImageUrl">Ссылка на фото (необязательно)</label><input id="customTrophyImageUrl" type="url" maxlength="2048" placeholder="https://..."></div><div class="field"><label for="customTrophyImageFile">Или загрузить фото кубка с компьютера</label><input id="customTrophyImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div><div class="custom-trophy-form-preview" id="customTrophyPreview"></div><div class="site-logo-admin-actions"><button class="btn primary" id="saveCustomTrophy" type="button">Сохранить кубок</button><button class="btn" id="resetCustomTrophy" type="button">Очистить форму</button></div><div class="notice">Поддерживаются PNG, JPG, WebP и GIF до 8 МБ. Выданные игрокам кубки сохраняют копию названия и изображения, даже если шаблон позже изменить или удалить.</div><div class="custom-trophy-catalog-list" id="customTrophyCatalogList">${trophyCatalogRows.length?trophyCatalogRows.map(trophyCatalogCardMarkup).join(''):'<div class="player-trophies-empty">Пока нет собственных кубков. Создай первый выше.</div>'}</div></section>`:'';
- const syntheticPlayersAdmin=admin?'<section class="site-logo-admin"><div class="roster-heading">ИСКУССТВЕННЫЕ ПРОФИЛИ ИГРОКОВ</div><p class="page-intro">Профили без привязанного зарегистрированного Steam-аккаунта. Удаление полностью удаляет профиль, статистику матчей, кубки и призовые; упоминания в новостях сохраняются без ссылки на игрока.</p>'+ (syntheticPlayerLoadError?'<div class="notice">Не удалось загрузить список: '+esc(syntheticPlayerLoadError)+'</div>':syntheticPlayerRows.length?'<div class="custom-trophy-catalog-list">'+syntheticPlayerRows.map(p=>'<article class="custom-trophy-card"><div class="custom-trophy-card-copy"><strong>'+esc(p.nickname||'Без ника')+'</strong><small>ID: '+esc(p.id)+' · Steam: '+esc(p.steam_id64||'не указан')+'</small><small>Команда: '+esc(p.team_name||'нет')+' · Матчи: '+esc(p.match_stats)+' · Кубки: '+esc(p.trophies)+' · Призовые: '+esc(p.prize_rows)+'</small></div><div class="custom-trophy-card-actions"><button class="btn danger" type="button" data-delete-synthetic-player="'+esc(p.id)+'">Удалить полностью</button></div></article>').join('')+'</div>':'<div class="player-trophies-empty">Искусственных профилей не найдено.</div>')+'</section>':'';
+ const syntheticPlayersAdmin=admin?'<section class="site-logo-admin"><div class="roster-heading">ИСКУССТВЕННЫЕ ПРОФИЛИ ИГРОКОВ</div><p class="page-intro">Список профилей без привязанного зарегистрированного Steam-аккаунта открывается в отдельной прокручиваемой панели.</p><button class="btn primary" id="openSyntheticPlayersPanel" type="button">Открыть список искусственных профилей</button></section>':'';
  const seasonAdmin=admin&&!isSeasonReadOnly()?`<section class="season-admin-card"><div class="roster-heading">АРХИВ И ГОДОВОЙ ВАЙП</div><p>Активный сезон: <b>${activeSeasonYear}</b>. Перед запуском ${activeSeasonYear+1} сайт сохранит архив ${activeSeasonYear}, затем обнулит очки и турнирные победы, архивирует матчи, статистику K/D, награды и турнирную сетку. Составы команд и профили игроков останутся.</p><div class="notice">Архив будет доступен всем посетителям в левой панели. Прошлые сезоны доступны только для просмотра.</div>${seasonFeatureReady?`<button class="btn danger" id="wipeAndAdvanceSeason" type="button">Сохранить ${activeSeasonYear} и начать ${activeSeasonYear+1}</button>`:`<div class="notice">Для годовых архивов сначала выполни SQL-файл mvp_year_archive_migration.sql в Neon.</div>`}</section>`:'';
  const siteAdmin=can('manage_site_settings')?`
  <div class="site-logo-admin">
@@ -4346,21 +4372,8 @@ async function openSettingsCenter(){
  <button class="theme-choice ${current==='night'?'active':''}" data-theme-choice="night" type="button"><div class="theme-preview night"></div><strong>NIGHT · Ночная</strong><span>Тёмно-серые панели</span></button>
  </div><div class="notice">Выбранный дизайн сохраняется на этом устройстве. Все данные и функции рейтинга общие для обеих тем.</div>${siteAdmin}${trophyAdmin}${syntheticPlayersAdmin}${seasonAdmin}`,false);
  document.getElementById('closeSettings').onclick=closeModal;
+ const syntheticPlayersButton=document.getElementById('openSyntheticPlayersPanel');if(syntheticPlayersButton)syntheticPlayersButton.onclick=openSyntheticPlayersPanel;
  const hubUsers=document.getElementById('adminHubUsers');if(hubUsers)hubUsers.onclick=()=>openSiteManagement(false);
- document.querySelectorAll('[data-delete-synthetic-player]').forEach(button=>button.onclick=async()=>{
-   if(!admin)return;
-   const player=syntheticPlayerRows.find(row=>String(row.id)===button.dataset.deleteSyntheticPlayer);
-   if(!player)return;
-   const warning='Удалить профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') полностью?\n\nБудут безвозвратно удалены его статистика матчей, кубки и призовые. Из состава команды он тоже будет убран. Это действие нельзя отменить.';
-   if(!confirm(warning))return;
-   button.disabled=true;button.textContent='Удаляю…';
-   try{
-     const result=await client.rpc('admin_delete_synthetic_player',{p_player_id:player.id});
-     if(result.error)throw result.error;
-     await openSettingsCenter();
-   }catch(error){alert('Не удалось удалить профиль: '+niceError(error));button.disabled=false;button.textContent='Удалить полностью';}
- });
-
  const hubBans=document.getElementById('adminHubBans');if(hubBans)hubBans.onclick=()=>openSiteManagement(true);
  const hubAddTeam=document.getElementById('adminHubAddTeam');if(hubAddTeam)hubAddTeam.onclick=()=>{closeModal();editTeam();};
  const hubToggle=document.getElementById('adminHubToggleUi');if(hubToggle)hubToggle.onclick=()=>{if(!admin)return;adminUiEnabled=!adminUiEnabled;localStorage.setItem('mvpAdminUiEnabled',adminUiEnabled?'1':'0');closeModal();render();};
@@ -8287,6 +8300,7 @@ body[data-theme="night"] .player-prize-empty{color:#aab4c0}
 .trophy-catalog-admin{margin-top:14px}
 .custom-trophy-form-preview{min-height:0;display:flex;align-items:center;gap:12px;margin:7px 0}
 .custom-trophy-form-preview img{width:76px;height:76px;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--line,#46515e)}
+.synthetic-player-panel{display:flex;flex-direction:column;gap:14px;max-height:min(82vh,850px);min-height:300px;overflow:hidden}.synthetic-player-panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0}.synthetic-player-list-scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;max-height:calc(82vh - 130px);padding-right:5px;display:flex;flex-direction:column;gap:8px}.synthetic-player-list-scroll .custom-trophy-card{flex-shrink:0}.synthetic-player-panel .page-intro{margin:6px 0 0}
 .custom-trophy-catalog-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .custom-trophy-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px;border:1px solid var(--line,#46515e);border-radius:8px;background:rgba(255,255,255,.035)}
 .custom-trophy-card>img{width:58px;height:58px;object-fit:contain;border-radius:6px;background:rgba(255,255,255,.04)}
