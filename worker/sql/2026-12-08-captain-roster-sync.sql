@@ -96,9 +96,12 @@ BEGIN
     -- a player row that belongs to a different Steam account.
     SELECT p.id,p.nickname INTO v_player
     FROM public.cs2_players p
-    WHERE lower(btrim(p.nickname))=lower(btrim(v_user.username))
+    WHERE (
+        lower(btrim(p.nickname))=lower(btrim(v_user.username))
+        OR lower(btrim(p.nickname)) LIKE lower(btrim(v_user.username))||' #%'
+      )
       AND (coalesce(p.steam_id64,'')='' OR p.steam_id64=coalesce(v_user.steam_id64,''))
-    ORDER BY p.id
+    ORDER BY CASE WHEN lower(btrim(p.nickname))=lower(btrim(v_user.username)) THEN 0 ELSE 1 END,p.id
     LIMIT 1;
 
     IF v_player.id IS NOT NULL THEN
