@@ -219,7 +219,7 @@ async function handleApi(request,env,cors,sql){
     const active=await currentUser(sql,request);
     if(!(active.role==="admin"||(active.role==="moderator"&&active.permissions?.manage_team_applications===true)))return fail("Недостаточно прав для рассмотрения заявок на вступление.",403,cors);
     const p=await readJson(request),id=String(p.application_id||""),decision=p.decision==="accept"?"accepted":p.decision==="reject"?"rejected":"";
-    if(!/^\\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
+    if(!/^\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
     const note=clean(p.note,500);
     if(decision==="rejected"){
       const rows=await sql`UPDATE public.mvp_team_join_applications SET status='rejected',reviewed_at=now(),reviewed_by=${active.id}::uuid WHERE id=${id}::bigint AND status='pending' RETURNING id,status`;
