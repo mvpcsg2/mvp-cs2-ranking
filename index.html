@@ -4719,7 +4719,8 @@ function openTeamProfile(t){
     if(rankingCount)rankingCount.textContent=String(memberCount);
     const factCounts=document.querySelectorAll('#mainWorkspacePanel .hltv-team-facts .hltv-team-fact strong');
     if(factCounts[1])factCounts[1].textContent=memberCount+' '+countLabel;
-    const displayedMembers=members.filter(member=>!roster.some(name=>String(name||'').trim().toLocaleLowerCase()===String(member.player_nickname||member.username||'').trim().toLocaleLowerCase()));
+    const rosterNames=new Set([...roster,...reserveRoster].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
+    const displayedMembers=members.filter(member=>member.is_reserve!==true&&!rosterNames.has(String(member.player_nickname||member.username||'').trim().toLocaleLowerCase()));
     if(!displayedMembers.length)return;
     const section=document.createElement('section');section.className='registered-team-members';
     const roleNames={captain:'Капитан',vice_captain:'Вице-капитан',coach:'Тренер',player:'Игрок'};
