@@ -156,8 +156,6 @@ async function handleApi(request,env,cors,sql){
     if(message.length<10)return fail("Напиши короткую заявку (минимум 10 символов).",400,cors);
     const team=await sql`SELECT id FROM public.teams WHERE id=${teamId}::bigint AND is_banned=false LIMIT 1`;
     if(!team.length)return fail("Команда не найдена.",404,cors);
-    const linkedPlayer=await sql`SELECT team_id FROM public.cs2_players WHERE steam_id64=${active.steam_id64} AND team_id IS NOT NULL LIMIT 1`;
-    if(linkedPlayer.length&&String(linkedPlayer[0].team_id)!==teamId)return fail("Твой игровой профиль уже привязан к другой команде.",409,cors);
     const membership=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE user_id=${active.id}::uuid AND status='active' LIMIT 1`;
     if(membership.length)return fail("Сначала выйди из текущей команды, чтобы подать заявку в другую.",409,cors);
     const otherPending=await sql`SELECT 1 FROM public.mvp_team_join_applications WHERE user_id=${active.id}::uuid AND status='pending' AND team_id<>${teamId}::bigint LIMIT 1`;
