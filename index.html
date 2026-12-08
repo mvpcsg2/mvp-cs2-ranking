@@ -3666,7 +3666,8 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
 .country-flag-wrap>img{
   position:absolute!important;inset:0!important;z-index:2!important;
   display:block!important;width:100%!important;height:100%!important;
-  object-fit:cover!important;visibility:visible!important;
+  object-fit:cover!important;visibility:visible!important;opacity:1!important;
+  filter:none!important;mix-blend-mode:normal!important;background:#fff!important;
 }
 </style>
 
@@ -4396,7 +4397,7 @@ function countryFlagMarkup(countryCode,className='country-flag'){
   if(!/^[A-Z]{2}$/.test(code))return '';
   const emoji=[...code].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
   const lower=code.toLowerCase();
-  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://cdn.jsdelivr.net/npm/flag-icons@7.3.2/flags/4x3/${lower}.svg" alt="${code}" loading="lazy" referrerpolicy="no-referrer"></span>`;
+  return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://flagcdn.com/w40/${lower}.png" alt="" loading="eager" decoding="async"></span>`;
 }
 function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   const key=String(nickname||'').trim().toLowerCase();
