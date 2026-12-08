@@ -3611,6 +3611,42 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
 }
 </style>
 
+
+<style id="cstt-player-team-badge-position-verified-20261208">
+/* Explicitly position the team logo image itself at the top-left of the portrait,
+   below the country flag. The marker is a direct child of .player-profile-photo. */
+body .modal.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-team-marker,
+body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-team-marker,
+#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-team-marker{
+  position:absolute!important;
+  inset:40px auto auto 8px!important;
+  display:block!important;
+  width:27px!important;
+  height:27px!important;
+  min-width:27px!important;
+  min-height:27px!important;
+  max-width:27px!important;
+  max-height:27px!important;
+  flex:none!important;
+  margin:0!important;
+  padding:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  transform:none!important;
+  z-index:7!important;
+}
+@media(max-width:700px){
+  body .modal.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-team-marker,
+  body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-team-marker,
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-team-marker{
+    inset:34px auto auto 7px!important;
+    width:23px!important;height:23px!important;
+    min-width:23px!important;min-height:23px!important;
+    max-width:23px!important;max-height:23px!important;
+  }
+}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
