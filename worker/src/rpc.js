@@ -26,6 +26,79 @@ async function runRpc(sql,user,name,args,env){
       return rows[0];
     }
 
+    case "admin_list_synthetic_players": {
+      if(!isAdmin(user))throw new Error("Список искусственных профилей доступен только администратору.");
+      return await sql\`
+        SELECT p.id,p.nickname,p.steam_id64,p.team_id,t.name AS team_name,p.created_at,
+          (SELECT count(*)::int FROM public.match_player_stats s WHERE s.player_id=p.id) AS match_stats,
+          (SELECT count(*)::int FROM public.player_trophies pt WHERE pt.player_id=p.id) AS trophies,
+          (SELECT count(*)::int FROM public.player_prize_money pm WHERE pm.player_id=p.id) AS prize_rows
+        FROM public.cs2_players p
+        LEFT JOIN public.teams t ON t.id=p.team_id
+        WHERE NOT EXISTS (
+          SELECT 1 FROM public.mvp_auth_users u
+          WHERE nullif(btrim(u.steam_id64),'') IS NOT NULL
+            AND nullif(btrim(u.steam_id64),'')=nullif(btrim(p.steam_id64),'')
+        )
+        ORDER BY p.created_at DESC NULLS LAST,p.id DESC
+        LIMIT 1000
+      \`;
+    }
+
+    case "admin_delete_synthetic_player": {
+      if(!isAdmin(user))throw new Error("Удалять искусственные профили может только администратор.");
+      const id=String(p.p_player_id||"");
+      if(!/^\d+$/.test(id))throw new Error("Некорректный ID профиля.");
+      const rows=await sql\`
+        WITH target AS MATERIALIZED (
+          SELECT p.id,p.nickname,p.team_id
+          FROM public.cs2_players p
+          WHERE p.id=\${id}::bigint
+            AND NOT EXISTS (
+              SELECT 1 FROM public.mvp_auth_users u
+              WHERE nullif(btrim(u.steam_id64),'') IS NOT NULL
+                AND nullif(btrim(u.steam_id64),'')=nullif(btrim(p.steam_id64),'')
+            )
+          FOR UPDATE
+        ),
+        cleaned_teams AS (
+          UPDATE public.teams t
+          SET players=COALESCE((
+                SELECT string_agg(btrim(s.value),', ' ORDER BY s.ordinality)
+                FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS s(value,ordinality)
+                WHERE btrim(s.value)<>'' AND lower(btrim(s.value))<>lower(btrim(target.nickname))
+              ),''),
+              reserve_players=COALESCE((
+                SELECT string_agg(btrim(s.value),', ' ORDER BY s.ordinality)
+                FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS s(value,ordinality)
+                WHERE btrim(s.value)<>'' AND lower(btrim(s.value))<>lower(btrim(target.nickname))
+              ),''),
+              player_photos=CASE WHEN jsonb_typeof(t.player_photos)='array' THEN COALESCE((
+                SELECT jsonb_agg(photo.value ORDER BY photo.ordinality)
+                FROM jsonb_array_elements(t.player_photos) WITH ORDINALITY AS photo(value,ordinality)
+                WHERE photo.ordinality NOT IN (
+                  SELECT s.ordinality
+                  FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS s(value,ordinality)
+                  WHERE lower(btrim(s.value))=lower(btrim(target.nickname))
+                )
+              ),'[]'::jsonb) ELSE t.player_photos END
+          FROM target
+          WHERE t.id=target.team_id
+          RETURNING t.id
+        ),
+        deleted AS (
+          DELETE FROM public.cs2_players p
+          USING target
+          WHERE p.id=target.id
+            AND (SELECT count(*) FROM cleaned_teams)>=0
+          RETURNING p.id,p.nickname
+        )
+        SELECT deleted.id,deleted.nickname FROM deleted
+      \`;
+      if(!rows.length)throw new Error("Профиль не найден или защищён: к нему привязан зарегистрированный Steam-аккаунт.");
+      return rows[0];
+    }
+
     case "admin_set_player_ban": {
       if(!hasPermission(user,"manage_bans"))throw new Error("Нет разрешения на блокировку игроков.");
       const id=String(p.p_player_id||"");
