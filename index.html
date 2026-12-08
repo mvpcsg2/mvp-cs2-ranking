@@ -3669,6 +3669,12 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
   object-fit:cover!important;visibility:visible!important;opacity:1!important;
   filter:none!important;mix-blend-mode:normal!important;background:#fff!important;
 }
+.country-flag-wrap>.country-flag-inline{
+  position:absolute!important;inset:0!important;z-index:2!important;
+  display:block!important;width:100%!important;height:100%!important;
+  opacity:1!important;visibility:visible!important;filter:none!important;
+  mix-blend-mode:normal!important;
+}
 </style>
 
 
@@ -4397,6 +4403,7 @@ function countryFlagMarkup(countryCode,className='country-flag'){
   if(!/^[A-Z]{2}$/.test(code))return '';
   const emoji=[...code].map(ch=>String.fromCodePoint(127397+ch.charCodeAt(0))).join('');
   const lower=code.toLowerCase();
+  if(code==='RU')return `<span class="${esc(className)} country-flag-wrap" title="RU" aria-label="RU"><svg class="country-flag-inline" viewBox="0 0 30 20" role="img" aria-label="Флаг России" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#fff"/><rect y="6.6667" width="30" height="6.6667" fill="#0039a6"/><rect y="13.3333" width="30" height="6.6667" fill="#d52b1e"/></svg></span>`;
   return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><img src="https://flagcdn.com/w40/${lower}.png" alt="" loading="eager" decoding="async"></span>`;
 }
 function getRosterPlayerMeta(nickname, fallbackPhoto=''){
