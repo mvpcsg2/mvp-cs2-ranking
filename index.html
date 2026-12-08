@@ -3987,10 +3987,11 @@ async function refreshHelpUnreadIndicator(){
   }catch(error){console.warn("Could not refresh support unread count",error);}
 }
 let onlineUsersRefreshTimer=null;
+function canViewOnlineUsers(){return Boolean(admin||moderator);}
 function setOnlineUsersAdminAccess(){
-  const toggle=document.getElementById("onlinePresenceToggle");
-  if(toggle)toggle.hidden=!admin;
-  if(!admin)closeOnlineUsersPanel();
+  const allowed=canViewOnlineUsers(),toggle=document.getElementById("onlinePresenceToggle");
+  if(toggle)toggle.hidden=!allowed;
+  if(!allowed)closeOnlineUsersPanel();
 }
 function closeOnlineUsersPanel(){
   const panel=document.getElementById("onlineUsersPanel"),toggle=document.getElementById("onlinePresenceToggle"),root=document.getElementById("onlinePresence");
@@ -4004,7 +4005,7 @@ function renderOnlineUsers(users){
   list.innerHTML=users.map(user=>'<div class="online-user-row"><span class="online-user-name">'+esc(user.username||'Игрок')+'</span><span class="online-user-status">● Онлайн</span></div>').join('');
 }
 async function refreshOnlineUsers(){
-  if(!admin)return;
+  if(!canViewOnlineUsers())return;
   const list=document.getElementById("onlineUsersList");if(!list)return;
   try{
     const result=await mvpApiRequest("/api/presence/users",{method:"GET"});
@@ -4017,7 +4018,7 @@ async function refreshOnlineUsers(){
   }catch(error){list.innerHTML='<div class="online-users-empty">'+esc(error?.message||'Не удалось загрузить список.')+'</div>';}
 }
 function openOnlineUsersPanel(){
-  if(!admin)return;
+  if(!canViewOnlineUsers())return;
   const panel=document.getElementById("onlineUsersPanel"),toggle=document.getElementById("onlinePresenceToggle");
   if(!panel||!toggle)return;
   document.body.appendChild(panel);
