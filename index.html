@@ -8370,24 +8370,46 @@ function closeSocialProfilePostViewer(){
 function socialProfileViewerKeydown(event){
   if(event.key==='Escape')closeSocialProfilePostViewer();
 }
+async function closeSocialProfilePostViewer(){
+  document.getElementById('socialProfilePostViewer')?.remove();
+  document.removeEventListener('keydown',socialProfileViewerKeydown);
+}
+function socialProfileViewerKeydown(event){
+  if(event.key==='Escape'){
+    const viewer=document.getElementById('socialProfilePostViewer');
+    if(viewer?.classList.contains('comments-open'))viewer.classList.remove('comments-open');
+    else closeSocialProfilePostViewer();
+  }
+}
 async function openSocialProfilePostViewer(post,profile){
   if(!post)return;
   closeSocialProfilePostViewer();
   const modal=document.createElement('div');
   modal.id='socialProfilePostViewer';
   modal.className='social-profile-post-viewer';
-  modal.innerHTML='<div class="social-profile-post-dialog" role="dialog" aria-modal="true" aria-label="Просмотр публикации">'+
+  modal.innerHTML='<div class="social-reels-stage" role="dialog" aria-modal="true" aria-label="Просмотр публикации">'+
+    '<div class="social-reels-media">'+(post.image_url?'<img src="'+esc(socialSafeUrl(post.image_url))+'" alt="Фото публикации">':'<div class="social-profile-viewer-text">'+esc(post.body||'')+'</div>')+'</div>'+
     '<button type="button" class="social-profile-viewer-close" aria-label="Закрыть">×</button>'+
-    '<div class="social-profile-viewer-media">'+(post.image_url?'<img src="'+esc(socialSafeUrl(post.image_url))+'" alt="Фото публикации">':'<div class="social-profile-viewer-text">'+esc(post.body||'')+'</div>')+'</div>'+
-    '<div class="social-profile-viewer-details"><div class="social-profile-viewer-author">'+socialAvatar(profile.avatar_url,profile.display_name)+'<span><b>'+esc(profile.display_name||profile.username)+'</b><small>@'+esc(profile.username||'')+'</small></span></div>'+
-    '<p class="social-profile-viewer-caption">'+esc(post.body||'').replace(/\r?\n/g,'<br>')+'</p>'+
-    '<div class="social-profile-viewer-actions"><button type="button" data-viewer-like class="'+(post.liked_by_me?'liked':'')+'">♥ <span>'+Number(post.likes_count||0)+'</span></button><span>Комментарии · <b data-viewer-comment-count>'+Number(post.comments_count||0)+'</b></span></div>'+
-    '<div class="social-profile-viewer-comments" data-viewer-comments><div class="social-empty">Загружаем комментарии…</div></div>'+
-    (currentUser?'<form class="social-profile-viewer-comment-form"><textarea name="body" maxlength="1000" rows="2" placeholder="Написать комментарий…" required></textarea><button type="submit" class="btn primary">Отправить</button></form>':'<p class="social-profile-viewer-login">Войди, чтобы ставить лайки и писать комментарии.</p>')+
-    '</div></div>';
+    '<div class="social-reels-author">'+socialAvatar(profile.avatar_url,profile.display_name)+'<span><b>'+esc(profile.display_name||profile.username)+'</b><small>@'+esc(profile.username||'')+'</small></span></div>'+
+    '<p class="social-reels-caption">'+esc(post.body||'').replace(/\r?\n/g,'<br>')+'</p>'+
+    '<div class="social-reels-actions">'+
+      '<button type="button" data-viewer-like class="'+(post.liked_by_me?'liked':'')+'" aria-label="Нравится"><span class="social-reels-action-icon">♥</span><b data-viewer-like-count>'+Number(post.likes_count||0)+'</b></button>'+
+      '<button type="button" data-viewer-comments-toggle aria-label="Комментарии"><span class="social-reels-action-icon">●</span><b data-viewer-comment-count>'+Number(post.comments_count||0)+'</b></button>'+
+    '</div>'+
+    '<aside class="social-reels-comments" aria-label="Комментарии">'+
+      '<header><b>Комментарии</b><button type="button" data-viewer-comments-close aria-label="Закрыть комментарии">×</button></header>'+
+      '<div class="social-profile-viewer-comments" data-viewer-comments><div class="social-empty">Нажми на комментарии, чтобы загрузить их.</div></div>'+
+      (currentUser?'<form class="social-profile-viewer-comment-form"><textarea name="body" maxlength="1000" rows="2" placeholder="Написать комментарий…" required></textarea><button type="submit" class="btn primary">Отправить</button></form>':'<p class="social-profile-viewer-login">Войди, чтобы писать комментарии.</p>')+
+    '</aside>'+
+    '</div>';
   document.body.appendChild(modal);
   modal.querySelector('.social-profile-viewer-close').addEventListener('click',closeSocialProfilePostViewer);
+  modal.querySelector('[data-viewer-comments-close]').addEventListener('click',()=>modal.classList.remove('comments-open'));
   modal.addEventListener('click',event=>{if(event.target===modal)closeSocialProfilePostViewer();});
+  modal.querySelector('[data-viewer-comments-toggle]').addEventListener('click',async()=>{
+    modal.classList.toggle('comments-open');
+    if(!modal.dataset.commentsLoaded)await loadComments();
+  });
   document.addEventListener('keydown',socialProfileViewerKeydown);
   const commentsHost=modal.querySelector('[data-viewer-comments]');
   const renderComments=rows=>{
@@ -8397,9 +8419,9 @@ async function openSocialProfilePostViewer(post,profile){
   const loadComments=async()=>{
     const rows=await mvpApiGet('/api/social/posts/'+encodeURIComponent(post.id)+'/comments');
     renderComments(rows||[]);
+    modal.dataset.commentsLoaded='true';
   };
-  try{await loadComments();}catch(error){commentsHost.innerHTML='<div class="social-empty social-error">'+esc(niceError(error))+'</div>';}
-  modal.querySelector('[data-viewer-like]')?.addEventListener('click',async event=>{
+  modal.querySelector('[data-viewer-like]').addEventListener('click',async event=>{
     const button=event.currentTarget;
     if(!currentUser){authModal('login');return;}
     button.disabled=true;
@@ -8407,7 +8429,7 @@ async function openSocialProfilePostViewer(post,profile){
       const result=await mvpApiRequest('/api/social/posts/'+encodeURIComponent(post.id)+'/like',{method:'POST',body:'{}'});
       post.liked_by_me=Boolean(result.liked);post.likes_count=Number(result.likes_count||0);
       button.classList.toggle('liked',post.liked_by_me);
-      button.querySelector('span').textContent=String(post.likes_count);
+      button.querySelector('[data-viewer-like-count]').textContent=String(post.likes_count);
     }catch(error){alert(niceError(error));}
     finally{button.disabled=false;}
   });
@@ -14047,32 +14069,40 @@ html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phon
 #mainWorkspacePanel.social-modal .social-instagram-profile{padding-bottom:24px}
 #mainWorkspacePanel.social-modal .social-ig-post{padding:0;cursor:zoom-in;text-align:left;color:inherit}
 #mainWorkspacePanel.social-modal .social-ig-post:focus-visible{outline:3px solid var(--soc-accent);outline-offset:-3px}
-.social-profile-post-viewer{position:fixed;inset:0;z-index:100800;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.82);backdrop-filter:blur(5px)}
-.social-profile-post-dialog{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);width:min(1080px,96vw);height:min(760px,90dvh);overflow:hidden;border:1px solid #34485c;border-radius:14px;background:#101923;color:#f4f7fa;box-shadow:0 24px 80px rgba(0,0,0,.5)}
-.social-profile-viewer-close{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;border:1px solid #536477;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:27px;line-height:1;cursor:pointer}
-.social-profile-viewer-media{display:grid;place-items:center;min-width:0;min-height:0;background:#05090e}
-.social-profile-viewer-media img{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
-.social-profile-viewer-text{max-width:90%;color:#fff;font-size:20px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.social-profile-viewer-details{display:flex;flex-direction:column;min-width:0;min-height:0;padding:20px;overflow:auto}
-.social-profile-viewer-author{display:flex;align-items:center;gap:10px;padding:4px 38px 14px 0;border-bottom:1px solid #304253}
-.social-profile-viewer-author>span{display:grid;gap:3px}.social-profile-viewer-author small{color:#9eafbf}
-.social-profile-viewer-caption{margin:16px 0;color:#e3eaf0;line-height:1.5;overflow-wrap:anywhere}
-.social-profile-viewer-actions{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #304253;border-bottom:1px solid #304253;font-size:12px}
-.social-profile-viewer-actions button{border:0;background:transparent;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
-.social-profile-viewer-actions button.liked{color:#ff627a}
-.social-profile-viewer-comments{display:flex;flex:1 1 auto;flex-direction:column;gap:12px;min-height:100px;padding:14px 0;overflow:auto}
+.social-profile-post-viewer{position:fixed;inset:0;z-index:100800;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;color:#fff}
+.social-reels-stage{position:relative;width:100%;height:100%;min-height:0;overflow:hidden;background:#000}
+.social-reels-media{position:absolute;inset:0;display:grid;place-items:center;background:#000}
+.social-reels-media img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.social-reels-media .social-profile-viewer-text{max-width:min(760px,82vw);max-height:78vh;overflow:auto;padding:28px;color:#fff;font-size:clamp(20px,3vw,34px);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.social-reels-stage:after{content:"";position:absolute;inset:55% 0 0;pointer-events:none;background:linear-gradient(transparent,rgba(0,0,0,.76))}
+.social-profile-viewer-close{position:absolute;top:20px;right:22px;z-index:8;width:42px;height:42px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:29px;line-height:1;cursor:pointer}
+.social-reels-author{position:absolute;left:28px;bottom:112px;z-index:5;display:flex;align-items:center;gap:10px;text-shadow:0 1px 5px #000}
+.social-reels-author>span{display:grid;gap:3px}.social-reels-author small{color:#d4d9df}
+.social-reels-caption{position:absolute;left:28px;bottom:42px;z-index:5;width:min(680px,calc(100% - 130px));max-height:100px;margin:0;overflow:auto;color:#fff;font-size:15px;line-height:1.45;text-shadow:0 1px 5px #000;overflow-wrap:anywhere}
+.social-reels-actions{position:absolute;right:26px;bottom:108px;z-index:7;display:flex;flex-direction:column;align-items:center;gap:24px}
+.social-reels-actions button{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px;padding:4px;border:0;background:transparent;color:#fff;text-shadow:0 1px 5px #000;cursor:pointer}
+.social-reels-action-icon{font-size:38px;line-height:1}
+.social-reels-actions button:first-child.liked{color:#ff4668}
+.social-reels-actions b{font-size:13px;font-weight:700}
+.social-reels-comments{position:absolute;top:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;width:min(390px,92vw);padding:18px;background:#111820;box-shadow:-12px 0 35px rgba(0,0,0,.45);transform:translateX(105%);transition:transform .22s ease}
+.social-profile-post-viewer.comments-open .social-reels-comments{transform:translateX(0)}
+.social-reels-comments>header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 15px;border-bottom:1px solid #354352}
+.social-reels-comments>header button{border:0;background:transparent;color:#fff;font-size:25px;cursor:pointer}
+.social-profile-viewer-comments{display:flex;flex:1 1 auto;flex-direction:column;gap:13px;min-height:0;padding:16px 0;overflow:auto}
 .social-profile-viewer-comment{display:flex;align-items:flex-start;gap:9px}
-.social-profile-viewer-comment>div{min-width:0}.social-profile-viewer-comment b{font-size:11px}.social-profile-viewer-comment p{margin:3px 0;color:#e0e7ed;font-size:12px;overflow-wrap:anywhere}.social-profile-viewer-comment small{color:#91a2b1;font-size:9px}
-.social-profile-viewer-comment-form{display:grid;gap:8px;padding-top:12px;border-top:1px solid #304253}
-.social-profile-viewer-comment-form textarea{width:100%;min-height:60px;resize:vertical;padding:9px;border:1px solid #405367;border-radius:8px;background:#0b131c;color:#fff}
+.social-profile-viewer-comment>div{min-width:0}.social-profile-viewer-comment b{font-size:12px}.social-profile-viewer-comment p{margin:3px 0;color:#e0e7ed;font-size:13px;overflow-wrap:anywhere}.social-profile-viewer-comment small{color:#91a2b1;font-size:10px}
+.social-profile-viewer-comment-form{display:grid;gap:8px;padding-top:12px;border-top:1px solid #354352}
+.social-profile-viewer-comment-form textarea{width:100%;min-height:60px;resize:vertical;padding:10px;border:1px solid #405367;border-radius:8px;background:#0b131c;color:#fff}
 .social-profile-viewer-comment-form button{justify-self:end}
-.social-profile-viewer-login{margin:12px 0 0;color:#9eafbf;font-size:11px}
+.social-profile-viewer-login{margin:12px 0 0;color:#9eafbf;font-size:12px}
 @media(max-width:700px){
- .social-profile-post-viewer{padding:8px}
- .social-profile-post-dialog{display:flex;flex-direction:column;width:100%;height:calc(100dvh - 16px);max-height:900px;overflow:auto}
- .social-profile-viewer-media{flex:0 0 auto;height:min(46dvh,420px)}
- .social-profile-viewer-details{flex:1 1 auto;min-height:260px;padding:14px}
- .social-profile-viewer-comments{flex:1 1 auto;max-height:28dvh}
+ .social-profile-viewer-close{top:12px;right:12px}
+ .social-reels-author{left:16px;bottom:100px}
+ .social-reels-caption{left:16px;bottom:28px;width:calc(100% - 92px);font-size:14px;max-height:86px}
+ .social-reels-actions{right:10px;bottom:108px;gap:20px}
+ .social-reels-action-icon{font-size:34px}
+ .social-reels-comments{top:auto;left:0;right:0;bottom:0;width:100%;height:min(68dvh,620px);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .22s ease}
+ .social-profile-post-viewer.comments-open .social-reels-comments{transform:translateY(0)}
 }
 </style>
 
