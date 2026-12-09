@@ -4247,34 +4247,33 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 
 <style>
 #mainWorkspacePanel.social-modal .social-profile-stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
-#mainWorkspacePanel.social-modal .social-profile-stats>div,#mainWorkspacePanel.social-modal .social-profile-stats>button{display:flex;flex-direction:column;gap:3px;min-width:105px;padding:10px 14px;border:1px solid var(--soc-border);border-radius:8px;background:#111d29;color:var(--soc-text);text-align:left}
+#mainWorkspacePanel.social-modal .social-profile-stats>button{display:flex;flex-direction:column;gap:3px;min-width:105px;padding:10px 14px;border:1px solid var(--soc-border);border-radius:8px;background:var(--soc-surface-2);color:var(--soc-text);text-align:left;cursor:pointer;transition:background .16s,border-color .16s}
+#mainWorkspacePanel.social-modal .social-profile-stats>button:hover{background:var(--soc-surface-3);border-color:var(--soc-border-strong)}
+#mainWorkspacePanel.social-modal .social-profile-stats>button:focus-visible{outline:2px solid var(--soc-accent);outline-offset:2px}
 #mainWorkspacePanel.social-modal .social-profile-stats b{font-size:20px}
 #mainWorkspacePanel.social-modal .social-profile-stats small{font-size:10px;color:var(--soc-muted)}
 #mainWorkspacePanel.social-modal .social-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-#mainWorkspacePanel.social-modal .social-follow-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
-#mainWorkspacePanel.social-modal .social-follow-lists>div{padding:13px;border:1px solid var(--soc-border);border-radius:9px;background:#101b26}
-#mainWorkspacePanel.social-modal .social-follow-lists h3{margin:0 0 10px;color:var(--soc-text);font-size:13px}
-#mainWorkspacePanel.social-modal .social-follow-people,#mainWorkspacePanel.social-modal .social-follow-list-full{display:flex;gap:8px;flex-wrap:wrap}
-#mainWorkspacePanel.social-modal .social-follow-person{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--soc-border);border-radius:8px;background:#142230;color:var(--soc-text);text-align:left;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-follow-list-full{display:flex;gap:8px;flex-wrap:wrap}
+#mainWorkspacePanel.social-modal .social-follow-person{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--soc-border);border-radius:8px;background:var(--soc-surface-2);color:var(--soc-text);text-align:left;cursor:pointer}
 #mainWorkspacePanel.social-modal .social-follow-person span{display:grid;gap:2px}
 #mainWorkspacePanel.social-modal .social-follow-person b{font-size:11px}
 #mainWorkspacePanel.social-modal .social-follow-person small{font-size:9px;color:var(--soc-muted)}
 #mainWorkspacePanel.social-modal .social-follow-list-full{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 #mainWorkspacePanel.social-modal .social-chat-heading-actions{display:flex;gap:9px;align-items:center}
 #mainWorkspacePanel.social-modal .social-dm-threads{display:grid;gap:7px;margin:12px 0}
-#mainWorkspacePanel.social-modal .social-dm-thread{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--soc-border);border-radius:8px;background:#111d29;color:var(--soc-text);text-align:left;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-dm-thread{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--soc-border);border-radius:8px;background:var(--soc-surface-2);color:var(--soc-text);text-align:left;cursor:pointer}
 #mainWorkspacePanel.social-modal .social-dm-thread span{display:grid;gap:3px;min-width:0;flex:1}
 #mainWorkspacePanel.social-modal .social-dm-thread small{color:var(--soc-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mainWorkspacePanel.social-modal .social-dm-thread i{font-style:normal;padding:3px 7px;border-radius:20px;background:#f2a900;color:#20242a}
-#mainWorkspacePanel.social-modal .social-dm-conversation{margin-top:14px;padding:12px;border:1px solid var(--soc-border);border-radius:9px;background:#101b26}
+#mainWorkspacePanel.social-modal .social-dm-conversation{margin-top:14px;padding:12px;border:1px solid var(--soc-border);border-radius:9px;background:var(--soc-surface-2)}
 #mainWorkspacePanel.social-modal .social-dm-messages{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding:8px 0}
-#mainWorkspacePanel.social-modal .social-dm-message{align-self:flex-start;max-width:85%;padding:9px 12px;border-radius:9px;background:#1a2a39;color:var(--soc-text);overflow-wrap:anywhere}
-#mainWorkspacePanel.social-modal .social-dm-message.mine{align-self:flex-end;background:#4b3717}
+#mainWorkspacePanel.social-modal .social-dm-message{align-self:flex-start;max-width:85%;padding:9px 12px;border-radius:9px;background:var(--soc-surface-3);color:var(--soc-text);overflow-wrap:anywhere}
+#mainWorkspacePanel.social-modal .social-dm-message.mine{align-self:flex-end;background:color-mix(in srgb,var(--soc-accent) 24%,var(--soc-surface-2))}
 #mainWorkspacePanel.social-modal .social-dm-message small{display:block;margin-top:5px;color:var(--soc-muted);font-size:9px}
 #mainWorkspacePanel.social-modal #socialDmForm{display:flex;gap:8px;align-items:end}
 #mainWorkspacePanel.social-modal #socialDmForm textarea{flex:1;min-width:0}
 #mainWorkspacePanel.social-modal .social-compose-screen{max-width:760px;margin:0 auto}
-@media(max-width:650px){#mainWorkspacePanel.social-modal .social-follow-lists{grid-template-columns:1fr}#mainWorkspacePanel.social-modal .social-chat-heading-actions{align-items:flex-end;flex-direction:column}#mainWorkspacePanel.social-modal #socialDmForm{flex-direction:column;align-items:stretch}}
+@media(max-width:650px){#mainWorkspacePanel.social-modal .social-chat-heading-actions{align-items:flex-end;flex-direction:column}#mainWorkspacePanel.social-modal #socialDmForm{flex-direction:column;align-items:stretch}}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -8249,10 +8248,9 @@ async function openSocialPlayer(username){
       (p.favorite_team_name?'<div class="social-profile-detail">Любимая команда: <b>'+esc(p.favorite_team_name)+'</b></div>':'')+
       (steam?'<a class="btn" href="'+esc(steam)+'" target="_blank" rel="noopener noreferrer">Профиль Steam ↗</a>':'')+
       '<div class="social-profile-detail">В CSTT с '+esc(socialDate(p.created_at).split(',')[0])+'</div>'+
-      '<div class="social-profile-stats"><div><b>'+Number(stats.posts_count||0)+'</b><small>Публикации</small></div><button type="button" data-social-followers><b>'+Number(stats.followers_count||0)+'</b><small>Подписчики</small></button><button type="button" data-social-following><b>'+Number(stats.following_count||0)+'</b><small>Подписки</small></button></div>'+
+      '<div class="social-profile-stats"><button type="button" data-social-posts><b>'+Number(stats.posts_count||0)+'</b><small>Публикации</small></button><button type="button" data-social-followers><b>'+Number(stats.followers_count||0)+'</b><small>Подписчики</small></button><button type="button" data-social-following><b>'+Number(stats.following_count||0)+'</b><small>Подписки</small></button></div>'+
       (own?'<button class="btn primary" id="socialEditOwnProfile">Редактировать профиль</button>':(currentUser?'<div class="social-profile-actions"><button class="btn primary" id="socialFollowButton">'+(stats.is_following?'Отписаться':'Подписаться')+'</button><button class="btn" id="socialMessageButton">Написать в ЛС</button></div>':'<button class="btn primary" type="button" data-social-login>Войти, чтобы подписаться</button>'))+
       '</div></section>'+
-      '<section class="social-follow-lists"><div><h3>Подписчики</h3><div class="social-follow-people">'+personList(followers)+'</div></div><div><h3>Подписки</h3><div class="social-follow-people">'+personList(following)+'</div></div></section>'+
       '<div class="social-feed-toolbar"><div><b>Публикации игрока</b><small>Всего: '+Number(stats.posts_count||posts.length)+'</small></div></div>'+
       '<div class="social-feed-list">'+(posts.length?posts.map(post=>'<article class="social-post"><span class="social-post-type">'+(post.post_type==='lfg'?'ПОИСК ТИММЕЙТОВ':post.post_type==='highlight'?'ИГРОВОЙ МОМЕНТ':'ОБСУЖДЕНИЕ')+'</span><div class="social-post-body">'+esc(post.body).replace(/\r?\n/g,'<br>')+'</div>'+(post.image_url?'<img class="social-post-image" src="'+esc(socialSafeUrl(post.image_url))+'" alt="" loading="lazy">':'')+'<small>'+esc(socialDate(post.created_at))+'</small></article>').join(''):'<div class="social-empty">Пока нет публикаций.</div>')+'</div>'+
       (own?'':'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>');
@@ -8265,6 +8263,7 @@ async function openSocialPlayer(username){
       catch(error){alert(niceError(error));btn.disabled=false;}
     });
     document.getElementById('socialMessageButton')?.addEventListener('click',()=>openSocialDirectMessages(p.user_id,p.display_name));
+    host.querySelector('[data-social-posts]')?.addEventListener('click',()=>host.querySelector('.social-feed-toolbar')?.scrollIntoView({behavior:'smooth',block:'start'}));
     host.querySelector('[data-social-followers]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'followers',p.display_name,p.username));
     host.querySelector('[data-social-following]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'following',p.display_name,p.username));
     host.querySelectorAll('[data-social-player]').forEach(btn=>btn.addEventListener('click',()=>openSocialPlayer(btn.dataset.socialPlayer)));
