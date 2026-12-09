@@ -7714,11 +7714,21 @@ function socialInitials(name){
 function socialAvatar(url,name,size=''){
   const safe=socialSafeUrl(url);
   return safe
-    ? '<img class="social-avatar '+size+'" src="'+esc(safe)+'" alt="" loading="lazy">'
+    ? '<img class="social-avatar '+size+'" src="'+esc(safe)+'" alt="'+esc(name||'')+'" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
     : '<span class="social-avatar social-avatar-fallback '+size+'">'+esc(socialInitials(name))+'</span>';
 }
 function socialSafeUrl(raw){
-  try{const u=new URL(String(raw||'').trim());return u.protocol==='https:'?u.href:'';}catch(_){return '';}
+  try{
+    const value=String(raw||'').trim();
+    if(!value)return '';
+    const u=new URL(value,window.location.href);
+    return u.protocol==='https:'?u.href:'';
+  }catch(_){return '';}
+}
+function socialPlayerHasActiveStory(player){
+  if(player?.has_active_story===true||player?.has_story===true)return true;
+  const count=Number(player?.active_story_count??player?.story_count??0);
+  return (Number.isFinite(count)&&count>0)||(Array.isArray(player?.active_stories)&&player.active_stories.length>0);
 }
 function socialDate(value){
   const d=new Date(value);if(Number.isNaN(d.getTime()))return '';
@@ -7961,7 +7971,21 @@ async function loadSocialPeopleStrip(){
     const players=(rows||[]).slice(0,12);
     if(!players.length){host.innerHTML='<div class="social-people-empty">Пока нет публичных карточек игроков. Создай профиль CSTT, чтобы появиться здесь.</div>';return;}
     const mine='<button type="button" class="social-person-bubble social-person-mine" data-social-tab="profile"><span class="social-person-ring"><span class="social-person-add">＋</span></span><b>Мой профиль</b></button>';
-    host.innerHTML=mine+players.map(p=>'<button type="button" class="social-person-bubble" data-social-player="'+esc(p.username)+'"><span class="social-person-ring">'+socialAvatar(p.avatar_url,p.display_name)+'</span><b>'+esc(p.display_name||p.username)+'</b><small>'+esc(p.role||p.region||'Игрок CS2')+'</small></button>').join('');
+    host.innerHTML=mine+players.map(p=>{
+      const name=p.display_name||p.username;
+      const storyClass=socialPlayerHasActiveStory(p)?' has-story':'';
+      return '<button type="button" class="social-person-bubble" data-social-player="'+esc(p.username)+'"><span class="social-person-ring'+storyClass+'">'+socialAvatar(p.avatar_url,name)+'</span><b>'+esc(name)+'</b><small>'+esc(p.role||p.region||'Игрок CS2')+'</small></button>';
+    }).join('');
+    host.querySelectorAll('img.social-avatar').forEach(img=>{
+      img.loading='eager';
+      img.addEventListener('error',()=>{
+        const fallback=document.createElement('span');
+        fallback.className='social-avatar social-avatar-fallback';
+        const label=img.alt||img.closest('.social-person-bubble')?.querySelector('b')?.textContent||'Игрок';
+        fallback.textContent=socialInitials(label);
+        img.replaceWith(fallback);
+      },{once:true});
+    });
     host.querySelectorAll('[data-social-player]').forEach(btn=>btn.addEventListener('click',()=>openSocialPlayer(btn.dataset.socialPlayer)));
     host.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
   }catch(error){
@@ -13546,6 +13570,78 @@ html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phon
 }
 html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.active .social-dock-icon{
   color:#ffb85c!important;
+}
+</style>
+
+<style id="cstt-social-player-avatar-circles-20261209">
+/* Player strip: crop avatars to a true circle. The gradient is opt-in and only marks active stories. */
+#mainWorkspacePanel.social-modal .social-people-strip .social-person-ring{
+  display:flex!important;
+  flex:0 0 68px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:68px!important;
+  min-width:68px!important;
+  max-width:68px!important;
+  height:68px!important;
+  min-height:68px!important;
+  max-height:68px!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  isolation:isolate;
+}
+#mainWorkspacePanel.social-modal .social-people-strip .social-person-ring.has-story{
+  padding:3px!important;
+  background:conic-gradient(from 210deg,#ffb02e,#ff642e,#e52e87,#ffb02e)!important;
+}
+#mainWorkspacePanel.social-modal .social-people-strip .social-person-ring>.social-avatar{
+  display:block!important;
+  flex:0 0 100%!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  aspect-ratio:1 / 1!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+  clip-path:circle(50%)!important;
+}
+#mainWorkspacePanel.social-modal .social-people-strip .social-person-ring.has-story>.social-avatar{
+  border:3px solid var(--soc-bg)!important;
+}
+#mainWorkspacePanel.social-modal .social-people-strip .social-person-mine .social-person-ring{
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+#mainWorkspacePanel.social-modal .social-people-strip .social-person-mine .social-person-add{
+  display:flex!important;
+  flex:0 0 68px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:68px!important;
+  height:68px!important;
+  border:2px solid var(--soc-border-strong)!important;
+  border-radius:50%!important;
+  background:var(--soc-surface-2)!important;
+  color:var(--soc-accent)!important;
+  font-size:29px!important;
+  line-height:1!important;
+}
+#mainWorkspacePanel.social-modal .social-people-strip .social-person-bubble{
+  flex:0 0 76px!important;
+  min-width:0!important;
 }
 </style>
 </body></html>
