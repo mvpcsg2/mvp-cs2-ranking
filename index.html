@@ -8258,15 +8258,15 @@ async function openSocialPlayer(username){
       (own?'':'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>');
     mountSocialBottomNav();
     document.getElementById('socialPlayerBack').onclick=()=>openSocialHub('find');
-    document.getElementById('socialEditOwnProfile')?.addEventListener('click',()=>{openSocialHub('profile');setTimeout(()=>loadSocialProfileEditor(document.getElementById('socialMain')),0);});
+    document.getElementById('socialEditOwnProfile')?.addEventListener('click',async()=>{await openSocialHub('feed');loadSocialProfileEditor(document.getElementById('socialMain'));});
     document.getElementById('socialFollowButton')?.addEventListener('click',async e=>{
       const btn=e.currentTarget;btn.disabled=true;
       try{const r=await mvpApiRequest('/api/social/users/'+encodeURIComponent(p.user_id)+'/follow',{method:'POST',body:'{}'});openSocialPlayer(p.username);}
       catch(error){alert(niceError(error));btn.disabled=false;}
     });
     document.getElementById('socialMessageButton')?.addEventListener('click',()=>openSocialDirectMessages(p.user_id,p.display_name));
-    host.querySelector('[data-social-followers]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'followers',p.display_name));
-    host.querySelector('[data-social-following]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'following',p.display_name));
+    host.querySelector('[data-social-followers]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'followers',p.display_name,p.username));
+    host.querySelector('[data-social-following]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'following',p.display_name,p.username));
     host.querySelectorAll('[data-social-player]').forEach(btn=>btn.addEventListener('click',()=>openSocialPlayer(btn.dataset.socialPlayer)));
     document.getElementById('socialReportProfile')?.addEventListener('click',async()=>{
       const reason=prompt('Причина: spam, harassment, inappropriate, misinformation или other','other');if(!reason)return;
@@ -8280,13 +8280,13 @@ async function openSocialPlayer(username){
     document.getElementById('socialPlayerBack')?.addEventListener('click',()=>openSocialHub('find'));
   }
 }
-async function showSocialFollowList(userId,kind,name){
+async function showSocialFollowList(userId,kind,name,username){
   try{
     const rows=await mvpApiGet('/api/social/users/'+encodeURIComponent(userId)+'/'+kind);
     const host=document.getElementById('mainWorkspacePanel');if(!host)return;
     const label=kind==='followers'?'Подписчики':'Подписки';
     host.innerHTML='<div class="social-page-head"><div><div class="social-overline">CSTT · COMMUNITY</div><h2>'+label+'</h2><p>'+esc(name)+'</p></div><button class="btn" id="socialFollowListBack">← Профиль</button></div><div class="social-follow-list-full">'+(rows.length?rows.map(x=>'<button type="button" class="social-follow-person" data-social-player="'+esc(x.username)+'">'+socialAvatar(x.avatar_url,x.display_name,'small')+'<span><b>'+esc(x.display_name)+'</b><small>@'+esc(x.username)+'</small></span></button>').join(''):'<div class="social-empty">Список пока пуст.</div>')+'</div>';
-    document.getElementById('socialFollowListBack').onclick=()=>openSocialPlayer(name);
+    document.getElementById('socialFollowListBack').onclick=()=>openSocialPlayer(username);
     host.querySelectorAll('[data-social-player]').forEach(b=>b.onclick=()=>openSocialPlayer(b.dataset.socialPlayer));
   }catch(error){alert(niceError(error));}
 }
@@ -8297,6 +8297,7 @@ async function openSocialDirectMessages(peerId,peerName){
   await loadSocialDirectMessages();
 }
 async function loadSocialDirectMessages(){
+  if(socialChatPollTimer){clearInterval(socialChatPollTimer);socialChatPollTimer=null;}
   const host=document.getElementById('socialMain');if(!host)return;
   host.innerHTML='<section class="social-chat-panel"><div class="social-chat-heading"><div><span class="social-section-kicker">CSTT · PRIVATE</span><h3>Личные сообщения</h3><p>Переписка между игроками.</p></div><button class="btn" id="socialDmBack">← Общий чат</button></div><div id="socialDmThreads" class="social-dm-threads"></div><div id="socialDmConversation" class="social-dm-conversation"></div></section>';
   document.getElementById('socialDmBack').onclick=()=>{socialDmPeer=null;loadSocialChat(host);};
