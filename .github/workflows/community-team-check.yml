@@ -22,6 +22,7 @@ jobs:
         run: |
           node --check worker/src/teams.js
           node --check worker/src/auth.js
+          node --check worker/src/social.js
           node --check worker/src/index.js
       - name: Check inline website scripts
         run: |
