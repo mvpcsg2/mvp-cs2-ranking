@@ -99,7 +99,7 @@ async function handleApi(request,env,cors,sql){
   if(path==='/api/teams/public-roster'&&method==='GET'){
     const teamId=String(url.searchParams.get('team_id')||'');
     if(!/^\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
-    const roster=await sql`SELECT m.user_id,m.role,m.is_reserve,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false LEFT JOIN public.cs2_players p ON p.steam_id64=u.steam_id64 AND p.team_id=m.team_id WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
+    const roster=await sql`SELECT m.user_id,m.role,m.is_reserve,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false LEFT JOIN LATERAL (SELECT cp.id,cp.nickname,cp.photo_url FROM public.cs2_players cp WHERE cp.team_id=m.team_id AND (cp.auth_user_id=u.id OR (cp.auth_user_id IS NULL AND nullif(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64)) ORDER BY CASE WHEN cp.auth_user_id=u.id THEN 0 ELSE 1 END,cp.id LIMIT 1) p ON true WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     return json({ok:true,roster},200,cors);
   }
   if(path==="/api/teams/overview"&&method==="GET"){
@@ -119,7 +119,7 @@ async function handleApi(request,env,cors,sql){
     if(rosterTeamId){
       roster=await sql`SELECT m.user_id,m.role,m.is_reserve,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id WHERE m.team_id=${rosterTeamId}::bigint AND m.status='active' ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     }
-    const faceit=active.steam_id64?await sql`SELECT faceit_nickname,faceit_profile_url,faceit_elo,faceit_skill_level FROM public.cs2_players WHERE steam_id64=${active.steam_id64} LIMIT 1`:[];
+    const faceit=await sql`SELECT faceit_nickname,faceit_profile_url,faceit_elo,faceit_skill_level FROM public.cs2_players WHERE auth_user_id=${active.id}::uuid OR (auth_user_id IS NULL AND nullif(btrim(${active.steam_id64||''}),'') IS NOT NULL AND steam_id64=${active.steam_id64||''}) ORDER BY CASE WHEN auth_user_id=${active.id}::uuid THEN 0 ELSE 1 END LIMIT 1`;
     return json({ok:true,is_captain:Boolean(captain?.length),steam_id64:active.steam_id64||null,faceit_nickname:faceit[0]?.faceit_nickname||active.faceit_nickname||null,faceit_elo:faceit[0]?.faceit_elo??active.faceit_elo??null,faceit_profile_url:faceit[0]?.faceit_profile_url||active.faceit_profile_url||null,creation_requests:mine,membership:member[0]||null,my_applications:applications,teams:creation,team_applications:teamApplications,roster},200,cors);
   }
   if(path==="/api/teams/faceit-link"&&method==="POST"){
@@ -133,7 +133,7 @@ async function handleApi(request,env,cors,sql){
     const safeElo=Number.isFinite(elo)?Math.max(0,Math.floor(elo)):null;
     const profileUrl="https://www.faceit.com/en/players/"+encodeURIComponent(faceit.nickname||nickname);
     await sql`UPDATE public.mvp_auth_users SET faceit_nickname=${faceit.nickname||nickname},faceit_elo=${safeElo},faceit_profile_url=${profileUrl},updated_at=now() WHERE id=${active.id}::uuid`;
-    if(active.steam_id64)await sql`UPDATE public.cs2_players SET faceit_nickname=${faceit.nickname||nickname},faceit_profile_url=${profileUrl},faceit_elo=${safeElo},faceit_skill_level=${Number.isFinite(Number(cs2.skill_level))?Math.floor(Number(cs2.skill_level)):null} WHERE steam_id64=${active.steam_id64}`;
+    await sql`UPDATE public.cs2_players SET faceit_nickname=${faceit.nickname||nickname},faceit_profile_url=${profileUrl},faceit_elo=${safeElo},faceit_skill_level=${Number.isFinite(Number(cs2.skill_level))?Math.floor(Number(cs2.skill_level)):null} WHERE auth_user_id=${active.id}::uuid OR (auth_user_id IS NULL AND nullif(btrim(${active.steam_id64||''}),'') IS NOT NULL AND steam_id64=${active.steam_id64||''})`;
     return json({ok:true,faceit:{nickname:faceit.nickname||nickname,elo:safeElo,profile_url:profileUrl}},200,cors);
   }
   if(path==="/api/teams/create-request"&&method==="POST"){
@@ -209,10 +209,14 @@ async function handleApi(request,env,cors,sql){
           FROM public.cs2_players p
           WHERE (p.team_id=u.team_id OR p.team_id IS NULL)
             AND (
-              (nullif(btrim(au.steam_id64),'') IS NOT NULL AND p.steam_id64=au.steam_id64)
-              OR lower(btrim(p.nickname))=lower(btrim(au.username))
+              p.auth_user_id=u.user_id
+              OR (p.auth_user_id IS NULL AND (
+                (nullif(btrim(au.steam_id64),'') IS NOT NULL AND p.steam_id64=au.steam_id64)
+                OR lower(btrim(p.nickname))=lower(btrim(au.username))
+              ))
             )
           ORDER BY
+            CASE WHEN p.auth_user_id=u.user_id THEN 0 ELSE 1 END,
             CASE WHEN nullif(btrim(au.steam_id64),'') IS NOT NULL AND p.steam_id64=au.steam_id64 THEN 0 ELSE 1 END,
             CASE WHEN p.team_id=u.team_id THEN 0 ELSE 1 END,
             p.id
@@ -234,15 +238,15 @@ async function handleApi(request,env,cors,sql){
           ELSE t.players||', '||applicant.player_nickname END
         FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
       ), player_updated AS (
-        UPDATE public.cs2_players p SET team_id=applicant.team_id,is_reserve=false,
+        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=false,
           steam_id64=CASE WHEN coalesce(btrim(p.steam_id64),'')='' THEN coalesce(applicant.steam_id64,'') ELSE p.steam_id64 END,
           faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
           faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
           faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
         FROM applicant WHERE p.id=applicant.existing_player_id RETURNING p.id
       ), player_inserted AS (
-        INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
-        SELECT applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
+        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
+        SELECT applicant.user_id,applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
           coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
         FROM applicant WHERE applicant.existing_player_id IS NULL
         RETURNING id
@@ -428,10 +432,14 @@ async function handleApi(request,env,cors,sql){
           FROM public.cs2_players p
           WHERE (p.team_id=u.team_id OR p.team_id IS NULL)
             AND (
-              (nullif(btrim(l.steam_id64),'') IS NOT NULL AND p.steam_id64=l.steam_id64)
-              OR lower(btrim(p.nickname))=lower(btrim(l.username))
+              p.auth_user_id=u.user_id
+              OR (p.auth_user_id IS NULL AND (
+                (nullif(btrim(l.steam_id64),'') IS NOT NULL AND p.steam_id64=l.steam_id64)
+                OR lower(btrim(p.nickname))=lower(btrim(l.username))
+              ))
             )
           ORDER BY
+            CASE WHEN p.auth_user_id=u.user_id THEN 0 ELSE 1 END,
             CASE WHEN nullif(btrim(l.steam_id64),'') IS NOT NULL AND p.steam_id64=l.steam_id64 THEN 0 ELSE 1 END,
             CASE WHEN p.team_id=u.team_id THEN 0 ELSE 1 END,
             p.id
