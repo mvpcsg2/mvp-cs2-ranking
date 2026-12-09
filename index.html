@@ -8182,7 +8182,7 @@ async function loadSocialFeed(host){
   host=host||document.getElementById('socialMain');if(!host)return;
   host.innerHTML='<div class="social-feed-layout"><div class="social-feed-primary">'+
     '<section class="social-people-wrap"><div class="social-people-title"><b>Игроки CSTT</b><button type="button" data-social-jump="find">Все игроки <span>→</span></button></div><div class="social-people-strip" id="socialPeopleStrip"><div class="social-people-loading">Загружаем игроков…</div></div></section>'+
-    '<section class="social-compose-launch"><div><span class="social-section-kicker">CSTT COMMUNITY</span><b>Поделись игровым моментом</b><small>Публикации будут отображаться в ленте сообщества.</small></div>'+(currentUser?'<button type="button" class="btn primary" data-social-open-compose>＋ Создать публикацию</button>':'<button class="btn primary" type="button" data-social-login>Войти / регистрация</button>')+'</section>'+
+
     '<div class="social-feed-toolbar"><div><span class="social-section-kicker">THE COMMUNITY FEED</span><b>Последние публикации</b><small>Обсуждения, игровые моменты и поиск команды</small></div><select id="socialFeedFilter" aria-label="Фильтр публикаций"><option value="all">Все публикации</option><option value="discussion">Обсуждения</option><option value="highlight">Игровые моменты</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
     '<div id="socialFeedList" class="social-feed-list"><div class="social-empty">Загружаем публикации…</div></div>'+
     '</div><aside class="social-side-rail">'+
@@ -8192,7 +8192,6 @@ async function loadSocialFeed(host){
       '<div class="social-side-foot">CSTT <span>·</span> COUNTER-STRIKE TOP TEAM</div>'+
     '</aside></div>';
   host.querySelectorAll('[data-social-jump]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialJump)));
-  host.querySelector('[data-social-open-compose]')?.addEventListener('click',openSocialComposer);
   loadSocialPeopleStrip();
   const type=document.getElementById('socialPostType');
   type?.addEventListener('change',()=>{const lfg=document.getElementById('socialLfgOptions');if(lfg)lfg.hidden=type.value!=='lfg';});
