@@ -78,60 +78,11 @@ async function steamCallback(request,env,cors,sql){
   const steamId=match[1],userId=states[0].user_id;
   try{
     await sql`INSERT INTO public.mvp_steam_openid_nonces(nonce) VALUES(${nonce})`;
-    const linked=await sql`
+    await sql`
       UPDATE public.mvp_auth_users
       SET steam_id64=${steamId},updated_at=now()
       WHERE id=${userId}::uuid
-      RETURNING id,username,steam_id64
     `;
-    if(!linked.length)throw new Error("Аккаунт CSTT не найден.");
-
-    // A captain's team-approval flow can create the roster player before
-    // the captain links Steam. Attach the verified Steam identity to that
-    // existing row instead of leaving a second, disconnected player record.
-    const memberships=await sql`
-      SELECT team_id
-      FROM public.mvp_team_memberships
-      WHERE user_id=${userId}::uuid AND status='active'
-      ORDER BY team_id
-      LIMIT 2
-    `;
-    if(memberships.length===1){
-      const teamId=memberships[0].team_id;
-      const alreadyLinked=await sql`
-        SELECT id
-        FROM public.cs2_players
-        WHERE steam_id64=${steamId}
-        LIMIT 1
-      `;
-      if(!alreadyLinked.length){
-        const candidates=await sql`
-          SELECT p.id,p.nickname,p.team_id
-          FROM public.cs2_players p
-          WHERE p.team_id=${teamId}::bigint
-            AND coalesce(btrim(p.steam_id64),'')=''
-            AND (
-              lower(btrim(p.nickname))=lower(btrim(${linked[0].username}))
-              OR lower(btrim(p.nickname)) LIKE lower(btrim(${linked[0].username}))||' #%'
-            )
-          ORDER BY
-            CASE WHEN lower(btrim(p.nickname))=lower(btrim(${linked[0].username})) THEN 0 ELSE 1 END,
-            p.id
-          LIMIT 2
-        `;
-        // Only auto-link an unambiguous roster row. If there are multiple
-        // possible matches, leave them untouched for an administrator.
-        if(candidates.length===1){
-          await sql`
-            UPDATE public.cs2_players
-            SET steam_id64=${steamId}
-            WHERE id=${candidates[0].id}::bigint
-              AND team_id=${teamId}::bigint
-              AND coalesce(btrim(steam_id64),'')=''
-          `;
-        }
-      }
-    }
   }catch(error){
     if(String(error?.message||"").toLowerCase().includes("unique")){
       failUrl.searchParams.set("steam","already_linked");return Response.redirect(failUrl.toString(),302);
@@ -148,7 +99,7 @@ async function handleApi(request,env,cors,sql){
   if(path==='/api/teams/public-roster'&&method==='GET'){
     const teamId=String(url.searchParams.get('team_id')||'');
     if(!/^\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
-    const roster=await sql`SELECT m.user_id,m.role,m.is_reserve,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false LEFT JOIN public.cs2_players p ON p.steam_id64=u.steam_id64 AND p.team_id=m.team_id WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
+    const roster=await sql`SELECT m.user_id,m.role,m.is_reserve,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false LEFT JOIN LATERAL (SELECT cp.id,cp.nickname,cp.photo_url FROM public.cs2_players cp WHERE cp.team_id=m.team_id AND (cp.auth_user_id=u.id OR (cp.auth_user_id IS NULL AND nullif(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64)) ORDER BY CASE WHEN cp.auth_user_id=u.id THEN 0 ELSE 1 END,cp.id LIMIT 1) p ON true WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     return json({ok:true,roster},200,cors);
   }
   if(path==="/api/teams/overview"&&method==="GET"){
@@ -168,7 +119,7 @@ async function handleApi(request,env,cors,sql){
     if(rosterTeamId){
       roster=await sql`SELECT m.user_id,m.role,m.is_reserve,m.avatar_url,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id WHERE m.team_id=${rosterTeamId}::bigint AND m.status='active' ORDER BY CASE m.role WHEN 'captain' THEN 0 WHEN 'vice_captain' THEN 1 ELSE 2 END,u.username`;
     }
-    const faceit=active.steam_id64?await sql`SELECT faceit_nickname,faceit_profile_url,faceit_elo,faceit_skill_level FROM public.cs2_players WHERE steam_id64=${active.steam_id64} LIMIT 1`:[];
+    const faceit=await sql`SELECT faceit_nickname,faceit_profile_url,faceit_elo,faceit_skill_level FROM public.cs2_players WHERE auth_user_id=${active.id}::uuid OR (auth_user_id IS NULL AND nullif(btrim(${active.steam_id64||''}),'') IS NOT NULL AND steam_id64=${active.steam_id64||''}) ORDER BY CASE WHEN auth_user_id=${active.id}::uuid THEN 0 ELSE 1 END LIMIT 1`;
     return json({ok:true,is_captain:Boolean(captain?.length),steam_id64:active.steam_id64||null,faceit_nickname:faceit[0]?.faceit_nickname||active.faceit_nickname||null,faceit_elo:faceit[0]?.faceit_elo??active.faceit_elo??null,faceit_profile_url:faceit[0]?.faceit_profile_url||active.faceit_profile_url||null,creation_requests:mine,membership:member[0]||null,my_applications:applications,teams:creation,team_applications:teamApplications,roster},200,cors);
   }
   if(path==="/api/teams/faceit-link"&&method==="POST"){
@@ -182,7 +133,7 @@ async function handleApi(request,env,cors,sql){
     const safeElo=Number.isFinite(elo)?Math.max(0,Math.floor(elo)):null;
     const profileUrl="https://www.faceit.com/en/players/"+encodeURIComponent(faceit.nickname||nickname);
     await sql`UPDATE public.mvp_auth_users SET faceit_nickname=${faceit.nickname||nickname},faceit_elo=${safeElo},faceit_profile_url=${profileUrl},updated_at=now() WHERE id=${active.id}::uuid`;
-    if(active.steam_id64)await sql`UPDATE public.cs2_players SET faceit_nickname=${faceit.nickname||nickname},faceit_profile_url=${profileUrl},faceit_elo=${safeElo},faceit_skill_level=${Number.isFinite(Number(cs2.skill_level))?Math.floor(Number(cs2.skill_level)):null} WHERE steam_id64=${active.steam_id64}`;
+    await sql`UPDATE public.cs2_players SET faceit_nickname=${faceit.nickname||nickname},faceit_profile_url=${profileUrl},faceit_elo=${safeElo},faceit_skill_level=${Number.isFinite(Number(cs2.skill_level))?Math.floor(Number(cs2.skill_level)):null} WHERE auth_user_id=${active.id}::uuid OR (auth_user_id IS NULL AND nullif(btrim(${active.steam_id64||''}),'') IS NOT NULL AND steam_id64=${active.steam_id64||''})`;
     return json({ok:true,faceit:{nickname:faceit.nickname||nickname,elo:safeElo,profile_url:profileUrl}},200,cors);
   }
   if(path==="/api/teams/create-request"&&method==="POST"){
@@ -201,7 +152,6 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/join-request"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request);
-    if(!active.steam_id64)return fail("Сначала привяжи Steam через официальный вход Steam.",403,cors);
     const teamId=String(p.team_id||"");
     if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
     const telegram=clean(p.telegram,80),message=clean(p.message,1200);
@@ -223,8 +173,87 @@ async function handleApi(request,env,cors,sql){
       const target=await sql`SELECT a.team_id,(SELECT count(*)::int FROM public.mvp_team_memberships m WHERE m.team_id=a.team_id AND m.status='active' AND m.is_reserve=false) AS listed FROM public.mvp_team_join_applications a JOIN public.teams t ON t.id=a.team_id JOIN public.mvp_team_captains c ON c.team_id=a.team_id WHERE a.id=${id}::bigint AND c.user_id=${active.id}::uuid AND a.status='pending' LIMIT 1`;
       if(target.length&&target[0].listed>=5)return fail('В команде уже заполнен состав из пяти игроков.',409,cors);
     }
-    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_join_applications a SET status=${decision},reviewed_at=now() FROM public.mvp_team_captains c WHERE a.id=${id}::bigint AND c.team_id=a.team_id AND c.user_id=${active.id}::uuid AND a.status='pending' AND EXISTS(SELECT 1 FROM public.mvp_auth_users au WHERE au.id=a.user_id AND au.email_verified_at IS NOT NULL AND au.is_banned=false AND au.steam_id64 IS NOT NULL) RETURNING a.team_id,a.user_id,a.status), applicant AS MATERIALIZED (SELECT u.team_id,u.user_id,au.username,au.steam_id64,au.faceit_nickname,au.faceit_elo,au.faceit_profile_url,CASE WHEN EXISTS(SELECT 1 FROM public.cs2_players same_steam WHERE same_steam.steam_id64=au.steam_id64) THEN (SELECT same_steam.nickname FROM public.cs2_players same_steam WHERE same_steam.steam_id64=au.steam_id64 LIMIT 1) WHEN EXISTS(SELECT 1 FROM public.cs2_players existing WHERE lower(btrim(existing.nickname))=lower(btrim(au.username)) AND existing.steam_id64 IS DISTINCT FROM au.steam_id64) THEN au.username||' #'||right(au.steam_id64,6) ELSE au.username END AS player_nickname FROM updated u JOIN public.mvp_auth_users au ON au.id=u.user_id WHERE u.status='accepted' AND au.email_verified_at IS NOT NULL AND au.is_banned=false), membership AS (INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status) SELECT team_id,user_id,'player','active' FROM applicant ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player',is_reserve=false RETURNING user_id), team_roster AS (UPDATE public.teams t SET players=CASE WHEN btrim(coalesce(t.players,''))='' THEN applicant.player_nickname WHEN EXISTS(SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') AS roster_item(value) WHERE lower(btrim(roster_item.value))=lower(applicant.player_nickname)) THEN t.players ELSE t.players||', '||applicant.player_nickname END FROM applicant WHERE t.id=applicant.team_id RETURNING t.id), player_updated AS (UPDATE public.cs2_players p SET team_id=applicant.team_id,is_reserve=false,faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url) FROM applicant WHERE p.steam_id64=applicant.steam_id64 RETURNING p.id), player_inserted AS (INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url) SELECT applicant.player_nickname,'',applicant.steam_id64,applicant.team_id,coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'') FROM applicant WHERE NOT EXISTS(SELECT 1 FROM player_updated) ON CONFLICT DO NOTHING RETURNING id) SELECT updated.team_id,updated.user_id,updated.status FROM updated`;
-    if(!rows.length)return fail("Заявка не найдена или у тебя нет прав капитана.",403,cors);
+    const rows=await sql`
+      WITH updated AS (
+        UPDATE public.mvp_team_join_applications a
+        SET status=${decision},reviewed_at=now()
+        FROM public.mvp_team_captains c
+        WHERE a.id=${id}::bigint AND c.team_id=a.team_id
+          AND c.user_id=${active.id}::uuid AND a.status='pending'
+          AND EXISTS(
+            SELECT 1 FROM public.mvp_auth_users au
+            WHERE au.id=a.user_id AND au.email_verified_at IS NOT NULL AND au.is_banned=false
+          )
+        RETURNING a.team_id,a.user_id,a.status
+      ), applicant AS MATERIALIZED (
+        SELECT u.team_id,u.user_id,au.username,au.steam_id64,au.faceit_nickname,au.faceit_elo,au.faceit_profile_url,
+          existing.id AS existing_player_id,
+          COALESCE(existing.nickname,
+            CASE WHEN EXISTS(
+              SELECT 1 FROM public.cs2_players p
+              WHERE lower(btrim(p.nickname))=lower(btrim(au.username))
+            ) THEN (
+              SELECT au.username||' ('||n::text||')'
+              FROM generate_series(2,999) n
+              WHERE NOT EXISTS(
+                SELECT 1 FROM public.cs2_players p
+                WHERE lower(btrim(p.nickname))=lower(btrim(au.username||' ('||n::text||')'))
+              )
+              LIMIT 1
+            ) ELSE au.username END
+          ) AS player_nickname
+        FROM updated u
+        JOIN public.mvp_auth_users au ON au.id=u.user_id
+        LEFT JOIN LATERAL (
+          SELECT p.id,p.nickname
+          FROM public.cs2_players p
+          WHERE (p.team_id=u.team_id OR p.team_id IS NULL)
+            AND (
+              p.auth_user_id=u.user_id
+              OR (p.auth_user_id IS NULL AND (
+                (nullif(btrim(au.steam_id64),'') IS NOT NULL AND p.steam_id64=au.steam_id64)
+                OR lower(btrim(p.nickname))=lower(btrim(au.username))
+              ))
+            )
+          ORDER BY
+            CASE WHEN p.auth_user_id=u.user_id THEN 0 ELSE 1 END,
+            CASE WHEN nullif(btrim(au.steam_id64),'') IS NOT NULL AND p.steam_id64=au.steam_id64 THEN 0 ELSE 1 END,
+            CASE WHEN p.team_id=u.team_id THEN 0 ELSE 1 END,
+            p.id
+          LIMIT 1
+        ) existing ON true
+        WHERE u.status='accepted' AND au.email_verified_at IS NOT NULL AND au.is_banned=false
+      ), membership AS (
+        INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status)
+        SELECT team_id,user_id,'player','active' FROM applicant
+        ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player',is_reserve=false
+        RETURNING user_id
+      ), team_roster AS (
+        UPDATE public.teams t SET players=CASE
+          WHEN btrim(coalesce(t.players,''))='' THEN applicant.player_nickname
+          WHEN EXISTS(
+            SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') AS roster_item(value)
+            WHERE lower(btrim(roster_item.value))=lower(applicant.player_nickname)
+          ) THEN t.players
+          ELSE t.players||', '||applicant.player_nickname END
+        FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
+      ), player_updated AS (
+        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=false,
+          steam_id64=CASE WHEN coalesce(btrim(p.steam_id64),'')='' THEN coalesce(applicant.steam_id64,'') ELSE p.steam_id64 END,
+          faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
+          faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
+          faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
+        FROM applicant WHERE p.id=applicant.existing_player_id RETURNING p.id
+      ), player_inserted AS (
+        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
+        SELECT applicant.user_id,applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
+          coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
+        FROM applicant WHERE applicant.existing_player_id IS NULL
+        RETURNING id
+      )
+      SELECT updated.team_id,updated.user_id,updated.status FROM updated
+    `;
+    if(!rows.length)return fail("Заявка не найдена, уже рассмотрена или аккаунт не подтверждён.",403,cors);
     return json({ok:true,status:rows[0].status},200,cors);
   }
   if(path==="/api/teams/member-role"&&method==="POST"){
@@ -320,7 +349,7 @@ async function handleApi(request,env,cors,sql){
   if(path==="/api/teams/member-avatar"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),avatar=clean(p.avatar_url,2000);
     if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)|| (avatar&&!/^https:\/\//i.test(avatar)))return fail("Некорректные данные аватара.",400,cors);
-    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_memberships m SET avatar_url=${avatar} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.avatar_url), player AS (UPDATE public.cs2_players p SET photo_url=updated.avatar_url FROM updated JOIN public.mvp_auth_users u ON u.id=updated.user_id WHERE p.steam_id64=u.steam_id64 RETURNING p.id) SELECT updated.user_id,updated.avatar_url FROM updated`;
+    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_memberships m SET avatar_url=${avatar} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.avatar_url), player AS (UPDATE public.cs2_players p SET photo_url=updated.avatar_url FROM updated JOIN public.mvp_auth_users u ON u.id=updated.user_id WHERE p.auth_user_id=u.id OR (p.auth_user_id IS NULL AND nullif(btrim(u.steam_id64),'') IS NOT NULL AND p.steam_id64=u.steam_id64) RETURNING p.id) SELECT updated.user_id,updated.avatar_url FROM updated`;
     if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
     return json({ok:true,member:rows[0]},200,cors);
   }
@@ -370,7 +399,7 @@ async function handleApi(request,env,cors,sql){
         JOIN public.mvp_auth_users u ON u.id=a.user_id
         JOIN public.teams t ON t.id=a.team_id AND t.is_banned=false
         WHERE a.id=${id}::bigint AND a.status='pending'
-          AND u.email_verified_at IS NOT NULL AND u.is_banned=false AND u.steam_id64 IS NOT NULL
+          AND u.email_verified_at IS NOT NULL AND u.is_banned=false
         FOR UPDATE OF a
       ), updated AS (
         UPDATE public.mvp_team_join_applications a
@@ -381,10 +410,41 @@ async function handleApi(request,env,cors,sql){
         RETURNING a.team_id,a.user_id
       ), applicant AS MATERIALIZED (
         SELECT u.team_id,u.user_id,l.username,l.steam_id64,l.faceit_nickname,l.faceit_elo,l.faceit_profile_url,
-          CASE WHEN EXISTS(SELECT 1 FROM public.cs2_players same_steam WHERE same_steam.steam_id64=l.steam_id64) THEN (SELECT same_steam.nickname FROM public.cs2_players same_steam WHERE same_steam.steam_id64=l.steam_id64 LIMIT 1)
-               WHEN EXISTS(SELECT 1 FROM public.cs2_players existing WHERE lower(btrim(existing.nickname))=lower(btrim(l.username)) AND existing.steam_id64 IS DISTINCT FROM l.steam_id64) THEN l.username||' #'||right(l.steam_id64,6)
-               ELSE l.username END AS player_nickname
-        FROM updated u JOIN locked l ON l.team_id=u.team_id AND l.user_id=u.user_id
+          existing.id AS existing_player_id,
+          COALESCE(existing.nickname,
+            CASE WHEN EXISTS(
+              SELECT 1 FROM public.cs2_players p
+              WHERE lower(btrim(p.nickname))=lower(btrim(l.username))
+            ) THEN (
+              SELECT l.username||' ('||n::text||')'
+              FROM generate_series(2,999) n
+              WHERE NOT EXISTS(
+                SELECT 1 FROM public.cs2_players p
+                WHERE lower(btrim(p.nickname))=lower(btrim(l.username||' ('||n::text||')'))
+              )
+              LIMIT 1
+            ) ELSE l.username END
+          ) AS player_nickname
+        FROM updated u
+        JOIN locked l ON l.team_id=u.team_id AND l.user_id=u.user_id
+        LEFT JOIN LATERAL (
+          SELECT p.id,p.nickname
+          FROM public.cs2_players p
+          WHERE (p.team_id=u.team_id OR p.team_id IS NULL)
+            AND (
+              p.auth_user_id=u.user_id
+              OR (p.auth_user_id IS NULL AND (
+                (nullif(btrim(l.steam_id64),'') IS NOT NULL AND p.steam_id64=l.steam_id64)
+                OR lower(btrim(p.nickname))=lower(btrim(l.username))
+              ))
+            )
+          ORDER BY
+            CASE WHEN p.auth_user_id=u.user_id THEN 0 ELSE 1 END,
+            CASE WHEN nullif(btrim(l.steam_id64),'') IS NOT NULL AND p.steam_id64=l.steam_id64 THEN 0 ELSE 1 END,
+            CASE WHEN p.team_id=u.team_id THEN 0 ELSE 1 END,
+            p.id
+          LIMIT 1
+        ) existing ON true
       ), membership AS (
         INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status)
         SELECT team_id,user_id,'player','active' FROM applicant
@@ -392,24 +452,30 @@ async function handleApi(request,env,cors,sql){
         RETURNING user_id
       ), team_roster AS (
         UPDATE public.teams t SET players=CASE
-          WHEN btrim(coalesce(t.players,''))='' THEN applicant.username
-          WHEN EXISTS(SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item WHERE lower(btrim(item))=lower(applicant.username)) THEN t.players
-          ELSE t.players||', '||applicant.username END
+          WHEN btrim(coalesce(t.players,''))='' THEN applicant.player_nickname
+          WHEN EXISTS(
+            SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item
+            WHERE lower(btrim(item))=lower(applicant.player_nickname)
+          ) THEN t.players
+          ELSE t.players||', '||applicant.player_nickname END
         FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
       ), player_updated AS (
-        UPDATE public.cs2_players p SET team_id=applicant.team_id,is_reserve=false,
+        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=false,
+          steam_id64=CASE WHEN coalesce(btrim(p.steam_id64),'')='' THEN coalesce(applicant.steam_id64,'') ELSE p.steam_id64 END,
           faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
           faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
           faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
-        FROM applicant WHERE p.steam_id64=applicant.steam_id64 RETURNING p.id
+        FROM applicant WHERE p.id=applicant.existing_player_id RETURNING p.id
       ), player_inserted AS (
-        INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
-        SELECT applicant.player_nickname,'',applicant.steam_id64,applicant.team_id,coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
-        FROM applicant WHERE NOT EXISTS(SELECT 1 FROM player_updated) ON CONFLICT DO NOTHING RETURNING id
+        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
+        SELECT applicant.user_id,applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
+          coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
+        FROM applicant WHERE applicant.existing_player_id IS NULL
+        RETURNING id
       )
       SELECT u.team_id,u.user_id,'accepted'::text AS status FROM updated u
     `;
-    if(!rows.length)return fail("Не удалось принять заявку: она уже рассмотрена, игрок уже состоит в команде, нет подтверждённого Steam или заполнено 5 мест.",409,cors);
+    if(!rows.length)return fail("Не удалось принять заявку: она уже рассмотрена, игрок уже состоит в команде или заполнено 5 мест.",409,cors);
     return json({ok:true,status:rows[0].status},200,cors);
   }
   return null;

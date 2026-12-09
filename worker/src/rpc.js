@@ -35,11 +35,7 @@ async function runRpc(sql,user,name,args,env){
           (SELECT count(*)::int FROM public.player_prize_money pm WHERE pm.player_id=p.id) AS prize_rows
         FROM public.cs2_players p
         LEFT JOIN public.teams t ON t.id=p.team_id
-        WHERE NOT EXISTS (
-          SELECT 1 FROM public.mvp_auth_users u
-          WHERE nullif(btrim(u.steam_id64),'') IS NOT NULL
-            AND nullif(btrim(u.steam_id64),'')=nullif(btrim(p.steam_id64),'')
-        )
+        WHERE p.auth_user_id IS NULL
         ORDER BY p.created_at DESC NULLS LAST,p.id DESC
         LIMIT 1000
       `;
@@ -64,11 +60,7 @@ async function runRpc(sql,user,name,args,env){
           SELECT p.id,p.nickname,p.team_id
           FROM public.cs2_players p
           WHERE p.id=${id}::bigint
-            AND NOT EXISTS (
-              SELECT 1 FROM public.mvp_auth_users u
-              WHERE nullif(btrim(u.steam_id64),'') IS NOT NULL
-                AND nullif(btrim(u.steam_id64),'')=nullif(btrim(p.steam_id64),'')
-            )
+            AND p.auth_user_id IS NULL
           FOR UPDATE
         ),
         team_tokens AS (
