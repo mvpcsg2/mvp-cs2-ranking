@@ -7707,6 +7707,8 @@ let socialCurrentFilter='all';
 let socialChatPollTimer=null;
 let socialChatCursor=null;
 let socialDirectoryMode='players';
+let socialDmPeer=null;
+let socialDmPeerName='';
 
 function socialInitials(name){
   return String(name||'Игрок').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'CS';
@@ -7853,7 +7855,7 @@ async function loadSocialTab(tab){
   const host=document.getElementById('socialMain');if(!host)return;
   host.innerHTML='<div class="social-empty">Загружаем…</div>';
   if(socialCurrentTab==='feed')return loadSocialFeed(host);
-  if(socialCurrentTab==='chat')return loadSocialChat(host);
+  if(socialCurrentTab==='chat')return socialDmPeer?loadSocialDirectMessages():loadSocialChat(host);
   if(socialCurrentTab==='find')return loadSocialDirectory(host);
   if(socialCurrentTab==='profile'&&currentUser){openSocialPlayer(currentUser.username);return;}
   return loadSocialProfileEditor(host);
@@ -8205,9 +8207,9 @@ async function openSocialPlayer(username){
   mountSocialBottomNav();
   try{
     const result=await mvpApiGet('/api/social/profile/'+encodeURIComponent(safeName));
-    const p=result.profile;
-    const steam=socialSafeUrl(p.steam_profile_url);
-    const posts=result.posts||[];
+    const p=result.profile,stats=result.stats||{},posts=result.posts||[],followers=result.followers||[],following=result.following||[];
+    const steam=socialSafeUrl(p.steam_profile_url),own=currentUser&&String(currentUser.id)===String(p.user_id);
+    const personList=(items)=>items.length?items.map(x=>'<button type="button" class="social-follow-person" data-social-player="'+esc(x.username)+'">'+socialAvatar(x.avatar_url,x.display_name,'small')+'<span><b>'+esc(x.display_name)+'</b><small>@'+esc(x.username)+'</small></span></button>').join(''):'<small class="muted">Пока никого нет</small>';
     const host=document.getElementById('mainWorkspacePanel');
     host.innerHTML='<div class="social-page-head"><div><div class="social-overline">CSTT · PLAYER PROFILE</div><h2>'+esc(p.display_name)+'</h2><p>@'+esc(p.username)+'</p></div><button type="button" class="btn" id="socialPlayerBack">← К сообществу</button></div>'+
       '<section class="social-public-profile">'+socialAvatar(p.avatar_url,p.display_name,'hero')+
@@ -8215,12 +8217,26 @@ async function openSocialPlayer(username){
       (p.bio?'<p>'+esc(p.bio).replace(/\r?\n/g,'<br>')+'</p>':'<p class="muted">Игрок пока не добавил описание.</p>')+
       (p.favorite_team_name?'<div class="social-profile-detail">Любимая команда: <b>'+esc(p.favorite_team_name)+'</b></div>':'')+
       (steam?'<a class="btn" href="'+esc(steam)+'" target="_blank" rel="noopener noreferrer">Профиль Steam ↗</a>':'')+
-      '<div class="social-profile-detail">В CSTT с '+esc(socialDate(p.created_at).split(',')[0])+'</div></div></section>'+
-      '<div class="social-feed-toolbar"><div><b>Публикации игрока</b><small>Последние записи</small></div></div>'+
-      '<div class="social-feed-list">'+(posts.length?posts.map(post=>'<article class="social-post"><span class="social-post-type">'+(post.post_type==='lfg'?'ПОИСК ТИММЕЙТОВ':post.post_type==='highlight'?'ИГРОВОЙ МОМЕНТ':'ОБСУЖДЕНИЕ')+'</span><div class="social-post-body">'+esc(post.body).replace(/\r?\n/g,'<br>')+'</div><small>'+esc(socialDate(post.created_at))+'</small></article>').join(''):'<div class="social-empty">Пока нет публикаций.</div>')+'</div>'+
-      (currentUser&&String(currentUser.id)!==String(p.user_id)?'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>':'');
+      '<div class="social-profile-detail">В CSTT с '+esc(socialDate(p.created_at).split(',')[0])+'</div>'+
+      '<div class="social-profile-stats"><div><b>'+Number(stats.posts_count||0)+'</b><small>Публикации</small></div><button type="button" data-social-followers><b>'+Number(stats.followers_count||0)+'</b><small>Подписчики</small></button><button type="button" data-social-following><b>'+Number(stats.following_count||0)+'</b><small>Подписки</small></button></div>'+
+      (own?'<button class="btn primary" id="socialEditOwnProfile">Редактировать профиль</button>':(currentUser?'<div class="social-profile-actions"><button class="btn primary" id="socialFollowButton">'+(stats.is_following?'Отписаться':'Подписаться')+'</button><button class="btn" id="socialMessageButton">Написать в ЛС</button></div>':'<button class="btn primary" type="button" data-social-login>Войти, чтобы подписаться</button>'))+
+      '</div></section>'+
+      '<section class="social-follow-lists"><div><h3>Подписчики</h3><div class="social-follow-people">'+personList(followers)+'</div></div><div><h3>Подписки</h3><div class="social-follow-people">'+personList(following)+'</div></div></section>'+
+      '<div class="social-feed-toolbar"><div><b>Публикации игрока</b><small>Всего: '+Number(stats.posts_count||posts.length)+'</small></div></div>'+
+      '<div class="social-feed-list">'+(posts.length?posts.map(post=>'<article class="social-post"><span class="social-post-type">'+(post.post_type==='lfg'?'ПОИСК ТИММЕЙТОВ':post.post_type==='highlight'?'ИГРОВОЙ МОМЕНТ':'ОБСУЖДЕНИЕ')+'</span><div class="social-post-body">'+esc(post.body).replace(/\r?\n/g,'<br>')+'</div>'+(post.image_url?'<img class="social-post-image" src="'+esc(socialSafeUrl(post.image_url))+'" alt="" loading="lazy">':'')+'<small>'+esc(socialDate(post.created_at))+'</small></article>').join(''):'<div class="social-empty">Пока нет публикаций.</div>')+'</div>'+
+      (own?'':'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>');
     mountSocialBottomNav();
     document.getElementById('socialPlayerBack').onclick=()=>openSocialHub('find');
+    document.getElementById('socialEditOwnProfile')?.addEventListener('click',()=>{openSocialHub('profile');setTimeout(()=>loadSocialProfileEditor(document.getElementById('socialMain')),0);});
+    document.getElementById('socialFollowButton')?.addEventListener('click',async e=>{
+      const btn=e.currentTarget;btn.disabled=true;
+      try{const r=await mvpApiRequest('/api/social/users/'+encodeURIComponent(p.user_id)+'/follow',{method:'POST',body:'{}'});openSocialPlayer(p.username);}
+      catch(error){alert(niceError(error));btn.disabled=false;}
+    });
+    document.getElementById('socialMessageButton')?.addEventListener('click',()=>openSocialDirectMessages(p.user_id,p.display_name));
+    host.querySelector('[data-social-followers]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'followers',p.display_name));
+    host.querySelector('[data-social-following]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'following',p.display_name));
+    host.querySelectorAll('[data-social-player]').forEach(btn=>btn.addEventListener('click',()=>openSocialPlayer(btn.dataset.socialPlayer)));
     document.getElementById('socialReportProfile')?.addEventListener('click',async()=>{
       const reason=prompt('Причина: spam, harassment, inappropriate, misinformation или other','other');if(!reason)return;
       const key=reason.trim().toLowerCase();if(!['spam','harassment','inappropriate','misinformation','other'].includes(key)){alert('Некорректная причина.');return;}
@@ -8232,6 +8248,42 @@ async function openSocialPlayer(username){
     mountSocialBottomNav();
     document.getElementById('socialPlayerBack')?.addEventListener('click',()=>openSocialHub('find'));
   }
+}
+async function showSocialFollowList(userId,kind,name){
+  try{
+    const rows=await mvpApiGet('/api/social/users/'+encodeURIComponent(userId)+'/'+kind);
+    const host=document.getElementById('mainWorkspacePanel');if(!host)return;
+    const label=kind==='followers'?'Подписчики':'Подписки';
+    host.innerHTML='<div class="social-page-head"><div><div class="social-overline">CSTT · COMMUNITY</div><h2>'+label+'</h2><p>'+esc(name)+'</p></div><button class="btn" id="socialFollowListBack">← Профиль</button></div><div class="social-follow-list-full">'+(rows.length?rows.map(x=>'<button type="button" class="social-follow-person" data-social-player="'+esc(x.username)+'">'+socialAvatar(x.avatar_url,x.display_name,'small')+'<span><b>'+esc(x.display_name)+'</b><small>@'+esc(x.username)+'</small></span></button>').join(''):'<div class="social-empty">Список пока пуст.</div>')+'</div>';
+    document.getElementById('socialFollowListBack').onclick=()=>openSocialPlayer(name);
+    host.querySelectorAll('[data-social-player]').forEach(b=>b.onclick=()=>openSocialPlayer(b.dataset.socialPlayer));
+  }catch(error){alert(niceError(error));}
+}
+async function openSocialDirectMessages(peerId,peerName){
+  if(!currentUser){authModal('login');return;}
+  socialDmPeer=peerId||null;socialDmPeerName=peerName||'';
+  await openSocialHub('chat');
+  await loadSocialDirectMessages();
+}
+async function loadSocialDirectMessages(){
+  const host=document.getElementById('socialMain');if(!host)return;
+  host.innerHTML='<section class="social-chat-panel"><div class="social-chat-heading"><div><span class="social-section-kicker">CSTT · PRIVATE</span><h3>Личные сообщения</h3><p>Переписка между игроками.</p></div><button class="btn" id="socialDmBack">← Общий чат</button></div><div id="socialDmThreads" class="social-dm-threads"></div><div id="socialDmConversation" class="social-dm-conversation"></div></section>';
+  document.getElementById('socialDmBack').onclick=()=>{socialDmPeer=null;loadSocialChat(host);};
+  try{
+    const threads=await mvpApiGet('/api/social/messages');
+    const list=document.getElementById('socialDmThreads');
+    list.innerHTML=(threads||[]).map(t=>'<button type="button" class="social-dm-thread" data-dm-peer="'+esc(t.user_id)+'" data-dm-name="'+esc(t.display_name)+'">'+socialAvatar(t.avatar_url,t.display_name,'small')+'<span><b>'+esc(t.display_name)+'</b><small>'+esc(t.last_message||'Сообщение')+'</small></span>'+(Number(t.unread_count)>0?'<i>'+Number(t.unread_count)+'</i>':'')+'</button>').join('')||'<small class="muted">Диалогов пока нет. Открой профиль игрока и нажми «Написать в ЛС».</small>';
+    list.querySelectorAll('[data-dm-peer]').forEach(b=>b.onclick=()=>{socialDmPeer=b.dataset.dmPeer;socialDmPeerName=b.dataset.dmName;loadSocialDmConversation();});
+    if(socialDmPeer)await loadSocialDmConversation();
+  }catch(error){host.innerHTML='<div class="social-empty social-error">'+esc(niceError(error))+'</div>';}
+}
+async function loadSocialDmConversation(){
+  const host=document.getElementById('socialDmConversation');if(!host||!socialDmPeer)return;
+  try{
+    const messages=await mvpApiGet('/api/social/messages?with='+encodeURIComponent(socialDmPeer));
+    host.innerHTML='<h4>Диалог: '+esc(socialDmPeerName)+'</h4><div class="social-dm-messages">'+messages.map(m=>'<div class="social-dm-message '+(String(m.sender_user_id)===String(currentUser.id)?'mine':'')+'">'+esc(m.body)+'<small>'+esc(socialDate(m.created_at))+'</small></div>').join('')+'</div><form id="socialDmForm"><textarea id="socialDmBody" maxlength="2000" rows="2" placeholder="Напиши сообщение…" required></textarea><button class="btn primary" type="submit">Отправить</button></form>';
+    const form=document.getElementById('socialDmForm');form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;try{await mvpApiRequest('/api/social/messages',{method:'POST',body:JSON.stringify({to_user_id:socialDmPeer,body:document.getElementById('socialDmBody').value})});await loadSocialDmConversation();}catch(error){alert(niceError(error));btn.disabled=false;}};
+  }catch(error){host.innerHTML='<div class="social-empty social-error">'+esc(niceError(error))+'</div>';}
 }
 
 document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('click',()=>{
