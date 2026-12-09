@@ -1,10 +1,8 @@
-CREATE OR REPLACE FUNCTION public.mvp_admin_link_synthetic_player(
-  p_player_id bigint,
-  p_email text
-) RETURNS jsonb
-LANGUAGE plpgsql
-SET search_path=''
-AS $fn$
+CREATE OR REPLACE FUNCTION public.mvp_admin_link_synthetic_player(p_player_id bigint, p_email text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
 DECLARE
   v_synthetic record;
   v_user record;
@@ -37,15 +35,6 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Подтверждённый аккаунт CSTT с таким email не найден или заблокирован.';
   END IF;
-  IF coalesce(btrim(v_user.steam_id64),'')='' THEN
-    RAISE EXCEPTION 'У аккаунта CSTT пока нет привязанного Steam. Сначала войди через Steam в этом аккаунте.';
-  END IF;
-
-  IF coalesce(btrim(v_synthetic.steam_id64),'')<>'' AND
-     btrim(v_synthetic.steam_id64)<>btrim(v_user.steam_id64) THEN
-    RAISE EXCEPTION 'Steam ID профиля игрока и аккаунта CSTT не совпадают. Войди через Steam, который принадлежит этому профилю; чужой Steam будет сохранён без изменений.';
-  END IF;
-
   IF EXISTS(
     SELECT 1 FROM public.mvp_team_memberships m
     WHERE m.user_id=v_user.id AND m.status='active' AND m.team_id<>v_synthetic.team_id
@@ -67,7 +56,9 @@ BEGIN
          p.faceit_elo,p.faceit_skill_level
     INTO v_real
   FROM public.cs2_players p
-  WHERE nullif(btrim(p.steam_id64),'')=btrim(v_user.steam_id64)
+  WHERE coalesce(btrim(v_user.steam_id64),'')<>''
+    AND nullif(btrim(p.steam_id64),'')=btrim(v_user.steam_id64)
+    AND (coalesce(btrim(v_synthetic.steam_id64),'')='' OR btrim(v_synthetic.steam_id64)=btrim(v_user.steam_id64))
   ORDER BY (p.id=v_synthetic.id) DESC,(p.team_id=v_synthetic.team_id) DESC,p.id
   LIMIT 1
   FOR UPDATE;
@@ -116,7 +107,7 @@ BEGIN
   END IF;
 
   UPDATE public.cs2_players
-  SET steam_id64=btrim(v_user.steam_id64),
+  SET steam_id64=coalesce(nullif(btrim(v_synthetic.steam_id64),''),nullif(btrim(v_user.steam_id64),''),''),
       nickname=v_nickname,
       photo_url=coalesce(nullif(btrim(v_synthetic.photo_url),''),nullif(btrim(v_real.photo_url),''),''),
       faceit_nickname=coalesce(nullif(v_user.faceit_nickname,''),nullif(v_synthetic.faceit_nickname,''),nullif(v_real.faceit_nickname,''),''),
@@ -183,6 +174,7 @@ BEGIN
     'moved_prize_rows',v_moved_prizes
   );
 END;
-$fn$;
+$function$
+
 
 REVOKE ALL ON FUNCTION public.mvp_admin_link_synthetic_player(bigint,text) FROM PUBLIC;
