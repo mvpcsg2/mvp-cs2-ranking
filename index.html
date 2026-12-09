@@ -4051,6 +4051,24 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
   }
 }
 </style>
+
+<style id="cstt-match-cards-no-stretch-20261209">
+/* Keep match cards compact inside the fixed-height history panel. */
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-match-rail .player-match-rail-list{
+  display:grid!important;
+  grid-auto-rows:max-content!important;
+  align-content:start!important;
+  align-items:start!important;
+  justify-items:stretch!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-match-rail .player-match-rail-list > .player-match-rail-card{
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  align-self:start!important;
+  box-sizing:border-box!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
