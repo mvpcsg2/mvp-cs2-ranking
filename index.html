@@ -4092,6 +4092,59 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
   text-shadow:none!important;
 }
 </style>
+
+<style id="cstt-mobile-layout-alignment-fix">
+/* Mobile team ranking: reserve a narrow final column for rank movement,
+   so green/red arrows stay flush to the right instead of floating mid-row. */
+@media(max-width:650px){
+  .team-main{
+    grid-template-columns:34px minmax(0,1fr) 58px 42px!important;
+    grid-template-rows:auto!important;
+    align-items:center!important;
+    column-gap:5px!important;
+    row-gap:0!important;
+    padding-left:7px!important;
+    padding-right:8px!important;
+    min-width:0!important;
+  }
+  .team-main .rank{grid-column:1!important;grid-row:1!important;align-self:center!important;padding-top:0!important}
+  .team-main .teaminfo{grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;gap:5px!important;align-items:center!important}
+  .team-main .team-details{min-width:0!important;width:100%!important}
+  .team-main .team-name-points{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;min-width:0!important;width:100%!important}
+  .team-main .name{min-width:0!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important;line-height:1.15!important;font-size:11px!important}
+  .team-main .players{max-width:100%!important;min-width:0!important}
+  .team-main .points{grid-column:auto!important;grid-row:auto!important;min-width:0!important;text-align:right!important;white-space:nowrap!important}
+  .team-main .team-right-tools{grid-column:4!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;width:100%!important;gap:0!important}
+  .team-main .team-rank-change{display:flex!important;align-items:center!important;justify-content:flex-end!important;min-width:0!important;width:100%!important;text-align:right!important}
+  .team-main .rank-movement{min-width:28px!important;padding:3px 4px!important;font-size:9px!important;line-height:1!important}
+  .team-main .team-right-tools .actions{display:none!important}
+}
+@media(max-width:380px){
+  .team-main{grid-template-columns:29px minmax(0,1fr) 52px 38px!important;column-gap:4px!important;padding-left:5px!important;padding-right:6px!important}
+  .team-main .logo{width:27px!important;height:27px!important;min-width:27px!important;flex-basis:27px!important}
+  .team-main .name{font-size:10px!important}
+  .team-main .rank-movement{min-width:26px!important;font-size:8px!important;padding:3px 3px!important}
+}
+/* Player profile: keep the portrait and identity columns balanced on phones,
+   and prevent team names from breaking in the middle of a word. */
+@media(max-width:700px){
+  .player-profile-modal{box-sizing:border-box!important;max-width:100vw!important;overflow-x:hidden!important}
+  .player-profile-layout{grid-template-columns:minmax(0,34%) minmax(0,1fr)!important;gap:10px!important;min-width:0!important}
+  .player-profile-layout>*{min-width:0!important}
+  .player-profile-photo{width:100%!important;min-width:0!important;aspect-ratio:3/4!important;height:auto!important}
+  .player-profile-info{min-width:0!important;gap:7px!important}
+  .player-profile-name{font-size:clamp(16px,4.6vw,20px)!important;overflow-wrap:normal!important;word-break:normal!important}
+  .player-profile-teamline{min-width:0!important;gap:5px!important;align-items:center!important;flex-wrap:nowrap!important}
+  .player-profile-teamline span:last-child{min-width:0!important;flex:1 1 auto!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}
+  .player-hltv-detail-row{min-width:0!important;gap:6px!important}
+  .player-hltv-detail-row>span,.player-hltv-detail-row>strong{min-width:0!important;overflow-wrap:break-word!important;word-break:normal!important}
+}
+@media(max-width:420px){
+  .player-profile-layout{grid-template-columns:minmax(104px,32%) minmax(0,1fr)!important;gap:9px!important}
+  .player-profile-name{font-size:17px!important}
+  .player-profile-teamline{font-size:10px!important}
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
