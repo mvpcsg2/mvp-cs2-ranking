@@ -3959,6 +3959,29 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
   }
 }
 </style>
+
+<style id="cstt-restore-match-tournament-label-20261209">
+/* Always show the tournament/map line in player match history cards. */
+#mainWorkspacePanel.player-profile-modal .player-match-rail-card .player-match-event{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  position:relative!important;
+  height:auto!important;
+  min-height:1.3em!important;
+  max-height:none!important;
+  margin:7px 0 6px!important;
+  overflow:visible!important;
+  color:#71859a!important;
+  font-size:11px!important;
+  line-height:1.35!important;
+  white-space:nowrap!important;
+  text-overflow:ellipsis!important;
+}
+html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-match-rail-card .player-match-event{
+  color:#aab8c5!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -5169,7 +5192,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const primaryAchievementsHtml=Object.entries(primaryAchievementCounts).map(([name,count])=>`<span class="player-primary-achievement"><b>${count} x</b> ${esc(name)} <strong>winner</strong></span>`).join('');
     const prizeTotal=prizeRows.reduce((sum,row)=>sum+Math.max(0,Number(row.amount)||0),0);
     const prizeMoneyHtml=admin?`<section class="player-prize-money"><div class="player-prize-total"><div><small>ПРИЗОВЫЕ ЗА ВЫБРАННЫЙ СЕЗОН · ТОЛЬКО АДМИНИСТРАТОР</small><strong>${formatPrizeMoney(prizeTotal)}</strong></div>${!isSeasonReadOnly()?'<button class="btn primary" id="addPlayerPrizeMoney" type="button">＋ Добавить призовые</button>':''}</div>${prizeRows.length?`<div class="player-prize-records">${prizeRows.map(row=>`<div class="player-prize-record"><div class="player-prize-record-info"><strong>${esc(row.tournament_name||'Турнир')}</strong><small>${esc(fmtDate(row.awarded_at))}${row.team_id?` · ${esc(teams.find(t=>String(t.id)===String(row.team_id))?.name||'Команда')}`:''}</small></div><b>${formatPrizeMoney(row.amount)}</b>${admin&&!isSeasonReadOnly()?`<button class="btn player-prize-remove" type="button" data-delete-prize-money="${row.id}" aria-label="Удалить запись о призовых">×</button>`:''}</div>`).join('')}</div>`:'<div class="player-prize-empty">Пока нет записей о призовых за турниры.</div>'}</section>`:'';
-    const historyHtml=history.length?history.slice(0,30).map(x=>{const isHome=String(x.team_id||x.match.team_id)===String(x.match.team_id);const own=teams.find(t=>String(t.id)===String(x.team_id||x.match.team_id));const opp=teams.find(t=>String(t.id)===String(isHome?x.match.opponent_team_id:x.match.team_id));const leftScore=Number(isHome?x.match.team_score:x.match.opponent_score)||0,rightScore=Number(isHome?x.match.opponent_score:x.match.team_score)||0;const outcome=leftScore>rightScore?'is-win':leftScore<rightScore?'is-loss':'is-draw';const ownName=own?.name||team?.name||'Команда';const opponent=opp?.name||x.match.opponent_name||'Соперник';const event=x.match.tournament_name||x.match.map_name||'Counter-Strike 2';return `<article class="player-match-rail-card ${outcome}"><div class="player-match-rail-top"><div class="player-match-opponent player-match-own">${own?.logo?`<img src="${esc(own.logo)}" alt="">`:''}<strong>${esc(ownName)}</strong></div><span class="player-match-vs">VS</span><div class="player-match-opponent">${opp?.logo?`<img src="${esc(opp.logo)}" alt="">`:''}<strong>${esc(opponent)}</strong></div><b class="player-match-score">${leftScore}<i>:</i>${rightScore}</b></div><div class="player-match-event">${esc(event)}</div><div class="player-match-bottom"><span>${esc(fmtDate(x.match.played_at))}</span><span>K/D <b>${formatKD(x.kd)}</b></span></div></article>`}).join(''):'<div class="player-match-rail-empty">Матчей пока нет.</div>';
+    const historyHtml=history.length?history.slice(0,30).map(x=>{const isHome=String(x.team_id||x.match.team_id)===String(x.match.team_id);const own=teams.find(t=>String(t.id)===String(x.team_id||x.match.team_id));const opp=teams.find(t=>String(t.id)===String(isHome?x.match.opponent_team_id:x.match.team_id));const leftScore=Number(isHome?x.match.team_score:x.match.opponent_score)||0,rightScore=Number(isHome?x.match.opponent_score:x.match.team_score)||0;const outcome=leftScore>rightScore?'is-win':leftScore<rightScore?'is-loss':'is-draw';const ownName=own?.name||team?.name||'Команда';const opponent=opp?.name||x.match.opponent_name||'Соперник';const event=String(x.match.tournament_name||'').trim()||String(x.match.map_name||'').trim()||'Турнир не указан';return `<article class="player-match-rail-card ${outcome}"><div class="player-match-rail-top"><div class="player-match-opponent player-match-own">${own?.logo?`<img src="${esc(own.logo)}" alt="">`:''}<strong>${esc(ownName)}</strong></div><span class="player-match-vs">VS</span><div class="player-match-opponent">${opp?.logo?`<img src="${esc(opp.logo)}" alt="">`:''}<strong>${esc(opponent)}</strong></div><b class="player-match-score">${leftScore}<i>:</i>${rightScore}</b></div><div class="player-match-event">${esc(event)}</div><div class="player-match-bottom"><span>${esc(fmtDate(x.match.played_at))}</span><span>K/D <b>${formatKD(x.kd)}</b></span></div></article>`}).join(''):'<div class="player-match-rail-empty">Матчей пока нет.</div>';
     const roleEditor=can('manage_players')?`<div class="player-role-editor"><label>Игровые роли (можно выбрать несколько)</label><div class="player-role-edit-row">${playerRoleOptions(role)}<button class="btn primary" id="savePlayerRole" type="button">Сохранить роли</button></div></div>`:'';
     const legacyFaceitUrl=player?.faceit_nickname?`https://www.faceit.com/en/players/${encodeURIComponent(player.faceit_nickname)}`:'';
     const faceitUrl=safeFaceitProfileUrl(player?.faceit_profile_url)||safeFaceitProfileUrl(legacyFaceitUrl);
