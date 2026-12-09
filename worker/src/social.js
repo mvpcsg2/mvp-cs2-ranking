@@ -43,6 +43,13 @@ async function ensureRate(sql,userId,table,seconds,max){
   );
   return Number(rows?.[0]?.count||0)<max;
 }
+async function chatRateAllowed(sql,userId){
+  const rows=await sql`
+    SELECT count(*)::int AS count FROM public.mvp_social_chat_messages
+    WHERE user_id=${userId}::uuid AND created_at>now()-interval '1 minute'
+  `;
+  return Number(rows?.[0]?.count||0)<5;
+}
 async function profileRow(sql,whereClause,params){
   const query=`
     SELECT u.id::text AS user_id,u.username,
@@ -77,6 +84,75 @@ export async function handleSocialRequest(request,env,cors){
     const sql=getSql(env);
     const user=await getSessionUser(sql,request);
     const path=url.pathname;
+
+    if(path==="/api/social/chat"&&request.method==="GET"){
+      const after=text(url.searchParams.get("after")||"",50);
+      const afterId=text(url.searchParams.get("after_id")||"",36);
+      const afterDate=after&&Number.isFinite(Date.parse(after))?new Date(after).toISOString():null;
+      const validAfterId=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(afterId)?afterId:null;
+      const rows=await sql`
+        WITH recent AS (
+          SELECT m.id,m.user_id,m.body,m.created_at,
+            u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,p.avatar_url
+          FROM public.mvp_social_chat_messages m
+          JOIN public.mvp_auth_users u ON u.id=m.user_id
+          LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id
+          WHERE m.deleted_at IS NULL
+            AND (${afterDate}::timestamptz IS NULL OR (m.created_at,m.id)>(${afterDate}::timestamptz,${validAfterId}::uuid))
+          ORDER BY m.created_at DESC,m.id DESC
+          LIMIT 100
+        )
+        SELECT id::text AS id,user_id::text AS user_id,body,created_at,username,display_name,avatar_url
+        FROM recent ORDER BY created_at ASC,id ASC
+      `;
+      return json({ok:true,data:rows},200,cors);
+    }
+
+    if(path==="/api/social/chat"&&request.method==="POST"){
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const body=await readBody(request);
+      const message=text(body.body,500);
+      if(message.length<1)return fail("Сообщение не может быть пустым.",400,cors);
+      if(!(await chatRateAllowed(sql,user.id)))return fail("Не отправляй сообщения слишком часто. Подожди немного.",429,cors);
+      const rows=await sql`
+        INSERT INTO public.mvp_social_chat_messages(user_id,body)
+        VALUES (${user.id}::uuid,${message})
+        RETURNING id::text AS id,user_id::text AS user_id,body,created_at
+      `;
+      return json({ok:true,data:rows[0]},201,cors);
+    }
+
+    const chatDeleteMatch=path.match(/^\/api\/social\/chat\/([0-9a-f-]{36})\/delete$/i);
+    if(chatDeleteMatch&&request.method==="POST"){
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const rows=await sql`
+        UPDATE public.mvp_social_chat_messages SET deleted_at=now()
+        WHERE id=${chatDeleteMatch[1]}::uuid AND deleted_at IS NULL
+          AND (user_id=${user.id}::uuid OR ${isModerator(user)})
+        RETURNING id
+      `;
+      if(!rows[0])return fail("Сообщение не найдено или нет прав на удаление.",404,cors);
+      return json({ok:true,data:{deleted:true}},200,cors);
+    }
+
+    const chatReportMatch=path.match(/^\/api\/social\/chat\/([0-9a-f-]{36})\/report$/i);
+    if(chatReportMatch&&request.method==="POST"){
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const body=await readBody(request);
+      const reason=text(body.reason,40);
+      const details=text(body.details,300);
+      if(!REPORT_REASONS.has(reason))return fail("Выбери причину жалобы.",400,cors);
+      const count=await sql`SELECT count(*)::int AS count FROM public.mvp_social_chat_reports WHERE reporter_user_id=${user.id}::uuid AND created_at>now()-interval '1 day'`;
+      if(Number(count[0]?.count||0)>=5)return fail("Лимит жалоб на сегодня исчерпан.",429,cors);
+      const exists=await sql`SELECT id FROM public.mvp_social_chat_messages WHERE id=${chatReportMatch[1]}::uuid AND deleted_at IS NULL`;
+      if(!exists[0])return fail("Сообщение не найдено.",404,cors);
+      await sql`
+        INSERT INTO public.mvp_social_chat_reports(reporter_user_id,message_id,reason,details)
+        VALUES (${user.id}::uuid,${chatReportMatch[1]}::uuid,${reason},${details})
+        ON CONFLICT (reporter_user_id,message_id) DO NOTHING
+      `;
+      return json({ok:true,data:{reported:true}},201,cors);
+    }
 
     if(path==="/api/social/feed"&&request.method==="GET"){
       const type=text(url.searchParams.get("type")||"all",16);
