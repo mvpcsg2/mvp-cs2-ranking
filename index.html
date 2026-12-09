@@ -3989,6 +3989,68 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
 }
 #mainWorkspacePanel.player-profile-modal .player-rating-summary-kd .player-rating-kd-icon+strong{line-height:1!important;}
 </style>
+
+<style id="cstt-player-panels-independent-fixed-height-20261209">
+/* Keep the player statistics and match-history panels at a stable height,
+   independent of how many match cards happen to be available. */
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-template-rows:410px!important;
+  align-items:stretch!important;
+  gap:16px!important;
+  width:100%!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary{
+  grid-column:1!important;
+  grid-row:1!important;
+  height:410px!important;
+  min-height:410px!important;
+  max-height:410px!important;
+  align-self:stretch!important;
+  box-sizing:border-box!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-match-rail{
+  grid-column:2!important;
+  grid-row:1!important;
+  display:flex!important;
+  flex-direction:column!important;
+  height:410px!important;
+  min-height:410px!important;
+  max-height:410px!important;
+  align-self:stretch!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-match-rail .player-match-rail-list{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-panels-row{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    gap:12px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary{
+    grid-column:1!important;
+    grid-row:1!important;
+    height:410px!important;
+    min-height:410px!important;
+    max-height:410px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-match-rail{
+    grid-column:1!important;
+    grid-row:2!important;
+    height:410px!important;
+    min-height:410px!important;
+    max-height:410px!important;
+  }
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
