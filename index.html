@@ -4274,6 +4274,34 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 #mainWorkspacePanel.social-modal #socialDmForm textarea{flex:1;min-width:0}
 #mainWorkspacePanel.social-modal .social-compose-screen{max-width:760px;margin:0 auto}
 @media(max-width:650px){#mainWorkspacePanel.social-modal .social-chat-heading-actions{align-items:flex-end;flex-direction:column}#mainWorkspacePanel.social-modal #socialDmForm{flex-direction:column;align-items:stretch}}
+</style><style id="social-follow-modal-styles">
+.social-follow-modal{--sf-bg:#111a24;--sf-panel:#172330;--sf-card:#1c2b39;--sf-border:#304253;--sf-text:#f3f6f9;--sf-muted:#a8b5c1;--sf-accent:#ffad45;position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(4,9,15,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.social-follow-modal.is-light{--sf-bg:#fff;--sf-panel:#f5f7f9;--sf-card:#fff;--sf-border:#dce3e9;--sf-text:#1d2b38;--sf-muted:#687987;--sf-accent:#dc8625;background:rgba(23,35,47,.42)}
+.social-follow-dialog{display:flex;flex-direction:column;width:min(620px,100%);max-height:min(720px,calc(100dvh - 44px));overflow:hidden;border:1px solid var(--sf-border);border-radius:18px;background:var(--sf-bg);color:var(--sf-text);box-shadow:0 28px 90px rgba(0,0,0,.38);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;animation:socialFollowDialogIn .18s ease-out}
+@keyframes socialFollowDialogIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.social-follow-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px 18px;border-bottom:1px solid var(--sf-border);background:var(--sf-panel)}
+.social-follow-eyebrow{display:block;margin-bottom:7px;color:var(--sf-accent);font-size:9px;font-weight:850;letter-spacing:1.7px}
+.social-follow-dialog-head h2{margin:0;color:var(--sf-text);font-size:25px;line-height:1.15;font-weight:850}
+.social-follow-dialog-head p{margin:6px 0 0;color:var(--sf-muted);font-size:12px}
+.social-follow-close{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid var(--sf-border);border-radius:10px;background:var(--sf-card);color:var(--sf-muted);font-size:23px;line-height:1;cursor:pointer}
+.social-follow-close:hover{border-color:var(--sf-accent);color:var(--sf-text)}
+.social-follow-dialog-body{min-height:120px;padding:16px 20px;overflow:auto;overscroll-behavior:contain}
+.social-follow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.social-follow-modal .social-follow-person{display:flex;align-items:center;gap:10px;min-width:0;width:100%;padding:11px;border:1px solid var(--sf-border);border-radius:11px;background:var(--sf-card);color:var(--sf-text);text-align:left;cursor:pointer;transition:border-color .15s,transform .15s,background .15s}
+.social-follow-modal .social-follow-person:hover{border-color:var(--sf-accent);transform:translateY(-1px)}
+.social-follow-modal .social-follow-person>span{display:grid;gap:3px;min-width:0;flex:1}
+.social-follow-modal .social-follow-person b{overflow:hidden;color:var(--sf-text);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.social-follow-modal .social-follow-person small{color:var(--sf-muted);font-size:10px}
+.social-follow-modal .social-follow-person>i{color:var(--sf-accent);font-size:9px;font-style:normal;white-space:nowrap}
+.social-follow-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:210px;padding:24px;text-align:center}
+.social-follow-empty>span{display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--sf-border);border-radius:16px;background:var(--sf-panel);color:var(--sf-accent);font-size:27px}
+.social-follow-empty b{color:var(--sf-text);font-size:14px}
+.social-follow-empty small{color:var(--sf-muted);font-size:11px}
+.social-follow-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid var(--sf-border);background:var(--sf-panel);color:var(--sf-muted);font-size:11px}
+.social-follow-dialog-foot .btn{min-width:110px}
+.social-follow-modal button:focus-visible{outline:2px solid var(--sf-accent);outline-offset:3px}
+@media(max-width:560px){.social-follow-modal{padding:12px}.social-follow-dialog{max-height:calc(100dvh - 24px);border-radius:14px}.social-follow-dialog-head{padding:17px}.social-follow-dialog-body{padding:12px}.social-follow-grid{grid-template-columns:1fr}.social-follow-dialog-foot{padding:11px 14px}}
+@media(prefers-reduced-motion:reduce){.social-follow-dialog{animation:none}.social-follow-modal .social-follow-person{transition:none}}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -8280,13 +8308,29 @@ async function openSocialPlayer(username){
   }
 }
 async function showSocialFollowList(userId,kind,name,username){
+  const existing=document.getElementById('socialFollowModal');
+  existing?.remove();
   try{
     const rows=await mvpApiGet('/api/social/users/'+encodeURIComponent(userId)+'/'+kind);
-    const host=document.getElementById('mainWorkspacePanel');if(!host)return;
     const label=kind==='followers'?'Подписчики':'Подписки';
-    host.innerHTML='<div class="social-page-head"><div><div class="social-overline">CSTT · COMMUNITY</div><h2>'+label+'</h2><p>'+esc(name)+'</p></div><button class="btn" id="socialFollowListBack">← Профиль</button></div><div class="social-follow-list-full">'+(rows.length?rows.map(x=>'<button type="button" class="social-follow-person" data-social-player="'+esc(x.username)+'">'+socialAvatar(x.avatar_url,x.display_name,'small')+'<span><b>'+esc(x.display_name)+'</b><small>@'+esc(x.username)+'</small></span></button>').join(''):'<div class="social-empty">Список пока пуст.</div>')+'</div>';
-    document.getElementById('socialFollowListBack').onclick=()=>openSocialPlayer(username);
-    host.querySelectorAll('[data-social-player]').forEach(b=>b.onclick=()=>openSocialPlayer(b.dataset.socialPlayer));
+    const modal=document.createElement('div');
+    modal.id='socialFollowModal';
+    modal.className='social-follow-modal'+(document.body.dataset.theme==='day'?' is-light':'');
+    modal.setAttribute('role','presentation');
+    modal.innerHTML='<div class="social-follow-dialog" role="dialog" aria-modal="true" aria-labelledby="socialFollowTitle">'+
+      '<header class="social-follow-dialog-head"><div><span class="social-follow-eyebrow">CSTT · COMMUNITY</span><h2 id="socialFollowTitle">'+label+'</h2><p>'+esc(name)+'</p></div>'+
+      '<button type="button" class="social-follow-close" aria-label="Закрыть окно">×</button></header>'+
+      '<div class="social-follow-dialog-body">'+(rows.length?'<div class="social-follow-grid">'+rows.map(x=>'<button type="button" class="social-follow-person" data-social-player="'+esc(x.username)+'">'+socialAvatar(x.avatar_url,x.display_name,'small')+'<span><b>'+esc(x.display_name)+'</b><small>@'+esc(x.username)+'</small></span><i>Профиль →</i></button>').join('')+'</div>':'<div class="social-follow-empty"><span>♙</span><b>Здесь пока пусто</b><small>'+(kind==='followers'?'У этого игрока пока нет подписчиков.':'Этот игрок пока ни на кого не подписан.')+'</small></div>')+'</div>'+
+      '<footer class="social-follow-dialog-foot"><span>Всего: '+rows.length+'</span><button type="button" class="btn primary" data-follow-close>Готово</button></footer></div>';
+    document.body.appendChild(modal);
+    const close=()=>{modal.remove();document.removeEventListener('keydown',onKey);};
+    const onKey=e=>{if(e.key==='Escape')close();};
+    modal.querySelector('.social-follow-close').addEventListener('click',close);
+    modal.querySelector('[data-follow-close]').addEventListener('click',close);
+    modal.addEventListener('click',e=>{if(e.target===modal)close();});
+    modal.querySelectorAll('[data-social-player]').forEach(b=>b.addEventListener('click',()=>{const player=b.dataset.socialPlayer;close();openSocialPlayer(player);}));
+    document.addEventListener('keydown',onKey);
+    modal.querySelector('.social-follow-close').focus();
   }catch(error){alert(niceError(error));}
 }
 async function openSocialDirectMessages(peerId,peerName){
