@@ -13938,6 +13938,43 @@ html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phon
 }
 </style>
 
+
+<style id="social-post-publish-button-visible-fix">
+/* Keep the publish action visible while an attached image is previewed. */
+#mainWorkspacePanel.social-modal .social-compose-screen #socialPostForm{
+  position:relative;
+  padding-bottom:76px;
+}
+#mainWorkspacePanel.social-modal .social-compose-screen .social-post-image-preview{
+  max-height:150px;
+  overflow:auto;
+}
+#mainWorkspacePanel.social-modal .social-compose-screen .social-post-image-preview img{
+  max-height:120px;
+  max-width:min(100%,240px);
+  width:auto;
+  height:auto;
+  object-fit:contain;
+}
+#mainWorkspacePanel.social-modal .social-compose-screen .social-compose-bottom-row{
+  position:sticky;
+  bottom:76px;
+  z-index:30;
+  margin-top:4px;
+  padding:10px 0 8px;
+  background:var(--soc-surface);
+  border-top:1px solid var(--soc-border);
+}
+#mainWorkspacePanel.social-modal .social-compose-screen .social-composer-bottom{
+  width:100%;
+}
+@media(max-width:650px){
+  #mainWorkspacePanel.social-modal .social-compose-screen #socialPostForm{padding-bottom:66px}
+  #mainWorkspacePanel.social-modal .social-compose-screen .social-compose-bottom-row{bottom:68px}
+  #mainWorkspacePanel.social-modal .social-compose-screen .social-post-image-preview img{max-height:100px;max-width:100%}
+}
+</style>
+
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
