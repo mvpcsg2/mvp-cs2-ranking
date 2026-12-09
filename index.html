@@ -4370,6 +4370,11 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
  #mainWorkspacePanel.social-modal .social-verify-search{flex-wrap:wrap}
  #mainWorkspacePanel.social-modal .social-verify-search .btn{flex:0 0 100%}
 }
+</style><style id="social-verified-inline-styles">
+#mainWorkspacePanel.social-modal .social-post-author{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#mainWorkspacePanel.social-modal .social-post-author small{flex-basis:100%}
+#mainWorkspacePanel.social-modal .social-person-bubble>b{display:flex;align-items:center;gap:4px}
+#mainWorkspacePanel.social-modal .social-person-bubble .social-verified-badge{width:13px;height:13px;flex-basis:13px;font-size:9px}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -8076,7 +8081,7 @@ function socialPostCard(post){
   const owner=currentUser&&String(currentUser.id)===String(post.user_id);
   return '<article class="social-post" data-social-post="'+esc(post.id)+'">'+
     '<div class="social-post-head">'+socialAvatar(post.avatar_url,author)+
-      '<div class="social-post-author"><a href="'+profileUrl+'" data-social-player="'+esc(post.username||'')+'">'+esc(author)+'</a><small>@'+esc(post.username||'player')+' · '+esc(socialDate(post.created_at))+'</small></div>'+
+      '<div class="social-post-author"><a href="'+profileUrl+'" data-social-player="'+esc(post.username||'')+'">'+esc(author)+'</a>'+(post.is_verified?'<span class="social-verified-badge" title="Подтверждённый пользователь CSTT" aria-label="Подтверждённый пользователь">✓</span>':'')+'<small>@'+esc(post.username||'player')+' · '+esc(socialDate(post.created_at))+'</small></div>'+
       '<span class="social-post-type '+typeClass+'">'+typeLabel+'</span></div>'+
     '<div class="social-post-body">'+esc(post.body||'').replace(/\r?\n/g,'<br>')+'</div>'+
     (img?'<a class="social-post-image-link" href="'+esc(img)+'" target="_blank" rel="noopener noreferrer"><img class="social-post-image" src="'+esc(img)+'" alt="Изображение публикации" loading="lazy"></a>':'')+
@@ -8098,7 +8103,7 @@ async function loadSocialPeopleStrip(){
     host.innerHTML=mine+players.map(p=>{
       const name=p.display_name||p.username;
       const storyClass=socialPlayerHasActiveStory(p)?' has-story':'';
-      return '<button type="button" class="social-person-bubble" data-social-player="'+esc(p.username)+'"><span class="social-person-ring'+storyClass+'">'+socialAvatar(p.avatar_url,name)+'</span><b>'+esc(name)+'</b><small>'+esc(p.role||p.region||'Игрок CS2')+'</small></button>';
+      return '<button type="button" class="social-person-bubble" data-social-player="'+esc(p.username)+'"><span class="social-person-ring'+storyClass+'">'+socialAvatar(p.avatar_url,name)+'</span><b>'+esc(name)+(p.is_verified?'<i class="social-verified-badge" aria-label="Подтверждённый пользователь">✓</i>':'')+'</b><small>'+esc(p.role||p.region||'Игрок CS2')+'</small></button>';
     }).join('');
     host.querySelectorAll('img.social-avatar').forEach(img=>{
       img.loading='eager';
@@ -8360,10 +8365,10 @@ async function loadSocialProfileEditor(host){
 }
 async function openSocialPlayer(username){
   const safeName=String(username||'').trim();if(!safeName)return openSocialHub('find');
-  setMainNavActive('social','/social/player/'+encodeURIComponent(safeName));
   const existingPanel=document.getElementById('mainWorkspacePanel');
   const insideCommunity=Boolean(existingPanel?.classList.contains('social-modal')&&existingPanel.querySelector('#socialMain'));
   if(!insideCommunity){await openSocialHub('feed');}
+  socialCurrentTab='profile';
   setMainNavActive('social','/social/player/'+encodeURIComponent(safeName));
   const host=document.getElementById('socialMain')||document.getElementById('mainWorkspacePanel');
   if(!host)return;
