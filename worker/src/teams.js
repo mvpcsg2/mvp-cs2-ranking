@@ -349,7 +349,7 @@ async function handleApi(request,env,cors,sql){
   if(path==="/api/teams/member-avatar"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),avatar=clean(p.avatar_url,2000);
     if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)|| (avatar&&!/^https:\/\//i.test(avatar)))return fail("Некорректные данные аватара.",400,cors);
-    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_memberships m SET avatar_url=${avatar} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.avatar_url), player AS (UPDATE public.cs2_players p SET photo_url=updated.avatar_url FROM updated JOIN public.mvp_auth_users u ON u.id=updated.user_id WHERE p.steam_id64=u.steam_id64 RETURNING p.id) SELECT updated.user_id,updated.avatar_url FROM updated`;
+    const rows=await sql`WITH updated AS (UPDATE public.mvp_team_memberships m SET avatar_url=${avatar} FROM public.mvp_team_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' RETURNING m.user_id,m.avatar_url), player AS (UPDATE public.cs2_players p SET photo_url=updated.avatar_url FROM updated JOIN public.mvp_auth_users u ON u.id=updated.user_id WHERE p.auth_user_id=u.id OR (p.auth_user_id IS NULL AND nullif(btrim(u.steam_id64),'') IS NOT NULL AND p.steam_id64=u.steam_id64) RETURNING p.id) SELECT updated.user_id,updated.avatar_url FROM updated`;
     if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
     return json({ok:true,member:rows[0]},200,cors);
   }
@@ -460,15 +460,15 @@ async function handleApi(request,env,cors,sql){
           ELSE t.players||', '||applicant.player_nickname END
         FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
       ), player_updated AS (
-        UPDATE public.cs2_players p SET team_id=applicant.team_id,is_reserve=false,
+        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=false,
           steam_id64=CASE WHEN coalesce(btrim(p.steam_id64),'')='' THEN coalesce(applicant.steam_id64,'') ELSE p.steam_id64 END,
           faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
           faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
           faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
         FROM applicant WHERE p.id=applicant.existing_player_id RETURNING p.id
       ), player_inserted AS (
-        INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
-        SELECT applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
+        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
+        SELECT applicant.user_id,applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
           coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
         FROM applicant WHERE applicant.existing_player_id IS NULL
         RETURNING id
