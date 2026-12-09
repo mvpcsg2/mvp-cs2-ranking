@@ -4994,7 +4994,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             ${(can('manage_players')||can('manage_trophies')||can('manage_bans'))?`<div class="player-profile-admin-actions">${roleEditor}${can('manage_trophies')?'<button class="btn" id="givePlayerTrophy" type="button">＋ Выдать кубок</button>':''}${playerBanButton}</div>${playerAdminEditor}`:''}
           </div>
         </div>
-        <div class="player-hltv-awards-strip player-hltv-awards-strip-full">\${trophyHtml}</div>
+        <div class="player-hltv-awards-strip player-hltv-awards-strip-full">${trophyHtml}</div>
         <section class="player-rating-summary" aria-label="Рейтинг и игровые показатели игрока">
           <div class="player-rating-summary-head">
             <strong class="player-rating-summary-title">Rating ${csttRating.toFixed(1)}</strong>
