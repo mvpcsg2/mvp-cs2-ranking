@@ -259,7 +259,7 @@ export async function handleSocialRequest(request,env,cors){
         "    NULL::text AS ranking_team_id,NULL::text AS team_name,NULL::text AS team_tag,NULL::text AS team_logo,NULL::int AS team_points,NULL::int AS team_rank,false::boolean AS is_reserve,true::boolean AS account_linked",
         "  FROM public.mvp_social_profiles p JOIN public.mvp_auth_users u ON u.id=p.user_id",
         "  WHERE p.is_public=true AND u.email_verified_at IS NOT NULL AND coalesce(u.is_banned,false)=false",
-        "    AND NOT EXISTS (SELECT 1 FROM public.cs2_players cp JOIN public.teams t ON t.id=cp.team_id AND coalesce(t.is_banned,false)=false WHERE coalesce(cp.is_banned,false)=false AND (cp.auth_user_id=u.id OR (cp.auth_user_id IS NULL AND nullif(btrim(cp.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64))",
+        "    AND NOT EXISTS (SELECT 1 FROM public.cs2_players cp JOIN public.teams t ON t.id=cp.team_id AND coalesce(t.is_banned,false)=false WHERE coalesce(cp.is_banned,false)=false AND (cp.auth_user_id=u.id OR (cp.auth_user_id IS NULL AND nullif(btrim(cp.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64)))",
         "    AND position($1 in lower(concat_ws(' ',u.username,p.display_name,p.bio)))>0 AND ($2='' OR p.region=$2) AND ($3='' OR p.role=$3) AND (NOT $4 OR p.looking_for_team=true)",
         ") SELECT * FROM ranking_players UNION ALL SELECT * FROM community_only",
         "ORDER BY team_rank NULLS LAST,team_points DESC NULLS LAST,looking_for_team DESC,display_name LIMIT 250"
