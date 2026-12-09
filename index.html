@@ -4997,11 +4997,11 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         <div class="player-hltv-awards-strip player-hltv-awards-strip-full">\${trophyHtml}</div>
         <section class="player-rating-summary" aria-label="Рейтинг и игровые показатели игрока">
           <div class="player-rating-summary-head">
-            <strong class="player-rating-summary-title">Rating \${csttRating.toFixed(1)}</strong>
-            <div class="player-rating-summary-kd" title="K/D"><span class="player-rating-kd-icon" aria-hidden="true"><i></i><i></i><i></i></span><strong>\${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div>
+            <strong class="player-rating-summary-title">Rating ${csttRating.toFixed(1)}</strong>
+            <div class="player-rating-summary-kd" title="K/D"><span class="player-rating-kd-icon" aria-hidden="true"><i></i><i></i><i></i></span><strong>${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div>
           </div>
           <div class="player-rating-metrics">
-            \${['Firepower','Entrying','Trading','Opening','Closing','Sniping','Utility'].map(label=>\`<div class="player-rating-metric"><div class="player-rating-metric-line"><strong>\${label}</strong><span>В разработке</span></div><div class="player-rating-metric-track" aria-hidden="true"><i></i></div></div>\`).join('')}
+            ${['Firepower','Entrying','Trading','Opening','Closing','Sniping','Utility'].map(label=>`<div class="player-rating-metric"><div class="player-rating-metric-line"><strong>${label}</strong><span>В разработке</span></div><div class="player-rating-metric-track" aria-hidden="true"><i></i></div></div>`).join('')}
           </div>
           <button class="player-rating-summary-footer" id="openPlayerFullStats" type="button">Полная статистика игрока</button>
         </section>
