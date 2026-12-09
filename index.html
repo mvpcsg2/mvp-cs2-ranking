@@ -7841,7 +7841,7 @@ function socialChatMessageMarkup(message){
   return '<article class="social-chat-message '+(mine?'mine':'')+'" data-social-chat-message="'+esc(message.id)+'">'+
     socialAvatar(message.avatar_url,author,'small')+
     '<div class="social-chat-message-content"><div class="social-chat-message-head"><b><button type="button" class="social-chat-author" data-chat-profile="'+esc(message.username||'')+'" aria-label="Открыть профиль игрока '+esc(author)+'" title="Открыть профиль игрока">'+esc(author)+'</button></b><small>@'+esc(message.username||'player')+' · '+esc(socialDate(message.created_at))+'</small></div>'+
-    '<p>'+esc(message.body||'').replace(/\\r?\\n/g,'<br>')+'</p>'+
+    '<p>'+esc(message.body||'').replace(/\r?\n/g,'<br>')+'</p>'+
     '<div class="social-chat-message-actions">'+(mine?'<button type="button" data-chat-delete="'+esc(message.id)+'">Удалить</button>':'<button type="button" data-chat-report="'+esc(message.id)+'">Пожаловаться</button>')+'</div></div></article>';
 }
 async function loadSocialChat(host){
@@ -7944,7 +7944,7 @@ async function loadSocialPeopleStrip(){
     const players=(rows||[]).slice(0,12);
     if(!players.length){host.innerHTML='<div class="social-people-empty">Пока нет публичных карточек игроков. Создай профиль CSTT, чтобы появиться здесь.</div>';return;}
     const mine='<button type="button" class="social-person-bubble social-person-mine" data-social-tab="profile"><span class="social-person-ring"><span class="social-person-add">＋</span></span><b>Мой профиль</b></button>';
-    host.innerHTML=mine+players.map(p=>'<button type="button" class="social-person-bubble" data-social-player="'+esc(p.username)+'"><span class="social-person-ring">'+socialAvatar(p.avatar_url,p.display_name)+'</span><b>'+esc(p.display_name||p.username)+'</b><small>'+esc(p.role||p.region||'Игрок CS2')+'</small></button>').join('');
+    host.innerHTML=mine+players.map(p=>{const key=p.profile_key||p.username||('rating-'+(p.ranking?.id||''));const rank=p.ranking||null;const subtitle=rank?.team_tag?(rank.team_tag+(rank.is_reserve?' · Резерв':' · Состав')):(p.role||p.region||'Игрок CS2');return '<button type="button" class="social-person-bubble" data-social-player="'+esc(key)+'"><span class="social-person-ring">'+socialAvatar(p.avatar_url,p.display_name)+'</span><b>'+esc(p.display_name||p.username||'Игрок')+'</b><small>'+esc(subtitle)+'</small></button>';}).join('');
     host.querySelectorAll('[data-social-player]').forEach(btn=>btn.addEventListener('click',()=>openSocialPlayer(btn.dataset.socialPlayer)));
     host.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
   }catch(error){
@@ -8081,9 +8081,16 @@ async function loadSocialDirectoryResults(){
   params.set('looking_for_team',document.getElementById('socialOnlyLfg')?.checked?'true':'false');
   try{
     const rows=await mvpApiGet('/api/social/players?'+params.toString());
-    host.innerHTML=rows.length?rows.map(p=>'<a class="social-player-card" href="/social/player/'+encodeURIComponent(p.username)+'" data-social-player="'+esc(p.username)+'">'+socialAvatar(p.avatar_url,p.display_name)+
-      '<div class="social-player-copy"><b>'+esc(p.display_name)+'</b><small>@'+esc(p.username)+'</small><span>'+esc([p.role,p.region,p.skill_level].filter(Boolean).join(' · ')||'Игрок CS2')+'</span>'+(p.bio?'<p>'+esc(p.bio)+'</p>':'')+'</div>'+
-      (p.looking_for_team?'<span class="social-open-lfg">ИЩЕТ КОМАНДУ</span>':'')+'</a>').join(''):'<div class="social-empty">Игроки не найдены. Пользователи появятся здесь после создания публичного профиля.</div>';
+    host.innerHTML=rows.length?rows.map(p=>{
+      const key=p.profile_key||p.username||('rating-'+(p.ranking?.id||''));
+      const rank=p.ranking||null;
+      const subtitle=rank?.team_name?[rank.team_tag,rank.team_name,rank.team_rank?'#'+rank.team_rank:''].filter(Boolean).join(' · '):[p.role,p.region,p.skill_level].filter(Boolean).join(' · ');
+      const ratingMeta=rank?.faceit_elo!=null?'<span>FACEIT '+Number(rank.faceit_elo)+' ELO</span>':'';
+      const accountMeta=p.username?'<small>@'+esc(p.username)+'</small>':'<small>Профиль из рейтинга команд</small>';
+      return '<a class="social-player-card" href="/social/player/'+encodeURIComponent(key)+'" data-social-player="'+esc(key)+'">'+socialAvatar(p.avatar_url,p.display_name)+
+      '<div class="social-player-copy"><b>'+esc(p.display_name||rank?.nickname||'Игрок')+'</b>'+accountMeta+'<span>'+esc(subtitle||'Игрок CS2')+'</span>'+ratingMeta+(p.bio?'<p>'+esc(p.bio)+'</p>':'')+'</div>'+
+      (rank?.is_reserve?'<span class="social-open-lfg">РЕЗЕРВ</span>':(p.looking_for_team?'<span class="social-open-lfg">ИЩЕТ КОМАНДУ</span>':''))+'</a>';
+    }).join(''):'<div class="social-empty">Игроки не найдены.</div>';
   }catch(error){host.innerHTML='<div class="social-empty social-error">'+esc(niceError(error))+'</div>';}
   host.querySelectorAll('[data-social-player]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();openSocialPlayer(link.dataset.socialPlayer);}));
 }
@@ -8151,20 +8158,38 @@ async function openSocialPlayer(username){
   try{
     const result=await mvpApiGet('/api/social/profile/'+encodeURIComponent(safeName));
     const p=result.profile;
+    const ranking=p.ranking||null;
     const steam=socialSafeUrl(p.steam_profile_url);
     const posts=result.posts||[];
     const host=document.getElementById('mainWorkspacePanel');
-    host.innerHTML='<div class="social-page-head"><div><div class="social-overline">CSTT · PLAYER PROFILE</div><h2>'+esc(p.display_name)+'</h2><p>@'+esc(p.username)+'</p></div><button type="button" class="btn" id="socialPlayerBack">← К сообществу</button></div>'+
-      '<section class="social-public-profile">'+socialAvatar(p.avatar_url,p.display_name,'hero')+
+    const socialName=p.display_name||p.username||p.ranking_nickname||'Игрок';
+    const rankingSection=ranking
+      ? '<section class="social-public-profile social-ranking-card"><div class="social-public-profile-main" style="width:100%">'+
+        '<div class="social-overline">ПРОФИЛЬ В РЕЙТИНГЕ CSTT</div>'+
+        '<div class="social-public-chips">'+
+          (ranking.team_tag?'<span>'+esc(ranking.team_tag)+'</span>':'')+
+          (ranking.team_name?'<span>'+esc(ranking.team_name)+'</span>':'')+
+          (ranking.team_rank?'<span>Команда #'+Number(ranking.team_rank)+'</span>':'')+
+          (ranking.is_reserve?'<span>Резерв</span>':'')+
+        '</div>'+
+        (ranking.team_points!=null?'<div class="social-profile-detail">Очки команды: <b>'+Number(ranking.team_points)+'</b></div>':'')+
+        (ranking.faceit_nickname?'<div class="social-profile-detail">FACEIT: <b>'+esc(ranking.faceit_nickname)+'</b>'+(ranking.faceit_elo!=null?' · '+Number(ranking.faceit_elo)+' ELO':'')+'</div>':'')+
+        '<button type="button" class="btn" id="socialOpenRankingProfile">Открыть статистику в рейтинге →</button>'+
+      '</div></section>'
+      : '';
+    host.innerHTML='<div class="social-page-head"><div><div class="social-overline">CSTT · PLAYER PROFILE</div><h2>'+esc(socialName)+'</h2><p>'+(p.username?'@'+esc(p.username):'Профиль из рейтинга команд')+'</p></div><button type="button" class="btn" id="socialPlayerBack">← К сообществу</button></div>'+
+      '<section class="social-public-profile">'+socialAvatar(p.avatar_url,socialName,'hero')+
       '<div class="social-public-profile-main"><div class="social-public-chips">'+(p.role?'<span>'+esc(p.role)+'</span>':'')+(p.region?'<span>'+esc(p.region)+'</span>':'')+(p.skill_level?'<span>'+esc(p.skill_level)+'</span>':'')+(p.looking_for_team?'<span class="social-open-lfg">ИЩЕТ КОМАНДУ</span>':'')+'</div>'+
-      (p.bio?'<p>'+esc(p.bio).replace(/\r?\n/g,'<br>')+'</p>':'<p class="muted">Игрок пока не добавил описание.</p>')+
+      (p.bio?'<p>'+esc(p.bio).replace(/\r?\n/g,'<br>')+'</p>':'<p class="muted">'+(ranking?'Игровые данные профиля рейтинга CSTT.':'Игрок пока не добавил описание.')+'</p>')+
       (p.favorite_team_name?'<div class="social-profile-detail">Любимая команда: <b>'+esc(p.favorite_team_name)+'</b></div>':'')+
       (steam?'<a class="btn" href="'+esc(steam)+'" target="_blank" rel="noopener noreferrer">Профиль Steam ↗</a>':'')+
-      '<div class="social-profile-detail">В CSTT с '+esc(socialDate(p.created_at).split(',')[0])+'</div></div></section>'+
+      (p.created_at?'<div class="social-profile-detail">В CSTT с '+esc(socialDate(p.created_at).split(',')[0])+'</div>':'')+'</div></section>'+
+      rankingSection+
       '<div class="social-feed-toolbar"><div><b>Публикации игрока</b><small>Последние записи</small></div></div>'+
       '<div class="social-feed-list">'+(posts.length?posts.map(post=>'<article class="social-post"><span class="social-post-type">'+(post.post_type==='lfg'?'ПОИСК ТИММЕЙТОВ':post.post_type==='highlight'?'ИГРОВОЙ МОМЕНТ':'ОБСУЖДЕНИЕ')+'</span><div class="social-post-body">'+esc(post.body).replace(/\r?\n/g,'<br>')+'</div><small>'+esc(socialDate(post.created_at))+'</small></article>').join(''):'<div class="social-empty">Пока нет публикаций.</div>')+'</div>'+
-      (currentUser&&String(currentUser.id)!==String(p.user_id)?'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>':'');
+      (currentUser&&p.user_id&&String(currentUser.id)!==String(p.user_id)?'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>':'');
     document.getElementById('socialPlayerBack').onclick=()=>openSocialHub('find');
+    document.getElementById('socialOpenRankingProfile')?.addEventListener('click',()=>openPlayerProfile(ranking.nickname,ranking.photo_url||''));
     document.getElementById('socialReportProfile')?.addEventListener('click',async()=>{
       const reason=prompt('Причина: spam, harassment, inappropriate, misinformation или other','other');if(!reason)return;
       const key=reason.trim().toLowerCase();if(!['spam','harassment','inappropriate','misinformation','other'].includes(key)){alert('Некорректная причина.');return;}
