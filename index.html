@@ -13907,6 +13907,37 @@ html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phon
   min-width:0!important;
 }
 </style>
+
+<style id="social-profile-avatar-size-fix">
+/* Keep the avatar prominent in the community profile header. */
+#mainWorkspacePanel.social-modal .social-instagram-profile .social-ig-avatar-wrap > .social-avatar.hero,
+#mainWorkspacePanel.social-modal .social-instagram-profile .social-ig-avatar-wrap > img.social-avatar.hero {
+  display:block!important;
+  width:clamp(120px,15vw,160px)!important;
+  min-width:120px!important;
+  max-width:160px!important;
+  height:clamp(120px,15vw,160px)!important;
+  min-height:120px!important;
+  max-height:160px!important;
+  flex:0 0 clamp(120px,15vw,160px)!important;
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+  object-fit:cover!important;
+}
+@media(max-width:600px){
+  #mainWorkspacePanel.social-modal .social-instagram-profile .social-ig-avatar-wrap > .social-avatar.hero,
+  #mainWorkspacePanel.social-modal .social-instagram-profile .social-ig-avatar-wrap > img.social-avatar.hero {
+    width:96px!important;
+    min-width:96px!important;
+    max-width:96px!important;
+    height:96px!important;
+    min-height:96px!important;
+    max-height:96px!important;
+    flex-basis:96px!important;
+  }
+}
+</style>
+
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
