@@ -4145,6 +4145,23 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
   .player-profile-teamline{font-size:10px!important}
 }
 </style>
+<style id="cstt-square-player-photos-v1">
+/* Square player portraits in the ranking and player profiles only.
+   Keep the existing width, height, aspect ratio, and object-fit unchanged.
+   Transaction/transfer visuals are intentionally untouched. */
+.roster-player-photo,
+.roster-player-photo img,
+.top-player-avatar,
+.top-player-avatar img,
+.player-profile-photo,
+.player-profile-photo img,
+.player-profile-photo .player-main-avatar,
+.player-profile-layout-hltv .player-profile-photo,
+.player-profile-layout-hltv .player-profile-photo img,
+.player-profile-layout-hltv .player-main-avatar{
+  border-radius:0!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
