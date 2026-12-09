@@ -7855,6 +7855,7 @@ async function loadSocialTab(tab){
   if(socialCurrentTab==='feed')return loadSocialFeed(host);
   if(socialCurrentTab==='chat')return loadSocialChat(host);
   if(socialCurrentTab==='find')return loadSocialDirectory(host);
+  if(socialCurrentTab==='profile'&&currentUser){openSocialPlayer(currentUser.username);return;}
   return loadSocialProfileEditor(host);
 }
 
