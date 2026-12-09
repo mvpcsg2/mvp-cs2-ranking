@@ -208,7 +208,7 @@ export async function handleAuthRequest(request, env, cors) {
         linked_player_names AS MATERIALIZED (
           SELECT p.id, p.nickname, p.team_id
           FROM public.cs2_players p
-          WHERE p.steam_id64 = (SELECT steam_id64 FROM public.mvp_auth_users WHERE id = ${activeUser.id}::uuid)
+          WHERE p.auth_user_id = ${activeUser.id}::uuid OR (p.auth_user_id IS NULL AND p.steam_id64 = (SELECT steam_id64 FROM public.mvp_auth_users WHERE id = ${activeUser.id}::uuid))
         ),
         updated_user AS (
           UPDATE public.mvp_auth_users u
@@ -230,8 +230,8 @@ export async function handleAuthRequest(request, env, cors) {
           UPDATE public.cs2_players p
           SET nickname = ${username}
           FROM updated_user u
-          WHERE u.steam_id64 IS NOT NULL
-            AND p.steam_id64 = u.steam_id64
+          WHERE p.auth_user_id = u.id
+            OR (p.auth_user_id IS NULL AND u.steam_id64 IS NOT NULL AND p.steam_id64 = u.steam_id64)
           RETURNING p.id
         ),
         updated_team_rosters AS (
