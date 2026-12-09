@@ -78,7 +78,60 @@ async function steamCallback(request,env,cors,sql){
   const steamId=match[1],userId=states[0].user_id;
   try{
     await sql`INSERT INTO public.mvp_steam_openid_nonces(nonce) VALUES(${nonce})`;
-    await sql`UPDATE public.mvp_auth_users SET steam_id64=${steamId},updated_at=now() WHERE id=${userId}::uuid`;
+    const linked=await sql`
+      UPDATE public.mvp_auth_users
+      SET steam_id64=${steamId},updated_at=now()
+      WHERE id=${userId}::uuid
+      RETURNING id,username,steam_id64
+    `;
+    if(!linked.length)throw new Error("Аккаунт CSTT не найден.");
+
+    // A captain's team-approval flow can create the roster player before
+    // the captain links Steam. Attach the verified Steam identity to that
+    // existing row instead of leaving a second, disconnected player record.
+    const memberships=await sql`
+      SELECT team_id
+      FROM public.mvp_team_memberships
+      WHERE user_id=${userId}::uuid AND status='active'
+      ORDER BY team_id
+      LIMIT 2
+    `;
+    if(memberships.length===1){
+      const teamId=memberships[0].team_id;
+      const alreadyLinked=await sql`
+        SELECT id
+        FROM public.cs2_players
+        WHERE steam_id64=${steamId}
+        LIMIT 1
+      `;
+      if(!alreadyLinked.length){
+        const candidates=await sql`
+          SELECT p.id,p.nickname,p.team_id
+          FROM public.cs2_players p
+          WHERE p.team_id=${teamId}::bigint
+            AND coalesce(btrim(p.steam_id64),'')=''
+            AND (
+              lower(btrim(p.nickname))=lower(btrim(${linked[0].username}))
+              OR lower(btrim(p.nickname)) LIKE lower(btrim(${linked[0].username}))||' #%'
+            )
+          ORDER BY
+            CASE WHEN lower(btrim(p.nickname))=lower(btrim(${linked[0].username})) THEN 0 ELSE 1 END,
+            p.id
+          LIMIT 2
+        `;
+        // Only auto-link an unambiguous roster row. If there are multiple
+        // possible matches, leave them untouched for an administrator.
+        if(candidates.length===1){
+          await sql`
+            UPDATE public.cs2_players
+            SET steam_id64=${steamId}
+            WHERE id=${candidates[0].id}::bigint
+              AND team_id=${teamId}::bigint
+              AND coalesce(btrim(steam_id64),'')=''
+          `;
+        }
+      }
+    }
   }catch(error){
     if(String(error?.message||"").toLowerCase().includes("unique")){
       failUrl.searchParams.set("steam","already_linked");return Response.redirect(failUrl.toString(),302);
