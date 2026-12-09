@@ -154,6 +154,51 @@ export async function handleSocialRequest(request,env,cors){
       return json({ok:true,data:{reported:true}},201,cors);
     }
 
+
+    const followMatch=path.match(/^\/api\/social\/users\/([0-9a-f-]{36})\/follow$/i);
+    if(followMatch&&request.method==="POST"){
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const targetId=followMatch[1];
+      if(targetId===user.id)return fail("Нельзя подписаться на собственный профиль.",400,cors);
+      const target=await sql.query("SELECT u.id FROM public.mvp_auth_users u LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE u.id=$1::uuid AND u.is_banned=false AND COALESCE(p.is_public,true)=true LIMIT 1",[targetId]);
+      if(!target[0])return fail("Пользователь не найден или профиль закрыт.",404,cors);
+      const existing=await sql.query("SELECT 1 FROM public.mvp_social_follows WHERE follower_user_id=$1::uuid AND followed_user_id=$2::uuid",[user.id,targetId]);
+      if(existing[0])await sql.query("DELETE FROM public.mvp_social_follows WHERE follower_user_id=$1::uuid AND followed_user_id=$2::uuid",[user.id,targetId]);
+      else await sql.query("INSERT INTO public.mvp_social_follows(follower_user_id,followed_user_id) VALUES($1::uuid,$2::uuid) ON CONFLICT DO NOTHING",[user.id,targetId]);
+      const counts=await sql.query("SELECT (SELECT count(*)::int FROM public.mvp_social_follows WHERE followed_user_id=$1::uuid) AS followers_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE follower_user_id=$1::uuid) AS following_count",[targetId]);
+      return json({ok:true,data:{following:!existing[0],...counts[0]}},200,cors);
+    }
+    const followList=path.match(/^\/api\/social\/users\/([0-9a-f-]{36})\/(followers|following)$/i);
+    if(followList&&request.method==="GET"){
+      const targetId=followList[1],followers=followList[2]==="followers";
+      const column=followers?"followed_user_id":"follower_user_id",other=followers?"follower_user_id":"followed_user_id";
+      const rows=await sql.query("SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,p.avatar_url FROM public.mvp_social_follows f JOIN public.mvp_auth_users u ON u.id=f."+other+" LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE f."+column+"=$1::uuid ORDER BY f.created_at DESC LIMIT 200",[targetId]);
+      return json({ok:true,data:rows},200,cors);
+    }
+    if(path==="/api/social/messages"&&request.method==="GET"){
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const peer=text(url.searchParams.get("with")||"",36);
+      if(peer){
+        if(!/^[0-9a-f-]{36}$/i.test(peer)||peer===user.id)return fail("Некорректный собеседник.",400,cors);
+        const rows=await sql.query("SELECT id::text AS id,sender_user_id::text AS sender_user_id,recipient_user_id::text AS recipient_user_id,body,created_at,read_at FROM public.mvp_social_direct_messages WHERE (sender_user_id=$1::uuid AND recipient_user_id=$2::uuid) OR (sender_user_id=$2::uuid AND recipient_user_id=$1::uuid) ORDER BY created_at DESC LIMIT 100",[user.id,peer]);
+        await sql.query("UPDATE public.mvp_social_direct_messages SET read_at=now() WHERE sender_user_id=$1::uuid AND recipient_user_id=$2::uuid AND read_at IS NULL",[peer,user.id]);
+        return json({ok:true,data:rows.reverse()},200,cors);
+      }
+      const rows=await sql.query("SELECT DISTINCT ON (peer.id) peer.id::text AS user_id,peer.username,COALESCE(NULLIF(p.display_name,''),peer.username) AS display_name,p.avatar_url,m.body AS last_message,m.created_at,(SELECT count(*)::int FROM public.mvp_social_direct_messages unread WHERE unread.sender_user_id=peer.id AND unread.recipient_user_id=$1::uuid AND unread.read_at IS NULL) AS unread_count FROM public.mvp_social_direct_messages m JOIN public.mvp_auth_users peer ON peer.id=CASE WHEN m.sender_user_id=$1::uuid THEN m.recipient_user_id ELSE m.sender_user_id END LEFT JOIN public.mvp_social_profiles p ON p.user_id=peer.id WHERE m.sender_user_id=$1::uuid OR m.recipient_user_id=$1::uuid ORDER BY peer.id,m.created_at DESC",[user.id]);
+      return json({ok:true,data:rows},200,cors);
+    }
+    if(path==="/api/social/messages"&&request.method==="POST"){
+      const blocked=requireUser(user,cors);if(blocked)return blocked;
+      const body=await readBody(request),peer=text(body.to_user_id,36),message=text(body.body,2000);
+      if(!/^[0-9a-f-]{36}$/i.test(peer)||peer===user.id)return fail("Некорректный получатель.",400,cors);
+      if(!message)return fail("Сообщение не может быть пустым.",400,cors);
+      const rate=await sql.query("SELECT count(*)::int AS count FROM public.mvp_social_direct_messages WHERE sender_user_id=$1::uuid AND created_at>now()-interval '1 minute'",[user.id]);
+      if(Number(rate[0]?.count||0)>=20)return fail("Слишком много сообщений. Подожди минуту.",429,cors);
+      const target=await sql.query("SELECT id FROM public.mvp_auth_users WHERE id=$1::uuid AND is_banned=false",[peer]);
+      if(!target[0])return fail("Получатель не найден.",404,cors);
+      const rows=await sql.query("INSERT INTO public.mvp_social_direct_messages(sender_user_id,recipient_user_id,body) VALUES($1::uuid,$2::uuid,$3) RETURNING id::text AS id,sender_user_id::text AS sender_user_id,recipient_user_id::text AS recipient_user_id,body,created_at,read_at",[user.id,peer,message]);
+      return json({ok:true,data:rows[0]},201,cors);
+    }
     if(path==="/api/social/feed"&&request.method==="GET"){
       const type=text(url.searchParams.get("type")||"all",16);
       if(type!=="all"&&!POST_TYPES.has(type))return fail("Неизвестный тип публикации.",400,cors);
@@ -221,7 +266,10 @@ export async function handleSocialRequest(request,env,cors){
         WHERE user_id=${row.user_id}::uuid AND deleted_at IS NULL
         ORDER BY created_at DESC LIMIT 20
       `;
-      return json({ok:true,data:{profile:publicProfile(row),posts}},200,cors);
+      const stats=await sql.query("SELECT (SELECT count(*)::int FROM public.mvp_social_posts WHERE user_id=$1::uuid AND deleted_at IS NULL) AS posts_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE followed_user_id=$1::uuid) AS followers_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE follower_user_id=$1::uuid) AS following_count,EXISTS(SELECT 1 FROM public.mvp_social_follows WHERE follower_user_id=$2::uuid AND followed_user_id=$1::uuid) AS is_following",[row.user_id,user?.id||null]);
+      const followers=await sql.query("SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,p.avatar_url FROM public.mvp_social_follows f JOIN public.mvp_auth_users u ON u.id=f.follower_user_id LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE f.followed_user_id=$1::uuid ORDER BY f.created_at DESC LIMIT 12",[row.user_id]);
+      const following=await sql.query("SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,p.avatar_url FROM public.mvp_social_follows f JOIN public.mvp_auth_users u ON u.id=f.followed_user_id LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE f.follower_user_id=$1::uuid ORDER BY f.created_at DESC LIMIT 12",[row.user_id]);
+      return json({ok:true,data:{profile:publicProfile(row),posts,stats:stats[0],followers,following}},200,cors);
     }
 
     if(path==="/api/social/profile"&&request.method==="POST"){
