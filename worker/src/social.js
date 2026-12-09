@@ -55,7 +55,7 @@ async function profileRow(sql,whereClause,params){
     SELECT u.id::text AS user_id,u.username,
       COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,
       p.avatar_url,p.bio,p.region,p.role,p.skill_level,p.favorite_team_name,
-      p.steam_profile_url,p.looking_for_team,p.is_public,p.created_at,p.updated_at
+      p.steam_profile_url,p.looking_for_team,p.is_verified,p.is_public,p.created_at,p.updated_at
     FROM public.mvp_auth_users u
     LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id
     WHERE ${whereClause}
@@ -71,7 +71,7 @@ function publicProfile(row){
     avatar_url:row.avatar_url||"",bio:row.bio||"",region:row.region||"",
     role:row.role||"",skill_level:row.skill_level||"",
     favorite_team_name:row.favorite_team_name||"",steam_profile_url:row.steam_profile_url||"",
-    looking_for_team:Boolean(row.looking_for_team),created_at:row.created_at,updated_at:row.updated_at
+    looking_for_team:Boolean(row.looking_for_team),is_verified:Boolean(row.is_verified),created_at:row.created_at,updated_at:row.updated_at
   };
 }
 
@@ -235,7 +235,7 @@ export async function handleSocialRequest(request,env,cors){
         SELECT u.id::text AS user_id,u.username,
           COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,
           p.avatar_url,p.bio,p.region,p.role,p.skill_level,p.favorite_team_name,
-          p.steam_profile_url,p.looking_for_team,p.updated_at
+          p.steam_profile_url,p.looking_for_team,p.is_verified,p.updated_at
         FROM public.mvp_social_profiles p
         JOIN public.mvp_auth_users u ON u.id=p.user_id
         WHERE p.is_public=true
@@ -247,6 +247,30 @@ export async function handleSocialRequest(request,env,cors){
         LIMIT 100
       `;
       return json({ok:true,data:rows.map(publicProfile)},200,cors);
+    }
+
+    if(path==="/api/social/admin/users"&&request.method==="GET"){
+      if(!user||user.role!=="admin")return fail("Недостаточно прав.",403,cors);
+      const q=text(url.searchParams.get("q")||"",48).toLowerCase();
+      const rows=await sql.query(
+        "SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,COALESCE(p.is_verified,false) AS is_verified FROM public.mvp_auth_users u LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE u.is_banned=false AND ($1='' OR position($1 in lower(u.username))>0 OR position($1 in lower(COALESCE(p.display_name,'')))>0) ORDER BY lower(u.username) LIMIT 50",
+        [q]
+      );
+      return json({ok:true,data:rows},200,cors);
+    }
+    if(path==="/api/social/admin/verify"&&request.method==="POST"){
+      if(!user||user.role!=="admin")return fail("Недостаточно прав.",403,cors);
+      const body=await readBody(request),targetId=text(body.user_id,36),verified=body.verified===true;
+      if(!/^[0-9a-f-]{36}$/i.test(targetId))return fail("Некорректный пользователь.",400,cors);
+      const rows=await sql`
+        INSERT INTO public.mvp_social_profiles(user_id,display_name,is_verified)
+        SELECT u.id,u.username,${verified} FROM public.mvp_auth_users u
+        WHERE u.id=${targetId}::uuid AND u.is_banned=false
+        ON CONFLICT(user_id) DO UPDATE SET is_verified=EXCLUDED.is_verified,updated_at=now()
+        RETURNING user_id::text AS user_id,is_verified
+      `;
+      if(!rows[0])return fail("Пользователь не найден.",404,cors);
+      return json({ok:true,data:rows[0]},200,cors);
     }
 
     if(path.startsWith("/api/social/profile/")&&request.method==="GET"){
