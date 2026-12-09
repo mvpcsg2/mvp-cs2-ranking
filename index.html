@@ -4238,6 +4238,11 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 </style>
 
 
+<style id="cstt-chat-profile-link">
+#mainWorkspacePanel.social-modal .social-chat-message-head .social-chat-author{display:inline;padding:0;border:0;background:transparent!important;color:inherit!important;font:inherit;font-weight:inherit;line-height:inherit;text-align:left;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-chat-message-head .social-chat-author:hover{text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:2px}
+#mainWorkspacePanel.social-modal .social-chat-message-head .social-chat-author:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -7835,7 +7840,7 @@ function socialChatMessageMarkup(message){
   const author=message.display_name||message.username||'Игрок';
   return '<article class="social-chat-message '+(mine?'mine':'')+'" data-social-chat-message="'+esc(message.id)+'">'+
     socialAvatar(message.avatar_url,author,'small')+
-    '<div class="social-chat-message-content"><div class="social-chat-message-head"><b>'+esc(author)+'</b><small>@'+esc(message.username||'player')+' · '+esc(socialDate(message.created_at))+'</small></div>'+
+    '<div class="social-chat-message-content"><div class="social-chat-message-head"><b><button type="button" class="social-chat-author" data-chat-profile="'+esc(message.username||'')+'" aria-label="Открыть профиль игрока '+esc(author)+'" title="Открыть профиль игрока">'+esc(author)+'</button></b><small>@'+esc(message.username||'player')+' · '+esc(socialDate(message.created_at))+'</small></div>'+
     '<p>'+esc(message.body||'').replace(/\\r?\\n/g,'<br>')+'</p>'+
     '<div class="social-chat-message-actions">'+(mine?'<button type="button" data-chat-delete="'+esc(message.id)+'">Удалить</button>':'<button type="button" data-chat-report="'+esc(message.id)+'">Пожаловаться</button>')+'</div></div></article>';
 }
@@ -7880,6 +7885,13 @@ async function loadSocialChatMessages(initial=false){
   }
 }
 async function handleSocialChatAction(e){
+  const profile=e.target.closest('[data-chat-profile]');
+  if(profile){
+    const username=String(profile.dataset.chatProfile||'').trim();
+    if(!username)return;
+    await openSocialPlayer(username);
+    return;
+  }
   const del=e.target.closest('[data-chat-delete]');
   if(del){
     if(!confirm('Удалить своё сообщение из общего чата?'))return;
