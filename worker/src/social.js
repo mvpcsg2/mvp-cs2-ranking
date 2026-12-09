@@ -208,7 +208,7 @@ export async function handleSocialRequest(request,env,cors){
         SELECT p.id::text AS id,p.user_id::text AS user_id,p.post_type,p.body,p.image_url,
           p.lfg_role,p.lfg_region,p.lfg_skill_level,p.created_at,
           u.username,COALESCE(NULLIF(pr.display_name,''),u.username) AS display_name,
-          pr.avatar_url,pr.role AS author_role,pr.region AS author_region,pr.skill_level AS author_skill_level,
+          pr.avatar_url,pr.is_verified,pr.role AS author_role,pr.region AS author_region,pr.skill_level AS author_skill_level,
           (SELECT count(*)::int FROM public.mvp_social_likes l WHERE l.post_id=p.id) AS likes_count,
           (SELECT count(*)::int FROM public.mvp_social_comments c WHERE c.post_id=p.id AND c.deleted_at IS NULL) AS comments_count,
           EXISTS(SELECT 1 FROM public.mvp_social_likes ml WHERE ml.post_id=p.id AND ml.user_id=${user?.id||null}::uuid) AS liked_by_me
