@@ -13311,6 +13311,243 @@ startHelpUnreadPolling();
  }
 }
 </style>
+
+<style id="cstt-social-panel-height-theme-20261209">
+/* Fill the red-marked central space without touching the site's outer grid or ad rails. */
+@media (min-width:761px){
+  html body #mainWorkspace:not(.hidden):has(> #mainWorkspacePanel.social-modal){
+    height:min(900px,calc(100dvh - 130px))!important;
+    min-height:min(880px,calc(100dvh - 145px))!important;
+    max-height:900px!important;
+  }
+  html body #mainWorkspacePanel.social-modal{
+    height:100%!important;
+    min-height:0!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+    height:100%!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+}
+
+/* LIGHT THEME — follow the site's Settings > Day theme. */
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+  color-scheme:light!important;
+  --soc-bg:#ffffff;
+  --soc-surface:#ffffff;
+  --soc-surface-2:#f3f6f9;
+  --soc-surface-3:#eaf0f5;
+  --soc-border:#d6e0e8;
+  --soc-border-strong:#bdcbd7;
+  --soc-text:#1e2b38;
+  --soc-muted:#586a79;
+  --soc-dim:#788895;
+  --soc-accent:#d98a2f;
+  background:#ffffff!important;
+  color:#1e2b38!important;
+  border-color:#d6e0e8!important;
+  box-shadow:0 8px 26px rgba(30,46,60,.09),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-page-head{
+  background:transparent!important;
+  border-bottom-color:#d6e0e8!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-page-head h2,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-title,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar b,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head b,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-author a,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-player-copy b,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-team-card b,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor-head h3,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-heading h3,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-card-head b,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-link b,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-note b{
+  color:#1e2b38!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-page-head p,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-overline,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-heading p,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar small,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head small,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-player-copy small,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor-head p,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-actions small,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-bottom small,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-link small,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-note p,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-heading p{
+  color:#647584!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-player-card,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-team-card,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-card,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-note,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-panel,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-rules,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-messages,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-login{
+  background:#ffffff!important;
+  color:#1e2b38!important;
+  border-color:#d6e0e8!important;
+  box-shadow:0 2px 9px rgba(29,48,66,.055)!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters{
+  background:#f3f6f9!important;
+  color:#1e2b38!important;
+  border-color:#d6e0e8!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature{
+  background:linear-gradient(145deg,#ffffff,#f0f4f8)!important;
+  color:#1e2b38!important;
+  border:1px solid #d6e0e8!important;
+  box-shadow:0 4px 14px rgba(29,48,66,.06)!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature h3,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature p,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature .social-side-eyebrow{
+  color:#26394a!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-body,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile-main>p,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-comment p,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message p{
+  color:#354858!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell textarea,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell input:not([type="checkbox"]),
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell select{
+  color:#1e2b38!important;
+  background:#ffffff!important;
+  border-color:#bdcbd7!important;
+  box-shadow:none!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell input::placeholder,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell textarea::placeholder{
+  color:#8997a3!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-type{
+  color:#465868!important;background:#edf2f6!important;border-color:#d6e0e8!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-actions button,
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message-actions button{
+  color:#526575!important;background:#f2f6f9!important;border-color:#d1dce5!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-empty{
+  background:#f8fafc!important;color:#5d7080!important;border-color:#ccd8e2!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock{
+  background:rgba(255,255,255,.97)!important;
+  border-color:#d1dce5!important;
+  box-shadow:0 7px 22px rgba(28,48,66,.14),inset 0 1px 0 #fff!important;
+  backdrop-filter:blur(18px) saturate(1.25)!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button{
+  color:#526575!important;
+  background:transparent!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.active{
+  background:#e8f0f7!important;color:#1e3549!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.active .social-dock-icon{
+  color:#d98a2f!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.social-dock-create{
+  background:linear-gradient(145deg,#ffc16e,#f39a35)!important;color:#20160b!important;
+  box-shadow:0 4px 12px rgba(243,154,53,.2)!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.social-dock-create small{
+  color:#38220b!important;
+}
+
+/* NIGHT THEME — follow the site's Settings > Night theme. */
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+  color-scheme:dark!important;
+  --soc-bg:#0b121b;
+  --soc-surface:#15202b;
+  --soc-surface-2:#1b2936;
+  --soc-surface-3:#243444;
+  --soc-border:#2d4051;
+  --soc-border-strong:#42596d;
+  --soc-text:#edf4fa;
+  --soc-muted:#a8b7c5;
+  --soc-dim:#7f91a2;
+  --soc-accent:#ffad45;
+  background:#0b121b!important;
+  color:#edf4fa!important;
+  border-color:#2d4051!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.055)!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-player-card,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-team-card,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-card,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-note,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-panel,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-rules,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-messages,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-login{
+  background:#15202b!important;color:#edf4fa!important;border-color:#2d4051!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters{
+  background:#1b2936!important;color:#edf4fa!important;border-color:#2d4051!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature{
+  background:linear-gradient(145deg,#382a1e,#1a2530 68%,#14202b)!important;
+  color:#edf4fa!important;border-color:#42596d!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature h3,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature p,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-feature .social-side-eyebrow{
+  color:#edf4fa!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-body,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile-main>p,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-comment p,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message p{
+  color:#d6e0e9!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell textarea,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell input:not([type="checkbox"]),
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell select{
+  color:#edf4fa!important;background:#0d1721!important;border-color:#42596d!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell input::placeholder,
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell textarea::placeholder{
+  color:#8999a8!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-empty{
+  background:#121d28!important;color:#a8b7c5!important;border-color:#42596d!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock{
+  background:rgba(16,23,32,.97)!important;border-color:rgba(140,157,174,.34)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button{
+  color:#aeb8c4!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.active{
+  background:rgba(255,255,255,.13)!important;color:#fff!important;
+}
+html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.active .social-dock-icon{
+  color:#ffb85c!important;
+}
+</style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
