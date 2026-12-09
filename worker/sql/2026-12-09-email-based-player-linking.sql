@@ -232,7 +232,7 @@ BEGIN
 
   IF FOUND AND v_real.id<>v_synthetic.id AND v_real.team_id IS NOT NULL
      AND v_real.team_id<>v_synthetic.team_id THEN
-    RAISE EXCEPTION 'Этот Steam-профиль уже назначен другой команде. Сначала проверь его команду.';
+    RAISE EXCEPTION 'Профиль этого аккаунта уже назначен другой команде. Сначала проверь его команду.';
   END IF;
 
   v_nickname:=coalesce(nullif(btrim(v_user.username),''),v_synthetic.nickname);
