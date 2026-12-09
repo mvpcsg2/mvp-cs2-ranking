@@ -383,7 +383,11 @@ async function handleApi(request,env,cors,sql){
     if(!/^\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
     const note=clean(p.note,500);
     if(decision==="rejected"){
-      const rows=await sql`
+      const rows=await sql`UPDATE public.mvp_team_join_applications SET status='rejected',reviewed_at=now(),reviewed_by=${active.id}::uuid WHERE id=${id}::bigint AND status='pending' RETURNING id,status`;
+      if(!rows.length)return fail("Заявка уже рассмотрена или не найдена.",404,cors);
+      return json({ok:true,status:rows[0].status,note},200,cors);
+    }
+    const rows=await sql`
       WITH locked AS MATERIALIZED (
         SELECT a.id,a.team_id,a.user_id,a.status,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,
           (SELECT count(*)::int FROM public.mvp_team_memberships m WHERE m.team_id=a.team_id AND m.status='active' AND m.is_reserve=false) AS member_count
@@ -460,56 +464,6 @@ async function handleApi(request,env,cors,sql){
           coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
         FROM applicant WHERE applicant.existing_player_id IS NULL
         RETURNING id
-      )
-      SELECT u.team_id,u.user_id,'accepted'::text AS status FROM updated u
-    `;
-    if(!rows.length)return fail("Заявка уже рассмотрена или не найдена.",404,cors);
-      return json({ok:true,status:rows[0].status,note},200,cors);
-    }
-    const rows=await sql`
-      WITH locked AS MATERIALIZED (
-        SELECT a.id,a.team_id,a.user_id,a.status,u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,
-          (SELECT count(*)::int FROM public.mvp_team_memberships m WHERE m.team_id=a.team_id AND m.status='active' AND m.is_reserve=false) AS member_count
-        FROM public.mvp_team_join_applications a
-        JOIN public.mvp_auth_users u ON u.id=a.user_id
-        JOIN public.teams t ON t.id=a.team_id AND t.is_banned=false
-        WHERE a.id=${id}::bigint AND a.status='pending'
-          AND u.email_verified_at IS NOT NULL AND u.is_banned=false
-        FOR UPDATE OF a
-      ), updated AS (
-        UPDATE public.mvp_team_join_applications a
-        SET status='accepted',reviewed_at=now(),reviewed_by=${active.id}::uuid
-        FROM locked l
-        WHERE a.id=l.id AND l.member_count<5
-          AND NOT EXISTS(SELECT 1 FROM public.mvp_team_memberships m WHERE m.user_id=l.user_id AND m.status='active')
-        RETURNING a.team_id,a.user_id
-      ), applicant AS MATERIALIZED (
-        SELECT u.team_id,u.user_id,l.username,l.steam_id64,l.faceit_nickname,l.faceit_elo,l.faceit_profile_url,
-          CASE WHEN EXISTS(SELECT 1 FROM public.cs2_players same_steam WHERE same_steam.steam_id64=l.steam_id64) THEN (SELECT same_steam.nickname FROM public.cs2_players same_steam WHERE same_steam.steam_id64=l.steam_id64 LIMIT 1)
-               WHEN EXISTS(SELECT 1 FROM public.cs2_players existing WHERE lower(btrim(existing.nickname))=lower(btrim(l.username)) AND existing.steam_id64 IS DISTINCT FROM l.steam_id64) THEN l.username||' #'||right(l.steam_id64,6)
-               ELSE l.username END AS player_nickname
-        FROM updated u JOIN locked l ON l.team_id=u.team_id AND l.user_id=u.user_id
-      ), membership AS (
-        INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status)
-        SELECT team_id,user_id,'player','active' FROM applicant
-        ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player',is_reserve=false
-        RETURNING user_id
-      ), team_roster AS (
-        UPDATE public.teams t SET players=CASE
-          WHEN btrim(coalesce(t.players,''))='' THEN applicant.username
-          WHEN EXISTS(SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item WHERE lower(btrim(item))=lower(applicant.username)) THEN t.players
-          ELSE t.players||', '||applicant.username END
-        FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
-      ), player_updated AS (
-        UPDATE public.cs2_players p SET team_id=applicant.team_id,is_reserve=false,
-          faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
-          faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
-          faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
-        FROM applicant WHERE p.steam_id64=applicant.steam_id64 RETURNING p.id
-      ), player_inserted AS (
-        INSERT INTO public.cs2_players(nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
-        SELECT applicant.player_nickname,'',applicant.steam_id64,applicant.team_id,coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
-        FROM applicant WHERE NOT EXISTS(SELECT 1 FROM player_updated) ON CONFLICT DO NOTHING RETURNING id
       )
       SELECT u.team_id,u.user_id,'accepted'::text AS status FROM updated u
     `;
