@@ -15469,3 +15469,54 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-mat
 /* Keep the Player stats bar beneath the portrait square, matching the portrait edges. */
 .player-hltv-stats-tab{border-radius:0!important}
 </style>
+
+
+<style id="cstt-social-global-fit-v3-20261209">
+/* Site-wide desktop zoom: reproduce the wider, more distant 80% view in reference image 2.
+   Keep mobile/tablet layouts untouched. */
+@media (min-width:1200px){
+  html{zoom:.8!important}
+}
+
+/* Fixed phone geometry: its shape is independent of feed cards, forms and message count. */
+@media (min-width:761px){
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+    flex:0 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:min(520px,calc(100vw - 40px))!important;
+    height:min(610px,calc(100dvh - 260px))!important;
+    min-height:0!important;
+    max-height:610px!important;
+    aspect-ratio:52 / 61!important;
+    padding:17px 14px 78px!important;
+    border-radius:38px!important;
+    overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-main{
+    flex:1 1 0!important;min-height:0!important;min-width:0!important;overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-layout,
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-primary{
+    flex:1 1 0!important;min-height:0!important;min-width:0!important;height:100%!important;
+    width:100%!important;max-width:100%!important;overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-list{
+    flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+    scrollbar-width:thin!important;overscroll-behavior:contain!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-panel{
+    flex:1 1 0!important;min-height:0!important;height:100%!important;max-height:100%!important;
+    overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-results,
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor,
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile{
+    min-height:0!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock{
+    left:11px!important;right:11px!important;bottom:10px!important;
+    height:56px!important;min-height:56px!important;border-radius:17px!important;
+  }
+}
+</style>
