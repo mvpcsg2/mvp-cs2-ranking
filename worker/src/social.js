@@ -51,18 +51,73 @@ async function chatRateAllowed(sql,userId){
   return Number(rows?.[0]?.count||0)<5;
 }
 async function profileRow(sql,whereClause,params){
-  const query=`
-    WITH ranked_teams AS (
-      SELECT t.id,t.name,t.tag,t.logo,t.points,
-        rank() OVER (ORDER BY t.points DESC NULLS LAST)::int AS team_rank
-      FROM public.teams t
-      WHERE coalesce(t.is_banned,false)=false
-    )
-    SELECT u.id::text AS user_id,u.username,
-      COALESCE(NULLIF(p.display_name,''),rp.nickname,u.username) AS display_name,
-      COALESCE(NULLIF(p.avatar_url,''),rp.photo_url,'') AS avatar_url,
-      p.bio,p.region,p.role,p.skill_level,p.favorite_team_name,
-      COALESCE(NULLIF(p.steam_profile_url,''),CASE WHEN u.steam_id64 ~ '^\\d{17}
+  const query = [
+    "WITH ranked_teams AS (",
+    "  SELECT t.id,t.name,t.tag,t.logo,t.points,rank() OVER (ORDER BY t.points DESC NULLS LAST)::int AS team_rank",
+    "  FROM public.teams t WHERE coalesce(t.is_banned,false)=false",
+    ")",
+    "SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),rp.nickname,u.username) AS display_name,",
+    "  COALESCE(NULLIF(p.avatar_url,''),rp.photo_url,'') AS avatar_url,p.bio,p.region,p.role,p.skill_level,p.favorite_team_name,",
+    "  COALESCE(NULLIF(p.steam_profile_url,''),CASE WHEN length(btrim(u.steam_id64))=17 AND btrim(u.steam_id64) ~ '^[0-9]+$' THEN 'https://steamcommunity.com/profiles/'||btrim(u.steam_id64) ELSE '' END) AS steam_profile_url,",
+    "  p.looking_for_team,p.is_public,COALESCE(p.created_at,rp.created_at,u.created_at) AS created_at,COALESCE(p.updated_at,rp.created_at,u.updated_at) AS updated_at,",
+    "  rp.id::text AS ranking_player_id,rp.nickname AS ranking_nickname,rp.photo_url AS ranking_photo_url,rp.faceit_nickname,rp.faceit_elo,rp.faceit_skill_level,",
+    "  rp.team_id::text AS ranking_team_id,rp.team_name,rp.team_tag,rp.team_logo,rp.team_points,rp.team_rank,rp.is_reserve",
+    "FROM public.mvp_auth_users u LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id",
+    "LEFT JOIN LATERAL (",
+    "  SELECT cp.id,cp.nickname,CASE WHEN cp.photo_url LIKE 'https://%' THEN cp.photo_url ELSE '' END AS photo_url,",
+    "    cp.faceit_nickname,cp.faceit_elo,cp.faceit_skill_level,cp.is_reserve,cp.created_at,",
+    "    rt.id AS team_id,rt.name AS team_name,rt.tag AS team_tag,rt.logo AS team_logo,rt.points AS team_points,rt.team_rank",
+    "  FROM public.cs2_players cp JOIN ranked_teams rt ON rt.id=cp.team_id",
+    "  WHERE coalesce(cp.is_banned,false)=false AND (cp.auth_user_id=u.id OR (cp.auth_user_id IS NULL AND nullif(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64",
+    "    AND (SELECT count(*) FROM public.cs2_players duplicate WHERE duplicate.team_id IS NOT NULL AND duplicate.auth_user_id IS NULL AND duplicate.steam_id64=cp.steam_id64)=1))",
+    "  ORDER BY (cp.auth_user_id=u.id) DESC,cp.id LIMIT 1",
+    ") rp ON true",
+    "WHERE " + whereClause,
+    "LIMIT 1"
+  ].join(String.fromCharCode(10));
+  const rows=await sql.query(query,params);
+  return rows?.[0]||null;
+}
+async function rankingProfileRow(sql,playerId,viewerId){
+  const query = [
+    "WITH ranked_teams AS (SELECT t.id,t.name,t.tag,t.logo,t.points,rank() OVER (ORDER BY t.points DESC NULLS LAST)::int AS team_rank FROM public.teams t WHERE coalesce(t.is_banned,false)=false)",
+    "SELECT CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN u.id::text ELSE NULL END AS user_id,",
+    "  CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN u.username ELSE NULL END AS username,",
+    "  COALESCE(NULLIF(CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN p.display_name END,''),cp.nickname,CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN u.username END) AS display_name,",
+    "  COALESCE(NULLIF(CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN p.avatar_url END,''),CASE WHEN cp.photo_url LIKE 'https://%' THEN cp.photo_url ELSE '' END) AS avatar_url,",
+    "  CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN coalesce(p.bio,'') ELSE '' END AS bio,",
+    "  CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN p.region END AS region,CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN p.role END AS role,",
+    "  CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN p.skill_level END AS skill_level,CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN p.favorite_team_name END AS favorite_team_name,",
+    "  CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN coalesce(nullif(p.steam_profile_url,''),CASE WHEN length(btrim(u.steam_id64))=17 AND btrim(u.steam_id64) ~ '^[0-9]+$' THEN 'https://steamcommunity.com/profiles/'||btrim(u.steam_id64) ELSE '' END) ELSE '' END AS steam_profile_url,",
+    "  CASE WHEN p.is_public IS DISTINCT FROM false OR u.id=$2::uuid THEN coalesce(p.looking_for_team,false) ELSE false END AS looking_for_team,",
+    "  CASE WHEN p.is_public=false AND u.id IS DISTINCT FROM $2::uuid THEN NULL ELSE p.is_public END AS is_public,COALESCE(p.created_at,cp.created_at,u.created_at) AS created_at,COALESCE(p.updated_at,cp.created_at,u.updated_at) AS updated_at,",
+    "  cp.id::text AS ranking_player_id,cp.nickname AS ranking_nickname,CASE WHEN cp.photo_url LIKE 'https://%' THEN cp.photo_url ELSE '' END AS ranking_photo_url,",
+    "  cp.faceit_nickname,cp.faceit_elo,cp.faceit_skill_level,rt.id::text AS ranking_team_id,rt.name AS team_name,rt.tag AS team_tag,rt.logo AS team_logo,rt.points AS team_points,rt.team_rank,cp.is_reserve",
+    "FROM public.cs2_players cp JOIN ranked_teams rt ON rt.id=cp.team_id",
+    "LEFT JOIN LATERAL (SELECT au.* FROM public.mvp_auth_users au WHERE au.email_verified_at IS NOT NULL AND coalesce(au.is_banned,false)=false AND (au.id=cp.auth_user_id OR (cp.auth_user_id IS NULL AND nullif(btrim(au.steam_id64),'') IS NOT NULL AND au.steam_id64=cp.steam_id64 AND (SELECT count(*) FROM public.cs2_players duplicate WHERE duplicate.team_id IS NOT NULL AND duplicate.auth_user_id IS NULL AND duplicate.steam_id64=cp.steam_id64)=1)) ORDER BY (au.id=cp.auth_user_id) DESC,au.updated_at DESC LIMIT 1) u ON true",
+    "LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id",
+    "WHERE cp.id=$1::bigint AND coalesce(cp.is_banned,false)=false LIMIT 1"
+  ].join(String.fromCharCode(10));
+  const rows=await sql.query(query,[playerId,viewerId]);
+  return rows?.[0]||null;
+}
+function publicProfile(row){
+  if(!row)return null;
+  const ranking=row.ranking_player_id?{
+    id:String(row.ranking_player_id),nickname:row.ranking_nickname||'',photo_url:row.ranking_photo_url||'',
+    faceit_nickname:row.faceit_nickname||'',faceit_elo:row.faceit_elo==null?null:Number(row.faceit_elo),
+    faceit_skill_level:row.faceit_skill_level==null?null:Number(row.faceit_skill_level),team_id:row.ranking_team_id||null,
+    team_name:row.team_name||'',team_tag:row.team_tag||'',team_logo:row.team_logo||'',
+    team_points:row.team_points==null?null:Number(row.team_points),team_rank:row.team_rank==null?null:Number(row.team_rank),is_reserve:Boolean(row.is_reserve)
+  }:null;
+  return {
+    profile_key:row.profile_key||(row.username||(ranking?'rating-'+ranking.id:'')),
+    user_id:row.user_id||null,username:row.username||null,display_name:row.display_name||row.ranking_nickname||'Игрок',
+    avatar_url:row.avatar_url||'',bio:row.bio||'',region:row.region||'',role:row.role||'',skill_level:row.skill_level||'',
+    favorite_team_name:row.favorite_team_name||'',steam_profile_url:row.steam_profile_url||'',looking_for_team:Boolean(row.looking_for_team),
+    created_at:row.created_at||null,updated_at:row.updated_at||null,account_linked:Boolean(row.account_linked??row.user_id),ranking
+  };
+}
 
 export async function handleSocialRequest(request,env,cors){
   const url=new URL(request.url);
@@ -175,34 +230,48 @@ export async function handleSocialRequest(request,env,cors){
       const lfg=url.searchParams.get("looking_for_team")==="true";
       if(region&&!REGIONS.has(region))return fail("Регион не распознан.",400,cors);
       if(role&&!ROLES.has(role))return fail("Роль не распознана.",400,cors);
-      const rows=await sql`
-        WITH ranked_teams AS (
-          SELECT t.id,t.name,t.tag,t.logo,t.points,
-            rank() OVER (ORDER BY t.points DESC NULLS LAST)::int AS team_rank
-          FROM public.teams t
-          WHERE coalesce(t.is_banned,false)=false
-        ),
-        ranking_players AS (
-          SELECT
-            CASE WHEN u.id IS NOT NULL AND p.is_public IS DISTINCT FROM false
-              THEN u.username ELSE 'rating-'||cp.id::text END AS profile_key,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN u.id::text END AS user_id,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN u.username END AS username,
-            COALESCE(NULLIF(CASE WHEN p.is_public IS DISTINCT FROM false THEN p.display_name END,''),cp.nickname) AS display_name,
-            COALESCE(NULLIF(CASE WHEN p.is_public IS DISTINCT FROM false THEN p.avatar_url END,''),
-              CASE WHEN cp.photo_url LIKE 'https://%' THEN cp.photo_url ELSE '' END) AS avatar_url,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.bio,'') ELSE '' END AS bio,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.region,'') ELSE '' END AS region,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.role,'') ELSE '' END AS role,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.skill_level,'') ELSE '' END AS skill_level,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.favorite_team_name,'') ELSE '' END AS favorite_team_name,
-            CASE WHEN p.is_public IS DISTINCT FROM false THEN
-              COALESCE(NULLIF(p.steam_profile_url,''),CASE WHEN u.steam_id64 ~ '^\\d{17}
+      const query = [
+        "WITH ranked_teams AS (",
+        "  SELECT t.id,t.name,t.tag,t.logo,t.points,rank() OVER (ORDER BY t.points DESC NULLS LAST)::int AS team_rank FROM public.teams t WHERE coalesce(t.is_banned,false)=false",
+        "), ranking_players AS (",
+        "  SELECT CASE WHEN u.id IS NOT NULL AND p.is_public IS DISTINCT FROM false THEN u.username ELSE 'rating-'||cp.id::text END AS profile_key,",
+        "    CASE WHEN p.is_public IS DISTINCT FROM false THEN u.id::text END AS user_id,CASE WHEN p.is_public IS DISTINCT FROM false THEN u.username END AS username,",
+        "    COALESCE(NULLIF(CASE WHEN p.is_public IS DISTINCT FROM false THEN p.display_name END,''),cp.nickname) AS display_name,",
+        "    COALESCE(NULLIF(CASE WHEN p.is_public IS DISTINCT FROM false THEN p.avatar_url END,''),CASE WHEN cp.photo_url LIKE 'https://%' THEN cp.photo_url ELSE '' END) AS avatar_url,",
+        "    CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.bio,'') ELSE '' END AS bio,CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.region,'') ELSE '' END AS region,",
+        "    CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.role,'') ELSE '' END AS role,CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.skill_level,'') ELSE '' END AS skill_level,",
+        "    CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.favorite_team_name,'') ELSE '' END AS favorite_team_name,",
+        "    CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(nullif(p.steam_profile_url,''),CASE WHEN length(btrim(u.steam_id64))=17 AND btrim(u.steam_id64) ~ '^[0-9]+$' THEN 'https://steamcommunity.com/profiles/'||btrim(u.steam_id64) ELSE '' END) ELSE '' END AS steam_profile_url,",
+        "    CASE WHEN p.is_public IS DISTINCT FROM false THEN coalesce(p.looking_for_team,false) ELSE false END AS looking_for_team,",
+        "    COALESCE(p.created_at,cp.created_at,u.created_at) AS created_at,COALESCE(p.updated_at,cp.created_at,u.updated_at) AS updated_at,",
+        "    cp.id::text AS ranking_player_id,cp.nickname AS ranking_nickname,CASE WHEN cp.photo_url LIKE 'https://%' THEN cp.photo_url ELSE '' END AS ranking_photo_url,",
+        "    cp.faceit_nickname,cp.faceit_elo,cp.faceit_skill_level::int AS faceit_skill_level,rt.id::text AS ranking_team_id,rt.name AS team_name,rt.tag AS team_tag,rt.logo AS team_logo,",
+        "    rt.points AS team_points,rt.team_rank,cp.is_reserve,(u.id IS NOT NULL AND p.is_public IS DISTINCT FROM false) AS account_linked",
+        "  FROM public.cs2_players cp JOIN ranked_teams rt ON rt.id=cp.team_id",
+        "  LEFT JOIN LATERAL (SELECT au.* FROM public.mvp_auth_users au WHERE au.email_verified_at IS NOT NULL AND coalesce(au.is_banned,false)=false AND (au.id=cp.auth_user_id OR (cp.auth_user_id IS NULL AND nullif(btrim(cp.steam_id64),'') IS NOT NULL AND au.steam_id64=cp.steam_id64 AND (SELECT count(*) FROM public.cs2_players duplicate WHERE duplicate.team_id IS NOT NULL AND duplicate.auth_user_id IS NULL AND duplicate.steam_id64=cp.steam_id64)=1)) ORDER BY (au.id=cp.auth_user_id) DESC,au.updated_at DESC LIMIT 1) u ON true",
+        "  LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id",
+        "  WHERE coalesce(cp.is_banned,false)=false AND position($1 in lower(concat_ws(' ',cp.nickname,CASE WHEN p.is_public IS DISTINCT FROM false THEN u.username END,CASE WHEN p.is_public IS DISTINCT FROM false THEN p.display_name END,CASE WHEN p.is_public IS DISTINCT FROM false THEN p.bio END,rt.name,rt.tag)))>0",
+        "    AND ($2='' OR (p.is_public IS DISTINCT FROM false AND p.region=$2)) AND ($3='' OR (p.is_public IS DISTINCT FROM false AND p.role=$3)) AND (NOT $4 OR (p.is_public IS DISTINCT FROM false AND p.looking_for_team=true))",
+        "), community_only AS (",
+        "  SELECT u.username AS profile_key,u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,coalesce(p.avatar_url,'') AS avatar_url,coalesce(p.bio,'') AS bio,",
+        "    coalesce(p.region,'') AS region,coalesce(p.role,'') AS role,coalesce(p.skill_level,'') AS skill_level,coalesce(p.favorite_team_name,'') AS favorite_team_name,coalesce(p.steam_profile_url,'') AS steam_profile_url,p.looking_for_team,p.created_at,p.updated_at,",
+        "    NULL::text AS ranking_player_id,NULL::text AS ranking_nickname,NULL::text AS ranking_photo_url,NULL::text AS faceit_nickname,NULL::int AS faceit_elo,NULL::int AS faceit_skill_level,",
+        "    NULL::text AS ranking_team_id,NULL::text AS team_name,NULL::text AS team_tag,NULL::text AS team_logo,NULL::int AS team_points,NULL::int AS team_rank,false::boolean AS is_reserve,true::boolean AS account_linked",
+        "  FROM public.mvp_social_profiles p JOIN public.mvp_auth_users u ON u.id=p.user_id",
+        "  WHERE p.is_public=true AND u.email_verified_at IS NOT NULL AND coalesce(u.is_banned,false)=false",
+        "    AND NOT EXISTS (SELECT 1 FROM public.cs2_players cp JOIN public.teams t ON t.id=cp.team_id AND coalesce(t.is_banned,false)=false WHERE coalesce(cp.is_banned,false)=false AND (cp.auth_user_id=u.id OR (cp.auth_user_id IS NULL AND nullif(btrim(cp.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64))",
+        "    AND position($1 in lower(concat_ws(' ',u.username,p.display_name,p.bio)))>0 AND ($2='' OR p.region=$2) AND ($3='' OR p.role=$3) AND (NOT $4 OR p.looking_for_team=true)",
+        ") SELECT * FROM ranking_players UNION ALL SELECT * FROM community_only",
+        "ORDER BY team_rank NULLS LAST,team_points DESC NULLS LAST,looking_for_team DESC,display_name LIMIT 250"
+      ].join(String.fromCharCode(10));
+      const rows=await sql.query(query,[q,region,role,lfg]);
+      return json({ok:true,data:rows.map(publicProfile)},200,cors);
+    }
 
     if(path.startsWith("/api/social/profile/")&&request.method==="GET"){
       const key=decodeURIComponent(path.slice("/api/social/profile/".length));
       let row=null;
-      const rankingMatch=key.match(/^rating-(\\d+)$/);
+      const rankingMatch=key.match(/^rating-([0-9]+)$/);
       if(key==="me"){
         const blocked=requireUser(user,cors);if(blocked)return blocked;
         row=await profileRow(sql,"u.id=$1::uuid",[user.id]);
@@ -213,12 +282,7 @@ export async function handleSocialRequest(request,env,cors){
         if(row&&row.is_public===false&&row.user_id!==user?.id)row=null;
       }
       if(!row)return fail("Профиль не найден.",404,cors);
-      const posts=row.user_id?await sql`
-        SELECT id::text AS id,post_type,body,image_url,lfg_role,lfg_region,lfg_skill_level,created_at
-        FROM public.mvp_social_posts
-        WHERE user_id=${row.user_id}::uuid AND deleted_at IS NULL
-        ORDER BY created_at DESC LIMIT 20
-      `:[];
+      const posts=row.user_id?await sql.query("SELECT id::text AS id,post_type,body,image_url,lfg_role,lfg_region,lfg_skill_level,created_at FROM public.mvp_social_posts WHERE user_id=$1::uuid AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 20",[row.user_id]):[];
       return json({ok:true,data:{profile:publicProfile(row),posts}},200,cors);
     }
 
