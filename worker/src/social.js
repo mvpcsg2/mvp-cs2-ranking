@@ -285,10 +285,13 @@ export async function handleSocialRequest(request,env,cors){
       }
       if(!row)return fail("Профиль не найден.",404,cors);
       const posts=await sql`
-        SELECT id::text AS id,post_type,body,image_url,lfg_role,lfg_region,lfg_skill_level,created_at
-        FROM public.mvp_social_posts
-        WHERE user_id=${row.user_id}::uuid AND deleted_at IS NULL
-        ORDER BY created_at DESC LIMIT 20
+        SELECT p.id::text AS id,p.post_type,p.body,p.image_url,p.lfg_role,p.lfg_region,p.lfg_skill_level,p.created_at,
+          (SELECT count(*)::int FROM public.mvp_social_likes l WHERE l.post_id=p.id) AS likes_count,
+          (SELECT count(*)::int FROM public.mvp_social_comments c WHERE c.post_id=p.id AND c.deleted_at IS NULL) AS comments_count,
+          EXISTS(SELECT 1 FROM public.mvp_social_likes ml WHERE ml.post_id=p.id AND ml.user_id=${user?.id||null}::uuid) AS liked_by_me
+        FROM public.mvp_social_posts p
+        WHERE p.user_id=${row.user_id}::uuid AND p.deleted_at IS NULL
+        ORDER BY p.created_at DESC LIMIT 20
       `;
       const stats=await sql.query("SELECT (SELECT count(*)::int FROM public.mvp_social_posts WHERE user_id=$1::uuid AND deleted_at IS NULL) AS posts_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE followed_user_id=$1::uuid) AS followers_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE follower_user_id=$1::uuid) AS following_count,EXISTS(SELECT 1 FROM public.mvp_social_follows WHERE follower_user_id=$2::uuid AND followed_user_id=$1::uuid) AS is_following",[row.user_id,user?.id||null]);
       const followers=await sql.query("SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,p.avatar_url FROM public.mvp_social_follows f JOIN public.mvp_auth_users u ON u.id=f.follower_user_id LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE f.followed_user_id=$1::uuid ORDER BY f.created_at DESC LIMIT 12",[row.user_id]);
