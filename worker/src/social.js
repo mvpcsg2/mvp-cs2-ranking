@@ -275,14 +275,11 @@ export async function handleSocialRequest(request,env,cors){
             NULLIF(cp.role,'')
           ,'') AS role,
           CASE WHEN COALESCE(p.is_public,true) THEN COALESCE(p.skill_level,'') ELSE '' END AS skill_level,
-          COALESCE(
-            CASE WHEN COALESCE(p.is_public,true) THEN NULLIF(p.favorite_team_name,'') END,
-            NULLIF(t.name,'')
-          ,'') AS favorite_team_name,
+          CASE WHEN COALESCE(p.is_public,true) THEN COALESCE(p.favorite_team_name,'') ELSE '' END AS favorite_team_name,
           CASE WHEN COALESCE(p.is_public,true) THEN COALESCE(p.steam_profile_url,'') ELSE '' END AS steam_profile_url,
           CASE WHEN COALESCE(p.is_public,true) THEN COALESCE(p.looking_for_team,false) ELSE false END AS looking_for_team,
-          COALESCE(p.updated_at,cp.created_at) AS updated_at,
-          COALESCE(p.created_at,cp.created_at) AS created_at,
+          CASE WHEN COALESCE(p.is_public,true) THEN COALESCE(p.updated_at,cp.created_at) ELSE cp.created_at END AS updated_at,
+          CASE WHEN COALESCE(p.is_public,true) THEN COALESCE(p.created_at,cp.created_at) ELSE cp.created_at END AS created_at,
           (u.id IS NOT NULL AND COALESCE(p.is_public,true)) AS community_linked
         FROM public.cs2_players cp
         LEFT JOIN LATERAL (
@@ -303,7 +300,8 @@ export async function handleSocialRequest(request,env,cors){
           AND (${q}='' OR position(${q} in lower(cp.nickname))>0
             OR position(${q} in lower(COALESCE(t.name,'')))>0
             OR position(${q} in lower(COALESCE(CASE WHEN COALESCE(p.is_public,true) THEN p.bio ELSE '' END,'')))>0
-            OR position(${q} in lower(COALESCE(CASE WHEN COALESCE(p.is_public,true) THEN p.display_name ELSE '' END,'')))>0)
+            OR position(${q} in lower(COALESCE(CASE WHEN COALESCE(p.is_public,true) THEN p.display_name ELSE '' END,'')))>0
+            OR position(${q} in lower(COALESCE(CASE WHEN COALESCE(p.is_public,true) THEN u.username ELSE '' END,'')))>0)
           AND (${region}='' OR (COALESCE(p.region,'')=${region} AND COALESCE(p.is_public,true)))
           AND (${role}='' OR position(lower(${role}) in lower(COALESCE(
             CASE WHEN COALESCE(p.is_public,true) THEN NULLIF(p.role,'') END,cp.role,'')))>0)
@@ -327,9 +325,10 @@ export async function handleSocialRequest(request,env,cors){
         WHERE p.is_public=true AND u.is_banned=false AND u.email_verified_at IS NOT NULL
           AND NOT EXISTS (
             SELECT 1 FROM public.cs2_players cp
-            WHERE cp.auth_user_id=u.id
-              OR (cp.auth_user_id IS NULL AND NULLIF(BTRIM(u.steam_id64),'') IS NOT NULL
-                  AND cp.steam_id64=u.steam_id64)
+            WHERE cp.is_banned=false
+              AND (cp.auth_user_id=u.id
+                OR (cp.auth_user_id IS NULL AND NULLIF(BTRIM(u.steam_id64),'') IS NOT NULL
+                    AND cp.steam_id64=u.steam_id64))
           )
           AND (${q}='' OR position(${q} in lower(COALESCE(p.display_name,u.username)))>0
             OR position(${q} in lower(COALESCE(p.bio,'')))>0)
