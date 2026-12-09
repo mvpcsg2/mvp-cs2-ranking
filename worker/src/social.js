@@ -61,7 +61,7 @@ async function profileRow(sql,whereClause,params){
       p.region,
       COALESCE(NULLIF(p.role,''),NULLIF(rp.player_role,''),'') AS role,
       p.skill_level,
-      COALESCE(NULLIF(p.favorite_team_name,''),NULLIF(rp.team_name,''),'') AS favorite_team_name,
+      COALESCE(p.favorite_team_name,'') AS favorite_team_name,
       p.steam_profile_url,
       COALESCE(p.looking_for_team,false) AS looking_for_team,
       COALESCE(p.is_public,true) AS is_public,
