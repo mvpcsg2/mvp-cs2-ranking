@@ -155,7 +155,7 @@ export async function handleSocialRequest(request,env,cors){
     }
 
 
-    const followMatch=path.match(/^\\/api\\/social\\/users\\/([0-9a-f-]{36})\\/follow$/i);
+    const followMatch=path.match(/^\/api\/social\/users\/([0-9a-f-]{36})\/follow$/i);
     if(followMatch&&request.method==="POST"){
       const blocked=requireUser(user,cors);if(blocked)return blocked;
       const targetId=followMatch[1];
@@ -168,7 +168,7 @@ export async function handleSocialRequest(request,env,cors){
       const counts=await sql.query("SELECT (SELECT count(*)::int FROM public.mvp_social_follows WHERE followed_user_id=$1::uuid) AS followers_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE follower_user_id=$1::uuid) AS following_count",[targetId]);
       return json({ok:true,data:{following:!existing[0],...counts[0]}},200,cors);
     }
-    const followList=path.match(/^\\/api\\/social\\/users\\/([0-9a-f-]{36})\\/(followers|following)$/i);
+    const followList=path.match(/^\/api\/social\/users\/([0-9a-f-]{36})\/(followers|following)$/i);
     if(followList&&request.method==="GET"){
       const targetId=followList[1],followers=followList[2]==="followers";
       const column=followers?"followed_user_id":"follower_user_id",other=followers?"follower_user_id":"followed_user_id";
