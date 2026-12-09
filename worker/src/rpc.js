@@ -36,11 +36,6 @@ async function runRpc(sql,user,name,args,env){
         FROM public.cs2_players p
         LEFT JOIN public.teams t ON t.id=p.team_id
         WHERE p.auth_user_id IS NULL
-          AND NOT EXISTS (
-          SELECT 1 FROM public.mvp_auth_users u
-          WHERE nullif(btrim(u.steam_id64),'') IS NOT NULL
-            AND nullif(btrim(u.steam_id64),'')=nullif(btrim(p.steam_id64),'')
-        )
         ORDER BY p.created_at DESC NULLS LAST,p.id DESC
         LIMIT 1000
       `;
@@ -66,11 +61,6 @@ async function runRpc(sql,user,name,args,env){
           FROM public.cs2_players p
           WHERE p.id=${id}::bigint
             AND p.auth_user_id IS NULL
-            AND NOT EXISTS (
-              SELECT 1 FROM public.mvp_auth_users u
-              WHERE nullif(btrim(u.steam_id64),'') IS NOT NULL
-                AND nullif(btrim(u.steam_id64),'')=nullif(btrim(p.steam_id64),'')
-            )
           FOR UPDATE
         ),
         team_tokens AS (
