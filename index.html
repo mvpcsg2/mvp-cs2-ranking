@@ -6299,8 +6299,11 @@ function closeMainWorkspace(){
   cleanupTournamentCenter();
   stopHelpPolling();
   activeHelpProfile=null;
-  document.getElementById('mainWorkspace')?.classList.add('hidden');
-  document.getElementById('mainWorkspacePanel')?.classList.remove('tourney-modal');
+  const workspace=document.getElementById('mainWorkspace');
+  const panel=document.getElementById('mainWorkspacePanel');
+  panel?.classList.remove('social-modal');
+  workspace?.classList.add('hidden');
+  panel?.classList.remove('tourney-modal');
   document.getElementById('rankingPanelContent')?.classList.remove('hidden');
   document.getElementById('rankingCrumb')?.classList.remove('hidden');
   document.getElementById('rankingHeading')?.classList.remove('hidden');
@@ -13018,7 +13021,7 @@ startHelpUnreadPolling();
 <style id="cstt-social-phone-shell-final-20261209">
 /* The community's whole UI lives inside one complete portrait phone shell. */
 @media (min-width:761px){
-  html body #mainWorkspace:has(> #mainWorkspacePanel.social-modal){
+  html body #mainWorkspace:not(.hidden):has(> #mainWorkspacePanel.social-modal){
     position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
     width:100%!important;height:calc(100dvh - 176px)!important;min-height:0!important;max-height:740px!important;
     margin:0 auto!important;padding:8px 0!important;overflow:hidden!important;overscroll-behavior:none!important;
