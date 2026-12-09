@@ -3888,6 +3888,77 @@ body .player-profile-modal .player-profile-layout-hltv .player-profile-photo > i
   }
 }
 </style>
+
+<style id="cstt-player-rating-panel-fill-and-scale-20261209">
+/* Enlarge the LEFT player rating/statistics panel only; leave match history untouched. */
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary{
+  display:flex!important;
+  flex-direction:column!important;
+  align-self:stretch!important;
+  justify-content:flex-start!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  box-sizing:border-box!important;
+  padding:12px 14px 0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-summary-head{
+  flex:0 0 auto!important;
+  padding:0 1px 11px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-summary-title,
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-summary-kd,
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-summary-kd strong{
+  font-size:14px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-kd-icon{
+  width:15px!important;height:16px!important;gap:2px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-kd-icon i{
+  width:4px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-metrics{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-height:0!important;
+  width:100%!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-metric{
+  display:flex!important;
+  flex:1 1 0!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  min-height:0!important;
+  padding:7px 0!important;
+  box-sizing:border-box!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-metric-line{
+  font-size:13px!important;
+  line-height:1.35!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-metric-line span{
+  font-size:12px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-metric-track{
+  height:7px!important;
+  margin-top:7px!important;
+  width:100%!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-summary-footer{
+  flex:0 0 auto!important;
+  width:calc(100% + 28px)!important;
+  margin:0 -14px!important;
+  padding:13px 10px!important;
+  font-size:12px!important;
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary{
+    height:auto!important;
+    min-height:390px!important;
+  }
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
