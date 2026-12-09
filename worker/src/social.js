@@ -122,7 +122,7 @@ export async function handleSocialRequest(request,env,cors){
       return json({ok:true,data:rows[0]},201,cors);
     }
 
-    const chatDeleteMatch=path.match(/^\/api\/social\/chat\/([0-9a-f-]{36})\\/delete$/i);
+    const chatDeleteMatch=path.match(/^\/api\/social\/chat\/([0-9a-f-]{36})\/delete$/i);
     if(chatDeleteMatch&&request.method==="POST"){
       const blocked=requireUser(user,cors);if(blocked)return blocked;
       const rows=await sql`
@@ -135,7 +135,7 @@ export async function handleSocialRequest(request,env,cors){
       return json({ok:true,data:{deleted:true}},200,cors);
     }
 
-    const chatReportMatch=path.match(/^\/api\/social\/chat\/([0-9a-f-]{36})\\/report$/i);
+    const chatReportMatch=path.match(/^\/api\/social\/chat\/([0-9a-f-]{36})\/report$/i);
     if(chatReportMatch&&request.method==="POST"){
       const blocked=requireUser(user,cors);if(blocked)return blocked;
       const body=await readBody(request);
