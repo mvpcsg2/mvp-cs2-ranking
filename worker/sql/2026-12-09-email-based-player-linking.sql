@@ -224,7 +224,8 @@ BEGIN
      OR (p.auth_user_id IS NULL
          AND coalesce(btrim(v_user.steam_id64),'')<>''
          AND nullif(btrim(p.steam_id64),'')=btrim(v_user.steam_id64)
-         AND (coalesce(btrim(v_synthetic.steam_id64),'')='' OR btrim(v_synthetic.steam_id64)=btrim(v_user.steam_id64)))
+         AND (coalesce(btrim(v_synthetic.steam_id64),'')='' OR btrim(v_synthetic.steam_id64)=btrim(v_user.steam_id64))
+         AND (p.team_id IS NULL OR p.team_id=v_synthetic.team_id))
   ORDER BY (p.auth_user_id=v_user.id) DESC,(p.id=v_synthetic.id) DESC,(p.team_id=v_synthetic.team_id) DESC,p.id
   LIMIT 1
   FOR UPDATE;
@@ -240,7 +241,8 @@ BEGIN
     WHERE lower(btrim(p.nickname))=lower(v_nickname)
       AND p.id NOT IN (v_synthetic.id,coalesce(v_real.id,-1))
   ) THEN
-    RAISE EXCEPTION 'Ник аккаунта уже занят другим профилем. Сначала проверь дубли игроков с таким ником.';
+    -- Nickname collisions must not block email-based account linking.
+    v_nickname:=v_synthetic.nickname;
   END IF;
 
   IF v_real.id IS NOT NULL AND v_real.id<>v_synthetic.id THEN
