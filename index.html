@@ -7828,9 +7828,7 @@ function mountSocialBottomNav(){
   dock.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
   dock.querySelector('[data-social-compose]')?.addEventListener('click',async()=>{
     if(!currentUser){authModal('login');return;}
-    if(socialCurrentTab!=='feed')await loadSocialTab('feed');
-    const input=document.getElementById('socialPostBody');
-    if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});}
+    openSocialComposer();
   });
   dock.querySelectorAll('[data-social-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.socialTab===socialCurrentTab));
 }
@@ -7841,9 +7839,7 @@ async function openSocialHub(tab='feed'){
   document.getElementById('socialClose').onclick=closeMainWorkspace;
   document.querySelector('[data-social-compose]')?.addEventListener('click',async()=>{
     if(!currentUser){authModal('login');return;}
-    if(socialCurrentTab!=='feed')await loadSocialTab('feed');
-    const input=document.getElementById('socialPostBody');
-    if(input){input.focus();input.scrollIntoView({behavior:'smooth',block:'center'});}
+    openSocialComposer();
   });
   document.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
   mountSocialBottomNav();
@@ -7992,19 +7988,35 @@ async function loadSocialPeopleStrip(){
     const wrap=host.closest('.social-people-wrap');if(wrap)wrap.hidden=true;
   }
 }
+async function openSocialComposer(){
+  if(!currentUser){authModal('login');return;}
+  const host=document.getElementById('socialMain');if(!host)return;
+  host.innerHTML='<section class="social-composer social-compose-screen"><div class="social-composer-heading"><span class="social-composer-icon">✦</span><div><div class="social-composer-title">Новая публикация</div><p>Она появится в ленте CSTT Сообщества.</p></div><button type="button" class="btn" id="socialComposeBack">← Назад</button></div>'+
+    '<form id="socialPostForm"><div class="social-compose-select"><span>ТИП ПУБЛИКАЦИИ</span><select id="socialPostType" aria-label="Тип публикации"><option value="discussion">Обсуждение</option><option value="highlight">Игровой момент</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
+    '<textarea id="socialPostBody" maxlength="2200" rows="6" placeholder="Есть что рассказать сообществу?" required></textarea>'+
+    '<div id="socialLfgOptions" class="social-lfg-options" hidden><label>Роль<select id="socialLfgRole">'+socialRoleOptions()+'</select></label><label>Регион<select id="socialLfgRegion">'+socialRegionOptions()+'</select></label><label>Уровень<input id="socialLfgSkill" maxlength="48" placeholder="Например, FACEIT 8 / Premier 18k"></label></div>'+
+    '<div class="social-compose-bottom-row"><input id="socialPostImage" type="url" placeholder="＋ Добавить ссылку на скриншот (HTTPS)"><div class="social-composer-bottom"><small>До 3 публикаций в минуту</small><button class="btn primary" type="submit"><span>Опубликовать</span><b>↗</b></button></div></div></form></section>';
+  document.getElementById('socialComposeBack')?.addEventListener('click',()=>loadSocialTab('feed'));
+  const type=document.getElementById('socialPostType');
+  type?.addEventListener('change',()=>{document.getElementById('socialLfgOptions').hidden=type.value!=='lfg';});
+  document.getElementById('socialPostForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Публикуем…';
+    try{
+      await mvpApiRequest('/api/social/posts',{method:'POST',body:JSON.stringify({
+        post_type:type.value,body:document.getElementById('socialPostBody').value,
+        image_url:document.getElementById('socialPostImage').value,
+        lfg_role:document.getElementById('socialLfgRole').value,lfg_region:document.getElementById('socialLfgRegion').value,
+        lfg_skill_level:document.getElementById('socialLfgSkill').value
+      })});
+      await loadSocialTab('feed');
+    }catch(error){alert(niceError(error));button.disabled=false;button.innerHTML='<span>Опубликовать</span><b>↗</b>';}
+  });
+}
 async function loadSocialFeed(host){
   host=host||document.getElementById('socialMain');if(!host)return;
   host.innerHTML='<div class="social-feed-layout"><div class="social-feed-primary">'+
     '<section class="social-people-wrap"><div class="social-people-title"><b>Игроки CSTT</b><button type="button" data-social-jump="find">Все игроки <span>→</span></button></div><div class="social-people-strip" id="socialPeopleStrip"><div class="social-people-loading">Загружаем игроков…</div></div></section>'+
-    '<section class="social-composer">'+
-      '<div class="social-composer-heading"><span class="social-composer-icon">✦</span><div><div class="social-composer-title">'+(currentUser?'Создать публикацию':'Присоединяйся к разговору')+'</div><p>'+(currentUser?'Поделись тем, что происходит в твоей игре':'Войди, чтобы публиковать и отвечать игрокам CSTT')+'</p></div><span class="social-composer-label">COMMUNITY POST</span></div>'+
-      (currentUser
-        ? '<form id="socialPostForm"><div class="social-compose-select"><span>ТИП ПУБЛИКАЦИИ</span><select id="socialPostType" aria-label="Тип публикации"><option value="discussion">Обсуждение</option><option value="highlight">Игровой момент</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
-          '<textarea id="socialPostBody" maxlength="2200" rows="3" placeholder="Есть что рассказать сообществу?" required></textarea>'+
-          '<div id="socialLfgOptions" class="social-lfg-options" hidden><label>Роль<select id="socialLfgRole">'+socialRoleOptions()+'</select></label><label>Регион<select id="socialLfgRegion">'+socialRegionOptions()+'</select></label><label>Уровень<input id="socialLfgSkill" maxlength="48" placeholder="Например, FACEIT 8 / Premier 18k"></label></div>'+
-          '<div class="social-compose-bottom-row"><input id="socialPostImage" type="url" placeholder="＋ Добавить ссылку на скриншот (HTTPS)"><div class="social-composer-bottom"><small>До 3 публикаций в минуту</small><button class="btn primary" type="submit"><span>Опубликовать</span><b>↗</b></button></div></div></form>'
-        : '<button class="btn primary social-login-wide" type="button" data-social-login>Войти / регистрация <b>↗</b></button>')+
-    '</section>'+
+    '<section class="social-compose-launch"><div><span class="social-section-kicker">CSTT COMMUNITY</span><b>Поделись игровым моментом</b><small>Публикации будут отображаться в ленте сообщества.</small></div>'+(currentUser?'<button type="button" class="btn primary" data-social-open-compose>＋ Создать публикацию</button>':'<button class="btn primary" type="button" data-social-login>Войти / регистрация</button>')+'</section>'+
     '<div class="social-feed-toolbar"><div><span class="social-section-kicker">THE COMMUNITY FEED</span><b>Последние публикации</b><small>Обсуждения, игровые моменты и поиск команды</small></div><select id="socialFeedFilter" aria-label="Фильтр публикаций"><option value="all">Все публикации</option><option value="discussion">Обсуждения</option><option value="highlight">Игровые моменты</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
     '<div id="socialFeedList" class="social-feed-list"><div class="social-empty">Загружаем публикации…</div></div>'+
     '</div><aside class="social-side-rail">'+
@@ -8014,6 +8026,7 @@ async function loadSocialFeed(host){
       '<div class="social-side-foot">CSTT <span>·</span> COUNTER-STRIKE TOP TEAM</div>'+
     '</aside></div>';
   host.querySelectorAll('[data-social-jump]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialJump)));
+  host.querySelector('[data-social-open-compose]')?.addEventListener('click',openSocialComposer);
   loadSocialPeopleStrip();
   const type=document.getElementById('socialPostType');
   type?.addEventListener('change',()=>{const lfg=document.getElementById('socialLfgOptions');if(lfg)lfg.hidden=type.value!=='lfg';});
