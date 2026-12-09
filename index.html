@@ -3079,6 +3079,47 @@ html body[data-theme="night"][data-design="ahltv"] #modalRoot .modal.modal-help 
  .player-match-rail-list{max-height:360px}
  .player-match-rail{order:2}
 }
+
+/* Keep the rating and recent-match panels aligned as equal columns. */
+#mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+  display:block!important;
+  width:100%!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-main-column{
+  width:100%!important;
+  min-width:0!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-profile-panels-row{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:16px!important;
+  width:100%!important;
+  margin-top:14px!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-rating-summary{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  align-self:stretch!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  align-self:stretch!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-match-rail-list{
+  max-height:690px!important;
+}
+@media(max-width:720px){
+  #mainWorkspacePanel.player-profile-modal .player-profile-panels-row{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:12px!important;
+  }
+}
 </style>
 <style id="cstt-player-match-rail-final">
 /* HLTV-style mirrored layout: player content on the left, recent matches in a right rail. */
@@ -4995,6 +5036,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
           </div>
         </div>
         <div class="player-hltv-awards-strip player-hltv-awards-strip-full">${trophyHtml}</div>
+        <div class="player-profile-panels-row">
         <section class="player-rating-summary" aria-label="Рейтинг и игровые показатели игрока">
           <div class="player-rating-summary-head">
             <strong class="player-rating-summary-title">Rating ${csttRating.toFixed(1)}</strong>
@@ -5005,15 +5047,16 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
           </div>
           <button class="player-rating-summary-footer" id="openPlayerFullStats" type="button">Полная статистика игрока</button>
         </section>
-        <section class="cstt-player-stats-tab-panel" id="playerStatsTabPanel" hidden aria-label="Player stats">
-          <div class="cstt-player-stats-tab-head"><div><strong>Player stats</strong><span>Статистика игрока за выбранный период</span></div><button class="btn" id="closePlayerStatsTab" type="button">Закрыть</button></div>
-          ${analytics}
-        </section>
+        <aside class="player-match-rail" aria-label="Upcoming and recent matches">
+          <div class="player-match-rail-heading"><strong>Матчи игрока</strong><span>ПОСЛЕДНИЕ ИГРЫ</span></div>
+          <div class="player-match-rail-list">${historyHtml}</div>
+        </aside>
       </div>
-      <aside class="player-match-rail" aria-label="Upcoming and recent matches">
-        <div class="player-match-rail-heading"><strong>Матчи игрока</strong><span>ПОСЛЕДНИЕ ИГРЫ</span></div>
-        <div class="player-match-rail-list">${historyHtml}</div>
-      </aside>
+      <section class="cstt-player-stats-tab-panel" id="playerStatsTabPanel" hidden aria-label="Player stats">
+        <div class="cstt-player-stats-tab-head"><div><strong>Player stats</strong><span>Статистика игрока за выбранный период</span></div><button class="btn" id="closePlayerStatsTab" type="button">Закрыть</button></div>
+        ${analytics}
+      </section>
+      </div>
     </div>
     <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть профиль</button></div>`,true);
     document.getElementById('mainWorkspacePanel').classList.add('player-profile-modal');
