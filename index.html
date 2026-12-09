@@ -2321,7 +2321,19 @@ body[data-theme="night"] .news-card:hover{
 #mainWorkspacePanel.social-modal input::placeholder,#mainWorkspacePanel.social-modal textarea::placeholder{color:#718293!important}
 #mainWorkspacePanel.social-modal select option{background:#101b26;color:#edf2f7}
 #mainWorkspacePanel.social-modal .social-compose-bottom-row{display:flex;align-items:center;gap:12px}
-#mainWorkspacePanel.social-modal #socialPostImage{flex:1;min-width:120px}
+#mainWorkspacePanel.social-modal .social-post-upload{display:grid;gap:9px}
+#mainWorkspacePanel.social-modal .social-file-pick{display:flex;align-items:center;gap:12px;min-height:62px;padding:12px 14px;border:1px dashed var(--soc-border-strong);border-radius:10px;background:var(--soc-surface-2);color:var(--soc-text);cursor:pointer;transition:border-color .16s,background .16s}
+#mainWorkspacePanel.social-modal .social-file-pick:hover{border-color:var(--soc-accent);background:var(--soc-surface-3)}
+#mainWorkspacePanel.social-modal .social-file-pick-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:var(--soc-surface-3);color:var(--soc-accent);font-size:23px}
+#mainWorkspacePanel.social-modal .social-file-pick>span:nth-child(2){display:grid;gap:4px}
+#mainWorkspacePanel.social-modal .social-file-pick b{font-size:11px;color:var(--soc-text)}
+#mainWorkspacePanel.social-modal .social-file-pick small{font-size:9px;color:var(--soc-dim)}
+#mainWorkspacePanel.social-modal .social-file-pick input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#mainWorkspacePanel.social-modal .social-post-image-preview{position:relative;width:max-content;max-width:100%;padding:7px;border:1px solid var(--soc-border);border-radius:10px;background:var(--soc-surface-2)}
+#mainWorkspacePanel.social-modal .social-post-image-preview[hidden]{display:none}
+#mainWorkspacePanel.social-modal .social-post-image-preview img{display:block;max-width:100%;max-height:220px;border-radius:6px;object-fit:contain}
+#mainWorkspacePanel.social-modal .social-post-image-preview button{margin-top:7px;padding:5px 9px;border:1px solid var(--soc-border);border-radius:6px;background:var(--soc-surface-3);color:var(--soc-text);font-size:10px;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-compose-bottom-row{justify-content:flex-end}
 #mainWorkspacePanel.social-modal .social-composer-bottom{display:flex;align-items:center;justify-content:flex-end;gap:12px}
 #mainWorkspacePanel.social-modal .social-composer-bottom small{color:var(--soc-dim);font-size:9px;white-space:nowrap}
 #mainWorkspacePanel.social-modal .social-composer-bottom .btn.primary,#mainWorkspacePanel.social-modal .social-login-wide{display:inline-flex;align-items:center;justify-content:center;gap:13px;min-height:39px;padding:9px 15px;border:1px solid var(--soc-accent)!important;border-radius:8px;background:var(--soc-accent)!important;color:#1d170f!important;font-size:11px;font-weight:900}
@@ -8056,19 +8068,52 @@ async function openSocialComposer(){
     '<form id="socialPostForm"><div class="social-compose-select"><span>ТИП ПУБЛИКАЦИИ</span><select id="socialPostType" aria-label="Тип публикации"><option value="discussion">Обсуждение</option><option value="highlight">Игровой момент</option><option value="lfg">Поиск тиммейтов</option></select></div>'+
     '<textarea id="socialPostBody" maxlength="2200" rows="6" placeholder="Есть что рассказать сообществу?" required></textarea>'+
     '<div id="socialLfgOptions" class="social-lfg-options" hidden><label>Роль<select id="socialLfgRole">'+socialRoleOptions()+'</select></label><label>Регион<select id="socialLfgRegion">'+socialRegionOptions()+'</select></label><label>Уровень<input id="socialLfgSkill" maxlength="48" placeholder="Например, FACEIT 8 / Premier 18k"></label></div>'+
-    '<div class="social-compose-bottom-row"><input id="socialPostImage" type="url" placeholder="＋ Добавить ссылку на скриншот (HTTPS)"><div class="social-composer-bottom"><small>До 3 публикаций в минуту</small><button class="btn primary" type="submit"><span>Опубликовать</span><b>↗</b></button></div></div></form></section>';
+    '<div class="social-post-upload"><label class="social-file-pick" for="socialPostImage"><span class="social-file-pick-icon">＋</span><span><b>Добавить фотографию</b><small>Выбери изображение с устройства · PNG, JPG, WebP или GIF · до 8 МБ</small></span><input id="socialPostImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><div id="socialPostImagePreview" class="social-post-image-preview" hidden></div></div><div class="social-compose-bottom-row"><div class="social-composer-bottom"><small>До 3 публикаций в минуту</small><button class="btn primary" type="submit"><span>Опубликовать</span><b>↗</b></button></div></div></form></section>';
   document.getElementById('socialComposeBack')?.addEventListener('click',()=>loadSocialTab('feed'));
   const type=document.getElementById('socialPostType');
   type?.addEventListener('change',()=>{document.getElementById('socialLfgOptions').hidden=type.value!=='lfg';});
+  const imageInput=document.getElementById('socialPostImage');
+  const imagePreview=document.getElementById('socialPostImagePreview');
+  let selectedPostImage=null,previewObjectUrl='';
+  imageInput?.addEventListener('change',()=>{
+    const file=imageInput.files?.[0]||null;
+    if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl='';}
+    selectedPostImage=file;
+    if(!file){imagePreview.hidden=true;imagePreview.innerHTML='';return;}
+    if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>8*1024*1024){
+      alert('Выбери PNG, JPG, WebP или GIF размером не более 8 МБ.');
+      imageInput.value='';selectedPostImage=null;imagePreview.hidden=true;imagePreview.innerHTML='';return;
+    }
+    previewObjectUrl=URL.createObjectURL(file);
+    imagePreview.innerHTML='<img src="'+previewObjectUrl+'" alt="Предпросмотр изображения"><button type="button" id="socialPostImageRemove">Убрать фотографию</button>';
+    imagePreview.hidden=false;
+    imagePreview.querySelector('#socialPostImageRemove').addEventListener('click',()=>{
+      if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl='';selectedPostImage=null;imageInput.value='';imagePreview.hidden=true;imagePreview.innerHTML='';
+    });
+  });
   document.getElementById('socialPostForm')?.addEventListener('submit',async e=>{
-    e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.textContent='Публикуем…';
+    e.preventDefault();const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.innerHTML='<span>Публикуем…</span>';
     try{
+      let imageUrl='';
+      if(selectedPostImage){
+        button.innerHTML='<span>Загружаем фото…</span>';
+        const safeName=String(selectedPostImage.name||'community-image').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-70)||'community-image';
+        const path='social-posts/'+Date.now()+'-'+safeName;
+        const {error:uploadError}=await client.storage.from('mvp-cs2-assets').upload(path,selectedPostImage,{upsert:false,contentType:selectedPostImage.type});
+        if(uploadError)throw uploadError;
+        const {data}=client.storage.from('mvp-cs2-assets').getPublicUrl(path);
+        if(!data?.publicUrl)throw new Error('Не удалось получить ссылку на загруженное фото.');
+        imageUrl=data.publicUrl;
+      }
+      button.innerHTML='<span>Публикуем…</span>';
       await mvpApiRequest('/api/social/posts',{method:'POST',body:JSON.stringify({
         post_type:type.value,body:document.getElementById('socialPostBody').value,
-        image_url:document.getElementById('socialPostImage').value,
+        image_url:imageUrl,
         lfg_role:document.getElementById('socialLfgRole').value,lfg_region:document.getElementById('socialLfgRegion').value,
         lfg_skill_level:document.getElementById('socialLfgSkill').value
       })});
+      if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);
       await loadSocialTab('feed');
     }catch(error){alert(niceError(error));button.disabled=false;button.innerHTML='<span>Опубликовать</span><b>↗</b>';}
   });
