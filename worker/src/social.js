@@ -266,7 +266,10 @@ export async function handleSocialRequest(request,env,cors){
         WHERE user_id=${row.user_id}::uuid AND deleted_at IS NULL
         ORDER BY created_at DESC LIMIT 20
       `;
-      return json({ok:true,data:{profile:publicProfile(row),posts}},200,cors);
+      const stats=await sql.query("SELECT (SELECT count(*)::int FROM public.mvp_social_posts WHERE user_id=$1::uuid AND deleted_at IS NULL) AS posts_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE followed_user_id=$1::uuid) AS followers_count,(SELECT count(*)::int FROM public.mvp_social_follows WHERE follower_user_id=$1::uuid) AS following_count,EXISTS(SELECT 1 FROM public.mvp_social_follows WHERE follower_user_id=$2::uuid AND followed_user_id=$1::uuid) AS is_following",[row.user_id,user?.id||null]);
+      const followers=await sql.query("SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,p.avatar_url FROM public.mvp_social_follows f JOIN public.mvp_auth_users u ON u.id=f.follower_user_id LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE f.followed_user_id=$1::uuid ORDER BY f.created_at DESC LIMIT 12",[row.user_id]);
+      const following=await sql.query("SELECT u.id::text AS user_id,u.username,COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,p.avatar_url FROM public.mvp_social_follows f JOIN public.mvp_auth_users u ON u.id=f.followed_user_id LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id WHERE f.follower_user_id=$1::uuid ORDER BY f.created_at DESC LIMIT 12",[row.user_id]);
+      return json({ok:true,data:{profile:publicProfile(row),posts,stats:stats[0],followers,following}},200,cors);
     }
 
     if(path==="/api/social/profile"&&request.method==="POST"){
