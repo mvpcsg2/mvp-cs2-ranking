@@ -4243,6 +4243,8 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 #mainWorkspacePanel.social-modal .social-chat-message-head .social-chat-author:hover{text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:2px}
 #mainWorkspacePanel.social-modal .social-chat-message-head .social-chat-author:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
 </style>
+
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -7785,6 +7787,18 @@ function socialTopMarkup(){
   '</div><div id="socialMain" class="social-main"><div class="social-empty">Загружаем сообщество…</div></div>'+
   '';
 }
+function ensureSocialPhoneShell(){
+  const panel=document.getElementById('mainWorkspacePanel');
+  if(!panel)return null;
+  let shell=panel.querySelector(':scope > .cstt-social-phone-shell');
+  if(!shell){
+    shell=document.createElement('div');
+    shell.className='cstt-social-phone-shell';
+    while(panel.firstChild)shell.appendChild(panel.firstChild);
+    panel.appendChild(shell);
+  }
+  return shell;
+}
 function mountSocialBottomNav(){
   document.getElementById('socialGlobalDock')?.remove();
   const dock=document.createElement('nav');
@@ -7797,7 +7811,7 @@ function mountSocialBottomNav(){
     '<button type="button" data-social-tab="find" aria-label="Друзья"><span class="social-dock-icon social-dock-friends">♧</span><small>Друзья</small></button>'+
     '<button type="button" data-social-compose aria-label="Создать публикацию" class="social-dock-create"><span class="social-dock-icon">＋</span><small>Создать</small></button>'+
     '<button type="button" data-social-tab="profile" aria-label="Профиль"><span class="social-dock-icon">◉</span><small>Профиль</small></button>';
-  document.body.appendChild(dock);
+  ensureSocialPhoneShell()?.appendChild(dock);
   dock.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
   dock.querySelector('[data-social-compose]')?.addEventListener('click',async()=>{
     if(!currentUser){authModal('login');return;}
@@ -8164,6 +8178,7 @@ async function openSocialPlayer(username){
       '<div class="social-feed-toolbar"><div><b>Публикации игрока</b><small>Последние записи</small></div></div>'+
       '<div class="social-feed-list">'+(posts.length?posts.map(post=>'<article class="social-post"><span class="social-post-type">'+(post.post_type==='lfg'?'ПОИСК ТИММЕЙТОВ':post.post_type==='highlight'?'ИГРОВОЙ МОМЕНТ':'ОБСУЖДЕНИЕ')+'</span><div class="social-post-body">'+esc(post.body).replace(/\r?\n/g,'<br>')+'</div><small>'+esc(socialDate(post.created_at))+'</small></article>').join(''):'<div class="social-empty">Пока нет публикаций.</div>')+'</div>'+
       (currentUser&&String(currentUser.id)!==String(p.user_id)?'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>':'');
+    mountSocialBottomNav();
     document.getElementById('socialPlayerBack').onclick=()=>openSocialHub('find');
     document.getElementById('socialReportProfile')?.addEventListener('click',async()=>{
       const reason=prompt('Причина: spam, harassment, inappropriate, misinformation или other','other');if(!reason)return;
@@ -8173,6 +8188,7 @@ async function openSocialPlayer(username){
   }catch(error){
     const host=document.getElementById('mainWorkspacePanel');
     if(host)host.innerHTML='<div class="social-empty social-error">'+esc(niceError(error))+'</div><button class="btn" id="socialPlayerBack">← К сообществу</button>';
+    mountSocialBottomNav();
     document.getElementById('socialPlayerBack')?.addEventListener('click',()=>openSocialHub('find'));
   }
 }
@@ -12994,6 +13010,148 @@ startHelpUnreadPolling();
  }
  .tourney-section:has(.tourney-rounds) .tourney-round{padding:0 9px!important}
  .tourney-section:has(.tourney-rounds) .tourney-round-title{font-size:8px!important}
+}
+</style>
+
+
+
+<style id="cstt-social-phone-shell-final-20261209">
+/* The community's whole UI lives inside one complete portrait phone shell. */
+@media (min-width:761px){
+  html body #mainWorkspace:has(> #mainWorkspacePanel.social-modal){
+    position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;height:calc(100dvh - 176px)!important;min-height:0!important;max-height:740px!important;
+    margin:0 auto!important;padding:8px 0!important;overflow:hidden!important;overscroll-behavior:none!important;
+    box-sizing:border-box!important;scrollbar-width:none!important;
+  }
+  html body #mainWorkspace:has(> #mainWorkspacePanel.social-modal)::-webkit-scrollbar{display:none!important}
+  html body #mainWorkspacePanel.social-modal{
+    position:relative!important;display:flex!important;flex:1 1 100%!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important;
+    background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+    position:relative!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;
+    width:360px!important;min-width:360px!important;max-width:360px!important;
+    height:min(690px,max(430px,calc(100dvh - 300px)))!important;
+    min-height:430px!important;max-height:690px!important;
+    margin:0 auto!important;padding:13px 10px 76px!important;box-sizing:border-box!important;
+    overflow:hidden!important;
+    border:2px solid #53677a!important;border-radius:34px!important;
+    outline:1px solid rgba(195,215,234,.18)!important;outline-offset:3px!important;
+    background:linear-gradient(145deg,#111b27 0%,#0b121b 100%)!important;
+    box-shadow:0 0 0 7px rgba(8,13,20,.78),0 22px 60px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.09)!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell:before{
+    content:"";position:absolute;z-index:5;top:7px;left:50%;transform:translateX(-50%);
+    width:54px;height:5px;border-radius:9px;background:#617386;opacity:.72;pointer-events:none;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-page-head{
+    flex:0 0 auto!important;align-items:center!important;min-height:46px!important;
+    margin:0 0 8px!important;padding:3px 36px 8px 2px!important;
+    border-bottom:1px solid var(--soc-border)!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-overline{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-page-head h2{font-size:21px!important;letter-spacing:-.7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-page-head p{margin:3px 0 0!important;font-size:8px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-head-actions{position:absolute!important;right:0!important;top:0!important;padding:0!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-head-tag{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-close-btn{width:28px!important;height:28px!important;border-radius:9px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-tabs{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-main{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;
+    overflow:hidden!important;padding:0 1px!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-layout{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:100%!important;
+    gap:7px!important;overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-primary{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-width:0!important;min-height:0!important;
+    height:100%!important;gap:7px!important;overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-side-rail{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-people-wrap{
+    flex:0 0 auto!important;margin:0!important;padding:0 0 6px!important;border-bottom:1px solid var(--soc-border)!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-people-title{margin:0 0 5px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-people-title b{font-size:10px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-people-strip{gap:7px!important;padding:0 1px 2px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-person-bubble{flex-basis:49px!important;gap:3px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-person-ring{width:44px!important;height:44px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-person-bubble b{max-width:49px!important;font-size:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-person-bubble small{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer{flex:0 0 auto!important;padding:8px 9px!important;border-radius:10px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-heading{gap:7px!important;margin:0 0 6px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-icon{width:26px!important;height:26px!important;flex-basis:26px!important;border-radius:8px!important;font-size:13px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-title{font-size:10px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-heading p{margin-top:2px!important;font-size:8px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-label{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialPostForm{gap:5px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-compose-select{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialPostBody{
+    min-height:46px!important;max-height:58px!important;padding:7px 8px!important;border-radius:7px!important;font-size:9px!important;resize:none!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-compose-bottom-row{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialPostImage{width:100%!important;min-height:27px!important;padding:5px 7px!important;font-size:8px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-bottom{justify-content:space-between!important;gap:5px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-bottom small{font-size:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-bottom .btn.primary{min-height:27px!important;padding:4px 8px!important;border-radius:7px!important;font-size:8px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar{flex:0 0 auto!important;gap:5px!important;padding:3px 0 6px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-section-kicker{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar b{font-size:12px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar small{display:none!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar select{min-width:0!important;max-width:46%!important;padding:5px 7px!important;font-size:8px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-list{
+    flex:1 1 auto!important;min-height:0!important;gap:6px!important;padding:0 2px 2px 0!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-color:#435363 transparent!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-list::-webkit-scrollbar{width:4px}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-list::-webkit-scrollbar-thumb{background:#435363;border-radius:6px}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post{padding:9px 10px!important;border-radius:9px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-head{gap:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-avatar{flex-basis:30px!important;width:30px!important;height:30px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-author a{font-size:9px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-author small{font-size:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-type{padding:3px 5px!important;font-size:6px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-body{margin:7px 0!important;font-size:9px!important;line-height:1.4!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-actions{gap:4px!important;padding-top:6px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-actions button{min-height:23px!important;padding:3px 6px!important;font-size:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-panel{
+    display:grid!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;gap:7px!important;
+    width:100%!important;height:100%!important;min-height:0!important;padding:9px!important;overflow:hidden!important;border-radius:11px!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-heading h3{font-size:17px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-heading p{font-size:8px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-live{padding:4px 6px!important;font-size:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-rules{padding:6px 7px!important;font-size:7px!important;line-height:1.35!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-messages{min-height:0!important;max-height:none!important;padding:7px!important;gap:6px!important;overflow-y:auto!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message{gap:6px!important;max-width:100%!important;padding:6px 7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message .social-avatar{flex-basis:24px!important;width:24px!important;height:24px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message-head b{font-size:8px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message-head small{font-size:6px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-message p{font-size:9px!important;line-height:1.35!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-form textarea{min-height:44px!important;max-height:60px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head{padding:8px 9px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head b{font-size:13px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters{grid-template-columns:1fr 1fr!important;gap:5px!important;margin:7px 0!important;padding:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters>input{grid-column:1/-1!important;min-height:32px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters select{min-height:29px!important;padding:5px!important;font-size:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-results{max-height:100%!important;overflow-y:auto!important;scrollbar-width:thin!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor{max-height:100%!important;overflow-y:auto!important;padding:10px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile{padding:10px!important;gap:9px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock{
+    position:absolute!important;z-index:30!important;left:10px!important;right:10px!important;bottom:9px!important;
+    transform:none!important;display:flex!important;align-items:center!important;justify-content:space-around!important;
+    width:auto!important;max-width:none!important;min-height:54px!important;height:54px!important;padding:3px 5px!important;
+    gap:2px!important;border-radius:15px!important;box-sizing:border-box!important;background:rgba(16,23,32,.97)!important;
+    border:1px solid rgba(140,157,174,.34)!important;box-shadow:0 8px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button{height:44px!important;max-width:none!important;padding:3px 4px!important;gap:2px!important;border-radius:10px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock .social-dock-icon{font-size:19px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button small{font-size:7px!important}
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock button.social-dock-create .social-dock-icon{font-size:23px!important}
 }
 </style>
 
