@@ -4069,6 +4069,29 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
   box-sizing:border-box!important;
 }
 </style>
+
+<style id="cstt-tournament-center-solid-white-text">
+/* Tournament directory: make every label and description solid white.
+   Keep the blue/purple panel backgrounds; remove only gradient/gray text treatments. */
+.modal.tourney-modal #tournamentContent :is(
+  h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,li,a,
+  .page-intro,.tourney-kicker,.tourney-operator-code,.tourney-directory-foot,
+  .tourney-operator-card,.tourney-operator-card *,
+  .tourney-directory-head,.tourney-directory-head *,
+  .page-head,.page-head *
+){
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-decoration-color:#fff!important;
+}
+.modal.tourney-modal #tournamentContent :is(
+  h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,li,a
+){
+  background-clip:initial!important;
+  -webkit-background-clip:initial!important;
+  text-shadow:none!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
