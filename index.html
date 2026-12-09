@@ -12761,6 +12761,75 @@ body[data-design="ahltv"] .ranking-with-news .mvp-news-rail .news-rail-section .
 startSitePresence();
 startHelpUnreadPolling();
 </script>
+
+<style id="cstt-compact-bracket-match-panels-20261209">
+/* Compact bracket cards for both 8- and 16-team tournaments. */
+.tourney-section:has(.tourney-rounds)>.tourney-rounds{
+  grid-auto-columns:minmax(154px,172px)!important;
+  padding:14px 12px 18px!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-round{
+  padding:0 10px!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-round-title{
+  height:29px!important;min-height:29px!important;
+  margin:0 0 9px!important;padding:4px 5px!important;
+  font-size:8px!important;letter-spacing:.65px!important;
+  white-space:normal!important;line-height:1.15!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-round-matches{
+  grid-template-rows:repeat(var(--bracket-slots),minmax(76px,auto))!important;
+  min-height:calc(var(--bracket-slots) * 76px)!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-match-slot .tourney-match{
+  border-radius:3px!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-match-top{
+  min-height:17px!important;padding:3px 5px 2px!important;
+  gap:4px!important;font-size:7px!important;letter-spacing:.2px!important;
+  line-height:1.15!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-teamline{
+  min-height:23px!important;height:auto!important;
+  padding:2px 5px!important;gap:4px!important;
+  grid-template-columns:15px minmax(0,1fr) 18px!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-team-logo{
+  width:14px!important;height:14px!important;max-width:14px!important;max-height:14px!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-team-name{
+  min-width:0!important;font-size:9px!important;line-height:1.15!important;
+  font-weight:700!important;overflow-wrap:anywhere!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-team-score{
+  min-width:17px!important;font-size:10px!important;line-height:1.1!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-match-hint{
+  padding:3px 5px 4px!important;font-size:7px!important;line-height:1.2!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-match-admin{
+  padding:3px 5px!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-match-admin summary{
+  min-height:18px!important;padding:2px 4px!important;font-size:7px!important;
+  line-height:1.2!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-match-slot .tourney-match:after{
+  right:-11px!important;width:11px!important;
+}
+.tourney-section:has(.tourney-rounds) .tourney-round+.tourney-round:before{
+  top:39px!important;
+}
+@media(max-width:760px){
+ .tourney-section:has(.tourney-rounds)>.tourney-rounds{
+   grid-auto-columns:minmax(150px,76vw)!important;
+   padding:12px 7px 16px!important;
+ }
+ .tourney-section:has(.tourney-rounds) .tourney-round{padding:0 9px!important}
+ .tourney-section:has(.tourney-rounds) .tourney-round-title{font-size:8px!important}
+}
+</style>
+
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
