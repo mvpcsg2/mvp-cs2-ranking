@@ -368,14 +368,29 @@ export default {
     if (url.pathname === "/api/players") {
       try {
         const rows = await sql`
-          SELECT id, nickname, photo_url, created_at, role, team_id,
-                 is_banned, ban_reason, faceit_nickname, steam_id64,
-                 faceit_profile_url, faceit_elo, faceit_skill_level,
-                 faceit_last_synced_at, country_code,
-                 real_name, age, contract_status, top20_history,
-                 profile_prize_money, x_url, twitch_url, instagram_url, hltv_url
-          FROM public.cs2_players
-          ORDER BY nickname ASC
+          SELECT cp.id, cp.nickname, cp.photo_url, cp.created_at, cp.role, cp.team_id,
+                 cp.is_banned, cp.ban_reason, cp.faceit_nickname, cp.steam_id64,
+                 cp.faceit_profile_url, cp.faceit_elo, cp.faceit_skill_level,
+                 cp.faceit_last_synced_at, cp.country_code,
+                 cp.real_name, cp.age, cp.contract_status, cp.top20_history,
+                 cp.profile_prize_money, cp.x_url, cp.twitch_url, cp.instagram_url, cp.hltv_url,
+                 community.username AS community_username
+          FROM public.cs2_players cp
+          LEFT JOIN LATERAL (
+            SELECT u.username
+            FROM public.mvp_auth_users u
+            LEFT JOIN public.mvp_social_profiles sp ON sp.user_id=u.id
+            WHERE u.is_banned=false AND u.email_verified_at IS NOT NULL
+              AND COALESCE(sp.is_public,true)=true
+              AND (
+                u.id=cp.auth_user_id
+                OR (cp.auth_user_id IS NULL AND NULLIF(BTRIM(cp.steam_id64),'') IS NOT NULL
+                    AND u.steam_id64=cp.steam_id64)
+              )
+            ORDER BY CASE WHEN u.id=cp.auth_user_id THEN 0 ELSE 1 END
+            LIMIT 1
+          ) community ON true
+          ORDER BY cp.nickname ASC
           LIMIT 2000
         `;
         return json({ ok: true, data: rows }, 200, cors);
