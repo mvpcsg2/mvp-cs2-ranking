@@ -4245,7 +4245,37 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 </style>
 
 
-</head><body data-theme="night">
+<style>
+#mainWorkspacePanel.social-modal .social-profile-stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+#mainWorkspacePanel.social-modal .social-profile-stats>div,#mainWorkspacePanel.social-modal .social-profile-stats>button{display:flex;flex-direction:column;gap:3px;min-width:105px;padding:10px 14px;border:1px solid var(--soc-border);border-radius:8px;background:#111d29;color:var(--soc-text);text-align:left}
+#mainWorkspacePanel.social-modal .social-profile-stats b{font-size:20px}
+#mainWorkspacePanel.social-modal .social-profile-stats small{font-size:10px;color:var(--soc-muted)}
+#mainWorkspacePanel.social-modal .social-profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#mainWorkspacePanel.social-modal .social-follow-lists{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+#mainWorkspacePanel.social-modal .social-follow-lists>div{padding:13px;border:1px solid var(--soc-border);border-radius:9px;background:#101b26}
+#mainWorkspacePanel.social-modal .social-follow-lists h3{margin:0 0 10px;color:var(--soc-text);font-size:13px}
+#mainWorkspacePanel.social-modal .social-follow-people,#mainWorkspacePanel.social-modal .social-follow-list-full{display:flex;gap:8px;flex-wrap:wrap}
+#mainWorkspacePanel.social-modal .social-follow-person{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid var(--soc-border);border-radius:8px;background:#142230;color:var(--soc-text);text-align:left;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-follow-person span{display:grid;gap:2px}
+#mainWorkspacePanel.social-modal .social-follow-person b{font-size:11px}
+#mainWorkspacePanel.social-modal .social-follow-person small{font-size:9px;color:var(--soc-muted)}
+#mainWorkspacePanel.social-modal .social-follow-list-full{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+#mainWorkspacePanel.social-modal .social-chat-heading-actions{display:flex;gap:9px;align-items:center}
+#mainWorkspacePanel.social-modal .social-dm-threads{display:grid;gap:7px;margin:12px 0}
+#mainWorkspacePanel.social-modal .social-dm-thread{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--soc-border);border-radius:8px;background:#111d29;color:var(--soc-text);text-align:left;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-dm-thread span{display:grid;gap:3px;min-width:0;flex:1}
+#mainWorkspacePanel.social-modal .social-dm-thread small{color:var(--soc-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mainWorkspacePanel.social-modal .social-dm-thread i{font-style:normal;padding:3px 7px;border-radius:20px;background:#f2a900;color:#20242a}
+#mainWorkspacePanel.social-modal .social-dm-conversation{margin-top:14px;padding:12px;border:1px solid var(--soc-border);border-radius:9px;background:#101b26}
+#mainWorkspacePanel.social-modal .social-dm-messages{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding:8px 0}
+#mainWorkspacePanel.social-modal .social-dm-message{align-self:flex-start;max-width:85%;padding:9px 12px;border-radius:9px;background:#1a2a39;color:var(--soc-text);overflow-wrap:anywhere}
+#mainWorkspacePanel.social-modal .social-dm-message.mine{align-self:flex-end;background:#4b3717}
+#mainWorkspacePanel.social-modal .social-dm-message small{display:block;margin-top:5px;color:var(--soc-muted);font-size:9px}
+#mainWorkspacePanel.social-modal #socialDmForm{display:flex;gap:8px;align-items:end}
+#mainWorkspacePanel.social-modal #socialDmForm textarea{flex:1;min-width:0}
+#mainWorkspacePanel.social-modal .social-compose-screen{max-width:760px;margin:0 auto}
+@media(max-width:650px){#mainWorkspacePanel.social-modal .social-follow-lists{grid-template-columns:1fr}#mainWorkspacePanel.social-modal .social-chat-heading-actions{align-items:flex-end;flex-direction:column}#mainWorkspacePanel.social-modal #socialDmForm{flex-direction:column;align-items:stretch}}
+</style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <header class="top">
@@ -7872,10 +7902,11 @@ function socialChatMessageMarkup(message){
 }
 async function loadSocialChat(host){
   host=host||document.getElementById('socialMain');if(!host)return;
-  host.innerHTML='<section class="social-chat-panel"><div class="social-chat-heading"><div><span class="social-section-kicker">CSTT COMMUNITY</span><h3>Общий чат</h3><p>Одна комната для всех игроков сообщества.</p></div><span class="social-chat-live"><i></i> Общая комната</span></div><div class="social-chat-rules">Общайся уважительно. Не публикуй личные данные, пароли, номера телефонов или ссылки на сторонние чаты. Если видишь неподходящее сообщение — пожалуйся модераторам.</div><div id="socialChatMessages" class="social-chat-messages" aria-live="polite"><div class="social-empty">Загружаем сообщения…</div></div>'+
+  host.innerHTML='<section class="social-chat-panel"><div class="social-chat-heading"><div><span class="social-section-kicker">CSTT COMMUNITY</span><h3>Общий чат</h3><p>Одна комната для всех игроков сообщества.</p></div><div class="social-chat-heading-actions"><span class="social-chat-live"><i></i> Общая комната</span>'+(currentUser?'<button type="button" class="btn" id="socialOpenDms">Личные сообщения</button>':'')+'</div></div><div class="social-chat-rules">Общайся уважительно. Не публикуй личные данные, пароли, номера телефонов или ссылки на сторонние чаты. Если видишь неподходящее сообщение — пожалуйся модераторам.</div><div id="socialChatMessages" class="social-chat-messages" aria-live="polite"><div class="social-empty">Загружаем сообщения…</div></div>'+
     (currentUser?'<form id="socialChatForm" class="social-chat-form"><textarea id="socialChatInput" maxlength="500" rows="2" placeholder="Напиши сообщение всем игрокам…" required></textarea><div><small>До 500 символов · не чаще 5 сообщений в минуту</small><button class="btn primary" type="submit">Отправить ↗</button></div></form>':'<div class="social-chat-login"><p>Чтобы писать в общий чат, войди в аккаунт CSTT.</p><button class="btn primary" type="button" data-social-chat-login>Войти / регистрация</button></div>')+
     '<div class="social-chat-footnote">Сообщения видны всем посетителям. Личных сообщений в этой комнате нет.</div></section>';
   host.querySelector('[data-social-chat-login]')?.addEventListener('click',()=>authModal('login'));
+  host.querySelector('#socialOpenDms')?.addEventListener('click',()=>{socialDmPeer=null;loadSocialDirectMessages();});
   host.querySelector('#socialChatMessages')?.addEventListener('click',handleSocialChatAction);
   host.querySelector('#socialChatForm')?.addEventListener('submit',async e=>{
     e.preventDefault();const input=document.getElementById('socialChatInput'),button=e.currentTarget.querySelector('button[type="submit"]');
