@@ -4194,6 +4194,50 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
 @media(max-width:760px){#mainWorkspacePanel.social-modal .social-chat-panel{min-height:calc(100dvh - 190px);padding:12px;border-radius:11px;gap:10px}#mainWorkspacePanel.social-modal .social-chat-heading h3{font-size:19px}#mainWorkspacePanel.social-modal .social-chat-heading p{font-size:9px}#mainWorkspacePanel.social-modal .social-chat-rules{font-size:9px;padding:9px}#mainWorkspacePanel.social-modal .social-chat-messages{min-height:38vh;max-height:52vh;padding:9px;gap:8px}#mainWorkspacePanel.social-modal .social-chat-message{max-width:100%;padding:8px}#mainWorkspacePanel.social-modal .social-chat-message-head{gap:5px}#mainWorkspacePanel.social-modal .social-chat-form>div{align-items:flex-start;flex-direction:column}#mainWorkspacePanel.social-modal .social-chat-login{align-items:flex-start;flex-direction:column}}
 </style>
 
+<style id="cstt-social-chat-theme-overrides">
+/* Light theme: neutral chat surfaces, consistent with the site's light appearance. */
+#mainWorkspacePanel.social-modal .social-chat-panel{background:#f3f5f8!important;border:1px solid #d9e0e9!important;box-shadow:0 8px 24px rgba(24,39,58,.08)!important;color:#202b3a}
+#mainWorkspacePanel.social-modal .social-chat-heading h3{color:#17263a!important}
+#mainWorkspacePanel.social-modal .social-chat-heading p{color:#657286!important}
+#mainWorkspacePanel.social-modal .social-chat-live{background:#e8f5ee!important;border-color:#b9dfc9!important;color:#246442!important}
+#mainWorkspacePanel.social-modal .social-chat-rules{background:#e9eef4!important;border-color:#d6dee8!important;color:#465469!important}
+#mainWorkspacePanel.social-modal .social-chat-messages{background:#e5eaf1!important;border-color:#d2dae5!important}
+#mainWorkspacePanel.social-modal .social-chat-message{background:#fff!important;border-color:#d8e0e9!important}
+#mainWorkspacePanel.social-modal .social-chat-message.mine{background:#e6effb!important;border-color:#bfd2ec!important}
+#mainWorkspacePanel.social-modal .social-chat-message-head b{color:#1c2a3c!important}
+#mainWorkspacePanel.social-modal .social-chat-message-head small{color:#778397!important}
+#mainWorkspacePanel.social-modal .social-chat-message p{color:#263447!important}
+#mainWorkspacePanel.social-modal .social-chat-message-actions button{color:#68788d!important}
+#mainWorkspacePanel.social-modal .social-chat-form textarea,
+#mainWorkspacePanel.social-modal #socialChatInput{background:#fff!important;color:#202b3a!important;border:1px solid #cbd5e1!important;box-shadow:none!important}
+#mainWorkspacePanel.social-modal .social-chat-form textarea::placeholder{color:#8995a5!important}
+#mainWorkspacePanel.social-modal .social-chat-form small,
+#mainWorkspacePanel.social-modal .social-chat-footnote{color:#68778b!important}
+#mainWorkspacePanel.social-modal .social-chat-login{background:#e9eef4!important;border-color:#d5dee8!important}
+#mainWorkspacePanel.social-modal .social-chat-login p{color:#3f4e62!important}
+/* Dark theme follows the site's night palette; no decorative gradients. */
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-panel{background:#222a34!important;border-color:#3a4654!important;box-shadow:0 8px 24px rgba(0,0,0,.24)!important;color:#e6edf5}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-heading h3{color:#f0f4f8!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-heading p{color:#aab7c6!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-live{background:#20372f!important;border-color:#315c48!important;color:#a8e1c0!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-rules{background:#1b232d!important;border-color:#394654!important;color:#bdc9d6!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-messages{background:#171e27!important;border-color:#394654!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-message{background:#273341!important;border-color:#3b4a5b!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-message.mine{background:#3a342a!important;border-color:#68563a!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-message-head b{color:#f0f4f8!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-message-head small{color:#9eafc1!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-message p{color:#e0e8f1!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-message-actions button{color:#aebdcd!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-form textarea,
+body[data-theme="night"] #mainWorkspacePanel.social-modal #socialChatInput{background:#171f29!important;color:#edf3f9!important;border:1px solid #435264!important;box-shadow:none!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-form textarea::placeholder{color:#8e9daf!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-form small,
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-footnote{color:#9eacbd!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login{background:#1b232d!important;border-color:#394654!important}
+body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{color:#d0dae5!important}
+</style>
+
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
