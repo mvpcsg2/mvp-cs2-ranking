@@ -8363,7 +8363,8 @@ async function openSocialPlayer(username){
   setMainNavActive('social','/social/player/'+encodeURIComponent(safeName));
   const existingPanel=document.getElementById('mainWorkspacePanel');
   const insideCommunity=Boolean(existingPanel?.classList.contains('social-modal')&&existingPanel.querySelector('#socialMain'));
-  if(!insideCommunity)await openSocialHub('profile');
+  if(!insideCommunity){await openSocialHub('feed');}
+  setMainNavActive('social','/social/player/'+encodeURIComponent(safeName));
   const host=document.getElementById('socialMain')||document.getElementById('mainWorkspacePanel');
   if(!host)return;
   host.innerHTML='<div class="social-empty">Загружаем профиль игрока…</div>';
@@ -8390,7 +8391,7 @@ async function openSocialPlayer(username){
     host.querySelector('[data-social-followers]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'followers',p.display_name,p.username));
     host.querySelector('[data-social-following]')?.addEventListener('click',()=>showSocialFollowList(p.user_id,'following',p.display_name,p.username));
     host.querySelector('[data-social-login]')?.addEventListener('click',()=>authModal('login'));
-    host.querySelector('[data-social-share]')?.addEventListener('click',()=>{const url=location.origin+'/social/player/'+encodeURIComponent(p.username);if(navigator.share)navigator.share({title:p.display_name,text:'Профиль CSTT',url}).catch(()=>{});else GenUI?.copy?.(url);});
+    host.querySelector('[data-social-share]')?.addEventListener('click',()=>{const url=location.origin+'/social/player/'+encodeURIComponent(p.username);if(navigator.share)navigator.share({title:p.display_name,text:'Профиль CSTT',url}).catch(()=>{});else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>alert('Ссылка на профиль скопирована.')).catch(()=>prompt('Ссылка на профиль:',url));else prompt('Ссылка на профиль:',url);});
     document.getElementById('socialEditOwnProfile')?.addEventListener('click',async()=>{await openSocialHub('feed');loadSocialProfileEditor(document.getElementById('socialMain'));});
     document.getElementById('socialFollowButton')?.addEventListener('click',async e=>{
       const btn=e.currentTarget;btn.disabled=true;
