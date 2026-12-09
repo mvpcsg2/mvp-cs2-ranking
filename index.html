@@ -13155,6 +13155,159 @@ startHelpUnreadPolling();
 }
 </style>
 
+
+<style id="cstt-social-phone-fit-v2-20261209">
+/* Near-square portrait phone shell plus strict inner-width rules for all community screens. */
+@media (min-width:761px){
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+  width:460px!important;min-width:460px!important;max-width:460px!important;
+  height:min(540px,max(500px,calc(100dvh - 300px)))!important;min-height:500px!important;max-height:540px!important;
+  padding:15px 13px 76px!important;border-radius:36px!important;
+  color-scheme:dark!important;
+  --soc-bg:#0b121b;--soc-surface:#15202b;--soc-surface-2:#1b2936;--soc-surface-3:#243444;
+  --soc-border:#2d4051;--soc-border-strong:#42596d;--soc-text:#edf4fa;--soc-muted:#a8b7c5;--soc-dim:#7f91a2;--soc-accent:#ffad45;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell *{box-sizing:border-box!important;min-width:0}
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-main,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-layout,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-primary{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-list,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-panel,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-results,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+ }
+
+ /* Dark consistent panels inside the phone. */
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-head,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile{
+  background:#15202b!important;color:#edf4fa!important;border-color:#34495b!important;
+ }
+
+ /* Composer controls wrap instead of escaping the phone screen. */
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer form{
+  display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;min-width:0!important;gap:6px!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell textarea,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell input:not([type="checkbox"]),
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell select{
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialPostBody{
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-compose-bottom-row{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;gap:6px!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialPostImage{
+  display:block!important;flex:0 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-bottom{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;gap:6px!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-bottom small{
+  flex:1 1 105px!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-composer-bottom button{
+  flex:0 1 auto!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;
+ }
+
+ /* The feed filter and post header have bounded columns. */
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;
+  gap:7px!important;overflow:hidden!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar>div{
+  display:flex!important;flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar b{
+  display:block!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-toolbar select{
+  flex:0 1 132px!important;width:132px!important;min-width:0!important;max-width:42%!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post{overflow:hidden!important}
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-head{
+  display:flex!important;align-items:center!important;flex-wrap:nowrap!important;min-width:0!important;gap:7px!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-author{
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-author a,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-author small{
+  display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-type{
+  flex:0 1 auto!important;min-width:0!important;max-width:112px!important;margin-left:auto!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-body{
+  overflow-wrap:anywhere!important;word-break:normal!important;max-width:100%!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-image-link,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-image{
+  display:block!important;max-width:100%!important;height:auto!important;object-fit:contain!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-post-actions{
+  display:flex!important;flex-wrap:wrap!important;min-width:0!important;max-width:100%!important;
+ }
+
+ /* Chat, player search and profile forms switch to one-column sizing. */
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-panel{
+  grid-template-columns:minmax(0,1fr)!important;min-width:0!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-form,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-form>div{
+  width:100%!important;min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-form textarea{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters input,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters select{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-search-filters>input{grid-column:1/-1!important}
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-form-grid{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-form-grid>*{
+  grid-column:1/-1!important;min-width:0!important;max-width:100%!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-results{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-player-card,
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-team-card{
+  width:100%!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-player-copy{
+  flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;
+ }
+ html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile{
+  flex-wrap:wrap!important;overflow-y:auto!important;min-height:0!important;
+ }
+}
+</style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
@@ -15315,4 +15468,55 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-mat
 <style id="cstt-square-player-stats-tab-v1">
 /* Keep the Player stats bar beneath the portrait square, matching the portrait edges. */
 .player-hltv-stats-tab{border-radius:0!important}
+</style>
+
+
+<style id="cstt-social-global-fit-v3-20261209">
+/* Site-wide desktop zoom: reproduce the wider, more distant 80% view in reference image 2.
+   Keep mobile/tablet layouts untouched. */
+@media (min-width:1200px){
+  html{zoom:.8!important}
+}
+
+/* Fixed phone geometry: its shape is independent of feed cards, forms and message count. */
+@media (min-width:761px){
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+    flex:0 1 auto!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:min(520px,calc(100vw - 40px))!important;
+    height:min(610px,calc(100dvh - 260px))!important;
+    min-height:0!important;
+    max-height:610px!important;
+    aspect-ratio:52 / 61!important;
+    padding:17px 14px 78px!important;
+    border-radius:38px!important;
+    overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-main{
+    flex:1 1 0!important;min-height:0!important;min-width:0!important;overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-layout,
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-primary{
+    flex:1 1 0!important;min-height:0!important;min-width:0!important;height:100%!important;
+    width:100%!important;max-width:100%!important;overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-feed-list{
+    flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+    scrollbar-width:thin!important;overscroll-behavior:contain!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-chat-panel{
+    flex:1 1 0!important;min-height:0!important;height:100%!important;max-height:100%!important;
+    overflow:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-directory-results,
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-profile-editor,
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell .social-public-profile{
+    min-height:0!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell #socialGlobalDock{
+    left:11px!important;right:11px!important;bottom:10px!important;
+    height:56px!important;min-height:56px!important;border-radius:17px!important;
+  }
+}
 </style>
