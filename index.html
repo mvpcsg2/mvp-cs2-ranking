@@ -4162,6 +4162,38 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
   border-radius:0!important;
 }
 </style>
+
+<style id="cstt-social-global-chat">
+#mainWorkspacePanel.social-modal .social-chat-panel{display:grid;grid-template-rows:auto auto minmax(280px,1fr) auto auto;gap:14px;min-height:570px;padding:20px;border:1px solid var(--soc-border);border-radius:14px;background:linear-gradient(135deg,#172947 0%,#28224a 48%,#10434a 100%);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+#mainWorkspacePanel.social-modal .social-chat-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#mainWorkspacePanel.social-modal .social-chat-heading h3{margin:5px 0;color:#fff;font-size:23px;font-weight:900}
+#mainWorkspacePanel.social-modal .social-chat-heading p{margin:0;color:#c3d1df;font-size:11px}
+#mainWorkspacePanel.social-modal .social-chat-live{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(114,226,183,.28);border-radius:20px;background:rgba(12,40,47,.4);color:#bcebd7;font-size:10px;font-weight:800;white-space:nowrap}
+#mainWorkspacePanel.social-modal .social-chat-live i{width:7px;height:7px;border-radius:50%;background:#56d69a;box-shadow:0 0 0 4px rgba(86,214,154,.12)}
+#mainWorkspacePanel.social-modal .social-chat-rules{padding:10px 12px;border:1px solid rgba(190,211,235,.16);border-radius:9px;background:rgba(7,17,34,.35);color:#c6d3e2;font-size:10px;line-height:1.55}
+#mainWorkspacePanel.social-modal .social-chat-messages{display:flex;flex-direction:column;gap:10px;min-height:300px;max-height:58vh;overflow-y:auto;padding:14px;border:1px solid rgba(196,216,239,.17);border-radius:11px;background:rgba(5,13,28,.58);scroll-behavior:smooth}
+#mainWorkspacePanel.social-modal .social-chat-message{display:flex;align-items:flex-start;gap:10px;max-width:min(820px,94%);padding:10px 12px;border:1px solid rgba(186,206,230,.12);border-radius:10px;background:rgba(25,42,66,.82)}
+#mainWorkspacePanel.social-modal .social-chat-message.mine{align-self:flex-end;border-color:rgba(255,173,69,.28);background:rgba(68,53,43,.48)}
+#mainWorkspacePanel.social-modal .social-chat-message .social-avatar{flex:0 0 32px;width:32px;height:32px}
+#mainWorkspacePanel.social-modal .social-chat-message-content{min-width:0;flex:1}
+#mainWorkspacePanel.social-modal .social-chat-message-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#mainWorkspacePanel.social-modal .social-chat-message-head b{color:#fff;font-size:11px}
+#mainWorkspacePanel.social-modal .social-chat-message-head small{color:#91a5ba;font-size:9px}
+#mainWorkspacePanel.social-modal .social-chat-message p{margin:5px 0 2px;color:#e5edf6;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#mainWorkspacePanel.social-modal .social-chat-message-actions{display:flex;justify-content:flex-end;min-height:15px}
+#mainWorkspacePanel.social-modal .social-chat-message-actions button{padding:2px 4px;border:0;background:transparent;color:#9eb0c3;font-size:9px;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-chat-message-actions button:hover{color:#ffc17a}
+#mainWorkspacePanel.social-modal .social-chat-form{display:grid;gap:8px}
+#mainWorkspacePanel.social-modal .social-chat-form textarea{min-height:65px;max-height:150px;resize:vertical;border-color:rgba(193,214,237,.25)!important;background:rgba(6,16,31,.7)!important;color:#fff!important}
+#mainWorkspacePanel.social-modal .social-chat-form>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#mainWorkspacePanel.social-modal .social-chat-form small,#mainWorkspacePanel.social-modal .social-chat-footnote{color:#adbdcf;font-size:9px}
+#mainWorkspacePanel.social-modal .social-chat-form button,#mainWorkspacePanel.social-modal .social-chat-login button{min-height:36px;padding:8px 14px;border:1px solid #ffb34f;border-radius:8px;background:#ffb34f;color:#24190e;font-size:10px;font-weight:900;cursor:pointer}
+#mainWorkspacePanel.social-modal .social-chat-login{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(193,214,237,.18);border-radius:9px;background:rgba(6,16,31,.45)}
+#mainWorkspacePanel.social-modal .social-chat-login p{margin:0;color:#d4dfeb;font-size:11px}
+#mainWorkspacePanel.social-modal .social-chat-footnote{padding-top:2px}
+@media(max-width:760px){#mainWorkspacePanel.social-modal .social-chat-panel{min-height:calc(100dvh - 190px);padding:12px;border-radius:11px;gap:10px}#mainWorkspacePanel.social-modal .social-chat-heading h3{font-size:19px}#mainWorkspacePanel.social-modal .social-chat-heading p{font-size:9px}#mainWorkspacePanel.social-modal .social-chat-rules{font-size:9px;padding:9px}#mainWorkspacePanel.social-modal .social-chat-messages{min-height:38vh;max-height:52vh;padding:9px;gap:8px}#mainWorkspacePanel.social-modal .social-chat-message{max-width:100%;padding:8px}#mainWorkspacePanel.social-modal .social-chat-message-head{gap:5px}#mainWorkspacePanel.social-modal .social-chat-form>div{align-items:flex-start;flex-direction:column}#mainWorkspacePanel.social-modal .social-chat-login{align-items:flex-start;flex-direction:column}}
+</style>
+
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -7618,6 +7650,8 @@ async function editGlobalMatch(match=null){
 
 let socialCurrentTab='feed';
 let socialCurrentFilter='all';
+let socialChatPollTimer=null;
+let socialChatCursor=null;
 let socialDirectoryMode='players';
 
 function socialInitials(name){
@@ -7696,6 +7730,7 @@ function socialTopMarkup(){
   return '<div class="social-page-head"><div class="social-head-copy"><div class="social-overline"><span class="social-head-mark"></span> CSTT NETWORK</div><h2>CS2 <em>Сообщество</em></h2><p>Игроки · команды · игровые моменты</p></div><div class="social-head-actions"><span class="social-head-tag">COUNTER-STRIKE 2</span><button type="button" class="social-close-btn" id="socialClose" aria-label="Закрыть сообщество">✕</button></div></div>'+
   '<div class="social-tabs" role="tablist" aria-label="Разделы сообщества">'+
     '<button type="button" data-social-tab="feed" class="'+(socialCurrentTab==='feed'?'active':'')+'">Лента</button>'+
+    '<button type="button" data-social-tab="chat" class="'+(socialCurrentTab==='chat'?'active':'')+'">Общий чат</button>'+
     '<button type="button" data-social-tab="find" class="'+(socialCurrentTab==='find'?'active':'')+'">Друзья</button>'+
     '<button type="button" data-social-tab="profile" class="'+(socialCurrentTab==='profile'?'active':'')+'">Мой профиль</button>'+
   '</div><div id="socialMain" class="social-main"><div class="social-empty">Загружаем сообщество…</div></div>'+
@@ -7709,6 +7744,7 @@ function mountSocialBottomNav(){
   dock.setAttribute('aria-label','Навигация CSTT Сообщества');
   dock.innerHTML=
     '<button type="button" data-social-tab="feed" aria-label="Лента"><span class="social-dock-icon">⌂</span><small>Лента</small></button>'+
+    '<button type="button" data-social-tab="chat" aria-label="Общий чат"><span class="social-dock-icon">▤</span><small>Чат</small></button>'+
     '<button type="button" data-social-tab="find" aria-label="Друзья"><span class="social-dock-icon social-dock-friends">♧</span><small>Друзья</small></button>'+
     '<button type="button" data-social-compose aria-label="Создать публикацию" class="social-dock-create"><span class="social-dock-icon">＋</span><small>Создать</small></button>'+
     '<button type="button" data-social-tab="profile" aria-label="Профиль"><span class="social-dock-icon">◉</span><small>Профиль</small></button>';
@@ -7738,14 +7774,89 @@ async function openSocialHub(tab='feed'){
   await loadSocialTab(tab);
 }
 async function loadSocialTab(tab){
-  socialCurrentTab=['feed','find','profile'].includes(tab)?tab:'feed';
+  socialCurrentTab=['feed','chat','find','profile'].includes(tab)?tab:'feed';
+  if(socialChatPollTimer){clearInterval(socialChatPollTimer);socialChatPollTimer=null;}
+  socialChatCursor=null;
   document.querySelectorAll('[data-social-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.socialTab===socialCurrentTab));
   const host=document.getElementById('socialMain');if(!host)return;
   host.innerHTML='<div class="social-empty">Загружаем…</div>';
   if(socialCurrentTab==='feed')return loadSocialFeed(host);
+  if(socialCurrentTab==='chat')return loadSocialChat(host);
   if(socialCurrentTab==='find')return loadSocialDirectory(host);
   return loadSocialProfileEditor(host);
 }
+
+function socialChatMessageMarkup(message){
+  const mine=currentUser&&String(currentUser.id)===String(message.user_id);
+  const author=message.display_name||message.username||'Игрок';
+  return '<article class="social-chat-message '+(mine?'mine':'')+'" data-social-chat-message="'+esc(message.id)+'">'+
+    socialAvatar(message.avatar_url,author,'small')+
+    '<div class="social-chat-message-content"><div class="social-chat-message-head"><b>'+esc(author)+'</b><small>@'+esc(message.username||'player')+' · '+esc(socialDate(message.created_at))+'</small></div>'+
+    '<p>'+esc(message.body||'').replace(/\\r?\\n/g,'<br>')+'</p>'+
+    '<div class="social-chat-message-actions">'+(mine?'<button type="button" data-chat-delete="'+esc(message.id)+'">Удалить</button>':'<button type="button" data-chat-report="'+esc(message.id)+'">Пожаловаться</button>')+'</div></div></article>';
+}
+async function loadSocialChat(host){
+  host=host||document.getElementById('socialMain');if(!host)return;
+  host.innerHTML='<section class="social-chat-panel"><div class="social-chat-heading"><div><span class="social-section-kicker">CSTT COMMUNITY</span><h3>Общий чат</h3><p>Одна комната для всех игроков сообщества.</p></div><span class="social-chat-live"><i></i> Общая комната</span></div><div class="social-chat-rules">Общайся уважительно. Не публикуй личные данные, пароли, номера телефонов или ссылки на сторонние чаты. Если видишь неподходящее сообщение — пожалуйся модераторам.</div><div id="socialChatMessages" class="social-chat-messages" aria-live="polite"><div class="social-empty">Загружаем сообщения…</div></div>'+
+    (currentUser?'<form id="socialChatForm" class="social-chat-form"><textarea id="socialChatInput" maxlength="500" rows="2" placeholder="Напиши сообщение всем игрокам…" required></textarea><div><small>До 500 символов · не чаще 5 сообщений в минуту</small><button class="btn primary" type="submit">Отправить ↗</button></div></form>':'<div class="social-chat-login"><p>Чтобы писать в общий чат, войди в аккаунт CSTT.</p><button class="btn primary" type="button" data-social-chat-login>Войти / регистрация</button></div>')+
+    '<div class="social-chat-footnote">Сообщения видны всем посетителям. Личных сообщений в этой комнате нет.</div></section>';
+  host.querySelector('[data-social-chat-login]')?.addEventListener('click',()=>authModal('login'));
+  host.querySelector('#socialChatMessages')?.addEventListener('click',handleSocialChatAction);
+  host.querySelector('#socialChatForm')?.addEventListener('submit',async e=>{
+    e.preventDefault();const input=document.getElementById('socialChatInput'),button=e.currentTarget.querySelector('button[type="submit"]');
+    const body=input.value.trim();if(!body)return;
+    button.disabled=true;button.textContent='Отправляем…';
+    try{await mvpApiRequest('/api/social/chat',{method:'POST',body:JSON.stringify({body})});input.value='';await loadSocialChatMessages(true);}
+    catch(error){alert(niceError(error));}
+    finally{button.disabled=false;button.textContent='Отправить ↗';}
+  });
+  await loadSocialChatMessages(true);
+  if(socialChatPollTimer)clearInterval(socialChatPollTimer);
+  socialChatPollTimer=setInterval(()=>loadSocialChatMessages(false),7000);
+}
+async function loadSocialChatMessages(initial=false){
+  const container=document.getElementById('socialChatMessages');if(!container)return;
+  const nearBottom=container.scrollHeight-container.scrollTop-container.clientHeight<90;
+  const params=new URLSearchParams();
+  if(!initial&&socialChatCursor){params.set('after',socialChatCursor.created_at);params.set('after_id',socialChatCursor.id);}
+  try{
+    const rows=await mvpApiGet('/api/social/chat'+(params.toString()?'?'+params.toString():''));
+    if(!container.isConnected)return;
+    if(initial){
+      container.innerHTML=(rows||[]).map(socialChatMessageMarkup).join('')||'<div class="social-empty">Пока сообщений нет. Начни разговор и поприветствуй сообщество!</div>';
+    }else if(rows?.length){
+      const empty=container.querySelector('.social-empty');if(empty)empty.remove();
+      const seen=new Set([...container.querySelectorAll('[data-social-chat-message]')].map(x=>x.dataset.socialChatMessage));
+      container.insertAdjacentHTML('beforeend',rows.filter(x=>!seen.has(String(x.id))).map(socialChatMessageMarkup).join(''));
+    }
+    if(rows?.length){const last=rows[rows.length-1];socialChatCursor={created_at:last.created_at,id:last.id};}
+    if(initial||nearBottom)container.scrollTop=container.scrollHeight;
+  }catch(error){
+    if(initial)container.innerHTML='<div class="social-empty social-error">'+esc(niceError(error))+'</div>';
+  }
+}
+async function handleSocialChatAction(e){
+  const del=e.target.closest('[data-chat-delete]');
+  if(del){
+    if(!confirm('Удалить своё сообщение из общего чата?'))return;
+    del.disabled=true;
+    try{await mvpApiRequest('/api/social/chat/'+encodeURIComponent(del.dataset.chatDelete)+'/delete',{method:'POST',body:'{}'});del.closest('[data-social-chat-message]')?.remove();}
+    catch(error){alert(niceError(error));del.disabled=false;}
+    return;
+  }
+  const report=e.target.closest('[data-chat-report]');
+  if(report){
+    const reason=prompt('Причина жалобы: spam, harassment, inappropriate, misinformation или other','inappropriate');
+    if(!reason)return;
+    const key=reason.trim().toLowerCase();
+    if(!['spam','harassment','inappropriate','misinformation','other'].includes(key)){alert('Выбери одну из предложенных причин.');return;}
+    const details=prompt('Подробности (необязательно):','')||'';
+    report.disabled=true;
+    try{await mvpApiRequest('/api/social/chat/'+encodeURIComponent(report.dataset.chatReport)+'/report',{method:'POST',body:JSON.stringify({reason:key,details})});alert('Жалоба отправлена модераторам CSTT.');}
+    catch(error){alert(niceError(error));report.disabled=false;}
+  }
+}
+
 function socialPostCard(post){
   const author=post.display_name||post.username||'Игрок';
   const profileUrl='/social/player/'+encodeURIComponent(post.username||'');
