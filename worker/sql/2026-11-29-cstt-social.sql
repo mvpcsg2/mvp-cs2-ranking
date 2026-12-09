@@ -1,5 +1,6 @@
 -- CSTT CS2 Community: public player profiles, CS2 posts, LFG listings, comments, likes and reports.
 -- Run once in the Neon SQL Editor before using the Social section.
+-- Verified-player badge support is stored in mvp_social_profiles.is_verified.
 
 BEGIN;
 
@@ -14,6 +15,7 @@ CREATE TABLE IF NOT EXISTS public.mvp_social_profiles (
   favorite_team_name varchar(80),
   steam_profile_url text,
   looking_for_team boolean NOT NULL DEFAULT false,
+  is_verified boolean NOT NULL DEFAULT false,
   is_public boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
