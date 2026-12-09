@@ -4243,6 +4243,125 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 #mainWorkspacePanel.social-modal .social-chat-message-head .social-chat-author:hover{text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:2px}
 #mainWorkspacePanel.social-modal .social-chat-message-head .social-chat-author:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:2px}
 </style>
+
+<style id="cstt-social-phone-shell-20261209">
+@media (min-width:761px){
+  #mainWorkspace:has(> #mainWorkspacePanel.social-modal){
+    position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;height:calc(100dvh - 178px)!important;min-height:0!important;max-height:720px!important;
+    margin:0 auto!important;padding:8px 0!important;overflow:hidden!important;overscroll-behavior:none!important;
+    scrollbar-width:none!important;box-sizing:border-box!important;
+  }
+  #mainWorkspace:has(> #mainWorkspacePanel.social-modal)::-webkit-scrollbar{display:none!important}
+  #mainWorkspacePanel.social-modal{
+    position:relative!important;display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
+    width:min(440px,calc(100% - 16px))!important;max-width:440px!important;
+    height:min(720px,calc(100dvh - 196px))!important;min-height:0!important;max-height:100%!important;
+    margin:0 auto!important;padding:14px 12px 78px!important;box-sizing:border-box!important;
+    overflow:hidden!important;border:1px solid #354554!important;border-radius:24px!important;
+    box-shadow:0 18px 50px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.06)!important;
+  }
+  #mainWorkspacePanel.social-modal .social-page-head{
+    flex:0 0 auto;align-items:center;min-height:48px;margin:0 0 9px;padding:0 38px 9px 2px;border-bottom:1px solid var(--soc-border);
+  }
+  #mainWorkspacePanel.social-modal .social-overline{display:none}
+  #mainWorkspacePanel.social-modal .social-page-head h2{font-size:23px;letter-spacing:-.7px}
+  #mainWorkspacePanel.social-modal .social-page-head p{margin:4px 0 0;font-size:9px}
+  #mainWorkspacePanel.social-modal .social-head-actions{position:absolute;right:0;top:0;padding:0}
+  #mainWorkspacePanel.social-modal .social-head-tag{display:none}
+  #mainWorkspacePanel.social-modal .social-close-btn{width:30px;height:30px;border-radius:9px}
+  #mainWorkspacePanel.social-modal .social-tabs{display:none!important}
+  #mainWorkspacePanel.social-modal .social-main{
+    display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden;padding:0 2px;
+  }
+  #mainWorkspacePanel.social-modal .social-feed-layout{
+    display:flex;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;gap:8px;overflow:hidden;
+  }
+  #mainWorkspacePanel.social-modal .social-feed-primary{
+    display:flex;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;gap:8px;overflow:hidden;
+  }
+  #mainWorkspacePanel.social-modal .social-side-rail{display:none!important}
+  #mainWorkspacePanel.social-modal .social-people-wrap{flex:0 0 auto;margin:0;padding:0 0 7px;border-bottom:1px solid var(--soc-border)}
+  #mainWorkspacePanel.social-modal .social-people-title{margin:0 0 6px}
+  #mainWorkspacePanel.social-modal .social-people-title b{font-size:11px}
+  #mainWorkspacePanel.social-modal .social-people-strip{gap:8px;padding:0 1px 3px}
+  #mainWorkspacePanel.social-modal .social-person-bubble{flex-basis:54px;gap:4px}
+  #mainWorkspacePanel.social-modal .social-person-ring{width:48px;height:48px}
+  #mainWorkspacePanel.social-modal .social-person-bubble b{max-width:54px;font-size:8px}
+  #mainWorkspacePanel.social-modal .social-person-bubble small{display:none}
+  #mainWorkspacePanel.social-modal .social-composer{flex:0 0 auto;padding:9px 10px!important;border-radius:11px!important}
+  #mainWorkspacePanel.social-modal .social-composer-heading{gap:8px;margin:0 0 7px}
+  #mainWorkspacePanel.social-modal .social-composer-icon{width:29px;height:29px;flex-basis:29px;border-radius:9px;font-size:14px}
+  #mainWorkspacePanel.social-modal .social-composer-title{font-size:11px}
+  #mainWorkspacePanel.social-modal .social-composer-heading p{margin-top:2px;font-size:8px}
+  #mainWorkspacePanel.social-modal .social-composer-label{display:none}
+  #mainWorkspacePanel.social-modal #socialPostForm{gap:6px}
+  #mainWorkspacePanel.social-modal .social-compose-select{display:none}
+  #mainWorkspacePanel.social-modal #socialPostBody{min-height:52px!important;max-height:64px!important;padding:8px 9px;border-radius:8px;font-size:10px;resize:none}
+  #mainWorkspacePanel.social-modal .social-compose-bottom-row{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  #mainWorkspacePanel.social-modal #socialPostImage{width:100%;min-height:29px;padding:6px 8px;font-size:9px}
+  #mainWorkspacePanel.social-modal .social-composer-bottom{justify-content:space-between;gap:6px}
+  #mainWorkspacePanel.social-modal .social-composer-bottom small{font-size:7px}
+  #mainWorkspacePanel.social-modal .social-composer-bottom .btn.primary{min-height:29px;padding:5px 10px;border-radius:7px;font-size:9px}
+  #mainWorkspacePanel.social-modal .social-feed-toolbar{flex:0 0 auto;gap:6px;padding:3px 0 7px}
+  #mainWorkspacePanel.social-modal .social-section-kicker{display:none}
+  #mainWorkspacePanel.social-modal .social-feed-toolbar b{font-size:13px}
+  #mainWorkspacePanel.social-modal .social-feed-toolbar small{display:none}
+  #mainWorkspacePanel.social-modal .social-feed-toolbar select{min-width:0;max-width:44%;padding:6px 8px;font-size:9px}
+  #mainWorkspacePanel.social-modal .social-feed-list{
+    flex:1 1 auto;min-height:0;gap:7px;padding:0 3px 2px 0;overflow-y:auto;overscroll-behavior:contain;
+    scrollbar-width:thin;scrollbar-color:#435363 transparent;
+  }
+  #mainWorkspacePanel.social-modal .social-feed-list::-webkit-scrollbar{width:4px}
+  #mainWorkspacePanel.social-modal .social-feed-list::-webkit-scrollbar-thumb{background:#435363;border-radius:6px}
+  #mainWorkspacePanel.social-modal .social-post{padding:10px 11px!important;border-radius:10px!important}
+  #mainWorkspacePanel.social-modal .social-post-head{gap:8px}
+  #mainWorkspacePanel.social-modal .social-avatar{flex-basis:34px;width:34px;height:34px}
+  #mainWorkspacePanel.social-modal .social-post-author a{font-size:10px}
+  #mainWorkspacePanel.social-modal .social-post-author small{font-size:8px}
+  #mainWorkspacePanel.social-modal .social-post-type{padding:4px 6px;font-size:7px}
+  #mainWorkspacePanel.social-modal .social-post-body{margin:8px 0;font-size:10px;line-height:1.45}
+  #mainWorkspacePanel.social-modal .social-post-actions{gap:5px;padding-top:7px}
+  #mainWorkspacePanel.social-modal .social-post-actions button{min-height:25px;padding:4px 7px;font-size:8px}
+  #mainWorkspacePanel.social-modal .social-chat-panel{
+    display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;width:100%;height:100%;
+    min-height:0!important;padding:10px;overflow:hidden;border-radius:12px;
+  }
+  #mainWorkspacePanel.social-modal .social-chat-heading h3{font-size:18px}
+  #mainWorkspacePanel.social-modal .social-chat-heading p{font-size:9px}
+  #mainWorkspacePanel.social-modal .social-chat-live{padding:5px 7px;font-size:8px}
+  #mainWorkspacePanel.social-modal .social-chat-rules{padding:7px 8px;font-size:8px;line-height:1.4}
+  #mainWorkspacePanel.social-modal .social-chat-messages{min-height:0!important;max-height:none!important;padding:8px;gap:7px;overflow-y:auto}
+  #mainWorkspacePanel.social-modal .social-chat-message{gap:7px;max-width:100%;padding:7px 8px}
+  #mainWorkspacePanel.social-modal .social-chat-message .social-avatar{flex-basis:26px;width:26px;height:26px}
+  #mainWorkspacePanel.social-modal .social-chat-message-head b{font-size:9px}
+  #mainWorkspacePanel.social-modal .social-chat-message-head small{font-size:7px}
+  #mainWorkspacePanel.social-modal .social-chat-message p{font-size:10px;line-height:1.4}
+  #mainWorkspacePanel.social-modal .social-chat-form textarea{min-height:48px;max-height:64px}
+  #mainWorkspacePanel.social-modal .social-directory-head{padding:9px 10px}
+  #mainWorkspacePanel.social-modal .social-directory-head b{font-size:14px}
+  #mainWorkspacePanel.social-modal .social-search-filters{grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;padding:8px}
+  #mainWorkspacePanel.social-modal .social-search-filters>input{grid-column:1/-1;min-height:34px}
+  #mainWorkspacePanel.social-modal .social-search-filters select{min-height:31px;padding:6px;font-size:8px}
+  #mainWorkspacePanel.social-modal .social-directory-results{max-height:100%;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#435363 transparent}
+  #mainWorkspacePanel.social-modal .social-player-card,#mainWorkspacePanel.social-modal .social-team-card{min-height:64px;padding:8px 9px}
+  #mainWorkspacePanel.social-modal .social-profile-editor{max-height:100%;overflow-y:auto;padding:11px!important;scrollbar-width:thin;scrollbar-color:#435363 transparent}
+  #mainWorkspacePanel.social-modal .social-public-profile{padding:11px!important;gap:10px}
+  #mainWorkspacePanel.social-modal .social-feed-list .social-empty{padding:10px}
+  #socialGlobalDock{
+    position:absolute!important;z-index:30!important;left:12px!important;right:12px!important;bottom:10px!important;
+    transform:none!important;display:flex!important;align-items:center!important;justify-content:space-around!important;
+    width:auto!important;max-width:none!important;min-height:56px!important;height:56px!important;padding:4px 6px!important;
+    gap:3px!important;border-radius:16px!important;box-sizing:border-box!important;background:rgba(16,23,32,.96)!important;
+    border:1px solid rgba(140,157,174,.28)!important;
+    box-shadow:0 8px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  }
+  #socialGlobalDock button{height:46px!important;max-width:none!important;padding:3px 5px!important;gap:2px!important;border-radius:11px!important}
+  #socialGlobalDock .social-dock-icon{font-size:20px!important}
+  #socialGlobalDock button small{font-size:8px!important}
+  #socialGlobalDock button.social-dock-create .social-dock-icon{font-size:24px!important}
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -7797,7 +7916,7 @@ function mountSocialBottomNav(){
     '<button type="button" data-social-tab="find" aria-label="Друзья"><span class="social-dock-icon social-dock-friends">♧</span><small>Друзья</small></button>'+
     '<button type="button" data-social-compose aria-label="Создать публикацию" class="social-dock-create"><span class="social-dock-icon">＋</span><small>Создать</small></button>'+
     '<button type="button" data-social-tab="profile" aria-label="Профиль"><span class="social-dock-icon">◉</span><small>Профиль</small></button>';
-  document.body.appendChild(dock);
+  document.getElementById('mainWorkspacePanel')?.appendChild(dock);
   dock.querySelectorAll('[data-social-tab]').forEach(btn=>btn.addEventListener('click',()=>loadSocialTab(btn.dataset.socialTab)));
   dock.querySelector('[data-social-compose]')?.addEventListener('click',async()=>{
     if(!currentUser){authModal('login');return;}
@@ -8164,6 +8283,7 @@ async function openSocialPlayer(username){
       '<div class="social-feed-toolbar"><div><b>Публикации игрока</b><small>Последние записи</small></div></div>'+
       '<div class="social-feed-list">'+(posts.length?posts.map(post=>'<article class="social-post"><span class="social-post-type">'+(post.post_type==='lfg'?'ПОИСК ТИММЕЙТОВ':post.post_type==='highlight'?'ИГРОВОЙ МОМЕНТ':'ОБСУЖДЕНИЕ')+'</span><div class="social-post-body">'+esc(post.body).replace(/\r?\n/g,'<br>')+'</div><small>'+esc(socialDate(post.created_at))+'</small></article>').join(''):'<div class="social-empty">Пока нет публикаций.</div>')+'</div>'+
       (currentUser&&String(currentUser.id)!==String(p.user_id)?'<button class="btn social-report-profile" id="socialReportProfile">Пожаловаться на профиль</button>':'');
+    mountSocialBottomNav();
     document.getElementById('socialPlayerBack').onclick=()=>openSocialHub('find');
     document.getElementById('socialReportProfile')?.addEventListener('click',async()=>{
       const reason=prompt('Причина: spam, harassment, inappropriate, misinformation или other','other');if(!reason)return;
@@ -8173,6 +8293,7 @@ async function openSocialPlayer(username){
   }catch(error){
     const host=document.getElementById('mainWorkspacePanel');
     if(host)host.innerHTML='<div class="social-empty social-error">'+esc(niceError(error))+'</div><button class="btn" id="socialPlayerBack">← К сообществу</button>';
+    mountSocialBottomNav();
     document.getElementById('socialPlayerBack')?.addEventListener('click',()=>openSocialHub('find'));
   }
 }
