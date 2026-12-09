@@ -8764,7 +8764,15 @@ async function openSiteManagement(banOnly=false){
   const adminSections=admin?`
     <section class="moderation-section"><h3>Назначить модератора</h3><form id="newModeratorForm"><div class="field"><label>Email зарегистрированного пользователя</label><input id="moderatorEmail" type="email" required placeholder="user@example.com"></div><div class="moderator-permissions">${permissionBoxes}</div><button class="btn primary" type="submit">Назначить модератором</button></form><div class="notice">Сначала пользователь должен зарегистрироваться на сайте. По умолчанию все разрешения выключены.</div></section>
     <section class="moderation-section"><h3>Заблокировать email</h3><form id="banEmailForm"><div class="field"><label>Email</label><input id="banEmailValue" type="email" required placeholder="user@example.com"></div><div class="field"><label>Причина</label><input id="banEmailReason" maxlength="200" placeholder="Причина блокировки"></div><button class="btn" type="submit">Заблокировать email</button></form><div class="moderation-subhead">Список заблокированных email</div><div id="moderationEmailBans" class="moderation-list">Загружаем…</div></section>
-    <section class="moderation-section"><h3>Аккаунты и права</h3><div id="moderationAccounts" class="moderation-list">Загружаем аккаунты…</div></section>`:'';
+    <section class="moderation-section"><h3>Аккаунты и права</h3><div id="moderationAccounts" class="moderation-list">Загружаем аккаунты…</div></section>
+    <section class="moderation-section"><h3>Галочки подтверждения CSTT</h3>
+      <div class="notice">Найди игрока по нику или отображаемому имени и выдай или сними синюю галочку в профиле сообщества.</div>
+      <div class="moderation-search-row" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+        <input id="moderationVerifySearch" type="search" maxlength="48" placeholder="Поиск игрока по нику или имени" style="flex:1;min-width:220px">
+        <button class="btn primary" type="button" id="moderationVerifySearchBtn">Найти</button>
+      </div>
+      <div id="moderationVerifyResults" class="moderation-list">Введи ник игрока для поиска.</div>
+    </section>`:'';
   showMainWorkspace(`<div class="help-header"><div><h2>${admin?'Управление доступом':'Блокировки игроков и команд'}</h2><div class="notice">${admin?'Модераторы, разрешения и блокировки.':'Доступны только выданные тебе разрешения на блокировки.'}</div></div><button class="btn" id="closeSiteManagement">Закрыть</button></div>
     ${adminSections}
     ${mayManageBans?`<section class="moderation-section"><h3>Блокировки команд</h3><div id="moderationTeams" class="moderation-list"></div><div class="moderation-subhead">Поиск и блокировка игроков</div><input id="moderationPlayerSearch" placeholder="Поиск игрока по нику или ID"><div id="moderationPlayers" class="moderation-list">Загружаем игроков…</div></section>`:''}`,true,'moderation-modal');
@@ -8784,6 +8792,26 @@ async function openSiteManagement(banOnly=false){
       alert('Email добавлен в список блокировок.');e.target.reset();await Promise.all([loadModerationAccounts(),loadBannedEmails()]);
     };
     await Promise.all([loadModerationAccounts(),loadBannedEmails()]);
+    const verifyHost=document.getElementById('moderationVerifyResults');
+    const runVerificationSearch=async()=>{
+      if(!verifyHost)return;
+      const q=document.getElementById('moderationVerifySearch')?.value.trim()||'';
+      verifyHost.textContent='Ищем пользователей…';
+      try{
+        const rows=await mvpApiGet('/api/social/admin/users?q='+encodeURIComponent(q));
+        verifyHost.innerHTML=rows.length?rows.map(u=>'<div class="moderation-inline-row"><span><b>'+esc(u.display_name||u.username)+'</b><small>@'+esc(u.username)+'</small></span><button type="button" class="btn '+(u.is_verified?'':'primary')+'" data-admin-verify-user="'+esc(u.user_id)+'" data-verified="'+(!u.is_verified)+'">'+(u.is_verified?'✓ Галочка выдана · Снять':'＋ Выдать галочку')+'</button></div>').join(''):'Пользователи не найдены.';
+        verifyHost.querySelectorAll('[data-admin-verify-user]').forEach(button=>button.onclick=async()=>{
+          button.disabled=true;
+          try{
+            await mvpApiRequest('/api/social/admin/verify',{method:'POST',body:JSON.stringify({user_id:button.dataset.adminVerifyUser,verified:button.dataset.verified==='true'})});
+            await runVerificationSearch();
+          }catch(error){alert('Не удалось изменить галочку: '+niceError(error));button.disabled=false;}
+        });
+      }catch(error){verifyHost.textContent='Не удалось загрузить пользователей: '+niceError(error);}
+    };
+    document.getElementById('moderationVerifySearchBtn')?.addEventListener('click',runVerificationSearch);
+    document.getElementById('moderationVerifySearch')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();runVerificationSearch();}});
+    runVerificationSearch();
   }
   if(mayManageBans){
     document.getElementById('moderationPlayerSearch').oninput=()=>renderModerationPlayers(window.__moderationPlayers||[]);
