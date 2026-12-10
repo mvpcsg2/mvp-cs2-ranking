@@ -17739,3 +17739,283 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-mat
 <style id="cstt-annual-mvp-award">
 .player-achievements-split{display:flex;align-items:center;justify-content:flex-end;gap:12px;width:100%;min-width:0}.player-achievements-split.has-mvp{justify-content:space-between}.player-achievements-champion{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0}.player-mvp-medal{display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;padding:8px 13px;border:1px solid #d5a63d;border-radius:7px;background:linear-gradient(145deg,#fff1bf,#d8a22e);color:#392809;font-size:11px;font-weight:900;letter-spacing:.45px;text-transform:uppercase;white-space:nowrap;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}.player-mvp-medal b{font-size:12px}.player-mvp-medal strong{font-size:10px}.player-mvp-medal:hover{transform:translateY(-2px);filter:brightness(1.05)}.mvp-top10-panel{min-width:min(620px,85vw)}.mvp-top10-list{display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow:auto}.mvp-top10-row{display:grid;grid-template-columns:42px 42px minmax(100px,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:4px 10px;padding:10px;border:1px solid rgba(130,160,190,.25);border-radius:9px;background:linear-gradient(120deg,rgba(26,45,65,.95),rgba(14,24,36,.96));color:#eef4fa}.mvp-top10-rank{grid-row:1/3;font-size:19px;font-weight:1000;color:#9eb3c8;text-align:center}.mvp-top10-row.rank-1 .mvp-top10-rank{color:#f3c64e}.mvp-top10-row.rank-2 .mvp-top10-rank{color:#c8d3df}.mvp-top10-row.rank-3 .mvp-top10-rank{color:#d39a67}.mvp-top10-row>img,.mvp-top10-avatar{grid-row:1/3;width:40px;height:40px;object-fit:cover;border-radius:7px;background:#253b50;display:grid;place-items:center}.mvp-top10-row>strong{font-size:13px;overflow:hidden;text-overflow:ellipsis}.mvp-top10-kd{grid-column:4;grid-row:1;font-size:19px;font-weight:1000;color:#f1c65b;text-align:right}.mvp-top10-kd small{font-size:9px;color:#aab8c5}.mvp-top10-games{grid-column:3/5;grid-row:2;color:#9eafbf;font-size:10px}.player-profile-admin-actions #givePlayerMvp{border-color:#d6a53c;color:#f1c65b}@media(max-width:600px){.player-achievements-split{gap:5px}.player-mvp-medal{padding:6px 8px;gap:4px}.player-mvp-medal b{font-size:11px}.player-mvp-medal strong{font-size:9px}.mvp-top10-panel{min-width:0}.mvp-top10-row{grid-template-columns:30px 34px minmax(60px,1fr) auto;gap:4px 7px;padding:8px}.mvp-top10-row>img,.mvp-top10-avatar{width:32px;height:32px}.mvp-top10-kd{font-size:16px}}
 </style>
+
+
+<style id="cstt-mobile-player-profile-final-layout">
+/* Final phone-only layout override. Kept at the end so legacy profile rules
+   cannot restore the oversized portrait or force content outside its column. */
+@media screen and (max-width: 700px) {
+  html body #mainWorkspacePanel.player-profile-modal {
+    width: calc(100vw - 12px) !important;
+    max-width: calc(100vw - 12px) !important;
+    min-width: 0 !important;
+    padding: 8px !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-content-grid,
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-main-column {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv {
+    display: grid !important;
+    grid-template-columns: 88px minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+    align-items: start !important;
+    gap: 7px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 0 8px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv > .player-profile-portrait {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 88px !important;
+    min-width: 0 !important;
+    max-width: 88px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo {
+    position: relative !important;
+    display: flex !important;
+    width: 88px !important;
+    min-width: 88px !important;
+    max-width: 88px !important;
+    height: 110px !important;
+    min-height: 110px !important;
+    max-height: 110px !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv > .player-profile-info {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    gap: 4px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-identity {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-start !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 0 2px !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-name {
+    font-size: 15px !important;
+    line-height: 1.1 !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-real-name {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-social-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 2px 0 !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-social-links .player-external-link {
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 22px !important;
+    width: 22px !important;
+    min-width: 22px !important;
+    height: 22px !important;
+    padding: 2px !important;
+    font-size: 11px !important;
+    box-sizing: border-box !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-social-links .player-external-link img {
+    width: 16px !important;
+    height: 16px !important;
+    max-width: 100% !important;
+    object-fit: contain !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-detail-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 3px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 25px !important;
+    padding: 4px 0 !important;
+    margin: 0 !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    box-sizing: border-box !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-detail-row > span {
+    display: block !important;
+    min-width: 0 !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-detail-row > strong {
+    display: flex !important;
+    justify-content: flex-end !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+    text-align: right !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-detail-row .player-profile-teamline {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    font-size: 9px !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-detail-row .player-profile-teamline img {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-achievements-row-compact {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 4px 0 !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-achievements-row-compact > span {
+    display: none !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-achievements-row-compact > strong {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-achievements-split {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    flex-wrap: nowrap !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    white-space: normal !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-achievements-split .player-primary-achievement,
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-achievements-split .player-mvp-medal {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 22px !important;
+    margin: 0 !important;
+    padding: 4px 5px !important;
+    box-sizing: border-box !important;
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+    letter-spacing: .1px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-achievements-split .player-primary-achievement b,
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-achievements-split .player-mvp-medal b,
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-achievements-split .player-mvp-medal strong {
+    font-size: 8px !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-awards-strip {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 4px !important;
+    gap: 3px !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-awards-strip .player-trophy {
+    flex: 0 0 34px !important;
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-hltv-awards-strip .player-trophy img {
+    width: 27px !important;
+    height: 27px !important;
+    object-fit: contain !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv *,
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-panels-row * {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+}
+@media screen and (max-width: 380px) {
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv {
+    grid-template-columns: 78px minmax(0, 1fr) !important;
+    gap: 5px !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv > .player-profile-portrait,
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo {
+    width: 78px !important;
+    max-width: 78px !important;
+    min-width: 78px !important;
+  }
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-name {
+    font-size: 13px !important;
+  }
+}
+</style>
