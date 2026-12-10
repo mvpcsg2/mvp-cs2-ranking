@@ -4514,6 +4514,23 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
   color:#fff!important;
 }
 </style>
+
+<style id="cstt-player-achampion-clickable-20261210">
+#mainWorkspacePanel.player-profile-modal button.player-primary-achievement{
+  appearance:none!important;-webkit-appearance:none!important;
+  font-family:inherit!important;cursor:pointer!important;
+  pointer-events:auto!important;position:relative!important;z-index:2!important;
+}
+#mainWorkspacePanel.player-profile-modal button.player-primary-achievement:hover,
+#mainWorkspacePanel.player-profile-modal button.player-primary-achievement:focus-visible,
+#mainWorkspacePanel.player-profile-modal button.player-primary-achievement:active{
+  background:linear-gradient(180deg,#f0c44f,#dba82f)!important;
+  background-image:linear-gradient(180deg,#f0c44f,#dba82f)!important;
+  color:#fff!important;filter:none!important;opacity:1!important;
+  transform:none!important;outline:2px solid rgba(226,181,70,.55)!important;
+  outline-offset:2px!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -5750,7 +5767,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       }).join('')}</div>
     </section>`:'<section class="player-awards-list"><div class="player-awards-list-head"><strong>Награды и достижения</strong></div><div class="player-awards-list-empty">У игрока пока нет кубков и турнирных наград.</div></section>';
     const primaryAchievementCounts=trophies.filter(t=>t.custom_trophy_is_featured&&t.custom_trophy_name).reduce((groups,t)=>{const key=String(t.custom_trophy_name).trim();if(key)groups[key]=(groups[key]||0)+1;return groups;},{});
-    const primaryAchievementsHtml=Object.entries(primaryAchievementCounts).map(([name,count])=>`<span class="player-primary-achievement"><b>${count} x</b> ${esc(name)} <strong>winner</strong></span>`).join('');
+    const primaryAchievementsHtml=Object.entries(primaryAchievementCounts).map(([name,count])=>{const source=trophies.find(t=>t.custom_trophy_is_featured&&String(t.custom_trophy_name||'').trim()===name);return `<button class="player-primary-achievement" type="button" data-open-trophy-event="${esc(source?.tournament_id||'')}" data-trophy-tournament-name="${esc(source?.tournament_name||name)}" title="Открыть результаты турнира: ${esc(source?.tournament_name||name)}"><b>${count} x</b> ${esc(name)} <strong>winner</strong></button>`}).join('');
     const mvpMedalHtml=mvpAwards.length? `<button class="player-mvp-medal" type="button" data-open-mvp-top10 title="Открыть топ-10 игроков сайта · ${mvpAwards.length} наград"><b>${mvpAwards.length} x</b> <strong>Major MVP</strong></button>`:'';
     const playerAchievementsHtml=`<div class="player-achievements-split ${mvpAwards.length?'has-mvp':'champion-only'}"><div class="player-achievements-champion">${primaryAchievementsHtml||'—'}</div>${mvpMedalHtml}</div>`;
     const prizeTotal=prizeRows.reduce((sum,row)=>sum+Math.max(0,Number(row.amount)||0),0);
