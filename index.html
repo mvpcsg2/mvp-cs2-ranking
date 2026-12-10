@@ -4985,6 +4985,20 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
   html body .player-profile-layout-hltv .player-hltv-detail-row > strong { font-size: 8px !important; }
 }
 </style>
+
+<style id="cstt-player-achievements-label-desktop-only">
+/* Keep the section label on desktop; hide it only on phone-sized layouts. */
+#mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row-compact>span{
+  display:block!important;
+  flex:0 0 132px!important;
+  min-width:0!important;
+}
+@media(max-width:700px){
+  #mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row-compact>span{
+    display:none!important;
+  }
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -6319,7 +6333,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             ${ageHtml}
             ${teamLine}
             <div class="player-hltv-detail-row"><span>Prize money (?)</span><strong>${formatPrizeMoney(profilePrizeMoney)}</strong></div>
-            <div class="player-hltv-detail-row player-hltv-achievements-row player-hltv-achievements-row-compact"><strong>${playerAchievementsHtml}</strong></div>
+            <div class="player-hltv-detail-row player-hltv-achievements-row player-hltv-achievements-row-compact"><span>Player achievements</span><strong>${playerAchievementsHtml}</strong></div>
             ${top20Html}
             ${playerRankHtml}
             ${bannedPlayerNotice}
