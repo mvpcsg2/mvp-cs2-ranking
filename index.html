@@ -6243,7 +6243,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     }
     if(player){const mvpResult=await client.from('mvp_player_mvp_awards').select('id,award_year,tournament_name,trophy_name,trophy_image_url,description,awarded_at').eq('player_id',player.id).order('award_year',{ascending:false}).limit(20);if(mvpResult.error)throw mvpResult.error;mvpAwards=mvpResult.data||[];}
     const photo=player?.photo_url||fallback,role=parsePlayerRoles(player?.role),avg=stats.length?stats.reduce((sum,x)=>sum+Number(x.kd||0),0)/stats.length:0;
-    const kills=stats.reduce((sum,x)=>sum+Number(x.kills||0),0),deaths=stats.reduce((sum,x)=>sum+Number(x.deaths||0),0),assists=stats.reduce((sum,x)=>sum+Number(x.assists||0),0),csttRating=deaths>0?(kills+assists*0.35)/deaths:kills+assists*0.35,latest=history[0];
+    const kills=stats.reduce((sum,x)=>sum+Number(x.kills||0),0),deaths=stats.reduce((sum,x)=>sum+Number(x.deaths||0),0),assists=stats.reduce((sum,x)=>sum+Number(x.assists||0),0),overallKd=deaths>0?kills/deaths:(kills>0?null:0),csttRating=deaths>0?(kills+assists*0.35)/deaths:kills+assists*0.35,latest=history[0];
     const playerTopPosition=player?await getPlayerTopPosition(player.id):null;
     const team=player?(player.team_id!=null&&String(player.team_id).trim()?teams.find(t=>String(t.id)===String(player.team_id))||null:null):findPlayerTeam(nickname);
     const avatar=`<img class="player-main-avatar" src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+nickname:'Стандартный аватар')}">`;
@@ -6317,7 +6317,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         <div class="cstt-rating-gauge" style="--rating-progress:${Math.min(100,Math.max(0,csttRating/2*100))}%"><div><strong>${csttRating.toFixed(2)}</strong><small>CSTT</small></div></div>
       </div>
       <div class="cstt-metric-grid">
-        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>K/D RATIO</span><strong>${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(deaths>0?kills/deaths:0)/2*100))}%"></i></div><small>Шкала 0–2.00</small></div>
+        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>K/D RATIO</span><strong>${overallKd===null?'—':overallKd.toFixed(2)}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(overallKd||0)/2*100))}%"></i></div><small>Шкала 0–2.00</small></div>
         <div class="cstt-metric-card"><div class="cstt-metric-head"><span>СРЕДНИЙ K/D</span><strong>${formatKD(avg)}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(Number(avg)||0)/2*100))}%"></i></div><small>Среднее за матч · шкала 0–2.00</small></div>
         <div class="cstt-metric-card"><div class="cstt-metric-head"><span>УБИЙСТВ ЗА МАТЧ</span><strong>${stats.length?(kills/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?kills/stats.length:0)/30*100))}%"></i></div><small>Шкала 0–30</small></div>
         <div class="cstt-metric-card"><div class="cstt-metric-head"><span>АССИСТОВ ЗА МАТЧ</span><strong>${stats.length?(assists/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?assists/stats.length:0)/15*100))}%"></i></div><small>Шкала 0–15</small></div>
@@ -6347,7 +6347,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         <section class="player-rating-summary" aria-label="Рейтинг и игровые показатели игрока">
           <div class="player-rating-summary-head">
             <strong class="player-rating-summary-title">Rating ${csttRating.toFixed(1)}</strong>
-            <div class="player-rating-summary-kd" title="K/D"><img class="player-rating-kd-icon" src="${playerKdSilhouette(deaths>0?kills/deaths:(kills>0?kills:0))}" alt="Категория K/D"><strong>${deaths>0?(kills/deaths).toFixed(2):kills>0?'—':'0.00'}</strong></div>
+            <div class="player-rating-summary-kd" title="K/D"><img class="player-rating-kd-icon" src="${playerKdSilhouette(deaths>0?kills/deaths:(kills>0?kills:0))}" alt="Категория K/D"><strong>${overallKd===null?'—':overallKd.toFixed(2)}</strong></div>
           </div>
           <div class="player-rating-metrics">
             ${['Firepower','Entrying','Trading','Opening','Closing','Sniping','Utility'].map(label=>`<div class="player-rating-metric"><div class="player-rating-metric-line"><strong>${label}</strong><span>В разработке</span></div><div class="player-rating-metric-track" aria-hidden="true"><i></i></div></div>`).join('')}
