@@ -7689,7 +7689,7 @@ async function openTournamentResultsPage(id,tournamentName=''){
   host.querySelectorAll('[data-open-results-team]').forEach(button=>button.addEventListener('click',async()=>{
     const teamId=String(button.dataset.openResultsTeam||'');
     const name=String(button.dataset.resultsTeamName||'').trim();
-    const normalizeTeamName=value=>String(value||'').trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'');
+    const normalizeTeamName=value=>String(value||'').trim().toLowerCase().replace(/[^a-z0-9а-яё]+/gi,'');
     let team=teams.find(item=>String(item.id)===teamId)
       ||teams.find(item=>normalizeTeamName(item.name)===normalizeTeamName(name)
         ||normalizeTeamName(item.tag)===normalizeTeamName(name));
@@ -7705,10 +7705,12 @@ async function openTournamentResultsPage(id,tournamentName=''){
       }catch(error){console.warn('Не удалось загрузить команду для профиля:',error);}
     }
     if(!team){
-      setStatus('Профиль этой команды не найден в общем рейтинге. Проверь, что команда связана с рейтингом CSTT.','error');
+      setStatus('Профиль этой команды не найден в общем рейтинге CSTT.','error');
       return;
     }
-    openTeamProfile(team);
+    /* Update the URL to /teams/{id}/{tag} and render the route immediately. */
+    navigateAppRoute(teamRoutePath(team));
+    await renderAppRoute();
   }));
  }catch(error){showMainWorkspace('<div class="help-empty">Не удалось загрузить результаты турнира: '+esc(niceError(error))+'</div>',true);}
 }
