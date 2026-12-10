@@ -8476,7 +8476,7 @@ async function openTopPlayersCenter(){
     wirePlayerProfileLinks();
   };
   function mountPlayerDirectory(content,mode){
-    const headings=mode==='advanced'?['#','ИГРОК','КОМАНДА','ADV SCORE','K/D','KILLS / MAP','MAPS']:['#','ИГРОК','КОМАНДА','RATING','KILLS','ASSISTS','MAPS'];
+    const headings=mode==='advanced'?['#','ФОТО','ИГРОК / КОМАНДА','ADV SCORE','K/D','KILLS / MAP','MAPS']:['#','ФОТО','ИГРОК / КОМАНДА','RATING','KILLS','ASSISTS','MAPS'];
     host.className='top-player-list cstt-player-directory';
     host.innerHTML='<div class="cstt-player-tools"><label><span>ПОИСК ИГРОКА</span><input id="csttPlayerSearch" type="search" placeholder="Никнейм игрока…" autocomplete="off"></label><strong id="csttPlayerCount"></strong></div><div class="cstt-player-table-head">'+headings.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="cstt-player-table-body">'+content+'</div><div class="cstt-player-no-results" id="csttPlayerNoResults" hidden>Игроки не найдены.</div>';
     const input=host.querySelector('#csttPlayerSearch'),body=host.querySelector('.cstt-player-table-body'),rows=[...body.querySelectorAll('.top-player-row')],count=host.querySelector('#csttPlayerCount');
