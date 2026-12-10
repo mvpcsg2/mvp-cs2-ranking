@@ -5282,7 +5282,7 @@ async function selectRankDate(date){
   if(requestId!==dailySnapshotLoadSequence||selectedRankDate!==date)return;
   await loadTeams();await loadNewsRail();
 }
-function startDailyDateMonitor(){if(dailyDateMonitor)clearInterval(dailyDateMonitor);lastDailyMonitorDate=berlinTodayISO();dailyDateMonitor=setInterval(async()=>{const now=berlinTodayISO();if(now===lastDailyMonitorDate)return;const wasOnCurrentDay=selectedRankDate===lastDailyMonitorDate&&Number(selectedSeasonYear)===Number(activeSeasonYear);lastDailyMonitorDate=now;await captureCompletedDailySnapshot();if(wasOnCurrentDay){selectedRankDate=now;dailySnapshot=null;expandedTeamId=null;initialTeamExpansionDone=false;await loadTeams();}else renderDailyDateNavigator();},30000);}
+function startDailyDateMonitor(){if(dailyDateMonitor)clearInterval(dailyDateMonitor);lastDailyMonitorDate=berlinTodayISO();dailyDateMonitor=setInterval(async()=>{if(document.hidden)return;const now=berlinTodayISO();if(now===lastDailyMonitorDate)return;const wasOnCurrentDay=selectedRankDate===lastDailyMonitorDate&&Number(selectedSeasonYear)===Number(activeSeasonYear);lastDailyMonitorDate=now;await captureCompletedDailySnapshot();if(wasOnCurrentDay){selectedRankDate=now;dailySnapshot=null;expandedTeamId=null;initialTeamExpansionDone=false;await loadTeams();}else renderDailyDateNavigator();},30000);}
 // Directory loaded from cs2_players so expanded team cards can reuse the player's canonical portrait and country flag.
 let rosterPlayerDirectory = new Map();
 let helpRefreshTimer = null, activeHelpProfile = null, helpUnreadPollTimer = null, sitePresenceTimer = null;
@@ -5348,14 +5348,14 @@ function openOnlineUsersPanel(){
   panel.hidden=false;toggle.setAttribute("aria-expanded","true");
   refreshOnlineUsers();
   if(onlineUsersRefreshTimer)clearInterval(onlineUsersRefreshTimer);
-  onlineUsersRefreshTimer=setInterval(refreshOnlineUsers,45000);
+  onlineUsersRefreshTimer=setInterval(()=>{if(!document.hidden)refreshOnlineUsers()},45000);
 }
 function startSitePresence(){
   const count=document.getElementById("onlineVisitorCount");if(!count)return;
   let visitorId="";try{visitorId=localStorage.getItem("cstt_presence_id")||"";if(!/^[0-9a-f-]{36}$/i.test(visitorId)){visitorId=crypto.randomUUID();localStorage.setItem("cstt_presence_id",visitorId);}}catch(_){visitorId=crypto.randomUUID?.()||"";}
   if(!visitorId)return;
   const ping=async()=>{try{const result=await mvpApiRequest("/api/presence",{method:"POST",body:JSON.stringify({visitor_id:visitorId})});const n=Number(result.data?.online||0);count.textContent=String(n);}catch(_){count.textContent="—";}};
-  ping();sitePresenceTimer=setInterval(ping,45000);
+  ping();sitePresenceTimer=setInterval(()=>{if(!document.hidden)ping()},45000);
   const toggle=document.getElementById("onlinePresenceToggle"),close=document.getElementById("onlineUsersClose");
   toggle?.addEventListener("click",()=>{const panel=document.getElementById("onlineUsersPanel");if(panel?.hidden)openOnlineUsersPanel();else closeOnlineUsersPanel();});
   close?.addEventListener("click",closeOnlineUsersPanel);
@@ -5366,7 +5366,7 @@ function startSitePresence(){
 }
 function startHelpUnreadPolling(){
   if(helpUnreadPollTimer)clearInterval(helpUnreadPollTimer);
-  refreshHelpUnreadIndicator();helpUnreadPollTimer=setInterval(refreshHelpUnreadIndicator,30000);
+  refreshHelpUnreadIndicator();helpUnreadPollTimer=setInterval(()=>{if(!document.hidden)refreshHelpUnreadIndicator()},30000);
 }
 let liveRealtimeChannel = null, liveRefreshTimer = null, liveLoadBusy = false;
 let activeTournament = null, activeTournamentOrganizer = null, selectedTournamentId = null, tournamentOrganizers = [], tournamentRealtimeChannel = null, tournamentRefreshTimer = null, tournamentLoadBusy = false;
@@ -7384,7 +7384,7 @@ async function openLiveCenter(){
   document.getElementById('closeLiveCenter').onclick=()=>{closeMainWorkspace()};
   await loadLiveMatchesIntoModal();
   // Poll the Neon Worker API; no Neon Realtime subscription is required.
-  liveRefreshTimer=setInterval(()=>loadLiveMatchesIntoModal(),20000);
+  liveRefreshTimer=setInterval(()=>{if(!document.hidden)loadLiveMatchesIntoModal()},20000);
 }
 async function loadLiveMatchesIntoModal(){
   const host=document.getElementById('liveMatchesContent');
@@ -8109,7 +8109,7 @@ async function openTournamentBracket(id){
  selectedTournamentId=String(id);
  navigateAppRoute('/tournaments/organizers/'+encodeURIComponent(String(activeTournamentOrganizer.id))+'/events/'+encodeURIComponent(String(id)));
  cleanupTournamentCenter();
- showMainWorkspace(`<div class="page-head tourney-page-toolbar"><div><div class="tourney-kicker">${esc(activeTournamentOrganizer.name.toUpperCase())} · BRACKET</div><h2>Турнирная сетка</h2><div class="page-intro">Составы, матчи и результаты соревнования.</div></div><div class="tourney-toolbar-actions"><button class="btn" id="backToOrganizerEvents">← К турнирам</button><button class="btn" id="closeTournamentBracket">Закрыть</button></div></div><div id="tournamentContent">Загружаем сетку…</div>`,true,'tourney-modal');document.getElementById('backToOrganizerEvents').onclick=()=>openTournamentOrganizerPage(activeTournamentOrganizer.id);document.getElementById('closeTournamentBracket').onclick=()=>{closeMainWorkspace();};await loadTournamentIntoModal(true);if(!isSeasonReadOnly())tournamentRefreshTimer=setInterval(()=>loadTournamentIntoModal(),30000);
+ showMainWorkspace(`<div class="page-head tourney-page-toolbar"><div><div class="tourney-kicker">${esc(activeTournamentOrganizer.name.toUpperCase())} · BRACKET</div><h2>Турнирная сетка</h2><div class="page-intro">Составы, матчи и результаты соревнования.</div></div><div class="tourney-toolbar-actions"><button class="btn" id="backToOrganizerEvents">← К турнирам</button><button class="btn" id="closeTournamentBracket">Закрыть</button></div></div><div id="tournamentContent">Загружаем сетку…</div>`,true,'tourney-modal');document.getElementById('backToOrganizerEvents').onclick=()=>openTournamentOrganizerPage(activeTournamentOrganizer.id);document.getElementById('closeTournamentBracket').onclick=()=>{closeMainWorkspace();};await loadTournamentIntoModal(true);if(!isSeasonReadOnly())tournamentRefreshTimer=setInterval(()=>{if(!document.hidden)loadTournamentIntoModal()},30000);
 }
 
 function deriveTournamentPlacements(tournament,resolved){
@@ -8800,7 +8800,7 @@ async function loadSocialChat(host){
   });
   await loadSocialChatMessages(true);
   if(socialChatPollTimer)clearInterval(socialChatPollTimer);
-  socialChatPollTimer=setInterval(()=>loadSocialChatMessages(false),7000);
+  socialChatPollTimer=setInterval(()=>{if(!document.hidden)loadSocialChatMessages(false)},7000);
 }
 async function loadSocialChatMessages(initial=false){
   const container=document.getElementById('socialChatMessages');if(!container)return;
@@ -9758,7 +9758,7 @@ async function openPlayerTicketThread(ticket){
   document.getElementById('ticketThreadBack').onclick=openPlayerTicketCenter;
   await loadTicketMessages(ticket.id);
   document.getElementById('ticketReplyForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('ticketReplyInput'),button=e.currentTarget.querySelector('[type=submit]');if(!input.value.trim())return;button.disabled=true;try{await mvpApiRequest('/api/support/tickets/message',{method:'POST',body:JSON.stringify({ticket_id:ticket.id,message:input.value})});input.value='';await loadTicketMessages(ticket.id);}catch(error){alert(error.message);}finally{button.disabled=false;}});
-  helpRefreshTimer=setInterval(()=>loadTicketMessages(ticket.id),15000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadTicketMessages(ticket.id)},15000);
 }
 async function openStaffTicketInbox(){
   if(!can('manage_support'))return;
@@ -9788,7 +9788,7 @@ async function openStaffTicketThread(ticket){
   document.getElementById('closeSupportTicket')?.addEventListener('click',async()=>{try{await mvpApiRequest('/api/support/tickets/close',{method:'POST',body:JSON.stringify({ticket_id:ticket.id})});await openStaffTicketInbox();}catch(error){alert(error.message);}});
   await loadTicketMessages(ticket.id);
   document.getElementById('ticketReplyForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('ticketReplyInput'),button=e.currentTarget.querySelector('[type=submit]');if(!input.value.trim())return;button.disabled=true;try{await mvpApiRequest('/api/support/tickets/message',{method:'POST',body:JSON.stringify({ticket_id:ticket.id,message:input.value})});input.value='';await loadTicketMessages(ticket.id);}catch(error){alert(error.message);}finally{button.disabled=false;}});
-  helpRefreshTimer=setInterval(()=>loadTicketMessages(ticket.id),15000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadTicketMessages(ticket.id)},15000);
 }
 async function loadSupportMessages(userId,scrollToBottom=false){
   const container=document.getElementById('helpMessages');if(!container)return;
@@ -9816,7 +9816,7 @@ function openPlayerSupport(){
   document.getElementById('helpThreadClose').onclick=closeModal;
   setupSupportComposer(profile.id);
   loadSupportMessages(profile.id,true);
-  helpRefreshTimer=setInterval(()=>loadSupportMessages(profile.id,false),20000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadSupportMessages(profile.id,false)},20000);
 }
 async function openAdminInbox(){
   if(!can('manage_support')){showHelpNotice('Помощь','Для просмотра обращений необходимы права поддержки.',false);return}
@@ -9870,7 +9870,7 @@ function openAdminThread(profile){
   document.getElementById('helpBackInbox').onclick=openAdminInbox;
   setupSupportComposer(profile.id);
   loadSupportMessages(profile.id,true);
-  helpRefreshTimer=setInterval(()=>loadSupportMessages(profile.id,false),20000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadSupportMessages(profile.id,false)},20000);
 }
 function setupSupportComposer(targetUserId){
   const form=document.getElementById('helpSendForm'),input=document.getElementById('helpMessageInput');if(!form||!input)return;
@@ -9975,7 +9975,7 @@ function startNewsRail(){
   if(newsPollTimer)clearInterval(newsPollTimer);
   // News is refreshed from the Neon API on a slow polling interval.
   loadNewsRail();
-  newsPollTimer=setInterval(()=>{loadNewsRail();const host=document.getElementById('newsHubContent');if(host)loadNewsHubItems(newsCenterFilter);},30000);
+  newsPollTimer=setInterval(()=>{if(document.hidden)return;loadNewsRail();const host=document.getElementById('newsHubContent');if(host)loadNewsHubItems(newsCenterFilter);},30000);
 }
 
 
