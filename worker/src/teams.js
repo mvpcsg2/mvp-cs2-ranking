@@ -169,10 +169,6 @@ async function handleApi(request,env,cors,sql){
   if(path==="/api/teams/review-join"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),id=String(p.application_id||""),decision=p.decision==="accept"?"accepted":p.decision==="reject"?"rejected":"";
     if(!/^\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
-    if(decision==='accepted'){
-      const target=await sql`SELECT a.team_id,(SELECT count(*)::int FROM public.mvp_team_memberships m WHERE m.team_id=a.team_id AND m.status='active' AND m.is_reserve=false) AS listed FROM public.mvp_team_join_applications a JOIN public.teams t ON t.id=a.team_id JOIN public.mvp_team_captains c ON c.team_id=a.team_id WHERE a.id=${id}::bigint AND c.user_id=${active.id}::uuid AND a.status='pending' LIMIT 1`;
-      if(target.length&&target[0].listed>=5)return fail('В команде уже заполнен состав из пяти игроков.',409,cors);
-    }
     const rows=await sql`
       WITH updated AS (
         UPDATE public.mvp_team_join_applications a
@@ -187,6 +183,7 @@ async function handleApi(request,env,cors,sql){
         RETURNING a.team_id,a.user_id,a.status
       ), applicant AS MATERIALIZED (
         SELECT u.team_id,u.user_id,au.username,au.steam_id64,au.faceit_nickname,au.faceit_elo,au.faceit_profile_url,
+          (SELECT count(*)::int FROM public.mvp_team_memberships m WHERE m.team_id=u.team_id AND m.status='active' AND m.is_reserve=false) AS main_count,
           existing.id AS existing_player_id,
           COALESCE(existing.nickname,
             CASE WHEN EXISTS(
@@ -224,30 +221,46 @@ async function handleApi(request,env,cors,sql){
         ) existing ON true
         WHERE u.status='accepted' AND au.email_verified_at IS NOT NULL AND au.is_banned=false
       ), membership AS (
-        INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status)
-        SELECT team_id,user_id,'player','active' FROM applicant
-        ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player',is_reserve=false
+        INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status,is_reserve)
+        SELECT team_id,user_id,'player','active',main_count>=5 FROM applicant
+        ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player',is_reserve=EXCLUDED.is_reserve
         RETURNING user_id
       ), team_roster AS (
-        UPDATE public.teams t SET players=CASE
-          WHEN btrim(coalesce(t.players,''))='' THEN applicant.player_nickname
-          WHEN EXISTS(
-            SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') AS roster_item(value)
-            WHERE lower(btrim(roster_item.value))=lower(applicant.player_nickname)
-          ) THEN t.players
-          ELSE t.players||', '||applicant.player_nickname END
+        UPDATE public.teams t SET
+          players=CASE WHEN applicant.main_count<5 THEN
+            CASE WHEN EXISTS(
+              SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') AS roster_item(value)
+              WHERE lower(btrim(roster_item.value))=lower(applicant.player_nickname)
+            ) THEN t.players ELSE concat_ws(', ',NULLIF(btrim(t.players),''),applicant.player_nickname) END
+          ELSE array_to_string(ARRAY(
+            SELECT btrim(item.value) FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\\n\\r·•|]+')
+              WITH ORDINALITY AS item(value,ordinality)
+            WHERE btrim(item.value)<>'' AND lower(btrim(item.value))<>lower(applicant.player_nickname)
+            ORDER BY item.ordinality
+          ),', ') END,
+          reserve_players=CASE WHEN applicant.main_count>=5 THEN
+            CASE WHEN EXISTS(
+              SELECT 1 FROM regexp_split_to_table(coalesce(t.reserve_players,''),'[,;\\n\\r·•|]+') AS roster_item(value)
+              WHERE lower(btrim(roster_item.value))=lower(applicant.player_nickname)
+            ) THEN t.reserve_players ELSE concat_ws(', ',NULLIF(btrim(t.reserve_players),''),applicant.player_nickname) END
+          ELSE array_to_string(ARRAY(
+            SELECT btrim(item.value) FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;\\n\\r·•|]+')
+              WITH ORDINALITY AS item(value,ordinality)
+            WHERE btrim(item.value)<>'' AND lower(btrim(item.value))<>lower(applicant.player_nickname)
+            ORDER BY item.ordinality
+          ),', ') END
         FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
       ), player_updated AS (
-        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=false,
+        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=(applicant.main_count>=5),
           steam_id64=CASE WHEN coalesce(btrim(p.steam_id64),'')='' THEN coalesce(applicant.steam_id64,'') ELSE p.steam_id64 END,
           faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
           faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
           faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
         FROM applicant WHERE p.id=applicant.existing_player_id RETURNING p.id
       ), player_inserted AS (
-        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
+        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url,is_reserve)
         SELECT applicant.user_id,applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
-          coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
+          coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,''),applicant.main_count>=5
         FROM applicant WHERE applicant.existing_player_id IS NULL
         RETURNING id
       )
@@ -410,7 +423,7 @@ async function handleApi(request,env,cors,sql){
         RETURNING a.team_id,a.user_id
       ), applicant AS MATERIALIZED (
         SELECT u.team_id,u.user_id,l.username,l.steam_id64,l.faceit_nickname,l.faceit_elo,l.faceit_profile_url,
-          existing.id AS existing_player_id,
+          l.member_count AS main_count,existing.id AS existing_player_id,
           COALESCE(existing.nickname,
             CASE WHEN EXISTS(
               SELECT 1 FROM public.cs2_players p
@@ -446,30 +459,46 @@ async function handleApi(request,env,cors,sql){
           LIMIT 1
         ) existing ON true
       ), membership AS (
-        INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status)
-        SELECT team_id,user_id,'player','active' FROM applicant
-        ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player',is_reserve=false
+        INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status,is_reserve)
+        SELECT team_id,user_id,'player','active',main_count>=5 FROM applicant
+        ON CONFLICT(team_id,user_id) DO UPDATE SET status='active',role='player',is_reserve=EXCLUDED.is_reserve
         RETURNING user_id
       ), team_roster AS (
-        UPDATE public.teams t SET players=CASE
-          WHEN btrim(coalesce(t.players,''))='' THEN applicant.player_nickname
-          WHEN EXISTS(
-            SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') item
-            WHERE lower(btrim(item))=lower(applicant.player_nickname)
-          ) THEN t.players
-          ELSE t.players||', '||applicant.player_nickname END
+        UPDATE public.teams t SET
+          players=CASE WHEN applicant.main_count<5 THEN
+            CASE WHEN EXISTS(
+              SELECT 1 FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') AS roster_item(value)
+              WHERE lower(btrim(roster_item.value))=lower(applicant.player_nickname)
+            ) THEN t.players ELSE concat_ws(', ',NULLIF(btrim(t.players),''),applicant.player_nickname) END
+          ELSE array_to_string(ARRAY(
+            SELECT btrim(item.value) FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\\n\\r·•|]+')
+              WITH ORDINALITY AS item(value,ordinality)
+            WHERE btrim(item.value)<>'' AND lower(btrim(item.value))<>lower(applicant.player_nickname)
+            ORDER BY item.ordinality
+          ),', ') END,
+          reserve_players=CASE WHEN applicant.main_count>=5 THEN
+            CASE WHEN EXISTS(
+              SELECT 1 FROM regexp_split_to_table(coalesce(t.reserve_players,''),'[,;\\n\\r·•|]+') AS roster_item(value)
+              WHERE lower(btrim(roster_item.value))=lower(applicant.player_nickname)
+            ) THEN t.reserve_players ELSE concat_ws(', ',NULLIF(btrim(t.reserve_players),''),applicant.player_nickname) END
+          ELSE array_to_string(ARRAY(
+            SELECT btrim(item.value) FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;\\n\\r·•|]+')
+              WITH ORDINALITY AS item(value,ordinality)
+            WHERE btrim(item.value)<>'' AND lower(btrim(item.value))<>lower(applicant.player_nickname)
+            ORDER BY item.ordinality
+          ),', ') END
         FROM applicant WHERE t.id=applicant.team_id RETURNING t.id
       ), player_updated AS (
-        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=false,
+        UPDATE public.cs2_players p SET auth_user_id=applicant.user_id,team_id=applicant.team_id,is_reserve=(applicant.main_count>=5),
           steam_id64=CASE WHEN coalesce(btrim(p.steam_id64),'')='' THEN coalesce(applicant.steam_id64,'') ELSE p.steam_id64 END,
           faceit_nickname=coalesce(applicant.faceit_nickname,p.faceit_nickname),
           faceit_elo=coalesce(applicant.faceit_elo,p.faceit_elo),
           faceit_profile_url=coalesce(applicant.faceit_profile_url,p.faceit_profile_url)
         FROM applicant WHERE p.id=applicant.existing_player_id RETURNING p.id
       ), player_inserted AS (
-        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url)
+        INSERT INTO public.cs2_players(auth_user_id,nickname,photo_url,steam_id64,team_id,faceit_nickname,faceit_elo,faceit_profile_url,is_reserve)
         SELECT applicant.user_id,applicant.player_nickname,'',coalesce(applicant.steam_id64,''),applicant.team_id,
-          coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,'')
+          coalesce(applicant.faceit_nickname,''),applicant.faceit_elo,coalesce(applicant.faceit_profile_url,''),applicant.main_count>=5
         FROM applicant WHERE applicant.existing_player_id IS NULL
         RETURNING id
       )
