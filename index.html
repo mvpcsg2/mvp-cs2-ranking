@@ -10153,10 +10153,24 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
     };
     probe.src=src;
   }
+  function prepareImage(img){
+    if(!(img instanceof HTMLImageElement))return;
+    // Decode away from the main rendering path; leave explicitly configured images alone.
+    if(!img.hasAttribute('decoding'))img.decoding='async';
+    // Keep navigation/explicitly eager images untouched; defer other images until near the viewport.
+    if(!img.hasAttribute('loading')&&!img.closest('header,[data-eager-image],[data-no-lazy]'))img.loading='lazy';
+  }
   function scan(root){
     if(!root)return;
-    if(root instanceof HTMLImageElement&&root.matches(selectors))clean(root);
-    if(root.querySelectorAll)root.querySelectorAll(selectors).forEach(clean);
+    if(root instanceof HTMLImageElement){
+      prepareImage(root);
+      if(root.matches(selectors))clean(root);
+      return;
+    }
+    if(root.querySelectorAll)root.querySelectorAll('img').forEach(img=>{
+      prepareImage(img);
+      if(img.matches(selectors))clean(img);
+    });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan(document));else scan(document);
   const observer=new MutationObserver(records=>{
