@@ -4442,6 +4442,57 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
   transform:translateY(-1px);
 }
 </style>
+
+<style id="cstt-player-awards-layout-and-colors-20261210">
+/* Preserve the original ECT Champion gold badge; only its text becomes white.
+   MVP is the flat CSTT blue badge. Both awards stay on one line. */
+#mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row>strong{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+  width:100%!important;min-width:0!important;white-space:nowrap!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-achievements-split{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+  width:100%!important;min-width:0!important;white-space:nowrap!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-achievements-champion{
+  display:flex!important;flex:0 1 auto!important;flex-direction:row!important;
+  flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;
+  gap:6px!important;min-width:0!important;white-space:nowrap!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;padding:7px 10px!important;
+  border:1px solid rgba(226,181,70,.6)!important;border-radius:5px!important;
+  background:linear-gradient(180deg,#f0c44f,#dba82f)!important;background-image:linear-gradient(180deg,#f0c44f,#dba82f)!important;
+  color:#fff!important;font-size:11px!important;font-weight:900!important;
+  line-height:1.2!important;letter-spacing:.35px!important;white-space:nowrap!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.16)!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal{
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+  justify-content:center!important;gap:5px!important;margin:0!important;
+  padding:7px 10px!important;border:1px solid #3476b5!important;border-radius:5px!important;
+  background:#123f73!important;background-image:none!important;color:#fff!important;
+  font-size:11px!important;font-weight:900!important;line-height:1.2!important;
+  letter-spacing:.35px!important;white-space:nowrap!important;cursor:pointer!important;
+  box-shadow:0 2px 6px rgba(0,0,0,.16)!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement b,
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement strong,
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal b,
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal strong{color:#fff!important;white-space:nowrap!important}
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal:hover{background:#174d87!important;transform:translateY(-1px)}
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement:hover{filter:brightness(1.04)}
+.mvp-top10-panel .top-player-list{display:flex;flex-direction:column;gap:8px;max-height:68vh;overflow:auto}
+.mvp-top10-panel .top-player-row{width:100%}
+@media(max-width:720px){
+ #mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row>strong{gap:5px!important}
+ #mainWorkspacePanel.player-profile-modal .player-primary-achievement,
+ #mainWorkspacePanel.player-profile-modal .player-mvp-medal{padding:6px 7px!important;font-size:9px!important;letter-spacing:0!important}
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -5996,9 +6047,60 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
   }catch(err){showMainWorkspace(`<h2>Профиль игрока</h2><div class="help-empty">Не удалось загрузить профиль, статистику или награды. Проверь SQL-миграции игрока и матчей. Ошибка: ${esc(niceError(err))}</div><div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть</button></div>`,true);document.getElementById('closePlayerProfile').onclick=closeModal;}
 }
 async function openMvpTopTenPanel(){
-  modal('<div class="mvp-top10-panel"><div class="page-head"><div><div class="roster-heading">CSTT · ALL-TIME K/D</div><h2>ТОП-10 ИГРОКОВ САЙТА</h2><p class="page-intro">Общий K/D за все сезоны: сумма убийств ÷ сумма смертей. Архивы прошлых вайпов включены.</p></div><button class="btn" id="closeMvpTop10">Закрыть</button></div><div id="mvpTop10Rows" class="mvp-top10-list"><div class="help-empty">Загружаем рейтинг…</div></div></div>',true);
+  modal('<div class="mvp-top10-panel"><div class="page-head"><div><div class="roster-heading">CSTT · MVP PLAYER RANKING</div><h2>ТОП-10 ИГРОКОВ САЙТА</h2><p class="page-intro">Те же показатели и сортировка CSTT Rating, что и в общем разделе «Топ игроков».</p></div><button class="btn" id="closeMvpTop10">Закрыть</button></div><div id="mvpTop10Rows" class="top-player-list"><div class="help-empty">Загружаем рейтинг…</div></div></div>',true);
   document.getElementById('closeMvpTop10').onclick=closeModal;
-  try{const rows=await mvpApiGet('/api/mvp-top-kd')||[];const host=document.getElementById('mvpTop10Rows');if(!host)return;host.innerHTML=rows.length?rows.slice(0,10).map((p,i)=>`<article class="mvp-top10-row rank-${i+1}"><span class="mvp-top10-rank">${String(i+1).padStart(2,'0')}</span>${p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:'<span class="mvp-top10-avatar">CS</span>'}<strong>${esc(p.nickname)}</strong><span class="mvp-top10-kd">${Number(p.kd||0).toFixed(2)} <small>K/D</small></span><small class="mvp-top10-games">${Number(p.kills||0).toLocaleString('ru-RU')} K / ${Number(p.deaths||0).toLocaleString('ru-RU')} D · ${p.matches} матчей</small></article>`).join(''):'<div class="help-empty">Пока нет статистики матчей для рейтинга.</div>';}catch(error){const host=document.getElementById('mvpTop10Rows');if(host)host.innerHTML='<div class="help-empty">Не удалось загрузить топ-10: '+esc(niceError(error))+'</div>';}
+  const host=document.getElementById('mvpTop10Rows');
+  try{
+    let dbPlayers=[],stats=[];
+    if(isViewingHistoricalData()){
+      dbPlayers=snapshotRows('players');
+      stats=snapshotRows('match_player_stats');
+    }else if(!isFutureSeason()){
+      const [playersData,statsData]=await Promise.all([mvpApiGet('/api/players'),mvpApiGet('/api/player-stats')]);
+      dbPlayers=playersData||[];
+      stats=(statsData||[]).map(row=>({player_id:row.player_id,kills:row.kills,deaths:row.deaths,assists:row.assists,rating:row.rating,team_ids:row.team_ids,matches:row.matches}));
+    }
+    const members=new Map();
+    teams.forEach(team=>{
+      const roster=getRoster(team),photos=getPlayerPhotos(team);
+      roster.forEach((nickname,i)=>{
+        if(!nickname||nickname==='Игрок не указан')return;
+        const key=nickname.toLowerCase();
+        let member=members.get(key);
+        if(!member){member={nickname,photo:photos[i]||'',teams:[]};members.set(key,member);}
+        if(!member.photo&&photos[i])member.photo=photos[i];
+        if(!member.teams.some(x=>String(x.id)===String(team.id)))member.teams.push(team);
+      });
+    });
+    (dbPlayers||[]).filter(player=>!player.is_banned).forEach(player=>{
+      const member=members.get(String(player.nickname).toLowerCase());
+      if(!member)return;
+      if(player.photo_url)member.photo=player.photo_url;
+      member.dbPlayer=player;member.country_code=player.country_code||'';
+    });
+    const statMap=new Map();
+    (stats||[]).forEach(st=>statMap.set(String(st.player_id),{
+      rating:Number(st.rating)||0,kills:Number(st.kills)||0,deaths:Number(st.deaths)||0,
+      assists:Number(st.assists)||0,matches:Number(st.matches)||0,
+      teamIds:Array.isArray(st.team_ids)?st.team_ids.map(String):[]
+    }));
+    const rows=[...members.values()].map(member=>{
+      const aggregate=member.dbPlayer?statMap.get(String(member.dbPlayer.id)):null;
+      const rating=aggregate?.rating??((aggregate?.deaths||0)>0?((aggregate?.kills||0)+(aggregate?.assists||0)*0.35)/(aggregate?.deaths||1):(aggregate?.kills||0)+(aggregate?.assists||0)*0.35);
+      const statsTeams=(aggregate?.teamIds||[]).map(id=>teams.find(team=>String(team.id)===id)).filter(Boolean);
+      return {...member,teams:member.teams.length?member.teams:statsTeams,rating,kills:aggregate?.kills||0,deaths:aggregate?.deaths||0,assists:aggregate?.assists||0,matches:aggregate?.matches||0};
+    }).sort((a,b)=>b.rating-a.rating||b.kills-a.kills||a.nickname.localeCompare(b.nickname));
+    host.innerHTML=rows.filter(player=>player.matches>0).slice(0,10).map((player,index)=>{
+      const avatar=player.photo?'<img src="'+esc(player.photo)+'" alt="'+esc(player.nickname)+'" loading="lazy">':esc(playerInitials(player.nickname));
+      const team=player.teams[0];
+      const playerFlag=countryFlagMarkup(player.country_code,'top-player-country-flag');
+      const teamBadge=team?'<span class="top-player-team-logo">'+(team.logo?'<img src="'+esc(team.logo)+'" alt="">':esc(team.tag||team.name.slice(0,3)))+'</span><span>'+esc(team.name)+(player.teams.length>1?' +'+(player.teams.length-1):'')+'</span>':'<span class="top-player-team-logo">CS2</span><span>Команда не указана</span>';
+      return '<div class="top-player-row" dir="ltr"><div class="top-player-rank">#'+(index+1)+'</div><div class="top-player-avatar">'+avatar+'</div><div style="min-width:0"><div class="top-player-name-line">'+playerFlag+'<button type="button" class="top-player-nick" data-player-profile-name="'+esc(player.nickname)+'" data-player-profile-photo="'+esc(player.photo||'')+'">'+esc(player.nickname)+'</button></div><div class="top-player-team">'+teamBadge+'</div></div><div class="top-player-metric"><strong>'+player.rating.toFixed(2)+'</strong><small>CSTT RATING</small></div><div class="top-player-metric"><strong>'+player.kills+'</strong><small>KILLS</small></div><div class="top-player-metric"><strong>'+player.assists+'</strong><small>ASSISTS</small></div><div class="top-player-metric matches-metric"><strong>'+player.matches+'</strong><small>МАТЧИ</small></div></div>';
+    }).join('')||'<div class="help-empty">Пока нет статистики сыгранных матчей для рейтинга.</div>';
+    wirePlayerProfileLinks();
+  }catch(error){
+    host.innerHTML='<div class="help-empty">Не удалось загрузить топ-10: '+esc(niceError(error))+'</div>';
+  }
 }
 async function openAwardMvp(player,nickname,photo){
   if(!can('manage_trophies')||!player||isSeasonReadOnly())return;
