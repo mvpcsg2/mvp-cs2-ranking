@@ -10836,10 +10836,15 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
      return LANGUAGES.includes(stored)?stored:'en';
    }catch(error){return 'en'}
  }
+ const dictionaryKeysByLanguage=Object.create(null);
  function translateString(source){
    const dictionary=dictionaries[lang]||{};
+   let keys=dictionaryKeysByLanguage[lang];
+   if(!keys){
+     keys=Object.keys(dictionary).filter(key=>key.length>2).sort((a,b)=>b.length-a.length);
+     dictionaryKeysByLanguage[lang]=keys;
+   }
    let result=source;
-   const keys=Object.keys(dictionary).filter(key=>key.length>2).sort((a,b)=>b.length-a.length);
    for(const key of keys){
      if(result.includes(key))result=result.split(key).join(dictionary[key]);
    }
