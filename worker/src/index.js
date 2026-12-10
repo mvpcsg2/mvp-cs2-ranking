@@ -582,11 +582,40 @@ export default {
 
     if (url.pathname === "/api/trophy-catalog") {
       try {
-        const rows = await sql`SELECT id, name, description, image_url, is_featured, created_at FROM public.mvp_trophy_catalog ORDER BY created_at DESC LIMIT 100`;
+        const rows = await sql`SELECT id, name, description, image_url, is_featured, is_mvp, created_at FROM public.mvp_trophy_catalog ORDER BY created_at DESC LIMIT 100`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Trophy catalog query failed", error);
         return json({ ok: false, error: "Could not load trophy catalog" }, 503, cors);
+      }
+    }
+
+    if (url.pathname === "/api/mvp-top-kd") {
+      try {
+        const rows = await sql`
+          WITH all_stats AS (
+            SELECT player_id, COALESCE(kills,0)::bigint AS kills, COALESCE(deaths,0)::bigint AS deaths FROM public.match_player_stats
+            UNION ALL
+            SELECT (item->>'player_id')::bigint, COALESCE((item->>'kills')::bigint,0), COALESCE((item->>'deaths')::bigint,0)
+            FROM public.mvp_season_archives a
+            CROSS JOIN LATERAL jsonb_array_elements(COALESCE(a.snapshot->'match_player_stats','[]'::jsonb)) item
+            WHERE item ? 'player_id'
+          ), totals AS (
+            SELECT player_id, SUM(kills)::bigint AS kills, SUM(deaths)::bigint AS deaths, COUNT(*)::int AS matches
+            FROM all_stats GROUP BY player_id
+          )
+          SELECT p.id::text AS id,p.nickname,p.photo_url,t.kills,t.deaths,
+            CASE WHEN t.deaths>0 THEN t.kills::float8/t.deaths::float8 ELSE t.kills::float8 END AS kd,
+            t.matches
+          FROM totals t JOIN public.cs2_players p ON p.id=t.player_id
+          WHERE COALESCE(p.is_banned,false)=false
+          ORDER BY kd DESC,t.kills DESC,p.nickname ASC
+          LIMIT 10
+        `;
+        return json({ok:true,data:rows},200,cors);
+      } catch(error) {
+        console.error("All-time MVP K/D ranking failed",error);
+        return json({ok:false,error:"Could not load all-time K/D ranking"},503,cors);
       }
     }
 
