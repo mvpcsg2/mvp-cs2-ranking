@@ -418,7 +418,7 @@ async function handleApi(request,env,cors,sql){
         UPDATE public.mvp_team_join_applications a
         SET status='accepted',reviewed_at=now(),reviewed_by=${active.id}::uuid
         FROM locked l
-        WHERE a.id=l.id AND l.member_count<5
+        WHERE a.id=l.id
           AND NOT EXISTS(SELECT 1 FROM public.mvp_team_memberships m WHERE m.user_id=l.user_id AND m.status='active')
         RETURNING a.team_id,a.user_id
       ), applicant AS MATERIALIZED (
