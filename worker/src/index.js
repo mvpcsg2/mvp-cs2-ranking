@@ -104,12 +104,54 @@ export default {
       return json({ ok: false, error: "Предпросмотр доступен только для чтения, пока не подключена отдельная тестовая база." }, 409, cors);
     }
 
-    if (previewUrl.pathname === "/api/presence" || previewUrl.pathname === "/api/presence/users") {
+    if (previewUrl.pathname === "/api/presence" || previewUrl.pathname === "/api/presence/users" || previewUrl.pathname === "/api/presence/history") {
       if (!env.HYPERDRIVE?.connectionString && !env.DATABASE_URL) {
         return json({ ok: false, error: "Database connection is not configured" }, 500, cors);
       }
       try {
         const sql = getSql(env);
+        if (previewUrl.pathname === "/api/presence/history") {
+          if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, cors);
+          const activeUser = await getSessionUser(sql, request);
+          if (!activeUser || String(activeUser.role || "").toLowerCase() !== "admin") {
+            return json({ ok: false, error: "Доступ только для администратора." }, 403, cors);
+          }
+          const rows = await sql`
+            SELECT
+              'registered'::text AS type,
+              u.username,
+              NULL::text AS visitor_id,
+              MAX(p.last_seen_at) AS last_seen_at,
+              COUNT(DISTINCT p.visitor_id)::int AS sessions
+            FROM public.mvp_auth_users u
+            LEFT JOIN public.cstt_site_presence p ON p.user_id = u.id
+            GROUP BY u.id, u.username
+            UNION ALL
+            SELECT
+              'guest'::text AS type,
+              NULL::text AS username,
+              LEFT(p.visitor_id::text, 8) AS visitor_id,
+              MAX(p.last_seen_at) AS last_seen_at,
+              1::int AS sessions
+            FROM public.cstt_site_presence p
+            WHERE p.user_id IS NULL
+            GROUP BY p.visitor_id
+            ORDER BY last_seen_at DESC NULLS LAST
+            LIMIT 5000
+          `;
+          const [totals] = await sql`
+            SELECT
+              (SELECT COUNT(*)::int FROM public.mvp_auth_users) AS registered,
+              (SELECT COUNT(DISTINCT visitor_id)::int FROM public.cstt_site_presence WHERE user_id IS NULL) AS guests
+          `;
+          return json({ ok: true, data: {
+            users: rows,
+            totals: {
+              registered: Number(totals?.registered || 0),
+              guests: Number(totals?.guests || 0)
+            }
+          } }, 200, cors);
+        }
         if (previewUrl.pathname === "/api/presence/users") {
           if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405, cors);
           const activeUser = await getSessionUser(sql, request);
