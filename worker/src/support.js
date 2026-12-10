@@ -19,7 +19,21 @@ async function route(request,env,cors,sql){
   if(path==="/api/support/tickets"&&method==="GET"){
     const rows=isStaff(user)
       ?await sql`SELECT t.id,t.user_id,t.category,t.subject,t.description,t.status,t.assigned_to,t.created_at,t.updated_at,t.closed_at,u.username AS player_name,a.username AS assigned_name,(SELECT m.message FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_message,(SELECT m.sender_id FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_sender_id,(SELECT m.created_at FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY m.created_at DESC LIMIT 1) AS last_message_at FROM public.support_tickets t JOIN public.mvp_auth_users u ON u.id=t.user_id LEFT JOIN public.mvp_auth_users a ON a.id=t.assigned_to ORDER BY CASE t.status WHEN 'open' THEN 0 WHEN 'claimed' THEN 1 ELSE 2 END,t.updated_at DESC LIMIT 500`
-      :await sql`SELECT id,user_id,category,subject,description,status,assigned_to,created_at,updated_at,closed_at,(SELECT message FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY created_at DESC LIMIT 1) AS last_message,(SELECT created_at FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY created_at DESC LIMIT 1) AS last_message_at FROM public.support_tickets t WHERE user_id=${user.id}::uuid ORDER BY created_at DESC LIMIT 100`;
+      :await sql`SELECT id,user_id,category,subject,description,status,assigned_to,created_at,updated_at,closed_at,(SELECT message FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY created_at DESC LIMIT 1) AS last_message,(SELECT created_at FROM public.support_ticket_messages m WHERE m.ticket_id=t.id ORDER BY created_at DESC LIMIT 1) AS last_message_at FROM public.support_tickets t WHERE user_id=${user.id}::uuid
+        AND NOT EXISTS (
+          SELECT 1
+          FROM public.support_ticket_messages latest
+          WHERE latest.ticket_id=t.id
+            AND latest.sender_id <> ${user.id}::uuid
+            AND latest.created_at < now() - interval '3 days'
+            AND NOT EXISTS (
+              SELECT 1
+              FROM public.support_ticket_messages newer
+              WHERE newer.ticket_id=t.id
+                AND newer.created_at > latest.created_at
+            )
+        )
+        ORDER BY created_at DESC LIMIT 100`;
     return json({ok:true,tickets:rows},200,cors);
   }
   if(path==="/api/support/tickets"&&method==="POST"){

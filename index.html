@@ -4959,8 +4959,13 @@ function closeOnlineUsersPanel(){
 }
 function renderOnlineUsers(users){
   const list=document.getElementById("onlineUsersList");if(!list)return;
-  if(!Array.isArray(users)||!users.length){list.innerHTML='<div class="online-users-empty">Сейчас нет авторизованных пользователей онлайн.</div>';return;}
-  list.innerHTML=users.map(user=>'<div class="online-user-row"><span class="online-user-name">'+esc(user.username||'Игрок')+'</span><span class="online-user-status">● Онлайн</span></div>').join('');
+  if(!Array.isArray(users)||!users.length){list.innerHTML='<div class="online-users-empty">Сейчас нет активных посетителей.</div>';return;}
+  list.innerHTML=users.map(user=>{
+    const guest=user.type==="guest";
+    const name=guest?"Гость · "+String(user.visitor_id||"аноним").slice(0,8):String(user.username||"Пользователь");
+    const seen=user.last_seen_at?new Date(user.last_seen_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"";
+    return '<div class="online-user-row"><span class="online-user-name">'+esc(name)+'</span><span class="online-user-status">'+(guest?"Гость":"Аккаунт")+' · '+esc(seen)+'</span></div>';
+  }).join('');
 }
 async function refreshOnlineUsers(){
   if(!canViewOnlineUsers())return;
