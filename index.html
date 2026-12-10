@@ -4659,6 +4659,151 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
   }
 }
 </style>
+
+<style id="cstt-mobile-player-profile-fit-20261210">
+/* Mobile player profile: compact HLTV-like layout with all details visible. */
+@media (max-width: 700px) {
+  #mainWorkspacePanel.player-profile-modal {
+    box-sizing:border-box!important;
+    width:calc(100vw - 16px)!important;
+    max-width:calc(100vw - 16px)!important;
+    padding:9px!important;
+    overflow-x:hidden!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-content-grid,
+  #mainWorkspacePanel.player-profile-modal .player-profile-main-column {
+    width:100%!important;min-width:0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv {
+    grid-template-columns:96px minmax(0,1fr)!important;
+    width:100%!important;min-width:0!important;
+    margin-bottom:8px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-portrait {
+    min-width:0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo {
+    width:96px!important;max-width:96px!important;
+    max-height:145px!important;aspect-ratio:4/5!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-info {
+    min-width:0!important;padding:7px!important;gap:4px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-name {
+    font-size:clamp(16px,4.6vw,19px)!important;
+    line-height:1.08!important;overflow-wrap:anywhere!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-identity {
+    display:flex!important;flex-wrap:wrap!important;
+    align-items:flex-start!important;gap:5px!important;
+    min-width:0!important;margin-bottom:1px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-identity>div {
+    flex:1 1 100%!important;min-width:0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-social-links {
+    display:flex!important;flex:0 0 auto!important;flex-wrap:wrap!important;
+    align-items:center!important;gap:4px!important;
+    max-width:100%!important;margin:1px 0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-social-links .player-external-link {
+    display:grid!important;place-items:center!important;
+    width:25px!important;height:25px!important;min-width:25px!important;
+    flex:0 0 25px!important;padding:2px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-social-links .player-external-link img {
+    width:19px!important;height:19px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-detail-row {
+    display:flex!important;align-items:center!important;
+    gap:5px!important;min-height:30px!important;
+    padding:5px 0!important;font-size:10px!important;
+    line-height:1.2!important;min-width:0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-detail-row>span {
+    flex:1 1 42%!important;min-width:0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-detail-row>strong {
+    flex:0 1 58%!important;min-width:0!important;
+    font-size:10px!important;gap:4px!important;
+    overflow-wrap:anywhere!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-detail-row .player-profile-teamline img {
+    width:18px!important;height:18px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row-compact {
+    display:block!important;width:100%!important;
+    min-height:0!important;padding:5px 0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row-compact>strong {
+    display:block!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;padding:0!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-achievements-split {
+    display:flex!important;flex-direction:column!important;
+    align-items:flex-start!important;justify-content:flex-start!important;
+    flex-wrap:wrap!important;gap:5px!important;
+    width:100%!important;min-width:0!important;white-space:normal!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-achievements-champion {
+    display:flex!important;flex:0 1 auto!important;
+    flex-wrap:wrap!important;min-width:0!important;
+    max-width:100%!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-primary-achievement,
+  #mainWorkspacePanel.player-profile-modal .player-mvp-medal {
+    display:inline-flex!important;flex:0 1 auto!important;
+    width:auto!important;max-width:100%!important;
+    padding:5px 6px!important;gap:3px!important;
+    font-size:8px!important;line-height:1.15!important;
+    letter-spacing:0!important;white-space:normal!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-primary-achievement b,
+  #mainWorkspacePanel.player-profile-modal .player-primary-achievement strong,
+  #mainWorkspacePanel.player-profile-modal .player-mvp-medal b,
+  #mainWorkspacePanel.player-profile-modal .player-mvp-medal strong {
+    font-size:8px!important;white-space:nowrap!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-awards-strip-full {
+    min-height:40px!important;margin-bottom:7px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-awards-strip .player-trophy {
+    flex-basis:36px!important;width:36px!important;min-width:36px!important;
+    height:34px!important;min-height:34px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-awards-strip .player-trophy img {
+    width:28px!important;height:28px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-rating-summary,
+  #mainWorkspacePanel.player-profile-modal .player-match-rail,
+  #mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel {
+    min-width:0!important;max-width:100%!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-rating-summary {
+    padding:10px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-rating-summary-title {
+    font-size:13px!important;
+  }
+}
+@media (max-width:380px) {
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv {
+    grid-template-columns:86px minmax(0,1fr)!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo {
+    width:86px!important;max-width:86px!important;max-height:130px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-info {
+    padding:6px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-social-links .player-external-link {
+    width:23px!important;height:23px!important;min-width:23px!important;flex-basis:23px!important;
+  }
+  #mainWorkspacePanel.player-profile-modal .player-hltv-social-links .player-external-link img {
+    width:17px!important;height:17px!important;
+  }
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -5993,7 +6138,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             ${ageHtml}
             ${teamLine}
             <div class="player-hltv-detail-row"><span>Prize money (?)</span><strong>${formatPrizeMoney(profilePrizeMoney)}</strong></div>
-            <div class="player-hltv-detail-row player-hltv-achievements-row"><span>Player achievements</span><strong>${playerAchievementsHtml}</strong></div>
+            <div class="player-hltv-detail-row player-hltv-achievements-row player-hltv-achievements-row-compact"><strong>${playerAchievementsHtml}</strong></div>
             ${top20Html}
             ${playerRankHtml}
             ${bannedPlayerNotice}
