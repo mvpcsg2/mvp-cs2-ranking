@@ -7668,11 +7668,11 @@ async function openTournamentResultsPage(id,tournamentName=''){
   const organizers=await mvpApiGet('/api/tournament-organizers')||[];
   activeTournamentOrganizer=organizers.find(x=>String(x.id)===String(t.organizer_id))||null;
   const bracket=t.bracket_data||{},placements=Array.isArray(bracket.placements)?bracket.placements:[];
-  const teams=new Map();
-  (Array.isArray(bracket.teams)?bracket.teams:[]).forEach(team=>{if(team?.id)teams.set(String(team.id),{id:String(team.id),name:team.name||'Команда'});});
-  (Array.isArray(bracket.lower_teams)?bracket.lower_teams:[]).forEach(team=>{if(team?.id&&!teams.has(String(team.id)))teams.set(String(team.id),{id:String(team.id),name:team.name||'Команда'});});
-  (data.rosters||[]).forEach(row=>{if(row.team_id&&!teams.has(String(row.team_id)))teams.set(String(row.team_id),{id:String(row.team_id),name:row.team_name||'Команда'});});
-  const standings=placements.map(x=>({team:teams.get(String(x.team_id))||{id:String(x.team_id),name:x.team_name||'Команда'},place:Number(x.place)})).filter(x=>Number.isFinite(x.place)&&x.place>0).sort((a,b)=>a.place-b.place);
+  const tournamentTeamsById=new Map();
+  (Array.isArray(bracket.teams)?bracket.teams:[]).forEach(team=>{if(team?.id)tournamentTeamsById.set(String(team.id),{id:String(team.id),name:team.name||'Команда'});});
+  (Array.isArray(bracket.lower_teams)?bracket.lower_teams:[]).forEach(team=>{if(team?.id&&!tournamentTeamsById.has(String(team.id)))tournamentTeamsById.set(String(team.id),{id:String(team.id),name:team.name||'Команда'});});
+  (data.rosters||[]).forEach(row=>{if(row.team_id&&!tournamentTeamsById.has(String(row.team_id)))tournamentTeamsById.set(String(row.team_id),{id:String(row.team_id),name:row.team_name||'Команда'});});
+  const standings=placements.map(x=>({team:tournamentTeamsById.get(String(x.team_id))||{id:String(x.team_id),name:x.team_name||'Команда'},place:Number(x.place)})).filter(x=>Number.isFinite(x.place)&&x.place>0).sort((a,b)=>a.place-b.place);
   const rosterByTeam=new Map();
   (data.rosters||[]).forEach(row=>{const key=String(row.team_id);if(!rosterByTeam.has(key))rosterByTeam.set(key,[]);rosterByTeam.get(key).push(row.player_nickname);});
   const stats=Array.isArray(data.stats)?data.stats:[];
@@ -7708,9 +7708,8 @@ async function openTournamentResultsPage(id,tournamentName=''){
       setStatus('Профиль этой команды не найден в общем рейтинге CSTT.','error');
       return;
     }
-    /* Update the URL to /teams/{id}/{tag} and render the route immediately. */
-    navigateAppRoute(teamRoutePath(team));
-    await renderAppRoute();
+    /* openTeamProfile updates the URL and renders the team profile directly. */
+    openTeamProfile(team);
   }));
  }catch(error){showMainWorkspace('<div class="help-empty">Не удалось загрузить результаты турнира: '+esc(niceError(error))+'</div>',true);}
 }
