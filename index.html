@@ -4643,6 +4643,22 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
   color:#fff!important;
 }
 </style>
+
+<style id="cstt-online-presence-compact-responsive">
+/* Keep the online counter content-sized when the browser is snapped to a
+   half-width window. An earlier mobile rule gives it width:100%. */
+@media (max-width: 1100px) {
+  header.top > .online-presence {
+    width: max-content !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    flex-basis: auto !important;
+    justify-content: flex-start !important;
+    white-space: nowrap !important;
+  }
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
