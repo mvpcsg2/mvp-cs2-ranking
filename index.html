@@ -14509,6 +14509,56 @@ html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phon
 })();
 </script>
 
+
+<style id="cstt-player-achievement-correct-edge-alignment-20261210">
+/* Correct award alignment:
+   - ECT only: pin the ECT badge to the right edge.
+   - ECT + MVP: pin ECT to the left and MVP to the right edge. */
+html body #mainWorkspacePanel.player-profile-modal .player-hltv-achievements-row>strong{
+  display:flex!important;
+  flex:1 1 0!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  justify-content:stretch!important;
+  overflow:visible!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split{
+  display:grid!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:8px!important;
+  overflow:visible!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split.champion-only{
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-content:stretch!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split.champion-only .player-achievements-champion{
+  justify-self:end!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split.has-mvp{
+  grid-template-columns:minmax(0,1fr) max-content!important;
+  justify-content:stretch!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split.has-mvp .player-achievements-champion{
+  justify-self:start!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split.has-mvp .player-mvp-medal{
+  justify-self:end!important;
+  margin:0!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-champion{
+  min-width:0!important;
+  width:max-content!important;
+  max-width:100%!important;
+  overflow:visible!important;
+}
+</style>
+
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
