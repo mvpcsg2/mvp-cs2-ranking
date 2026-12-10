@@ -9183,12 +9183,15 @@ async function openSiteManagement(banOnly=false){
   const adminSections=admin?`
     <section class="moderation-section"><h3>Назначить модератора</h3><form id="newModeratorForm"><div class="field"><label>Email зарегистрированного пользователя</label><input id="moderatorEmail" type="email" required placeholder="user@example.com"></div><div class="moderator-permissions">${permissionBoxes}</div><button class="btn primary" type="submit">Назначить модератором</button></form><div class="notice">Сначала пользователь должен зарегистрироваться на сайте. По умолчанию все разрешения выключены.</div></section>
     <section class="moderation-section"><h3>Заблокировать email</h3><form id="banEmailForm"><div class="field"><label>Email</label><input id="banEmailValue" type="email" required placeholder="user@example.com"></div><div class="field"><label>Причина</label><input id="banEmailReason" maxlength="200" placeholder="Причина блокировки"></div><button class="btn" type="submit">Заблокировать email</button></form><div class="moderation-subhead">Список заблокированных email</div><div id="moderationEmailBans" class="moderation-list">Загружаем…</div></section>
-    <section class="moderation-section"><h3>Аккаунты и права</h3><div id="moderationAccounts" class="moderation-list">Загружаем аккаунты…</div></section>`:'';
+    <section class="moderation-section"><h3>Аккаунты и права</h3><div id="moderationAccounts" class="moderation-list">Загружаем аккаунты…</div></section>
+    <section class="moderation-section"><h3>История посетителей сайта</h3><p class="notice">Все зарегистрированные аккаунты и гостевые браузеры, которые были замечены системой присутствия. Для аккаунтов показывается последнее известное посещение, для гостей — короткий ID.</p><button class="btn primary" id="loadVisitorHistoryBtn" type="button">Показать всех пользователей и гостей</button><div id="visitorHistoryMeta" class="moderation-subhead"></div><div id="visitorHistoryList" class="moderation-list"></div></section>`:'';
   showMainWorkspace(`<div class="help-header"><div><h2>${admin?'Управление доступом':'Блокировки игроков и команд'}</h2><div class="notice">${admin?'Модераторы, разрешения и блокировки.':'Доступны только выданные тебе разрешения на блокировки.'}</div></div><button class="btn" id="closeSiteManagement">Закрыть</button></div>
     ${adminSections}
     ${mayManageBans?`<section class="moderation-section"><h3>Блокировки команд</h3><div id="moderationTeams" class="moderation-list"></div><div class="moderation-subhead">Поиск и блокировка игроков</div><input id="moderationPlayerSearch" placeholder="Поиск игрока по нику или ID"><div id="moderationPlayers" class="moderation-list">Загружаем игроков…</div></section>`:''}`,true,'moderation-modal');
   document.getElementById('closeSiteManagement').onclick=closeMainWorkspace;
   if(admin){
+    const historyButton=document.getElementById('loadVisitorHistoryBtn');
+    if(historyButton)historyButton.onclick=loadAllTimeVisitorHistory;
     document.getElementById('newModeratorForm').onsubmit=async e=>{
       e.preventDefault();const email=document.getElementById('moderatorEmail').value.trim().toLowerCase();
       const permissions={};document.querySelectorAll('[data-new-permission]').forEach(c=>permissions[c.dataset.newPermission]=c.checked);
@@ -9208,6 +9211,27 @@ async function openSiteManagement(banOnly=false){
     document.getElementById('moderationPlayerSearch').oninput=()=>renderModerationPlayers(window.__moderationPlayers||[]);
     await Promise.all([loadModerationTeams(),loadModerationPlayers()]);
   }
+}
+async function loadAllTimeVisitorHistory(){
+  const list=document.getElementById('visitorHistoryList'),meta=document.getElementById('visitorHistoryMeta'),button=document.getElementById('loadVisitorHistoryBtn');
+  if(!list||!admin)return;
+  if(button){button.disabled=true;button.textContent='Загружаем…';}
+  list.textContent='Загрузка истории посещений…';
+  try{
+    const result=await mvpApiRequest('/api/presence/history',{method:'GET'});
+    const rows=result.data?.users||[];
+    const totals=result.data?.totals||{};
+    if(meta)meta.textContent='Аккаунты: '+Number(totals.registered||0)+' · Гости: '+Number(totals.guests||0)+' · Всего записей: '+rows.length;
+    if(!rows.length){list.textContent='Посетители пока не зарегистрированы в истории.';return;}
+    list.innerHTML=rows.map(row=>{
+      const guest=row.type==='guest';
+      const name=guest?'Гость · '+String(row.visitor_id||'без ID'):String(row.username||'Пользователь');
+      const seen=row.last_seen_at?new Date(row.last_seen_at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'Посещение ещё не зафиксировано';
+      const detail=guest?'Гостевой браузер':('Аккаунт · сессий: '+Number(row.sessions||0));
+      return '<div class="moderation-inline-row"><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span><small>'+esc(seen)+'</small></div>';
+    }).join('');
+  }catch(error){list.textContent='Не удалось загрузить историю: '+niceError(error);}
+  finally{if(button){button.disabled=false;button.textContent='Обновить список пользователей и гостей';}}
 }
 async function loadModerationAccounts(){
   const host=document.getElementById('moderationAccounts');if(!host)return;
