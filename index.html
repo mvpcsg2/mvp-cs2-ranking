@@ -596,7 +596,8 @@
 @media(max-width:760px){.match-lineups{grid-template-columns:1fr}.match-lineup-side .match-edit-players{grid-template-columns:1fr 1fr}.match-lineup-side .match-edit-players .field:first-child{grid-column:span 2}}
 
 
-/* Player identity and staff management controls. */
+.visitor-history-modal{width:min(820px,100%)!important;height:min(760px,calc(100dvh - 40px))!important;max-height:calc(100dvh - 40px)!important;display:flex;flex-direction:column;overflow:hidden!important}.visitor-history-workspace{display:flex;flex-direction:column;min-height:0;height:100%;gap:12px}.visitor-history-head-actions{display:flex;gap:7px;flex-shrink:0}.visitor-history-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.visitor-history-toolbar input{flex:1 1 260px;min-width:0;padding:11px 12px;border:1px solid #cfd5dc;border-radius:6px;font:inherit}.visitor-history-meta{font-size:11px;color:#68717c;font-weight:700}.visitor-history-list{flex:1 1 auto;min-height:0;overflow-y:auto;border:1px solid #e3e7ec;border-radius:7px;padding:0 12px;background:#fbfcfd}.visitor-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 3px;border-bottom:1px solid #e7ebef}.visitor-history-row:last-child{border-bottom:0}.visitor-history-identity{min-width:0;overflow-wrap:anywhere}.visitor-history-identity b{display:block;font-size:13px}.visitor-history-identity small,.visitor-history-row time{display:block;color:#77818c;font-size:10px;margin-top:4px}.visitor-history-row time{text-align:right;white-space:nowrap}.visitor-history-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:2px}.visitor-history-pagination span{font-size:11px;font-weight:800;color:#59616d;min-width:110px;text-align:center}@media(max-width:600px){.visitor-history-modal{height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}.visitor-history-row{align-items:flex-start;flex-direction:column;gap:4px}.visitor-history-row time{text-align:left}.visitor-history-head-actions .btn{padding:7px 9px;font-size:11px}.visitor-history-pagination{gap:7px}.visitor-history-pagination .btn{padding:8px 10px}}
+\n/* Player identity and staff management controls. */
 .adminbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .player-id-list{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 .player-id-chip{font-size:10px;color:#59616d;background:#eef1f4;border:1px solid #dce1e7;border-radius:4px;padding:4px 6px}
@@ -5381,7 +5382,7 @@ if(staffAdmin){
 }
  const syntheticPlayersButton=document.getElementById('openSyntheticPlayersPanel');if(syntheticPlayersButton)syntheticPlayersButton.onclick=openSyntheticPlayersPanel;
  const hubUsers=document.getElementById('adminHubUsers');if(hubUsers)hubUsers.onclick=()=>openSiteManagement(false);
-  const hubVisitorHistory=document.getElementById('adminHubVisitorHistory');if(hubVisitorHistory)hubVisitorHistory.onclick=()=>openSiteManagement(false);
+  const hubVisitorHistory=document.getElementById('adminHubVisitorHistory');if(hubVisitorHistory)hubVisitorHistory.onclick=openVisitorHistoryPanel;
  const adminHubVerifyResults=document.getElementById('adminHubVerifyResults');
  const runAdminHubVerifySearch=async()=>{
    if(!admin||!adminHubVerifyResults)return;
@@ -9203,7 +9204,6 @@ async function openSiteManagement(banOnly=false){
   const adminSections=admin?`
     <section class="moderation-section"><h3>Назначить модератора</h3><form id="newModeratorForm"><div class="field"><label>Email зарегистрированного пользователя</label><input id="moderatorEmail" type="email" required placeholder="user@example.com"></div><div class="moderator-permissions">${permissionBoxes}</div><button class="btn primary" type="submit">Назначить модератором</button></form><div class="notice">Сначала пользователь должен зарегистрироваться на сайте. По умолчанию все разрешения выключены.</div></section>
     <section class="moderation-section"><h3>Заблокировать email</h3><form id="banEmailForm"><div class="field"><label>Email</label><input id="banEmailValue" type="email" required placeholder="user@example.com"></div><div class="field"><label>Причина</label><input id="banEmailReason" maxlength="200" placeholder="Причина блокировки"></div><button class="btn" type="submit">Заблокировать email</button></form><div class="moderation-subhead">Список заблокированных email</div><div id="moderationEmailBans" class="moderation-list">Загружаем…</div></section>
-    <section class="moderation-section"><h3>История посетителей сайта</h3><p class="notice">Все зарегистрированные аккаунты и гостевые браузеры, которые были замечены системой присутствия. Для аккаунтов показывается последнее известное посещение, для гостей — короткий ID.</p><button class="btn primary" id="loadVisitorHistoryBtn" type="button">Показать всех пользователей и гостей</button><div id="visitorHistoryMeta" class="moderation-subhead"></div><div id="visitorHistoryList" class="moderation-list"></div></section>
     <section class="moderation-section"><h3>Аккаунты и права</h3><div id="moderationAccounts" class="moderation-list">Загружаем аккаунты…</div></section>
 `:'';
   showMainWorkspace(`<div class="help-header"><div><h2>${admin?'Управление доступом':'Блокировки игроков и команд'}</h2><div class="notice">${admin?'Модераторы, разрешения и блокировки.':'Доступны только выданные тебе разрешения на блокировки.'}</div></div><button class="btn" id="closeSiteManagement">Закрыть</button></div>
@@ -9211,8 +9211,6 @@ async function openSiteManagement(banOnly=false){
     ${mayManageBans?`<section class="moderation-section"><h3>Блокировки команд</h3><div id="moderationTeams" class="moderation-list"></div><div class="moderation-subhead">Поиск и блокировка игроков</div><input id="moderationPlayerSearch" placeholder="Поиск игрока по нику или ID"><div id="moderationPlayers" class="moderation-list">Загружаем игроков…</div></section>`:''}`,true,'moderation-modal');
   document.getElementById('closeSiteManagement').onclick=closeMainWorkspace;
   if(admin){
-    const historyButton=document.getElementById('loadVisitorHistoryBtn');
-    if(historyButton){historyButton.onclick=loadAllTimeVisitorHistory;loadAllTimeVisitorHistory();}
     document.getElementById('newModeratorForm').onsubmit=async e=>{
       e.preventDefault();const email=document.getElementById('moderatorEmail').value.trim().toLowerCase();
       const permissions={};document.querySelectorAll('[data-new-permission]').forEach(c=>permissions[c.dataset.newPermission]=c.checked);
@@ -9233,26 +9231,53 @@ async function openSiteManagement(banOnly=false){
     await Promise.all([loadModerationTeams(),loadModerationPlayers()]);
   }
 }
-async function loadAllTimeVisitorHistory(){
-  const list=document.getElementById('visitorHistoryList'),meta=document.getElementById('visitorHistoryMeta'),button=document.getElementById('loadVisitorHistoryBtn');
-  if(!list||!admin)return;
-  if(button){button.disabled=true;button.textContent='Загружаем…';}
-  list.textContent='Загрузка истории посещений…';
-  try{
-    const result=await mvpApiRequest('/api/presence/history',{method:'GET'});
-    const rows=result.data?.users||[];
-    const totals=result.data?.totals||{};
-    if(meta)meta.textContent='Аккаунты: '+Number(totals.registered||0)+' · Гости: '+Number(totals.guests||0)+' · Всего записей: '+rows.length;
-    if(!rows.length){list.textContent='Посетители пока не зарегистрированы в истории.';return;}
-    list.innerHTML=rows.map(row=>{
+async function openVisitorHistoryPanel(){
+  if(!admin)return;
+  showMainWorkspace(`<div class="visitor-history-workspace">
+    <div class="help-header"><div><h2>История посетителей сайта</h2><div class="notice">Поиск по нику или ID гостя. Показывается последнее известное посещение.</div></div><div class="visitor-history-head-actions"><button class="btn" id="refreshVisitorHistoryBtn" type="button">Обновить</button><button class="btn" id="closeVisitorHistoryBtn" type="button">Закрыть</button></div></div>
+    <div class="visitor-history-toolbar"><input id="visitorHistorySearch" type="search" autocomplete="off" placeholder="Поиск по нику или ID гостя…"><span id="visitorHistoryMeta" class="visitor-history-meta">Загружаем…</span></div>
+    <div id="visitorHistoryList" class="visitor-history-list"><div class="empty">Загрузка истории посещений…</div></div>
+    <div class="visitor-history-pagination"><button class="btn" id="visitorHistoryPrev" type="button">← Назад</button><span id="visitorHistoryPage">Страница 1</span><button class="btn" id="visitorHistoryNext" type="button">Вперёд →</button></div>
+  </div>`,true,'visitor-history-modal');
+  document.getElementById('closeVisitorHistoryBtn').onclick=closeMainWorkspace;
+  const search=document.getElementById('visitorHistorySearch');
+  const list=document.getElementById('visitorHistoryList');
+  const meta=document.getElementById('visitorHistoryMeta');
+  const pageLabel=document.getElementById('visitorHistoryPage');
+  const prev=document.getElementById('visitorHistoryPrev');
+  const next=document.getElementById('visitorHistoryNext');
+  let rows=[],page=0;const pageSize=20;
+  const render=()=>{
+    const query=String(search.value||'').trim().toLocaleLowerCase('ru');
+    const filtered=rows.filter(row=>{
+      const name=row.type==='guest'?'гость '+String(row.visitor_id||''):String(row.username||'пользователь');
+      return (name+' '+String(row.visitor_id||'')+' '+String(row.username||'')).toLocaleLowerCase('ru').includes(query);
+    });
+    const pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);
+    const shown=filtered.slice(page*pageSize,(page+1)*pageSize);
+    meta.textContent='Найдено: '+filtered.length+' · Аккаунты: '+rows.filter(r=>r.type!=='guest').length+' · Гости: '+rows.filter(r=>r.type==='guest').length;
+    pageLabel.textContent='Страница '+(page+1)+' из '+pages;
+    prev.disabled=page===0;next.disabled=page>=pages-1;
+    list.innerHTML=shown.length?shown.map(row=>{
       const guest=row.type==='guest';
       const name=guest?'Гость · '+String(row.visitor_id||'без ID'):String(row.username||'Пользователь');
       const seen=row.last_seen_at?new Date(row.last_seen_at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'Посещение ещё не зафиксировано';
-      const detail=guest?'Гостевой браузер':('Аккаунт · сессий: '+Number(row.sessions||0));
-      return '<div class="moderation-inline-row"><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span><small>'+esc(seen)+'</small></div>';
-    }).join('');
-  }catch(error){list.textContent='Не удалось загрузить историю: '+niceError(error);}
-  finally{if(button){button.disabled=false;button.textContent='Обновить список пользователей и гостей';}}
+      const detail=guest?'Гостевой браузер':'Аккаунт · сессий: '+Number(row.sessions||0);
+      return '<div class="visitor-history-row"><span class="visitor-history-identity"><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span><time>'+esc(seen)+'</time></div>';
+    }).join(''):'<div class="empty">По этому запросу посетители не найдены.</div>';
+  };
+  search.oninput=()=>{page=0;render();};
+  prev.onclick=()=>{page=Math.max(0,page-1);render();};
+  next.onclick=()=>{page++;render();};
+  const load=async()=>{
+    const button=document.getElementById('refreshVisitorHistoryBtn');
+    button.disabled=true;button.textContent='Загружаем…';list.innerHTML='<div class="empty">Загрузка истории посещений…</div>';
+    try{const result=await mvpApiRequest('/api/presence/history',{method:'GET'});rows=result.data?.users||[];page=0;render();}
+    catch(error){list.innerHTML='<div class="empty">Не удалось загрузить историю: '+esc(niceError(error))+'</div>';meta.textContent='Ошибка загрузки';}
+    finally{button.disabled=false;button.textContent='Обновить';}
+  };
+  document.getElementById('refreshVisitorHistoryBtn').onclick=load;
+  await load();
 }
 async function loadModerationAccounts(){
   const host=document.getElementById('moderationAccounts');if(!host)return;
