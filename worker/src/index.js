@@ -748,7 +748,7 @@ export default {
       if (!playerId || !/^\d+$/.test(playerId)) return json({ ok: false, error: "A valid player_id is required" }, 400, cors);
       try {
         const rows = await sql`
-          SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.kd, s.created_at,
+          SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.created_at,
                  m.opponent_name, m.opponent_team_id, m.team_score, m.opponent_score,
                  m.map_name, m.played_at, m.match_status, m.tournament_name
           FROM public.match_player_stats s
