@@ -751,13 +751,35 @@ export default {
           SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.created_at,
                  CASE WHEN s.team_id IS NULL THEN NULL ELSE s.team_id = m.team_id END AS player_is_home,
                  m.team_name, m.opponent_name, m.opponent_team_id, m.team_score, m.opponent_score,
-                 home_team.name AS home_team_db_name, home_team.logo AS home_team_db_logo,
-                 away_team.name AS away_team_db_name, away_team.logo AS away_team_db_logo,
+                 home_team.name AS home_team_db_name,
+                 COALESCE(home_team.logo, home_archive.logo) AS home_team_db_logo,
+                 away_team.name AS away_team_db_name,
+                 COALESCE(away_team.logo, away_archive.logo) AS away_team_db_logo,
                  m.map_name, m.played_at, m.match_status, m.tournament_name
           FROM public.match_player_stats s
           LEFT JOIN public.team_matches m ON m.id = s.match_id
           LEFT JOIN public.teams home_team ON home_team.id = m.team_id
           LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
+          LEFT JOIN LATERAL (
+            SELECT archived_team->>'logo' AS logo
+            FROM public.mvp_daily_archives archive
+            CROSS JOIN LATERAL jsonb_array_elements(COALESCE(archive.snapshot->'teams', '[]'::jsonb)) AS archived_team
+            WHERE archive.snapshot_date <= COALESCE(m.played_at::date, CURRENT_DATE)
+              AND lower(btrim(archived_team->>'name')) = lower(btrim(m.team_name))
+              AND NULLIF(archived_team->>'logo', '') IS NOT NULL
+            ORDER BY archive.snapshot_date DESC
+            LIMIT 1
+          ) home_archive ON TRUE
+          LEFT JOIN LATERAL (
+            SELECT archived_team->>'logo' AS logo
+            FROM public.mvp_daily_archives archive
+            CROSS JOIN LATERAL jsonb_array_elements(COALESCE(archive.snapshot->'teams', '[]'::jsonb)) AS archived_team
+            WHERE archive.snapshot_date <= COALESCE(m.played_at::date, CURRENT_DATE)
+              AND lower(btrim(archived_team->>'name')) = lower(btrim(m.opponent_name))
+              AND NULLIF(archived_team->>'logo', '') IS NOT NULL
+            ORDER BY archive.snapshot_date DESC
+            LIMIT 1
+          ) away_archive ON TRUE
           WHERE s.player_id = ${playerId}::bigint
           ORDER BY m.played_at DESC NULLS LAST, s.created_at DESC
           LIMIT 500
