@@ -44,8 +44,8 @@ const TABLES = {
     permission: "manage_site_settings",
   },
   mvp_trophy_catalog: {
-    read: ["id","name","description","image_url","is_featured","created_at"],
-    write: ["name","description","image_url","is_featured","created_at","updated_at","created_by"],
+    read: ["id","name","description","image_url","is_featured","is_mvp","created_at"],
+    write: ["name","description","image_url","is_featured","is_mvp","created_at","updated_at","created_by"],
     permission: "manage_trophies",
   },
   player_trophies: {
@@ -56,6 +56,11 @@ const TABLES = {
   player_prize_money: {
     read: ["id","player_id","team_id","tournament_name","amount","currency","awarded_at","created_by"],
     write: ["player_id","team_id","tournament_name","amount","currency","awarded_at","created_by"],
+    permission: "manage_trophies",
+  },
+  mvp_player_mvp_awards: {
+    read: ["id","player_id","award_year","tournament_name","trophy_name","trophy_image_url","description","awarded_at","created_by"],
+    write: ["player_id","award_year","tournament_name","trophy_name","trophy_image_url","description","awarded_at","created_by"],
     permission: "manage_trophies",
   },
   mvp_editorial_news: {
