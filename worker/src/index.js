@@ -115,14 +115,17 @@ export default {
           const activeUser = await getSessionUser(sql, request);
           if (!activeUser || !["admin", "moderator"].includes(String(activeUser.role || "").toLowerCase())) return json({ ok: false, error: "Доступ только для администратора и модератора." }, 403, cors);
           const rows = await sql`
-            SELECT u.id, u.username, max(p.last_seen_at) AS last_seen_at
+            SELECT
+              p.visitor_id,
+              p.user_id,
+              CASE WHEN p.user_id IS NULL THEN NULL ELSE u.username END AS username,
+              p.last_seen_at
             FROM public.cstt_site_presence p
-            INNER JOIN public.mvp_auth_users u ON u.id = p.user_id
+            LEFT JOIN public.mvp_auth_users u ON u.id = p.user_id
             WHERE p.last_seen_at > now() - interval '2 minutes'
-              AND u.is_banned = false
-            GROUP BY u.id, u.username
-            ORDER BY max(p.last_seen_at) DESC
-            LIMIT 200
+              AND (p.user_id IS NULL OR u.is_banned = false)
+            ORDER BY p.last_seen_at DESC
+            LIMIT 500
           `;
           const [presenceCounts] = await sql`
             SELECT
@@ -133,7 +136,12 @@ export default {
             WHERE last_seen_at > now() - interval '2 minutes'
           `;
           return json({ ok: true, data: {
-            users: rows,
+            users: rows.map(row => ({
+              type: row.user_id ? "registered" : "guest",
+              username: row.username || null,
+              visitor_id: row.user_id ? null : String(row.visitor_id).slice(0, 8),
+              last_seen_at: row.last_seen_at
+            })),
             count: rows.length,
             totals: {
               visitors: Number(presenceCounts?.total_visitors || 0),
