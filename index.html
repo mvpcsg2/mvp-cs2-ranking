@@ -5556,12 +5556,12 @@ function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   return {...row,photo_url:row.photo_url||fallbackPhoto||''};
 }
 function rosterCardMarkup(player,index,photo){
+  if(!player)return `<div class="roster-player roster-player-empty" aria-label="Свободное место в составе"><span class="roster-number">${index+1}</span><div class="roster-player-photo"><img src="${DEFAULT_PLAYER_AVATAR}" alt="Свободное место" loading="lazy"></div><div class="roster-player-name-line"><span class="roster-player-name">?</span></div></div>`;
   const meta=getRosterPlayerMeta(player,photo);
   const finalPhoto=meta.photo_url||photo||'';
   const pic=`<img src="${esc(finalPhoto||DEFAULT_PLAYER_AVATAR)}" alt="${esc(finalPhoto?'Фото '+player:'Стандартный аватар')}" loading="lazy">`;
-  const disabled=player==='Игрок не указан'?'disabled':'';
   const flag=countryFlagMarkup(meta.country_code,'roster-player-country-flag');
-  return `<div class="roster-player"><span class="roster-number">${index+1}</span><div class="roster-player-photo">${pic}</div><div class="roster-player-name-line">${flag}<button class="roster-player-name player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(finalPhoto)}" ${disabled} type="button">${esc(player)}</button></div></div>`;
+  return `<div class="roster-player"><span class="roster-number">${index+1}</span><div class="roster-player-photo">${pic}</div><div class="roster-player-name-line">${flag}<button class="roster-player-name player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(finalPhoto)}" type="button">${esc(player)}</button></div></div>`;
 }
 async function loadRosterPlayerDirectory(){
   if(isViewingHistoricalData()){
@@ -5620,7 +5620,7 @@ function render(){
       <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name">${esc(t.name)}${t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
       <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button><button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
     </div>
-    ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${roster.map((player,n)=>rosterCardMarkup(player,n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
+    ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:''}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
     host.appendChild(card);
     // Attach the expand/collapse handler directly to each team's header.
     // Clicks on admin action buttons must not toggle the roster.
@@ -5673,7 +5673,7 @@ function toggleTeam(id){
   const panel = document.createElement('div');
   panel.className = 'roster-expanded';
   panel.id = `roster-${String(team.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  panel.innerHTML = `<div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${roster.map((player,n)=>rosterCardMarkup(player,n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(team.id)}">Профиль команды</button></div>`;
+  panel.innerHTML = `<div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(team.id)}">Профиль команды</button></div>`;
   header.insertAdjacentElement('afterend', panel);
 }
 function openTeamProfile(t){
