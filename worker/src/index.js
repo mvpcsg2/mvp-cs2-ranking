@@ -764,20 +764,20 @@ export default {
             SELECT archived_team->>'logo' AS logo
             FROM public.mvp_daily_archives archive
             CROSS JOIN LATERAL jsonb_array_elements(COALESCE(archive.snapshot->'teams', '[]'::jsonb)) AS archived_team
-            WHERE archive.snapshot_date <= COALESCE(m.played_at::date, CURRENT_DATE)
-              AND lower(btrim(archived_team->>'name')) = lower(btrim(m.team_name))
+            WHERE lower(btrim(archived_team->>'name')) = lower(btrim(m.team_name))
               AND NULLIF(archived_team->>'logo', '') IS NOT NULL
-            ORDER BY archive.snapshot_date DESC
+            ORDER BY ABS(archive.snapshot_date - COALESCE(m.played_at::date, CURRENT_DATE)),
+                     archive.snapshot_date DESC
             LIMIT 1
           ) home_archive ON TRUE
           LEFT JOIN LATERAL (
             SELECT archived_team->>'logo' AS logo
             FROM public.mvp_daily_archives archive
             CROSS JOIN LATERAL jsonb_array_elements(COALESCE(archive.snapshot->'teams', '[]'::jsonb)) AS archived_team
-            WHERE archive.snapshot_date <= COALESCE(m.played_at::date, CURRENT_DATE)
-              AND lower(btrim(archived_team->>'name')) = lower(btrim(m.opponent_name))
+            WHERE lower(btrim(archived_team->>'name')) = lower(btrim(m.opponent_name))
               AND NULLIF(archived_team->>'logo', '') IS NOT NULL
-            ORDER BY archive.snapshot_date DESC
+            ORDER BY ABS(archive.snapshot_date - COALESCE(m.played_at::date, CURRENT_DATE)),
+                     archive.snapshot_date DESC
             LIMIT 1
           ) away_archive ON TRUE
           WHERE s.player_id = ${playerId}::bigint
