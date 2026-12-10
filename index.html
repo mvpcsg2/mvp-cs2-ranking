@@ -4610,6 +4610,37 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
  }
 }
 </style>
+
+<style id="cstt-awards-unified-hover-motion-20261210">
+/* One identical hover motion for both award buttons; each keeps its own colors. */
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement,
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal{
+  transition:transform .16s ease,box-shadow .16s ease!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement:hover,
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement:focus-visible,
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal:hover,
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal:focus-visible{
+  transform:translateY(-1px)!important;
+  box-shadow:0 3px 8px rgba(0,0,0,.2)!important;
+  filter:none!important;
+  opacity:1!important;
+  outline-offset:2px!important;
+}
+/* ECT stays gold; MVP stays CSTT blue. */
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement:hover,
+#mainWorkspacePanel.player-profile-modal .player-primary-achievement:focus-visible{
+  background:linear-gradient(180deg,#f0c44f,#dba82f)!important;
+  background-image:linear-gradient(180deg,#f0c44f,#dba82f)!important;
+  color:#fff!important;
+}
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal:hover,
+#mainWorkspacePanel.player-profile-modal .player-mvp-medal:focus-visible{
+  background:#174d87!important;
+  background-image:none!important;
+  color:#fff!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
