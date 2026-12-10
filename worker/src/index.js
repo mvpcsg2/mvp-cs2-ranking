@@ -749,7 +749,7 @@ export default {
       try {
         const rows = await sql`
           SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.created_at,
-                 (s.team_id IS NOT NULL AND s.team_id = m.team_id) AS player_is_home,
+                 CASE WHEN s.team_id IS NULL THEN NULL ELSE s.team_id = m.team_id END AS player_is_home,
                  m.team_name, m.opponent_name, m.opponent_team_id, m.team_score, m.opponent_score,
                  m.map_name, m.played_at, m.match_status, m.tournament_name
           FROM public.match_player_stats s
