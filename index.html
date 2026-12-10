@@ -4615,14 +4615,15 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 /* One identical hover motion for both award buttons; each keeps its own colors. */
 #mainWorkspacePanel.player-profile-modal .player-primary-achievement,
 #mainWorkspacePanel.player-profile-modal .player-mvp-medal{
-  transition:transform .16s ease,box-shadow .16s ease!important;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease!important;
+  transform-origin:center!important;
 }
 #mainWorkspacePanel.player-profile-modal .player-primary-achievement:hover,
 #mainWorkspacePanel.player-profile-modal .player-primary-achievement:focus-visible,
 #mainWorkspacePanel.player-profile-modal .player-mvp-medal:hover,
 #mainWorkspacePanel.player-profile-modal .player-mvp-medal:focus-visible{
-  transform:translateY(-1px)!important;
-  box-shadow:0 3px 8px rgba(0,0,0,.2)!important;
+  transform:translateY(-2px) scale(1.025)!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.24),0 0 0 1px rgba(255,255,255,.12)!important;
   filter:none!important;
   opacity:1!important;
   outline-offset:2px!important;
@@ -6189,7 +6190,12 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       el.onclick=event=>{if(event.target.closest('[data-delete-trophy]'))return;open();};
       el.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}};
     });
-    document.querySelectorAll('[data-open-mvp-top10]').forEach(btn=>btn.onclick=()=>openMvpTopTenPanel());
+    document.querySelectorAll('[data-open-mvp-top10]').forEach(btn=>btn.onclick=async()=>{
+      const targetYear=(Number(activeSeasonYear)===2026||seasonArchiveYears.has(2026))?2026:Number(activeSeasonYear);
+      navigateAppRoute('/ranking');
+      await renderAppRoute();
+      await selectSeasonYear(targetYear);
+    });
     document.querySelectorAll('[data-delete-trophy]').forEach(btn=>btn.onclick=async()=>{if(!can('manage_trophies')||!confirm('Убрать эту награду?'))return;const {error}=await client.from('player_trophies').delete().eq('id',btn.dataset.deleteTrophy);if(error){alert('Не удалось удалить награду: '+niceError(error));return}openPlayerProfile(nickname,photo)});
     document.querySelectorAll('[data-delete-prize-money]').forEach(btn=>btn.onclick=async()=>{if(!admin||isSeasonReadOnly()||!confirm('Удалить эту запись о призовых?'))return;btn.disabled=true;const {error}=await client.from('player_prize_money').delete().eq('id',btn.dataset.deletePrizeMoney);if(error){alert('Не удалось удалить запись о призовых: '+niceError(error));btn.disabled=false;return}await openPlayerProfile(nickname,photo)});
   }catch(err){showMainWorkspace(`<h2>Профиль игрока</h2><div class="help-empty">Не удалось загрузить профиль, статистику или награды. Проверь SQL-миграции игрока и матчей. Ошибка: ${esc(niceError(err))}</div><div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть</button></div>`,true);document.getElementById('closePlayerProfile').onclick=closeModal;}
