@@ -5549,18 +5549,19 @@ function countryFlagMarkup(countryCode,className='country-flag'){
   if(!drawing)return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><span class="country-flag-emoji" aria-hidden="true">${emoji}</span></span>`;
   return `<span class="${esc(className)} country-flag-wrap" title="${code}" aria-label="${code}"><svg class="country-flag-inline" viewBox="0 0 30 20" role="img" aria-label="Флаг ${code}" xmlns="http://www.w3.org/2000/svg">${drawing}</svg></span>`;
 }
+const DEFAULT_PLAYER_AVATAR='/assets/player-silhouette.svg';
 function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   const key=String(nickname||'').trim().toLowerCase();
   const row=rosterPlayerDirectory.get(key)||{};
   return {...row,photo_url:row.photo_url||fallbackPhoto||''};
 }
 function rosterCardMarkup(player,index,photo){
+  if(!player)return `<div class="roster-player roster-player-empty" aria-label="Свободное место в составе"><span class="roster-number">${index+1}</span><div class="roster-player-photo"><img src="${DEFAULT_PLAYER_AVATAR}" alt="Свободное место" loading="lazy"></div><div class="roster-player-name-line"><span class="roster-player-name">?</span></div></div>`;
   const meta=getRosterPlayerMeta(player,photo);
   const finalPhoto=meta.photo_url||photo||'';
-  const pic=finalPhoto?`<img src="${esc(finalPhoto)}" alt="Фото ${esc(player)}" loading="lazy">`:`<span>${esc(playerInitials(player))}</span>`;
-  const disabled=player==='Игрок не указан'?'disabled':'';
+  const pic=`<img src="${esc(finalPhoto||DEFAULT_PLAYER_AVATAR)}" alt="${esc(finalPhoto?'Фото '+player:'Стандартный аватар')}" loading="lazy">`;
   const flag=countryFlagMarkup(meta.country_code,'roster-player-country-flag');
-  return `<div class="roster-player"><span class="roster-number">${index+1}</span><div class="roster-player-photo">${pic}</div><div class="roster-player-name-line">${flag}<button class="roster-player-name player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(finalPhoto)}" ${disabled} type="button">${esc(player)}</button></div></div>`;
+  return `<div class="roster-player"><span class="roster-number">${index+1}</span><div class="roster-player-photo">${pic}</div><div class="roster-player-name-line">${flag}<button class="roster-player-name player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(finalPhoto)}" type="button">${esc(player)}</button></div></div>`;
 }
 async function loadRosterPlayerDirectory(){
   if(isViewingHistoricalData()){
@@ -5619,7 +5620,7 @@ function render(){
       <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name">${esc(t.name)}${t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
       <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button><button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
     </div>
-    ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${roster.map((player,n)=>rosterCardMarkup(player,n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
+    ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:''}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
     host.appendChild(card);
     // Attach the expand/collapse handler directly to each team's header.
     // Clicks on admin action buttons must not toggle the roster.
@@ -5672,7 +5673,7 @@ function toggleTeam(id){
   const panel = document.createElement('div');
   panel.className = 'roster-expanded';
   panel.id = `roster-${String(team.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  panel.innerHTML = `<div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${roster.map((player,n)=>rosterCardMarkup(player,n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(team.id)}">Профиль команды</button></div>`;
+  panel.innerHTML = `<div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(team.id)}">Профиль команды</button></div>`;
   header.insertAdjacentElement('afterend', panel);
 }
 function openTeamProfile(t){
@@ -5683,16 +5684,20 @@ function openTeamProfile(t){
   const faceitPlayers=roster.map(name=>getRosterPlayerMeta(name));
   const averageFaceitElo=faceitPlayers.length?Math.round(faceitPlayers.reduce((sum,p)=>sum+getEffectiveFaceitElo(p),0)/faceitPlayers.length):0;
   const teamFaceitLevel=faceitLevelFromElo(averageFaceitElo);
-  const playerCards=roster.map((player,n)=>{
+  const playerCards=Array.from({length:5},(_,n)=>{
+    const player=roster[n];
+    if(!player)return `<div class="hltv-player-card hltv-player-card-empty" aria-label="Свободное место в составе">
+      <div class="hltv-player-photo"><img src="${DEFAULT_PLAYER_AVATAR}" alt="Свободное место"></div>
+      <div class="hltv-player-name hltv-empty-player-name">?</div>
+    </div>`;
     const meta=getRosterPlayerMeta(player,playerPhotos[n]);
     const photo=meta.photo_url||playerPhotos[n]||'';
     return `<div class="hltv-player-card">
-      <div class="hltv-player-photo">${photo?`<img src="${esc(photo)}" alt="Фото ${esc(player)}">`:`<span>${esc(String(player).slice(0,2).toUpperCase())}</span>`}</div>
+      <div class="hltv-player-photo"><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"></div>
       <div class="hltv-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div>
     </div>`;
   }).join('');
   showMainWorkspace(`<section class="team-profile-view">
-    <button class="hltv-profile-close" id="closeTeamProfile" type="button" aria-label="Закрыть профиль">×</button>
     <div class="hltv-profile-rosterbar">${playerCards||'<div class="hltv-empty-roster">Состав команды пока не указан</div>'}</div>
     <div class="hltv-team-overview">
       <div class="hltv-team-identity">
@@ -5713,15 +5718,16 @@ function openTeamProfile(t){
     </div>
     <div class="hltv-profile-tabs"><span class="active">Обзор</span><span>Состав</span><button id="openTeamMatchHistory" type="button">История боёв</button></div>
     <div class="hltv-roster-caption">СОСТАВ КОМАНДЫ <span>Нажми на игрока, чтобы открыть профиль</span></div>
-    <div class="hltv-roster-list">${roster.length?roster.map((player,n)=>{
+    <div class="hltv-roster-list">${Array.from({length:5},(_,n)=>{
+      const player=roster[n];
+      if(!player)return `<div class="hltv-roster-row hltv-roster-row-empty"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><span class="hltv-roster-placeholder hltv-roster-empty-avatar"><img src="${DEFAULT_PLAYER_AVATAR}" alt=""><b>?</b></span><div class="hltv-roster-player-name"><span class="hltv-empty-player-name">?</span></div></div>`;
       const meta=getRosterPlayerMeta(player,playerPhotos[n]);
       const photo=meta.photo_url||playerPhotos[n]||'';
-      return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span>${photo?`<img src="${esc(photo)}" alt="Фото ${esc(player)}">`:'<span class="hltv-roster-placeholder">CS</span>'}<div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div></div>`;
-    }).join(''):'<div class="hltv-roster-empty">Состав пока не указан.</div>'}</div>
+      return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"><div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div></div>`;
+    }).join('')}</div>
   </section>`,true,'team-profile-workspace');
   if(teamFaceitLevel){const social=document.querySelector('.hltv-team-social');if(social){const badge=document.createElement('div');badge.className='hltv-team-faceit-rank';badge.innerHTML=faceitBadgeMarkup(teamFaceitLevel)+'<span>AVG '+averageFaceitElo.toLocaleString('ru-RU')+' ELO</span>';social.appendChild(badge);}}
   if(reserveRoster.length){const teamProfile=document.querySelector('.team-profile-view');const primaryList=teamProfile?.querySelector('.hltv-roster-list');if(primaryList){const caption=document.createElement('div');caption.className='hltv-roster-caption reserve-roster-caption';caption.textContent='РЕЗЕРВНЫЕ ИГРОКИ · '+reserveRoster.length;const list=document.createElement('div');list.className='hltv-roster-list reserve-roster-list';reserveRoster.forEach((player,n)=>{const meta=getRosterPlayerMeta(player),photo=meta.photo_url||'',row=document.createElement('div');row.className='hltv-roster-row reserve-roster-row';const number=document.createElement('span');number.className='hltv-roster-number';number.textContent=String(n+1).padStart(2,'0');const pic=document.createElement(photo?'img':'span');if(photo){pic.src=photo;pic.alt='Фото '+player;}else{pic.className='hltv-roster-placeholder';pic.textContent='CS';}const name=document.createElement('div');name.className='hltv-roster-player-name';name.innerHTML=countryFlagMarkup(meta.country_code,'roster-player-country-flag');const link=document.createElement('button');link.type='button';link.className='player-profile-link';link.dataset.playerProfileName=player;link.dataset.playerProfilePhoto=photo;link.textContent=player;const tag=document.createElement('small');tag.className='player-reserve-tag';tag.textContent='RESERVE';name.append(link,tag);row.append(number,pic,name);list.appendChild(row);});primaryList.insertAdjacentElement('afterend',caption);caption.insertAdjacentElement('afterend',list);}}
-  document.getElementById('closeTeamProfile').onclick=closeMainWorkspace;
   document.getElementById('openTeamMatchHistory').onclick=()=>openTeamMatchHistory(t);
   document.getElementById('teamJoinFromProfile').onclick=()=>{if(!currentUser){authModal('login');return;}modal('<h2>Заявка в '+esc(t.name)+'</h2><div class="field"><label>Telegram (@username)</label><input id="teamProfileTelegram" placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}" required></div><div class="field"><label>Сообщение капитану</label><textarea id="teamProfileMessage" rows="4" minlength="10" maxlength="1200" placeholder="Расскажи о себе и почему хочешь вступить"></textarea></div><div class="modalfoot"><button class="btn" id="teamProfileCancel">Отмена</button><button class="btn primary" id="teamProfileSubmit">Отправить</button></div>');document.getElementById('teamProfileCancel').onclick=closeModal;document.getElementById('teamProfileSubmit').onclick=async()=>{const button=document.getElementById('teamProfileSubmit');button.disabled=true;try{await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:t.id,telegram:document.getElementById('teamProfileTelegram').value,message:document.getElementById('teamProfileMessage').value})});closeModal();alert('Заявка отправлена капитану.');}catch(error){alert(error.message);if(/Steam/i.test(error.message)){closeModal();openTeamHub();}else button.disabled=false;}};};
   wirePlayerProfileLinks();
@@ -5884,7 +5890,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const kills=stats.reduce((sum,x)=>sum+Number(x.kills||0),0),deaths=stats.reduce((sum,x)=>sum+Number(x.deaths||0),0),assists=stats.reduce((sum,x)=>sum+Number(x.assists||0),0),csttRating=deaths>0?(kills+assists*0.35)/deaths:kills+assists*0.35,latest=history[0];
     const playerTopPosition=player?await getPlayerTopPosition(player.id):null;
     const team=player?(player.team_id!=null&&String(player.team_id).trim()?teams.find(t=>String(t.id)===String(player.team_id))||null:null):findPlayerTeam(nickname);
-    const avatar=photo?`<img class="player-main-avatar" src="${esc(photo)}" alt="Фото ${esc(nickname)}">`:`<span class="player-main-avatar-fallback">${esc(playerInitials(nickname))}</span>`;
+    const avatar=`<img class="player-main-avatar" src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+nickname:'Стандартный аватар')}">`;
     const hasRoleBadge=role.length>0;
     const teamMarker=team?.logo?`<img class="player-team-marker${hasRoleBadge?' has-role':' no-role'}" src="${esc(team.logo)}" alt="Логотип команды ${esc(team.name)}" title="${esc(team.name)}">`:'';
     const roleMarker=playerRoleMarkup(role);
@@ -6269,7 +6275,7 @@ async function openMvpTopTenPanel(){
       return {...member,teams:member.teams.length?member.teams:statsTeams,rating,kills:aggregate?.kills||0,deaths:aggregate?.deaths||0,assists:aggregate?.assists||0,matches:aggregate?.matches||0};
     }).sort((a,b)=>b.rating-a.rating||b.kills-a.kills||a.nickname.localeCompare(b.nickname));
     host.innerHTML=rows.filter(player=>player.matches>0).slice(0,10).map((player,index)=>{
-      const avatar=player.photo?'<img src="'+esc(player.photo)+'" alt="'+esc(player.nickname)+'" loading="lazy">':esc(playerInitials(player.nickname));
+      const avatar='<img src="'+esc(player.photo||DEFAULT_PLAYER_AVATAR)+'" alt="'+esc(player.photo?player.nickname:'Стандартный аватар')+'" loading="lazy">';
       const team=player.teams[0];
       const playerFlag=countryFlagMarkup(player.country_code,'top-player-country-flag');
       const teamBadge=team?'<span class="top-player-team-logo">'+(team.logo?'<img src="'+esc(team.logo)+'" alt="">':esc(team.tag||team.name.slice(0,3)))+'</span><span>'+esc(team.name)+(player.teams.length>1?' +'+(player.teams.length-1):'')+'</span>':'<span class="top-player-team-logo">CS2</span><span>Команда не указана</span>';
@@ -16455,6 +16461,7 @@ body[data-theme="night"] .admin-control-hub{background:#202d3b!important;border-
 @media(prefers-reduced-motion:reduce){.team-main,.team-card,.btn,.nav-btn{transition:none!important}}
 
 
+.hltv-profile-close{display:none!important}.hltv-player-card-empty .hltv-player-photo img{width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:.92;filter:none}.hltv-player-card-empty .hltv-empty-player-name{color:#8fa0af!important;font-size:17px;font-weight:900;letter-spacing:1px}.hltv-roster-empty-avatar{position:relative;overflow:hidden}.hltv-roster-empty-avatar img{width:100%;height:100%;object-fit:contain;object-position:center bottom;opacity:.9}.hltv-roster-empty-avatar b{position:absolute;right:2px;top:1px;font-size:16px;color:#e5a900;text-shadow:0 1px 3px #17222d}.hltv-roster-row-empty .hltv-empty-player-name{color:#9eacb9;font-weight:900;font-size:16px}
 /* Help unread counter: truly circular, theme-aware, and hidden when empty. */
 html body #helpFab .help-unread-count[hidden]{display:none!important}
 html body #helpFab .help-unread-count{
