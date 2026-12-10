@@ -10863,10 +10863,10 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
    if(node.nodeValue!==translated)node.nodeValue=translated;
    state.rendered=translated;
  }
- function translateElement(element){
+ function translateElement(element,includeChildren=true){
    if(!element||element.nodeType!==Node.ELEMENT_NODE||SKIP_TAGS.test(element.tagName))return;
    if(element.closest('[data-no-translate]'))return;
-   if(element.tagName!=='TEXTAREA')element.childNodes.forEach(child=>{
+   if(includeChildren&&element.tagName!=='TEXTAREA')element.childNodes.forEach(child=>{
      if(child.nodeType===Node.TEXT_NODE)translateTextNode(child);
      else if(child.nodeType===Node.ELEMENT_NODE)translateElement(child);
    });
@@ -10920,7 +10920,7 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  const observer=new MutationObserver(records=>{
    for(const record of records){
      if(record.type==='characterData')translateTextNode(record.target);
-     if(record.type==='attributes')translateElement(record.target);
+     if(record.type==='attributes')translateElement(record.target,false);
      if(record.type==='childList'){
        record.addedNodes.forEach(node=>{
          if(node.nodeType===Node.TEXT_NODE)translateTextNode(node);
