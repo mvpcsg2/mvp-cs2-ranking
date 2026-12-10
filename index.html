@@ -14468,6 +14468,49 @@ html body[data-theme="night"] #mainWorkspacePanel.social-modal>.cstt-social-phon
 }
 </style>
 
+
+<script id="cstt-player-awards-identical-hover-20261210">
+(function(){
+  const selector='#mainWorkspacePanel.player-profile-modal .player-primary-achievement, #mainWorkspacePanel.player-profile-modal .player-mvp-medal';
+  const active={
+    transition:'transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease',
+    transform:'translate3d(0,-2px,0) scale(1.025)',
+    boxShadow:'0 5px 13px rgba(0,0,0,.24), 0 0 0 1px rgba(255,255,255,.12)',
+    filter:'none'
+  };
+  const reset={
+    transform:'translate3d(0,0,0) scale(1)',
+    boxShadow:'0 2px 6px rgba(0,0,0,.16)',
+    filter:'none'
+  };
+  function apply(button,styles){
+    if(!button)return;
+    for(const [name,value] of Object.entries(styles))button.style.setProperty(name.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important');
+  }
+  function findButton(target){return target instanceof Element?target.closest(selector):null;}
+  document.addEventListener('pointerover',event=>{
+    const button=findButton(event.target);
+    if(button&&!button.contains(event.relatedTarget)){apply(button,active);}
+  },true);
+  document.addEventListener('pointerout',event=>{
+    const button=findButton(event.target);
+    if(button&&!button.contains(event.relatedTarget)&&!button.matches(':focus'))apply(button,reset);
+  },true);
+  document.addEventListener('focusin',event=>{const button=findButton(event.target);if(button)apply(button,active);},true);
+  document.addEventListener('focusout',event=>{const button=findButton(event.target);if(button&&!button.matches(':hover'))apply(button,reset);},true);
+  document.addEventListener('click',event=>{const button=findButton(event.target);if(button)apply(button,reset);},true);
+  document.addEventListener('mouseover',event=>{const button=findButton(event.target);if(button&&!button.matches(':hover'))apply(button,reset);},true);
+  function normalize(){
+    document.querySelectorAll(selector).forEach(button=>{
+      apply(button,{transition:active.transition,transform:'translate3d(0,0,0) scale(1)',boxShadow:reset.boxShadow,filter:'none'});
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',normalize,{once:true});
+  else normalize();
+  new MutationObserver(normalize).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
