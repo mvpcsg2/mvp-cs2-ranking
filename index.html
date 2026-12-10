@@ -6899,8 +6899,13 @@ async function renderAppRoute(){
       return;
     }
     if(route.type==='team'||route.type==='team-matches'){
-      const team=teams.find(row=>String(row.id)===String(route.teamId));
-      if(!team)throw new Error('Команда из этой ссылки не найдена.');
+      let team=teams.find(row=>String(row.id)===String(route.teamId));
+      if(!team){
+        const latestTeams=await mvpApiGet('/api/teams')||[];
+        if(Array.isArray(latestTeams))teams=latestTeams;
+        team=teams.find(row=>String(row.id)===String(route.teamId));
+      }
+      if(!team)throw new Error('Команда из этой ссылки не найдена в общем рейтинге CSTT.');
       setMainNavActive('ranking');
       if(route.type==='team-matches')await openTeamMatchHistory(team);
       else openTeamProfile(team);
@@ -7683,11 +7688,27 @@ async function openTournamentResultsPage(id,tournamentName=''){
   host.querySelectorAll('[data-open-results-player]').forEach(button=>button.addEventListener('click',()=>openPlayerProfile(button.dataset.openResultsPlayer)));
   host.querySelectorAll('[data-open-results-team]').forEach(button=>button.addEventListener('click',async()=>{
     const teamId=String(button.dataset.openResultsTeam||'');
-    const team=teams.find(item=>String(item.id)===teamId);
-    if(team){openTeamProfile(team);return;}
-    const name=button.dataset.resultsTeamName||'team';
-    navigateAppRoute(teamRoutePath({id:teamId,name,tag:name}));
-    await renderAppRoute();
+    const name=String(button.dataset.resultsTeamName||'').trim();
+    const normalizeTeamName=value=>String(value||'').trim().toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'');
+    let team=teams.find(item=>String(item.id)===teamId)
+      ||teams.find(item=>normalizeTeamName(item.name)===normalizeTeamName(name)
+        ||normalizeTeamName(item.tag)===normalizeTeamName(name));
+    if(!team){
+      try{
+        const latestTeams=await mvpApiGet('/api/teams')||[];
+        if(Array.isArray(latestTeams)){
+          teams=latestTeams;
+          team=teams.find(item=>String(item.id)===teamId)
+            ||teams.find(item=>normalizeTeamName(item.name)===normalizeTeamName(name)
+              ||normalizeTeamName(item.tag)===normalizeTeamName(name));
+        }
+      }catch(error){console.warn('Не удалось загрузить команду для профиля:',error);}
+    }
+    if(!team){
+      setStatus('Профиль этой команды не найден в общем рейтинге. Проверь, что команда связана с рейтингом CSTT.','error');
+      return;
+    }
+    openTeamProfile(team);
   }));
  }catch(error){showMainWorkspace('<div class="help-empty">Не удалось загрузить результаты турнира: '+esc(niceError(error))+'</div>',true);}
 }
