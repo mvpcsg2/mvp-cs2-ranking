@@ -6190,11 +6190,9 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       el.onclick=event=>{if(event.target.closest('[data-delete-trophy]'))return;open();};
       el.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}};
     });
-    document.querySelectorAll('[data-open-mvp-top10]').forEach(btn=>btn.onclick=async()=>{
-      const targetYear=(Number(activeSeasonYear)===2026||seasonArchiveYears.has(2026))?2026:Number(activeSeasonYear);
-      navigateAppRoute('/ranking');
-      await renderAppRoute();
-      await selectSeasonYear(targetYear);
+    document.querySelectorAll('[data-open-mvp-top10]').forEach(btn=>btn.onclick=()=>{
+      /* MVP Champions opens the player MVP ranking panel, not the team ranking route. */
+      openMvpTopTenPanel();
     });
     document.querySelectorAll('[data-delete-trophy]').forEach(btn=>btn.onclick=async()=>{if(!can('manage_trophies')||!confirm('Убрать эту награду?'))return;const {error}=await client.from('player_trophies').delete().eq('id',btn.dataset.deleteTrophy);if(error){alert('Не удалось удалить награду: '+niceError(error));return}openPlayerProfile(nickname,photo)});
     document.querySelectorAll('[data-delete-prize-money]').forEach(btn=>btn.onclick=async()=>{if(!admin||isSeasonReadOnly()||!confirm('Удалить эту запись о призовых?'))return;btn.disabled=true;const {error}=await client.from('player_prize_money').delete().eq('id',btn.dataset.deletePrizeMoney);if(error){alert('Не удалось удалить запись о призовых: '+niceError(error));btn.disabled=false;return}await openPlayerProfile(nickname,photo)});
