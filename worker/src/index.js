@@ -751,9 +751,13 @@ export default {
           SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.created_at,
                  CASE WHEN s.team_id IS NULL THEN NULL ELSE s.team_id = m.team_id END AS player_is_home,
                  m.team_name, m.opponent_name, m.opponent_team_id, m.team_score, m.opponent_score,
+                 home_team.name AS home_team_db_name, home_team.logo AS home_team_db_logo,
+                 away_team.name AS away_team_db_name, away_team.logo AS away_team_db_logo,
                  m.map_name, m.played_at, m.match_status, m.tournament_name
           FROM public.match_player_stats s
           LEFT JOIN public.team_matches m ON m.id = s.match_id
+          LEFT JOIN public.teams home_team ON home_team.id = m.team_id
+          LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
           WHERE s.player_id = ${playerId}::bigint
           ORDER BY m.played_at DESC NULLS LAST, s.created_at DESC
           LIMIT 500
