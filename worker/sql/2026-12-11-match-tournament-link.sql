@@ -17,7 +17,7 @@ CREATE INDEX IF NOT EXISTS idx_mvp_player_mvp_awards_tournament_id
 
 -- Backfill links for existing rows where the stored tournament name is unambiguous.
 WITH matches_to_link AS (
-  SELECT m.id, MIN(t.id) AS tournament_id
+  SELECT m.id, (array_agg(t.id))[1] AS tournament_id
   FROM public.team_matches m
   JOIN public.mvp_tournaments t
     ON lower(trim(t.name)) = lower(trim(m.tournament_name))
