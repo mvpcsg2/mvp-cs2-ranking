@@ -15167,6 +15167,28 @@ html body .player-hltv-awards-strip-full .player-trophy img.player-trophy-featur
   z-index:4!important;
 }
 </style>
+
+<style id="featured-trophy-badge-position-fix">
+/* Keep the featured-star marker beside the trophy, vertically centered like the reference. */
+html body .player-trophies .player-trophy img.player-trophy-featured-badge,
+html body .player-hltv-awards-strip .player-trophy img.player-trophy-featured-badge,
+html body .player-hltv-awards-strip-full .player-trophy img.player-trophy-featured-badge {
+  position:absolute!important;
+  left:0!important;
+  right:auto!important;
+  top:50%!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  max-width:30px!important;
+  max-height:30px!important;
+  object-fit:contain!important;
+  z-index:4!important;
+}
+</style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
