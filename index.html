@@ -15113,6 +15113,23 @@ html body #mainWorkspacePanel.player-profile-modal .player-achievements-champion
 }
 </style>
 
+
+<style id="player-trophy-award-icons-size-fix">
+/* Keep the two small award markers at one-third of their previous 27px size.
+   These selectors intentionally outrank the legacy award-strip img !important rules. */
+html body .player-trophies .player-trophy img.player-trophy-award-badge,
+html body .player-hltv-awards-strip .player-trophy img.player-trophy-award-badge,
+html body .player-hltv-awards-strip-full .player-trophy img.player-trophy-award-badge,
+html body .player-trophy img.player-trophy-award-badge {
+  width:9px!important;
+  height:9px!important;
+  min-width:9px!important;
+  min-height:9px!important;
+  max-width:9px!important;
+  max-height:9px!important;
+  object-fit:contain!important;
+}
+</style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
