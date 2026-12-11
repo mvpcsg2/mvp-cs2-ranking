@@ -687,7 +687,6 @@ export default {
         const rosters = await sql`SELECT team_id, player_id, player_nickname, team_name, captured_at FROM public.mvp_tournament_team_players WHERE tournament_id = ${tournament.id}::uuid ORDER BY team_name, player_nickname`;
         const stats = await sql`
           SELECT s.player_id, COALESCE(p.nickname, 'Игрок #' || s.player_id::text) AS nickname,
-                 COALESCE(s.team_id, m.team_id) AS team_id,
                  SUM(s.kills)::int AS kills, SUM(s.deaths)::int AS deaths,
                  SUM(s.assists)::int AS assists, COUNT(DISTINCT s.match_id)::int AS maps,
                  CASE WHEN SUM(s.deaths) > 0
@@ -697,8 +696,8 @@ export default {
           JOIN public.team_matches m ON m.id = s.match_id
           LEFT JOIN public.cs2_players p ON p.id = s.player_id
           WHERE lower(trim(m.tournament_name)) = lower(trim(${tournament.name}))
-          GROUP BY s.player_id, p.nickname, COALESCE(s.team_id, m.team_id)
-          ORDER BY kd DESC, SUM(s.kills) DESC
+          GROUP BY s.player_id, p.nickname
+          ORDER BY kd DESC, SUM(s.kills) DESC, nickname ASC
           LIMIT 200
         `;
         return json({ ok: true, data: { tournament, rosters, stats } }, 200, cors);
