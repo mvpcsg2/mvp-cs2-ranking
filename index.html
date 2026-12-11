@@ -6294,7 +6294,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const teamLine=team?`<div class="player-hltv-detail-row"><span>Current team${player?.contract_status?` <small>(${esc(player.contract_status)})</small>`:''}</span><strong class="player-profile-teamline">${team.logo?`<img src="${esc(team.logo)}" alt="">`:`<span class="player-team-tag">${esc(team.tag||'CS2')}</span>`}<span>${esc(team.name)}</span>${isPlayerReserve(nickname,team)?'<small class="player-reserve-tag">RESERVE</small>':''}</strong></div>`:'<div class="player-hltv-detail-row"><span>Current team</span><strong>No team</strong></div>';
     // Роль показывается только графическим значком поверх фотографии, без текстовых ярлыков.
     const roleLine='';
-    const trophyHtml=trophies.length?`<div class="player-trophies">${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';const mvpForThisCup=mvpAwards.some(a=>(t.tournament_id&&a.tournament_id&&String(a.tournament_id)===String(t.tournament_id))||(!a.tournament_id&&String(a.tournament_name||'').trim().toLocaleLowerCase()===String(t.tournament_name||'').trim().toLocaleLowerCase()));const teamTournamentRank=tournamentPlaceByTrophyId.get(String(t.id))||null;const tournamentRank=tournamentPlayerRankByTrophyId.get(String(t.id))||null;const isFeaturedTrophy=!!t.custom_trophy_is_featured;const isTournamentWinner=teamTournamentRank===1;const trophyLabel=[label,isTournamentWinner?'Победитель турнира':'',teamTournamentRank?'Команда: '+teamTournamentRank+' место':'',tournamentRank?'Игрок: TOP '+tournamentRank:'',mvpForThisCup?'MVP турнира':''].filter(Boolean).join(' · ');return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(trophyLabel)}" aria-label="${esc(trophyLabel)}" title="${esc(trophyLabel)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${isFeaturedTrophy?`<img class="player-trophy-award-badge player-trophy-featured-badge" src="${TROPHY_WINNER_BADGE_IMAGE}" alt="Главный кубок профиля">`:''}${mvpForThisCup?`<img class="player-trophy-award-badge player-trophy-mvp-badge" src="${TROPHY_MVP_BADGE_IMAGE}" alt="MVP турнира">`:''}${tournamentRank&&!mvpForThisCup?`<span class="player-trophy-rank">${tournamentRank}</span>`:''}${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
+    const trophyHtml=trophies.length?`<div class="player-trophies">${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';const mvpForThisCup=mvpAwards.some(a=>(t.tournament_id&&a.tournament_id&&String(a.tournament_id)===String(t.tournament_id))||(!a.tournament_id&&String(a.tournament_name||'').trim().toLocaleLowerCase()===String(t.tournament_name||'').trim().toLocaleLowerCase()));const teamTournamentRank=tournamentPlaceByTrophyId.get(String(t.id))||null;const tournamentRank=tournamentPlayerRankByTrophyId.get(String(t.id))||null;const isFeaturedTrophy=!!t.custom_trophy_is_featured;const isTournamentWinner=teamTournamentRank===1;const trophyLabel=[label,isTournamentWinner?'Победитель турнира':'',teamTournamentRank?'Команда: '+teamTournamentRank+' место':'',tournamentRank?'Игрок: TOP '+tournamentRank:'',mvpForThisCup?'MVP турнира':''].filter(Boolean).join(' · ');return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(trophyLabel)}" aria-label="${esc(trophyLabel)}" title="${esc(trophyLabel)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${isFeaturedTrophy?`<img class="player-trophy-award-badge player-trophy-featured-badge" src="${TROPHY_WINNER_BADGE_IMAGE}" alt="Главный кубок профиля">`:''}${tournamentRank===1?`<img class="player-trophy-award-badge player-trophy-top-winner-badge" src="${TROPHY_WINNER_BADGE_IMAGE}" alt="Первое место в турнире">`:mvpForThisCup?`<img class="player-trophy-award-badge player-trophy-mvp-badge" src="${TROPHY_MVP_BADGE_IMAGE}" alt="MVP турнира">`:tournamentRank?`<span class="player-trophy-rank"><small>TOP</small><b>${tournamentRank}</b></span>`:''}${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
     const playerAwardsListHtml=trophies.length?`<section class="player-awards-list" aria-label="Награды игрока">
       <div class="player-awards-list-head"><strong>Награды и достижения</strong><span>${trophies.length} ${trophies.length===1?'награда':trophies.length<5?'награды':'наград'}</span></div>
       <div class="player-awards-list-items">${trophies.map(t=>{
@@ -15187,6 +15187,89 @@ html body .player-hltv-awards-strip-full .player-trophy img.player-trophy-featur
   max-height:30px!important;
   object-fit:contain!important;
   z-index:4!important;
+}
+</style>
+
+<style id="player-trophy-tournament-top-marker">
+/* Tournament player rank / first-place badge: same size and vertical line as the featured-star marker. */
+html body .player-trophies .player-trophy .player-trophy-top-winner-badge,
+html body .player-hltv-awards-strip .player-trophy .player-trophy-top-winner-badge,
+html body .player-hltv-awards-strip-full .player-trophy .player-trophy-top-winner-badge {
+  position:absolute!important;
+  top:53.46px!important;
+  right:-2px!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  max-width:30px!important;
+  max-height:30px!important;
+  object-fit:contain!important;
+  z-index:4!important;
+}
+html body .player-trophies .player-trophy .player-trophy-mvp-badge,
+html body .player-hltv-awards-strip .player-trophy .player-trophy-mvp-badge,
+html body .player-hltv-awards-strip-full .player-trophy .player-trophy-mvp-badge {
+  top:53.46px!important;
+  right:-2px!important;
+  left:auto!important;
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  max-width:30px!important;
+  max-height:30px!important;
+  transform:translateY(-50%)!important;
+}
+html body .player-trophies .player-trophy .player-trophy-rank,
+html body .player-hltv-awards-strip .player-trophy .player-trophy-rank,
+html body .player-hltv-awards-strip-full .player-trophy .player-trophy-rank {
+  position:absolute!important;
+  top:53.46px!important;
+  right:-2px!important;
+  left:auto!important;
+  bottom:auto!important;
+  transform:translateY(-50%)!important;
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  padding:0!important;
+  margin:0!important;
+  border-radius:50%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  box-sizing:border-box!important;
+  background:#1769a6!important;
+  color:#fff!important;
+  font-size:12px!important;
+  line-height:12px!important;
+  font-weight:900!important;
+  letter-spacing:0!important;
+  text-align:center!important;
+  text-shadow:0 1px 2px #0008!important;
+  white-space:nowrap!important;
+  z-index:4!important;
+  pointer-events:none!important;
+}
+html body .player-trophy .player-trophy-rank small {
+  display:block!important;
+  color:#fff!important;
+  font-size:7px!important;
+  line-height:7px!important;
+  font-weight:800!important;
+}
+html body .player-trophy .player-trophy-rank b {
+  display:block!important;
+  color:#fff!important;
+  font-size:12px!important;
+  line-height:12px!important;
+  font-weight:900!important;
 }
 </style>
 </body></html>
