@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="sea" cx="48%" cy="42%" r="65%"><stop stop-color="#28c6dc"/><stop offset=".48" stop-color="#087eaa"/><stop offset="1" stop-color="#032e53"/></radialGradient>
+ <linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff3a1"/><stop offset=".24" stop-color="#e8b83e"/><stop offset=".53" stop-color="#fff0a0"/><stop offset=".78" stop-color="#a96c13"/><stop offset="1" stop-color="#f8d96a"/></linearGradient>
+ <linearGradient id="letter" x2="0" y2="1"><stop stop-color="#fff1a0"/><stop offset=".45" stop-color="#e5ad27"/><stop offset="1" stop-color="#a9670c"/></linearGradient>
+ <linearGradient id="ribbon" x2="0" y2="1"><stop stop-color="#fff0b0"/><stop offset="1" stop-color="#c18b2d"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+ <clipPath id="inner"><circle cx="256" cy="256" r="220"/></clipPath>
+</defs>
+<circle cx="256" cy="260" r="246" fill="#000" opacity=".3" filter="url(#shadow)"/>
+<circle cx="256" cy="256" r="249" fill="url(#gold)" stroke="#fff0a0" stroke-width="3"/>
+<circle cx="256" cy="256" r="232" fill="#07537b" stroke="#57380e" stroke-width="5"/>
+<circle cx="256" cy="256" r="224" fill="url(#sea)" stroke="#f8d66a" stroke-width="5"/>
+<g clip-path="url(#inner)">
+ <path d="M-5 135 Q55 35 135 100 T270 88 T520 110 V-10 H-5Z" fill="#1b9fca" opacity=".75"/>
+ <path d="M-10 146 Q70 70 135 132 T270 118 T530 143" fill="none" stroke="#b6f5f2" stroke-width="8" opacity=".8"/>
+ <path d="M-20 177 Q65 108 130 164 T260 151 T530 174" fill="none" stroke="#d7ffff" stroke-width="4" opacity=".75"/>
+ <path d="M20 360 Q100 310 155 360 T280 355 T500 365 V520 H0Z" fill="#03436a" opacity=".6"/>
+ <path d="M-5 398 Q75 350 145 398 T280 393 T520 405" fill="none" stroke="#5dd8e5" stroke-width="8"/>
+ <path d="M10 426 Q90 380 160 427 T300 421 T520 432" fill="none" stroke="#b5f6ef" stroke-width="4"/>
+ <!-- temple and trident -->
+ <g transform="translate(378 112)" fill="#b9d8d8" stroke="#174c69" stroke-width="3" opacity=".95">
+  <path d="M0 42 L42 15 L84 42Z"/><path d="M8 45H76V53H8Z"/><path d="M14 54V102H25V54M37 54V102H48V54M60 54V102H71V54M5 103H80V111H5Z"/>
+ </g>
+ <path d="M427 100 V205 M427 102 Q405 85 406 62 Q425 71 427 90 Q431 65 449 56 Q451 82 432 103" fill="none" stroke="#f6c64c" stroke-width="7" stroke-linecap="round"/>
+ <!-- coral -->
+ <g fill="none" stroke-linecap="round" stroke-width="9">
+  <path d="M405 410v-57m0 22-24-24m24 37 25-32m-25 13 3-37" stroke="#f0a35e"/>
+  <path d="M452 427v-48m0 18-20-20m20 30 18-22" stroke="#e56d72"/>
+  <path d="M354 432v-38m0 16-18-17m18 27 19-20" stroke="#f2d05a"/>
+  <path d="M105 428v-50m0 22-20-20m20 30 20-25m-20 5-2-29" stroke="#42c7a6"/>
+ </g>
+ <!-- octopus tentacle -->
+ <path d="M-12 185 C38 138 69 175 91 155 C117 132 127 155 115 174 C103 191 80 183 70 205 C57 233 28 218 15 239" fill="none" stroke="#683c9b" stroke-width="22" stroke-linecap="round"/>
+ <path d="M-12 185 C38 138 69 175 91 155 C117 132 127 155 115 174 C103 191 80 183 70 205 C57 233 28 218 15 239" fill="none" stroke="#c28bd5" stroke-width="5" stroke-linecap="round"/>
+ <g fill="#e5c4ed"><circle cx="20" cy="186" r="4"/><circle cx="47" cy="174" r="4"/><circle cx="74" cy="169" r="4"/><circle cx="96" cy="158" r="4"/></g>
+ <!-- treasure -->
+ <g transform="translate(45 353)"><path d="M0 22Q40-4 82 22V72H0Z" fill="#633d28" stroke="#e9b64c" stroke-width="5"/><path d="M0 22Q40 43 82 22" fill="none" stroke="#e9b64c" stroke-width="6"/><path d="M35 10V73" stroke="#e9b64c" stroke-width="7"/><path d="M12 72h60" stroke="#f4d36c" stroke-width="5"/><ellipse cx="22" cy="82" rx="13" ry="5" fill="#f3c64b"/><ellipse cx="50" cy="85" rx="13" ry="5" fill="#f3c64b"/></g>
+ <!-- king portrait silhouette -->
+ <g transform="translate(8 210)">
+  <path d="M6 38Q7 0 48-5Q81 5 80 46L67 87H19Z" fill="#183c57" stroke="#f0c45a" stroke-width="4"/>
+  <path d="M12 24L-1 0L25 8L42-10L56 8L83-1L70 30Z" fill="#e4b83e" stroke="#57380e" stroke-width="4"/>
+  <path d="M18 45Q28 24 48 30Q66 35 66 58Q62 83 42 91Q23 79 18 45Z" fill="#b77c50"/>
+  <path d="M21 57Q42 47 67 56L64 78Q42 105 22 78Z" fill="#d9d4c2"/>
+  <path d="M28 42L43 48L57 43" fill="none" stroke="#1b2530" stroke-width="5"/>
+ </g>
+</g>
+<!-- outer title ribbon -->
+<path d="M74 77Q256 27 438 77L414 119Q256 83 98 119Z" fill="url(#ribbon)" stroke="#69460e" stroke-width="5"/>
+<path d="M92 87L70 65L113 72M420 87L442 65L399 72" fill="url(#gold)" stroke="#69460e" stroke-width="4"/>
+<text x="256" y="91" text-anchor="middle" font-family="Georgia,serif" font-size="31" font-weight="bold" letter-spacing="1.5" fill="#3c2a15">KINGS OF THE MAJOR</text>
+<text x="80" y="88" font-size="23" fill="#f9d96c">★</text><text x="410" y="88" font-size="23" fill="#f9d96c">★</text>
+<!-- central medallion -->
+<circle cx="256" cy="259" r="150" fill="#05090e" stroke="url(#gold)" stroke-width="12"/>
+<circle cx="256" cy="259" r="137" fill="none" stroke="#725019" stroke-width="3"/>
+<text x="256" y="185" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#f5d05d" letter-spacing="3">CS2</text>
+<path d="M210 171l-10 16 17-5 11 8 3-18M300 171l10 16-17-5-11 8-3-18" fill="#f1ca58"/>
+<text x="256" y="325" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="126" font-weight="1000" letter-spacing="-8" fill="url(#letter)" stroke="#100c08" stroke-width="10" paint-order="stroke">MVP</text>
+<text x="256" y="369" text-anchor="middle" font-family="Georgia,serif" font-size="27" font-weight="bold" fill="#efc75a" letter-spacing="2">RANKING</text>
+<path d="M184 382H328" stroke="#b88b31" stroke-width="3"/>
+<!-- crossed tridents at bottom -->
+<g transform="translate(256 441)" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M-66 32L-5-30L-25-48M-5-30L-5-63M-5-30L15-48M66 32L5-30L25-48M5-30L5-63M5-30L-15-48"/>
+</g>
+<circle cx="256" cy="256" r="247" fill="none" stroke="#fff2b0" stroke-width="2"/>
+</svg>
