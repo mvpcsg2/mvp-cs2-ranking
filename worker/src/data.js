@@ -13,8 +13,8 @@ const TABLES = {
     permission: "manage_players",
   },
   team_matches: {
-    read: ["id","team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","created_by"],
-    write: ["team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","created_by"],
+    read: ["id","team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","tournament_id","created_by"],
+    write: ["team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","tournament_id","created_by"],
     permission: "manage_matches",
   },
   match_player_stats: {
