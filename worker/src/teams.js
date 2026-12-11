@@ -376,8 +376,6 @@ async function handleApi(request,env,cors,sql){
       return json({ok:true,member:rows[0]},200,cors);
     }
     if(!/^([0-9a-f-]{36})$/i.test(memberId))return fail("Некорректные данные управления составом.",400,cors);
-    const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),action=clean(p.action,20);
-    if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)||!["reserve","active","kick"].includes(action))return fail("Некорректные данные управления составом.",400,cors);
     const rows=await sql`
       WITH target AS MATERIALIZED (
         SELECT m.team_id,m.user_id,m.role,m.is_reserve,u.username,u.steam_id64,
