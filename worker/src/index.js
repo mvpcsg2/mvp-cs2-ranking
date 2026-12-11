@@ -867,3 +867,5 @@ export default {
     return json({ ok: false, error: "Not found" }, 404, cors);
   },
 };
+
+// Keep production Worker deploys tied to the canonical main branch.
