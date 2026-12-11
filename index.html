@@ -5026,7 +5026,28 @@ body[data-theme="night"] #mainWorkspacePanel.social-modal .social-chat-login p{c
 .cstt-player-no-results{padding:28px;text-align:center;color:#7a8490;border:1px solid #e0e5ea;border-top:0;background:#fff}
 @media(max-width:850px){.cstt-player-directory{overflow-x:auto}.cstt-player-table-head,.cstt-player-table-body .top-player-row{min-width:760px}}
 @media(max-width:560px){.cstt-stats-nav{gap:2px;padding:4px}.cstt-stats-nav button{padding:8px 9px;font-size:10px}.cstt-player-tools label{width:100%}}
-</style></head><body data-theme="night">
+</style><style id="player-trophy-top1-mvp-size-fix">
+html body .player-trophies .player-trophy img.player-trophy-rank-image,
+html body .player-hltv-awards-strip .player-trophy img.player-trophy-rank-image,
+html body .player-hltv-awards-strip-full .player-trophy img.player-trophy-rank-image {
+  position:absolute!important;
+  right:0!important;
+  bottom:0!important;
+  left:auto!important;
+  top:auto!important;
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  max-width:30px!important;
+  max-height:30px!important;
+  object-fit:contain!important;
+  transform:none!important;
+  z-index:5!important;
+  pointer-events:none!important;
+}
+</style>
+</head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <header class="top">
