@@ -49,8 +49,8 @@ const TABLES = {
     permission: "manage_trophies",
   },
   player_trophies: {
-    read: ["id","player_id","team_id","place","tournament_name","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","custom_trophy_is_featured","created_by"],
-    write: ["player_id","team_id","place","tournament_name","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","custom_trophy_is_featured","created_by"],
+    read: ["id","player_id","team_id","place","tournament_name","tournament_id","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","custom_trophy_is_featured","created_by"],
+    write: ["player_id","team_id","place","tournament_name","tournament_id","awarded_at","custom_trophy_name","custom_trophy_image_url","custom_trophy_description","custom_trophy_is_featured","created_by"],
     permission: "manage_trophies",
   },
   player_prize_money: {
@@ -59,8 +59,8 @@ const TABLES = {
     permission: "manage_trophies",
   },
   mvp_player_mvp_awards: {
-    read: ["id","player_id","award_year","tournament_name","trophy_name","trophy_image_url","description","awarded_at","created_by"],
-    write: ["player_id","award_year","tournament_name","trophy_name","trophy_image_url","description","awarded_at","created_by"],
+    read: ["id","player_id","award_year","tournament_name","tournament_id","trophy_name","trophy_image_url","description","awarded_at","created_by"],
+    write: ["player_id","award_year","tournament_name","tournament_id","trophy_name","trophy_image_url","description","awarded_at","created_by"],
     permission: "manage_trophies",
   },
   mvp_editorial_news: {
