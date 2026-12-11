@@ -624,3 +624,5 @@ export async function handleTeamsRequest(request,env,cors){
     return fail(message,status,cors);
   }
 }
+
+// Captain roster management supports authenticated members and unlinked CS2 player rows.
