@@ -98,7 +98,7 @@ async function handleApi(request,env,cors,sql){
     const active=await currentUser(sql,request),p=await readJson(request);
     const teamId=String(p.team_id||"");
     const color=String(p.profile_color||"").trim().toLowerCase();
-    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
     if(!/^#[0-9a-f]{6}$/.test(color))return fail("Укажи корректный HEX-цвет команды.",400,cors);
     let allowed=canReview(active);
     if(!allowed){
