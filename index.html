@@ -19016,13 +19016,8 @@ html body .player-profile-layout-hltv .player-profile-photo{
 }
 </style>
 
-<style id="cstt-player-photo-custom-background">
-/* Fit the supplied backdrop inside the portrait panel without changing the player photo. */
-html body .player-profile-layout-hltv .player-profile-photo{
-  background-color:#343a40!important;
-  background-image:url('/assets/player-portrait-bg.webp')!important;
-  background-repeat:no-repeat!important;
-  background-position:center center!important;
-  background-size:contain!important;
-}
+<style id="cstt-player-photo-dark-gray-only">
+/* Solid dark-gray panel behind transparent player portraits; never overlay the photo. */
+html body .player-profile-photo{background:#343a40!important;}
+html body .player-profile-photo::before{background-image:none!important;opacity:0!important;}
 </style>
