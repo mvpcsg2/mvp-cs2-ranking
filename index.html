@@ -6139,7 +6139,7 @@ function openTeamProfile(t){
     </div>
     <section class="team-awards-section" aria-label="Награды команды">
       <div class="hltv-roster-caption">НАГРАДЫ КОМАНДЫ <span id="teamAwardsCount">Загрузка…</span></div>
-      <div id="teamTournamentAwards" class="team-awards-grid"><div class="team-awards-empty">Загружаем награды команды…</div></div>
+      <div id="teamTournamentAwards" class="team-awards-grid" data-team-id="${esc(t.id)}"><div class="team-awards-empty">Загружаем награды команды…</div></div>
     </section>
     <div class="hltv-profile-tabs"><span class="active">Обзор</span><span>Состав</span><button id="openTeamMatchHistory" type="button">История боёв</button></div>
     <div class="hltv-roster-caption">СОСТАВ КОМАНДЫ <span>Нажми на игрока, чтобы открыть профиль</span></div>
@@ -6184,7 +6184,8 @@ async function loadTeamTournamentAwards(team){
   if(!host||!team?.id)return;
   try{
     const rows=await mvpApiGet('/api/team-trophies?team_id='+encodeURIComponent(team.id));
-    if(!document.getElementById('teamTournamentAwards'))return;
+    const currentHost=document.getElementById('teamTournamentAwards');
+    if(!currentHost||currentHost.dataset.teamId!==String(team.id))return;
     const awards=Array.isArray(rows)?rows:[];
     if(count)count.textContent=awards.length+' '+(awards.length===1?'награда':awards.length<5?'награды':'наград');
     if(!awards.length){
