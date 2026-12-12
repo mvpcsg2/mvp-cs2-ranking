@@ -19154,3 +19154,52 @@ html body .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats
   z-index:2!important;
 }
 </style>
+
+
+<style id="cstt-player-bg-exact-avatar-size-20261212">
+/* Only the supplied background layer: match the avatar's existing 88% box.
+   Keep the player's photo, profile card, and all layout dimensions unchanged. */
+html body .player-profile-layout-hltv .player-profile-photo{
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+  background-color:#343a40!important;
+  background-image:none!important;
+}
+html body .player-profile-layout-hltv .player-profile-photo::before{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  left:6%!important;
+  top:6%!important;
+  width:88%!important;
+  height:88%!important;
+  inset:auto!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  opacity:1!important;
+  background-color:transparent!important;
+  background-image:url("/assets/player-portrait-bg.png")!important;
+  background-position:center center!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  mix-blend-mode:normal!important;
+}
+html body .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
+  position:relative!important;
+  z-index:1!important;
+  width:88%!important;
+  height:88%!important;
+  margin:auto!important;
+  object-fit:contain!important;
+  background:transparent!important;
+}
+html body .player-profile-layout-hltv .player-profile-photo > .player-team-marker,
+html body .player-profile-layout-hltv .player-profile-photo > .player-role-marker,
+html body .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
+html body .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
+  z-index:2!important;
+}
+</style>
