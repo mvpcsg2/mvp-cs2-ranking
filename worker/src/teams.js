@@ -94,6 +94,22 @@ async function steamCallback(request,env,cors,sql){
 }
 async function handleApi(request,env,cors,sql){
   const url=new URL(request.url),path=url.pathname,method=request.method;
+  if(path==="/api/teams/profile-color"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request);
+    const teamId=String(p.team_id||"");
+    const color=String(p.profile_color||"").trim().toLowerCase();
+    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    if(!/^#[0-9a-f]{6}$/.test(color))return fail("Укажи корректный HEX-цвет команды.",400,cors);
+    let allowed=canReview(active);
+    if(!allowed){
+      const captain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid AND team_id=${teamId}::bigint LIMIT 1`;
+      allowed=Boolean(captain.length);
+    }
+    if(!allowed)return fail("Изменять цвет может только капитан этой команды или администратор с правом управления командами.",403,cors);
+    const updated=await sql`UPDATE public.teams SET profile_color=${color} WHERE id=${teamId}::bigint RETURNING id,profile_color`;
+    if(!updated.length)return fail("Команда не найдена.",404,cors);
+    return json({ok:true,team:updated[0]},200,cors);
+  }
   if(path==="/api/teams/steam/start"&&method==="GET")return steamStart(request,env,cors,sql);
   if(path==="/api/teams/steam/callback"&&method==="GET")return steamCallback(request,env,cors,sql);
   if(path==='/api/teams/public-socials'&&method==='GET'){
