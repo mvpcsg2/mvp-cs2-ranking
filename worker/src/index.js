@@ -721,7 +721,7 @@ export default {
 
     if (url.pathname === "/api/team-trophies") {
       const teamId = url.searchParams.get("team_id");
-      if (!teamId || !/^\\d+$/.test(teamId)) return json({ ok: false, error: "A valid team_id is required" }, 400, cors);
+      if (!teamId || !/^\d+$/.test(teamId)) return json({ ok: false, error: "A valid team_id is required" }, 400, cors);
       try {
         const rows = await sql`
           SELECT id, team_id, place, tournament_name, awarded_at,
