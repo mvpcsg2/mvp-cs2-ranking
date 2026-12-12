@@ -15681,6 +15681,31 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{z-index:4!important}
 </style>
 
+
+<style id="cstt-player-team-tint-and-avatar-glow-final">
+/* Tint the existing portrait background texture with the player's team color.
+   Keep the portrait image dimensions and position unchanged; add a restrained team-colored edge glow to the image itself. */
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+  background-color:var(--team-profile-color,#8295b4)!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before{
+  background-image:
+    linear-gradient(0deg,
+      color-mix(in srgb,var(--team-profile-color,#8295b4) 52%,transparent),
+      color-mix(in srgb,var(--team-profile-color,#8295b4) 52%,transparent)),
+    var(--cstt-player-profile-bg-image,url("/assets/player-portrait-bg.png"))!important;
+  background-position:center center!important;
+  background-size:100% 100%,100% 100%!important;
+  background-repeat:no-repeat!important;
+  background-blend-mode:normal!important;
+  opacity:1!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
+  filter:
+    drop-shadow(0 0 5px color-mix(in srgb,var(--team-profile-color,#8295b4) 62%,transparent))
+    drop-shadow(0 0 12px color-mix(in srgb,var(--team-profile-color,#8295b4) 34%,transparent))!important;
+}
+</style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
