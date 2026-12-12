@@ -19276,3 +19276,31 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
   -webkit-mask-image:none!important;mask-image:none!important;mix-blend-mode:normal!important;
 }
 </style>
+
+
+<style id="cstt-player-avatar-10-percent-glow">
+/* Player profile only: enlarge the portrait by 10% and add a subtle team-colored halo behind it. */
+html body .player-profile-layout-hltv .player-profile-photo{
+  isolation:isolate!important;
+}
+html body .player-profile-layout-hltv .player-profile-photo::after{
+  content:""!important;
+  position:absolute!important;
+  inset:3%!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  border-radius:50%!important;
+  background:radial-gradient(ellipse at center,
+    color-mix(in srgb,var(--team-profile-color,#8295b4) 48%,transparent) 0%,
+    color-mix(in srgb,var(--team-profile-color,#8295b4) 22%,transparent) 48%,
+    transparent 76%)!important;
+  filter:blur(12px)!important;
+  opacity:.8!important;
+}
+html body .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
+  width:96.8%!important;
+  height:96.8%!important;
+  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--team-profile-color,#8295b4) 55%,transparent))
+         drop-shadow(0 0 11px color-mix(in srgb,var(--team-profile-color,#8295b4) 28%,transparent))!important;
+}
+</style>
