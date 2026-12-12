@@ -19304,3 +19304,14 @@ html body .player-profile-layout-hltv .player-profile-photo > .player-main-avata
          drop-shadow(0 0 11px color-mix(in srgb,var(--team-profile-color,#8295b4) 28%,transparent))!important;
 }
 </style>
+
+
+<style id="cstt-player-avatar-scale-110-final">
+/* Force the actual player image to render 10% larger; do not resize its frame or surrounding layout. */
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-main-avatar{
+  transform:scale(1.1)!important;
+  transform-origin:center center!important;
+  position:relative!important;
+  z-index:1!important;
+}
+</style>
