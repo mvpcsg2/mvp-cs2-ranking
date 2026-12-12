@@ -6134,7 +6134,8 @@ function openTeamProfile(t){
     const photo=meta.photo_url||playerPhotos[n]||'';
     return `<div class="hltv-player-card">
       <div class="hltv-player-photo"><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"></div>
-      <div class="hltv-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button>${playerRoleMarkup(meta.role)}</div>
+      <div class="hltv-player-role-overlay">${playerRoleMarkup(meta.role)}</div>
+      <div class="hltv-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div>
     </div>`;
   }).join('');
   showMainWorkspace(`<section class="team-profile-view">
@@ -18653,5 +18654,60 @@ body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .player-role-m
   box-shadow:none!important;
   mix-blend-mode:multiply!important;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))!important;
+}
+</style>
+
+
+<style id="cstt-role-icons-independent-transparent-overlay">
+/* Role artwork sits over the player photo, never inside/on top of the nameplate. */
+body .team-profile-view .hltv-profile-rosterbar>.hltv-player-card{
+  position:relative!important;
+  overflow:visible!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay{
+  position:absolute!important;
+  right:9px!important;
+  bottom:43px!important;
+  z-index:8!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:4px!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  pointer-events:none!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay .player-role-marker{
+  display:block!important;
+  position:static!important;
+  width:21px!important;
+  height:21px!important;
+  max-width:21px!important;
+  max-height:21px!important;
+  flex:0 0 21px!important;
+  object-fit:contain!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  mix-blend-mode:multiply!important;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .player-role-marker{
+  display:none!important;
+}
+@media(max-width:560px){
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay{
+    right:5px!important;
+    bottom:34px!important;
+  }
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay .player-role-marker{
+    width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;flex-basis:17px!important;
+  }
 }
 </style>
