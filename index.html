@@ -18520,3 +18520,111 @@ body .team-profile-view .hltv-profile-rosterbar .hltv-player-photo{
   box-shadow:none!important;
 }
 </style>
+
+
+<style id="cstt-team-player-nameplates-glass">
+/* Glass-black nameplates: keep flags and role badges crisp above the shared lineup backdrop. */
+body .team-profile-view .hltv-profile-rosterbar>.hltv-player-card{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-name{
+  position:relative!important;
+  isolation:isolate!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:nowrap!important;
+  gap:6px!important;
+  width:100%!important;
+  min-height:36px!important;
+  box-sizing:border-box!important;
+  padding:6px 7px!important;
+  overflow:hidden!important;
+  white-space:nowrap!important;
+  border:0!important;
+  border-top:1px solid rgba(226,177,55,.55)!important;
+  border-radius:0 0 7px 7px!important;
+  background:linear-gradient(90deg,
+    rgba(5,9,14,.48) 0%,
+    rgba(5,9,14,.88) 16%,
+    rgba(5,9,14,.94) 50%,
+    rgba(5,9,14,.88) 84%,
+    rgba(5,9,14,.48) 100%)!important;
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.07),0 4px 12px rgba(0,0,0,.18)!important;
+  -webkit-backdrop-filter:blur(7px)!important;
+  backdrop-filter:blur(7px)!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .player-profile-link{
+  min-width:0!important;
+  max-width:100%!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#fff!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  line-height:1.2!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.85)!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .roster-player-country-flag{
+  display:block!important;
+  width:18px!important;
+  height:auto!important;
+  max-height:13px!important;
+  flex:0 0 auto!important;
+  object-fit:cover!important;
+  border-radius:1px!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.65)!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .player-role-marker{
+  display:block!important;
+  width:19px!important;
+  height:19px!important;
+  max-width:19px!important;
+  max-height:19px!important;
+  flex:0 0 auto!important;
+  object-fit:contain!important;
+  background:transparent!important;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))!important;
+}
+/* Empty roster slots are intentionally quieter, but retain the same layout and glass style. */
+body .team-profile-view .hltv-profile-rosterbar>.hltv-player-card-empty .hltv-player-name{
+  min-height:36px!important;
+  border-top:1px dashed rgba(160,177,194,.35)!important;
+  background:linear-gradient(90deg,
+    rgba(5,9,14,.22) 0%,
+    rgba(5,9,14,.52) 18%,
+    rgba(5,9,14,.62) 50%,
+    rgba(5,9,14,.52) 82%,
+    rgba(5,9,14,.22) 100%)!important;
+  box-shadow:inset 0 0 0 1px rgba(180,198,215,.07)!important;
+}
+body .team-profile-view .hltv-profile-rosterbar>.hltv-player-card-empty .hltv-empty-player-name{
+  color:rgba(222,232,242,.62)!important;
+  font-size:13px!important;
+  font-weight:800!important;
+  letter-spacing:1px!important;
+  text-shadow:0 1px 3px rgba(0,0,0,.9)!important;
+}
+@media(max-width:560px){
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-name{
+    min-height:29px!important;
+    gap:3px!important;
+    padding:4px 3px!important;
+  }
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .player-profile-link{
+    font-size:10px!important;
+  }
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .roster-player-country-flag{
+    width:14px!important;
+  }
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .player-role-marker{
+    width:16px!important;height:16px!important;max-width:16px!important;max-height:16px!important;
+  }
+}
+</style>
