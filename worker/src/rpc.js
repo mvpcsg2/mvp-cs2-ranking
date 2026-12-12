@@ -164,6 +164,8 @@ async function runRpc(sql,user,name,args,env){
       const photos=rawPhotos.some(photo=>typeof photo==="string"&&photo.trim())
         ?Array.from({length:5},(_,i)=>typeof rawPhotos[i]==="string"&&rawPhotos[i].trim()?rawPhotos[i].trim():null)
         :[];
+      const profileColor=String(p.p_profile_color||"#8295b4").trim().toLowerCase();
+      if(!/^#[0-9a-f]{6}$/.test(profileColor))throw new Error("Укажи корректный HEX-цвет команды.");
       const rows=await sql`
         SELECT to_jsonb(public.mvp_admin_save_team(
           ${id}::bigint,
@@ -175,6 +177,7 @@ async function runRpc(sql,user,name,args,env){
           ${String(p.p_logo||"").slice(0,2000)},
           ${JSON.stringify(photos)}::jsonb,
           ${Math.max(0,Math.floor(Number(p.p_tournament_wins)||0))},
+          ${profileColor},
           ${banned},
           ${banned?String(p.p_ban_reason||"").trim().slice(0,500):""}
         )) AS saved
