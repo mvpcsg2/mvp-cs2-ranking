@@ -19305,8 +19305,8 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
 
 
 <style id="cstt-player-effects-team-tint-final-20261212">
-/* Team-color effect art only. Keep the portrait tile neutral and the player image untouched.
-   Match the modal's higher-specificity legacy selectors so this rule wins in both themes. */
+/* Lightweight team tint for the existing artwork. No SVG mask/filter compositing:
+   the artwork is blended as a normal image layer; portrait and tile stay unchanged. */
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo,
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
   position:relative!important;
@@ -19329,17 +19329,16 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
   z-index:0!important;
   pointer-events:none!important;
   opacity:1!important;
-  background-color:var(--team-profile-color,#8295b4)!important;
-  background-image:none!important;
-  -webkit-mask-image:url("/assets/player-portrait-bg-mask.svg")!important;
-  -webkit-mask-repeat:no-repeat!important;
-  -webkit-mask-position:center center!important;
-  -webkit-mask-size:100% 100%!important;
-  mask-image:url("/assets/player-portrait-bg-mask.svg")!important;
-  mask-mode:alpha!important;
-  mask-repeat:no-repeat!important;
-  mask-position:center center!important;
-  mask-size:100% 100%!important;
+  background-color:transparent!important;
+  background-image:
+    linear-gradient(var(--team-profile-color,#8295b4),var(--team-profile-color,#8295b4)),
+    url("/assets/player-portrait-bg.png")!important;
+  background-position:center center,center center!important;
+  background-size:100% 100%,100% 100%!important;
+  background-repeat:no-repeat,no-repeat!important;
+  background-blend-mode:color,normal!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
   mix-blend-mode:normal!important;
 }
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar,
