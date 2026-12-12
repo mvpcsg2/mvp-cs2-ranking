@@ -404,7 +404,7 @@ export default {
       try {
         const rows = await sql`
           SELECT id, name, tag, points, players, reserve_players, logo, created_at,
-                 player_photos, tournament_wins, is_banned, ban_reason
+                 player_photos, tournament_wins, profile_color, is_banned, ban_reason
           FROM public.teams
           ORDER BY points DESC, id ASC
         `;
