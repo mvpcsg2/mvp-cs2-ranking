@@ -1,7 +1,7 @@
 BEGIN;
 
-CREATE OR REPLACE FUNCTION public.mvp_admin_save_team(bigint,text,text,integer,text,text,text,jsonb,integer,text,boolean,text)
-RETURNS teams
+CREATE OR REPLACE FUNCTION public.mvp_admin_save_team(p_team_id bigint, p_name text, p_tag text, p_points integer, p_players text, p_reserve_players text, p_logo text, p_player_photos jsonb, p_tournament_wins integer, p_profile_color text, p_is_banned boolean, p_ban_reason text)
+ RETURNS teams
  LANGUAGE plpgsql
  SET search_path TO ''
 AS $function$
@@ -14,7 +14,7 @@ DECLARE
   v_main_total integer := 0;
   v_reserve_total integer := 0;
 BEGIN
-  IF COALESCE(p_profile_color,'') !~ '^#[0-9A-Fa-f]{6} < 2 OR length(btrim(p_name)) > 80 THEN
+  IF COALESCE(p_profile_color,'') !~ '^#[0-9A-Fa-f]{6} OR length(btrim(p_name)) > 80 THEN
     RAISE EXCEPTION 'Название команды должно содержать от 2 до 80 символов';
   END IF;
 
