@@ -622,7 +622,7 @@ export default {
 
     if (url.pathname === "/api/site-brand") {
       try {
-        const rows = await sql`SELECT setting_key, setting_value FROM public.mvp_site_settings WHERE setting_key IN ('site_logo_url', 'site_background_url', 'site_ad_left_url', 'site_ad_right_url', 'site_ad_left_target', 'site_ad_right_target', 'site_ad_top_url', 'site_ad_top_target', 'site_ad_sides_enabled', 'site_ad_top_enabled', 'site_holiday_theme_enabled')`;
+        const rows = await sql`SELECT setting_key, setting_value FROM public.mvp_site_settings WHERE setting_key IN ('site_logo_url', 'site_background_url', 'player_profile_background_url', 'site_ad_left_url', 'site_ad_right_url', 'site_ad_left_target', 'site_ad_right_target', 'site_ad_top_url', 'site_ad_top_target', 'site_ad_sides_enabled', 'site_ad_top_enabled', 'site_holiday_theme_enabled')`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Site brand query failed", error);

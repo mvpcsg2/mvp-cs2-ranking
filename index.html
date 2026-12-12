@@ -5468,7 +5468,7 @@ function applyDesignMode(mode){
   document.querySelectorAll('[data-design-choice]').forEach(b=>b.classList.toggle('active',b.dataset.designChoice===design));
 }
 let currentHolidayThemeEnabled=false;
-let currentSiteLogoUrl='/assets/cstt-logo.svg', currentSiteBackgroundUrl='', currentSideAdLeftUrl='', currentSideAdRightUrl='', currentSideAdLeftTarget='', currentSideAdRightTarget='', currentTopAdUrl='', currentTopAdTarget='', currentSideAdsEnabled=true, currentTopAdEnabled=true;
+let currentSiteLogoUrl='/assets/cstt-logo.svg', currentSiteBackgroundUrl='', currentPlayerPortraitBackgroundUrl='', currentSideAdLeftUrl='', currentSideAdRightUrl='', currentSideAdLeftTarget='', currentSideAdRightTarget='', currentTopAdUrl='', currentTopAdTarget='', currentSideAdsEnabled=true, currentTopAdEnabled=true;
 function renderSiteBrand(){
   const host=document.getElementById('siteBrandLogo');
   if(!host)return;
@@ -5481,6 +5481,12 @@ function renderSiteBrand(){
   }else{
     const fallback=document.createElement('span');fallback.className='site-brand-monogram';fallback.textContent='CSTT';host.appendChild(fallback);
   }
+}
+function applyPlayerPortraitBackground(url){
+  const value=String(url||'/assets/player-portrait-bg.png').trim()||'/assets/player-portrait-bg.png';
+  const safe=value.replace(/\\/g,'%5C').replace(/\"/g,'%22').replace(/[\\r\\n]/g,'');
+  document.documentElement.style.setProperty('--cstt-player-profile-bg-image',`url(\"${safe}\")`);
+  currentPlayerPortraitBackgroundUrl=String(url||'').trim();
 }
 function applySiteBackground(url){
   const value=String(url||'').trim();
@@ -5505,6 +5511,7 @@ async function loadSiteBrand(){
     const rows=await mvpApiGet('/api/site-brand')||[];
     currentSiteLogoUrl=String(rows.find(x=>x.setting_key==='site_logo_url')?.setting_value||'').trim()||'/assets/cstt-logo.svg';
     currentSiteBackgroundUrl=String(rows.find(x=>x.setting_key==='site_background_url')?.setting_value||'').trim();
+    currentPlayerPortraitBackgroundUrl=String(rows.find(x=>x.setting_key==='player_profile_background_url')?.setting_value||'').trim();
     currentSideAdLeftUrl=String(rows.find(x=>x.setting_key==='site_ad_left_url')?.setting_value||'').trim();
     currentSideAdRightUrl=String(rows.find(x=>x.setting_key==='site_ad_right_url')?.setting_value||'').trim();
     currentSideAdLeftTarget=String(rows.find(x=>x.setting_key==='site_ad_left_target')?.setting_value||'').trim();
@@ -5514,10 +5521,10 @@ async function loadSiteBrand(){
     currentSideAdsEnabled=String(rows.find(x=>x.setting_key==='site_ad_sides_enabled')?.setting_value??'true')!=='false';
     currentTopAdEnabled=String(rows.find(x=>x.setting_key==='site_ad_top_enabled')?.setting_value??'true')!=='false';
     currentHolidayThemeEnabled=String(rows.find(x=>x.setting_key==='site_holiday_theme_enabled')?.setting_value??'false')==='true';
-    renderSiteBrand();applySiteBackground(currentSiteBackgroundUrl);applySideAds();applyTopAd();applyHolidayTheme(currentHolidayThemeEnabled);
+    renderSiteBrand();applySiteBackground(currentSiteBackgroundUrl);applyPlayerPortraitBackground(currentPlayerPortraitBackgroundUrl);applySideAds();applyTopAd();applyHolidayTheme(currentHolidayThemeEnabled);
   }catch(error){
     console.warn('Настройки бренда Neon API пока не загружены.',error);
-    renderSiteBrand();applySiteBackground('');applySideAds();applyHolidayTheme(false);
+    renderSiteBrand();applySiteBackground('');applyPlayerPortraitBackground('');applySideAds();applyHolidayTheme(false);
   }
 }
 async function loadSeasonState(){
@@ -5654,6 +5661,23 @@ async function uploadSiteBackground(file){
   await saveSiteBackgroundUrl(data.publicUrl);
   return data.publicUrl;
 }
+async function uploadPlayerPortraitBackground(file){
+  if(!can('manage_site_settings'))throw new Error('Нет разрешения на изменение фона фотографий игроков.');
+  if(!file)throw new Error('Сначала выбери изображение.');
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw new Error('Поддерживаются PNG, JPG и WebP.');
+  if(file.size>8*1024*1024)throw new Error('Размер изображения не должен превышать 8 МБ.');
+  const safeName=String(file.name||'player-background').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-80)||'player-background';
+  const path='player-profile-background/'+Date.now()+'-'+safeName;
+  const {error}=await client.storage.from('mvp-cs2-assets').upload(path,file,{upsert:true,cacheControl:'3600',contentType:file.type});
+  if(error)throw error;
+  const {data}=client.storage.from('mvp-cs2-assets').getPublicUrl(path);
+  if(!data?.publicUrl)throw new Error('Не удалось получить публичную ссылку на фон.');
+  const value=data.publicUrl;
+  const {error:saveError}=await client.from('mvp_site_settings').upsert({setting_key:'player_profile_background_url',setting_value:value,updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});
+  if(saveError)throw saveError;
+  applyPlayerPortraitBackground(value);
+  return value;
+}
 async function uploadCustomTrophyImage(file){
   if(!can('manage_trophies'))throw new Error('Нет разрешения на управление кубками.');
   if(!file)throw new Error('Сначала выбери изображение кубка.');
@@ -5773,7 +5797,14 @@ async function openSettingsCenter(){
    <div class="notice">Фон появится за панелями сайта. Для удобной читаемости NIGHT автоматически затемняет изображение, DAY слегка осветляет его. Если убрать фон, останется базовый цвет темы.</div>
  </div>
  <div class="site-logo-admin site-background-admin">
-   <div class="roster-heading"><div class="site-logo-admin site-background-admin">
+    <div class="site-logo-admin site-background-admin">
+   <div class="roster-heading">ФОН ФОТОГРАФИЙ ИГРОКОВ</div>
+   <div class="side-ad-admin-preview" id="playerPortraitBackgroundPreview" style="min-height:180px;background-color:#252b33;background-image:url('\${esc(currentPlayerPortraitBackgroundUrl||'/assets/player-portrait-bg.png')}');background-position:center;background-size:contain;background-repeat:no-repeat"><span\${currentPlayerPortraitBackgroundUrl?' hidden':''}>Стандартный фон</span></div>
+   <div class="field"><label for="playerPortraitBackgroundFile">Загрузить новый фон</label><input id="playerPortraitBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+   <div class="site-logo-admin-actions"><button class="btn primary" id="uploadPlayerPortraitBackgroundBtn" type="button">Загрузить и применить</button><button class="btn" id="removePlayerPortraitBackgroundBtn" type="button">Вернуть стандартный фон</button></div>
+   <div class="notice">Фон применяется за фотографиями игроков на всём сайте. Изображение игрока остаётся без прозрачности, фильтров и изменения размеров. PNG, JPG и WebP до 8 МБ.</div>
+ </div>
+<div class="roster-heading"><div class="site-logo-admin site-background-admin">
 <div class="roster-heading">НОВОГОДНЕЕ ОФОРМЛЕНИЕ</div>
 <p class="page-intro">Снегопад и праздничная гирлянда для всех посетителей сайта.</p>
 <label class="field"><span><input id="holidayThemeEnabled" type="checkbox" ${currentHolidayThemeEnabled?'checked':''}> Включить новогодний стиль</span></label>
@@ -5922,6 +5953,34 @@ if(staffAdmin){
    document.getElementById('saveSiteLogoUrlBtn').onclick=async()=>{const b=document.getElementById('saveSiteLogoUrlBtn');b.disabled=true;try{await saveSiteLogoUrl(logoUrlInput.value);alert('Логотип сайта сохранён.')}catch(e){alert('Не удалось сохранить логотип: '+niceError(e))}finally{b.disabled=false}};
    document.getElementById('uploadSiteLogoBtn').onclick=async()=>{const b=document.getElementById('uploadSiteLogoBtn');b.disabled=true;try{await uploadSiteLogo(logoFileInput.files?.[0]);alert('Логотип загружен и опубликован.')}catch(e){alert('Не удалось загрузить логотип: '+niceError(e))}finally{b.disabled=false}};
    document.getElementById('removeSiteLogoBtn').onclick=async()=>{if(!confirm('Убрать логотип сайта?'))return;try{await saveSiteLogoUrl('');logoUrlInput.value='';logoPreview.innerHTML='<span class="site-brand-monogram">CSTT</span>';alert('Логотип убран.')}catch(e){alert('Не удалось убрать логотип: '+niceError(e))}};
+   const portraitBgPreview=document.getElementById('playerPortraitBackgroundPreview');
+   const portraitBgFile=document.getElementById('playerPortraitBackgroundFile');
+   if(portraitBgFile&&portraitBgPreview)portraitBgFile.addEventListener('change',()=>{
+     const file=portraitBgFile.files?.[0];if(!file)return;
+     const localUrl=URL.createObjectURL(file);
+     portraitBgPreview.style.backgroundImage='url("'+localUrl.replace(/"/g,'%22')+'")';
+     portraitBgPreview.querySelector('span')?.setAttribute('hidden','');
+   });
+   document.getElementById('uploadPlayerPortraitBackgroundBtn').onclick=async()=>{
+     const b=document.getElementById('uploadPlayerPortraitBackgroundBtn');b.disabled=true;b.textContent='Загружаю…';
+     try{const url=await uploadPlayerPortraitBackground(portraitBgFile.files?.[0]);portraitBgPreview.style.backgroundImage='url("'+url.replace(/"/g,'%22')+'")';portraitBgPreview.querySelector('span')?.setAttribute('hidden','');alert('Фон фотографий игроков загружен и сохранён для всех посетителей.');}
+     catch(e){alert('Не удалось загрузить фон: '+niceError(e));}
+     finally{b.disabled=false;b.textContent='Загрузить и применить';}
+   };
+   document.getElementById('removePlayerPortraitBackgroundBtn').onclick=async()=>{
+     if(!confirm('Вернуть стандартный фон фотографий игроков?'))return;
+     const b=document.getElementById('removePlayerPortraitBackgroundBtn');b.disabled=true;
+     try{
+       const {error}=await client.from('mvp_site_settings').upsert({setting_key:'player_profile_background_url',setting_value:'',updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});
+       if(error)throw error;
+       applyPlayerPortraitBackground('');
+       portraitBgPreview.style.backgroundImage='url("/assets/player-portrait-bg.png")';
+       portraitBgPreview.querySelector('span')?.removeAttribute('hidden');
+       if(portraitBgFile)portraitBgFile.value='';
+       alert('Стандартный фон восстановлен.');
+     }catch(e){alert('Не удалось вернуть стандартный фон: '+niceError(e));}
+     finally{b.disabled=false;}
+   };
    const bgPreview=document.getElementById('siteBackgroundAdminPreview');
    const bgUrlInput=document.getElementById('siteBackgroundUrlInput');
    const bgFileInput=document.getElementById('siteBackgroundFileInput');
@@ -19205,5 +19264,16 @@ html body .player-profile-layout-hltv .player-profile-photo > .player-role-marke
 html body .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
 html body .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
   z-index:2!important;
+}
+</style>
+<style id="cstt-player-background-settings-runtime-20261212">
+html body .player-profile-layout-hltv .player-profile-photo::before,
+html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before{
+  content:""!important;display:block!important;position:absolute!important;
+  left:6%!important;top:6%!important;width:88%!important;height:88%!important;inset:auto!important;
+  z-index:0!important;pointer-events:none!important;opacity:1!important;background-color:transparent!important;
+  background-image:var(--cstt-player-profile-bg-image,url("/assets/player-portrait-bg.png"))!important;
+  background-position:center center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;
+  -webkit-mask-image:none!important;mask-image:none!important;mix-blend-mode:normal!important;
 }
 </style>
