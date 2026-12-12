@@ -6247,11 +6247,15 @@ async function loadTeamSocialsAndEditor(team){
   const links=document.createElement('div');links.className='team-social-links';links.innerHTML=teamSocialLinksMarkup(socials)||'<span class="team-social-empty">Социальные сети пока не добавлены</span>';
   host.appendChild(links);
   if(currentUser){
+    let isCaptain=false;
     try{
       const captain=await mvpApiRequest('/api/data/rpc',{method:'POST',body:JSON.stringify({name:'captain_get_my_team',args:{}})});
-      if(String(captain.data?.id)!==String(team.id)||!document.querySelector('#mainWorkspacePanel .hltv-team-social'))return;
-      const edit=document.createElement('button');edit.type='button';edit.className='team-social-edit';edit.textContent='⚙ Настроить соцсети';edit.onclick=()=>openTeamSocialEditor(team,socials);host.appendChild(edit);
+      isCaptain=String(captain.data?.id)===String(team.id);
     }catch(_){}
+    if((isCaptain||can('manage_teams'))&&document.querySelector('#mainWorkspacePanel .hltv-team-social')){
+      const edit=document.createElement('button');edit.type='button';edit.className='team-social-edit';edit.textContent='⚙ Настроить соцсети';edit.onclick=()=>openTeamSocialEditor(team,socials);host.appendChild(edit);
+      const colorEdit=document.createElement('button');colorEdit.type='button';colorEdit.className='team-social-edit team-profile-color-edit';colorEdit.textContent='🎨 Цвет фона игроков';colorEdit.onclick=()=>openTeamColorEditor(team);host.appendChild(colorEdit);
+    }
   }
 }
 function openTeamSocialEditor(team,socials={}){
@@ -6267,6 +6271,27 @@ function openTeamSocialEditor(team,socials={}){
       closeModal();await loadTeamSocialsAndEditor(team);
     }catch(error){alert(error.message||'Не удалось сохранить ссылки.');button.disabled=false;}
   };
+}
+function openTeamColorEditor(team){
+  const current=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
+  modal('<h2>Цвет фона профилей игроков</h2><p class="page-intro">Этот цвет будет использоваться только за фотографией игроков команды.</p><div class="field"><label for="teamProfileColorPicker">Цвет команды</label><div style="display:flex;align-items:center;gap:12px"><input id="teamProfileColorPicker" type="color" value="'+current+'" style="width:72px;height:48px;padding:3px"><strong id="teamProfileColorValue">'+current.toUpperCase()+'</strong></div></div><div class="field"><div id="teamProfileColorPreview" style="height:112px;border-radius:12px;overflow:hidden;background:linear-gradient(0deg,color-mix(in srgb,'+current+' 34%,transparent),color-mix(in srgb,'+current+' 34%,transparent)),url(/assets/team-profile-backdrop.svg) center/cover,#8295b4;border:1px solid rgba(255,255,255,.2)"></div><small>Предпросмотр фона фотографии игрока.</small></div><div class="modalfoot"><button class="btn" id="teamProfileColorCancel">Отмена</button><button class="btn primary" id="teamProfileColorSave">Сохранить</button></div>');
+  const picker=document.getElementById('teamProfileColorPicker'),preview=document.getElementById('teamProfileColorPreview'),value=document.getElementById('teamProfileColorValue');
+  picker.oninput=()=>{const color=picker.value;value.textContent=color.toUpperCase();preview.style.background='linear-gradient(0deg,color-mix(in srgb,'+color+' 34%,transparent),color-mix(in srgb,'+color+' 34%,transparent)),url(/assets/team-profile-backdrop.svg) center/cover,'+color;};
+  document.getElementById('teamProfileColorCancel').onclick=closeModal;
+  document.getElementById('teamProfileColorSave').onclick=async()=>{
+    const button=document.getElementById('teamProfileColorSave');button.disabled=true;button.textContent='Сохраняю…';
+    try{
+      await mvpApiRequest('/api/teams/profile-color',{method:'POST',body:JSON.stringify({team_id:team.id,profile_color:picker.value})});
+      team.profile_color=picker.value;closeModal();await openPlayerProfileForTeamColorRefresh(team);
+    }catch(error){alert(error.message||'Не удалось сохранить цвет команды.');button.disabled=false;button.textContent='Сохранить';}
+  };
+}
+async function openPlayerProfileForTeamColorRefresh(team){
+  const panel=document.getElementById('mainWorkspacePanel');
+  if(panel?.classList.contains('player-profile-modal'))return;
+  const host=document.querySelector('#mainWorkspacePanel .team-profile-view');
+  if(host){const source=teams.find(item=>String(item.id)===String(team.id));if(source)source.profile_color=team.profile_color;}
+  await loadTeamSocialsAndEditor(team);
 }
 function wirePlayerProfileLinks(){
   document.querySelectorAll('#modalRoot [data-player-profile-name], #mainWorkspacePanel [data-player-profile-name]').forEach(btn=>{
@@ -6421,6 +6446,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const kills=stats.reduce((sum,x)=>sum+Number(x.kills||0),0),deaths=stats.reduce((sum,x)=>sum+Number(x.deaths||0),0),assists=stats.reduce((sum,x)=>sum+Number(x.assists||0),0),overallKd=deaths>0?kills/deaths:(kills>0?null:0),csttRating=deaths>0?(kills+assists*0.35)/deaths:kills+assists*0.35,latest=history[0];
     const playerTopPosition=player?await getPlayerTopPosition(player.id):null;
     const team=player?(player.team_id!=null&&String(player.team_id).trim()?teams.find(t=>String(t.id)===String(player.team_id))||null:null):findPlayerTeam(nickname);
+    const profileColor=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
     const avatar=`<img class="player-main-avatar" src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+nickname:'Стандартный аватар')}">`;
     const hasRoleBadge=role.length>0;
     const teamMarker=team?.logo?`<img class="player-team-marker${hasRoleBadge?' has-role':' no-role'}" src="${esc(team.logo)}" alt="Логотип команды ${esc(team.name)}" title="${esc(team.name)}">`:'';
@@ -6502,7 +6528,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     showMainWorkspace(`<div class="player-profile-content-grid">
       <div class="player-profile-main-column">
         <div class="player-profile-layout player-profile-layout-hltv">
-          <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo">${countryMarker}${teamMarker}${avatar}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div></div>
+          <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo" style="--team-profile-color:${profileColor}">${countryMarker}${teamMarker}${avatar}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div></div>
           <div class="player-profile-info">
             <div class="player-hltv-identity"><div><div class="player-profile-name">${esc(player?.nickname||nickname)}</div>${realNameHtml}</div>${playerExternalLinks}</div>
             ${ageHtml}
@@ -9638,7 +9664,7 @@ async function editTeam(t=null){
   let knownPlayers=[];if(oldRoster.length){const {data,error}=await client.from('cs2_players').select('id,nickname').in('nickname',oldRoster);if(!error)knownPlayers=data||[]}
   const idInfo=oldRoster.map(n=>{const p=knownPlayers.find(x=>x.nickname.toLowerCase()===n.toLowerCase());return `<span class="player-id-chip">${esc(n)} · ID ${p?'#'+p.id:'будет создан'}</span>`}).join('');
   const playerPhotoRows=Array.from({length:5},(_,i)=>`<div class="player-photo-edit"><label for="playerPhoto${i}">Фото игрока ${i+1}</label><div class="player-photo-preview" id="playerPhotoPreview${i}">${oldPlayerPhotos[i]?`<img src="${esc(oldPlayerPhotos[i])}" alt="Фото игрока ${i+1}">`:esc(playerInitials(oldRoster[i]))}</div><input id="playerPhoto${i}" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn remove-player-photo" type="button" data-remove-player-photo="${i}">Убрать фото</button></div>`).join('');
-  modal(`<h2>${t?'Редактировать команду':'Добавить команду'}</h2>${can('manage_teams')?`<div class="field"><label>Email капитана (только подтверждённый аккаунт)</label><input id="teamCaptainEmail" type="email" maxlength="254" value="${esc(assignedCaptainEmail)}" placeholder="captain@example.com"><small>Пустое поле снимает назначение.</small></div>`:'' }<div class="field"><label>Название команды *</label><input id="teamName" maxlength="70" value="${esc(old.name)}" placeholder="Например, MVP Academy"></div><div class="formrow"><div class="field"><label>Тег команды</label><input id="teamTag" maxlength="12" value="${esc(old.tag)}" placeholder="MVP"></div><div class="field"><label>CSTT Points</label><input id="teamPoints" type="number" min="0" max="1000000" value="${Number(old.points)}"></div></div><div class="field"><label>Победы в турнирах</label><input id="teamTournamentWins" type="number" min="0" max="9999" value="${Number(old.tournament_wins)||0}"></div><div class="field"><label>Игроки основного состава (максимум 5)</label><textarea id="teamPlayers" maxlength="300" placeholder="Игрок1, Игрок2, Игрок3, Игрок4, Игрок5">${esc(old.players)}</textarea><div class="notice">Основной состав — до пяти игроков. Резерв не занимает места в основном составе.</div><div class="player-id-list">${idInfo||'Постоянные ID появятся после первого сохранения игроков. Переименовывай через профиль игрока — K/D и матчи сохранятся.'}</div></div><div class="field"><label>Резервные игроки (через запятую)</label><textarea id="teamReservePlayers" maxlength="1200" placeholder="Reserve1, Reserve2">${esc(old.reserve_players||'')}</textarea><div class="notice">Резервисты отображаются отдельно в профиле команды и получают серую отметку RESERVE в профиле игрока.</div></div><div class="field"><label>Фотографии игроков</label><div class="notice">Загрузи фото для каждого игрока. Изображения автоматически уменьшаются и сохраняются в общей базе, так что их увидят все посетители. Разрешены PNG, JPG и WEBP; исходный файл до 4 МБ.</div><div class="player-photo-editor">${playerPhotoRows}</div></div>${can('manage_bans')?`<div class="field ban-team-field"><label><input type="checkbox" id="teamIsBanned" ${old.is_banned?'checked':''}> Заблокировать команду и скрыть её из публичного рейтинга</label><input id="teamBanReason" maxlength=200 value="${esc(old.ban_reason||'')}" placeholder="Причина блокировки"></div>`:''}<div class="field"><label>Логотип команды (PNG, JPG, WEBP)</label><input id="teamLogo" type="file" accept="image/png,image/jpeg,image/webp"><div class="notice">Логотип сохранится в общей базе для всех посетителей. Файл — до 2 МБ.</div><div id="logoPreview" class="logo" style="margin-top:6px">${old.logo?`<img src="${esc(old.logo)}" alt="Лого">`:'Лого'}</div><button class="btn" type="button" id="removeLogo" style="margin-top:8px">Убрать логотип</button></div><div class="modalfoot"><button class="btn" id="cancelTeam">Отмена</button><button class="btn primary" id="saveTeam">Сохранить</button></div>`,true);
+  modal(`<h2>${t?'Редактировать команду':'Добавить команду'}</h2>${can('manage_teams')?`<div class="field"><label>Email капитана (только подтверждённый аккаунт)</label><input id="teamCaptainEmail" type="email" maxlength="254" value="${esc(assignedCaptainEmail)}" placeholder="captain@example.com"><small>Пустое поле снимает назначение.</small></div>`:'' }<div class="field"><label>Название команды *</label><input id="teamName" maxlength="70" value="${esc(old.name)}" placeholder="Например, MVP Academy"></div><div class="formrow"><div class="field"><label>Тег команды</label><input id="teamTag" maxlength="12" value="${esc(old.tag)}" placeholder="MVP"></div><div class="field"><label>CSTT Points</label><input id="teamPoints" type="number" min="0" max="1000000" value="${Number(old.points)}"></div></div><div class="field"><label>Победы в турнирах</label><input id="teamTournamentWins" type="number" min="0" max="9999" value="${Number(old.tournament_wins)||0}"></div><div class="field"><label>Цвет фона профилей игроков</label><div style="display:flex;align-items:center;gap:12px"><input id="teamProfileColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(String(old.profile_color||''))?old.profile_color:'#8295b4'}" style="width:64px;height:42px;padding:3px"><span class="notice">Цвет будет применяться только за фотографией каждого игрока команды.</span></div></div><div class="field"><label>Игроки основного состава (максимум 5)</label><textarea id="teamPlayers" maxlength="300" placeholder="Игрок1, Игрок2, Игрок3, Игрок4, Игрок5">${esc(old.players)}</textarea><div class="notice">Основной состав — до пяти игроков. Резерв не занимает места в основном составе.</div><div class="player-id-list">${idInfo||'Постоянные ID появятся после первого сохранения игроков. Переименовывай через профиль игрока — K/D и матчи сохранятся.'}</div></div><div class="field"><label>Резервные игроки (через запятую)</label><textarea id="teamReservePlayers" maxlength="1200" placeholder="Reserve1, Reserve2">${esc(old.reserve_players||'')}</textarea><div class="notice">Резервисты отображаются отдельно в профиле команды и получают серую отметку RESERVE в профиле игрока.</div></div><div class="field"><label>Фотографии игроков</label><div class="notice">Загрузи фото для каждого игрока. Изображения автоматически уменьшаются и сохраняются в общей базе, так что их увидят все посетители. Разрешены PNG, JPG и WEBP; исходный файл до 4 МБ.</div><div class="player-photo-editor">${playerPhotoRows}</div></div>${can('manage_bans')?`<div class="field ban-team-field"><label><input type="checkbox" id="teamIsBanned" ${old.is_banned?'checked':''}> Заблокировать команду и скрыть её из публичного рейтинга</label><input id="teamBanReason" maxlength=200 value="${esc(old.ban_reason||'')}" placeholder="Причина блокировки"></div>`:''}<div class="field"><label>Логотип команды (PNG, JPG, WEBP)</label><input id="teamLogo" type="file" accept="image/png,image/jpeg,image/webp"><div class="notice">Логотип сохранится в общей базе для всех посетителей. Файл — до 2 МБ.</div><div id="logoPreview" class="logo" style="margin-top:6px">${old.logo?`<img src="${esc(old.logo)}" alt="Лого">`:'Лого'}</div><button class="btn" type="button" id="removeLogo" style="margin-top:8px">Убрать логотип</button></div><div class="modalfoot"><button class="btn" id="cancelTeam">Отмена</button><button class="btn primary" id="saveTeam">Сохранить</button></div>`,true);
   let logo=old.logo||'';
   let playerPhotos=[...oldPlayerPhotos];
   document.getElementById('cancelTeam').onclick=closeModal;
@@ -9688,7 +9714,7 @@ async function editTeam(t=null){
     const btn=document.getElementById('saveTeam');busy=true;btn.disabled=true;btn.textContent='Сохраняю…';
     try{
       const {data,error}=await client.rpc('admin_save_team',payload);if(error)throw error;
-      const saved=Array.isArray(data)?data[0]:data;if(!saved)throw new Error('Сохранённая команда не вернулась из базы.'); if(can('manage_teams')){const captainEmail=document.getElementById('teamCaptainEmail')?.value.trim()||'';const assigned=await client.rpc('admin_assign_team_captain',{p_team_id:Number(saved.id),p_email:captainEmail});if(assigned.error)throw assigned.error;}
+      const saved=Array.isArray(data)?data[0]:data;if(!saved)throw new Error('Сохранённая команда не вернулась из базы.'); await mvpApiRequest('/api/teams/profile-color',{method:'POST',body:JSON.stringify({team_id:saved.id,profile_color:document.getElementById('teamProfileColor')?.value||'#8295b4'})}); if(can('manage_teams')){const captainEmail=document.getElementById('teamCaptainEmail')?.value.trim()||'';const assigned=await client.rpc('admin_assign_team_captain',{p_team_id:Number(saved.id),p_email:captainEmail});if(assigned.error)throw assigned.error;}
        // Keep the old teams array intact until loadTeams compares old and new rank positions.
        closeModal();await loadTeams();await loadNewsRail();setStatus('Изменение сохранено в общей базе и будет видно другим посетителям.','success');
 
@@ -15520,6 +15546,14 @@ html body .player-trophy .player-trophy-rank b {
   line-height:12px!important;
   font-weight:900!important;
 }
+</style>
+
+<style id="team-colored-player-portrait">
+.player-profile-photo{isolation:isolate;position:relative;overflow:hidden;background:var(--team-profile-color,#8295b4)!important}
+.player-profile-photo::before{content:"";position:absolute;inset:0;z-index:0;background-image:linear-gradient(0deg,color-mix(in srgb,var(--team-profile-color,#8295b4) 42%,transparent),color-mix(in srgb,var(--team-profile-color,#8295b4) 42%,transparent)),url("/assets/team-profile-backdrop.svg");background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1;pointer-events:none}
+.player-profile-photo .player-main-avatar{position:relative;z-index:2;width:88%;height:88%;margin:auto;object-fit:contain;border-radius:8px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.24))}
+.player-profile-photo .player-team-marker,.player-profile-photo .player-role-marker,.player-profile-photo .player-role-marker-text,.player-profile-photo .player-country-marker,.player-profile-photo .player-hltv-stats-tab{z-index:3}
+.team-profile-color-edit{margin-left:6px}
 </style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
