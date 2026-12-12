@@ -18807,3 +18807,150 @@ body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .roster-player
   }
 }
 </style>
+
+
+<style id="cstt-night-theme-team-profile-and-transfer-delete-fix">
+/* NIGHT theme: remove the remaining light surfaces from team profiles. */
+html body[data-theme="night"] .team-profile-view{
+  background:#111a24!important;
+  color:#e4edf6!important;
+  border:1px solid #2d4052!important;
+  box-shadow:0 18px 48px rgba(0,0,0,.42)!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-overview{
+  background:linear-gradient(135deg,#1d2b39,#172331)!important;
+  color:#e5eef7!important;
+  border-color:#34495c!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-logo{
+  background:#172635!important;
+  border-color:#40566a!important;
+  color:#e1edf7!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.25)!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-name{
+  color:#f0f6fc!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-tag,
+html body[data-theme="night"] .team-profile-view .hltv-team-label{
+  color:#9fb3c5!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-faceit-rank{
+  background:#172838!important;
+  border-color:#3a5368!important;
+  color:#dceaf6!important;
+}
+html body[data-theme="night"] .team-profile-view .team-social-link{
+  background:#1b3042!important;
+  border-color:#3b566d!important;
+  color:#e5f1fb!important;
+}
+html body[data-theme="night"] .team-profile-view .team-social-edit{
+  background:#20384b!important;
+  border-color:#46647c!important;
+  color:#eaf4fc!important;
+}
+html body[data-theme="night"] .team-profile-view .team-social-empty{
+  color:#9aafc1!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-ranking{
+  background:#142231!important;
+  color:#e4edf6!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-ranking>div{
+  border-color:#34495c!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-ranking span{
+  color:#91a9bd!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-ranking strong{
+  color:#f0f6fc!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-facts{
+  background:#34495c!important;
+  border-color:#34495c!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-fact{
+  background:linear-gradient(135deg,#1b2c3b,#162635)!important;
+  color:#b9cad8!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-team-fact strong{
+  color:#f0f6fc!important;
+}
+html body[data-theme="night"] .team-profile-view .team-profile-awards,
+html body[data-theme="night"] .team-profile-view .team-profile-awards-strip,
+html body[data-theme="night"] .team-profile-view .player-hltv-awards-strip-full{
+  background:#172635!important;
+  border-color:#354d62!important;
+  color:#dceaf6!important;
+}
+html body[data-theme="night"] .team-profile-view .player-trophy{
+  background:linear-gradient(145deg,#22384b,#192b3b)!important;
+  border-color:#405a70!important;
+  color:#e4eef7!important;
+}
+html body[data-theme="night"] .team-profile-view .player-trophies-empty{
+  color:#9fb3c5!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-profile-tabs{
+  background:#172635!important;
+  border-color:#354d62!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-profile-tabs>*{
+  background:transparent!important;
+  color:#a9bdce!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-profile-tabs .active{
+  color:#f1f7fc!important;
+  border-bottom-color:#d6a637!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-profile-tabs button:hover{
+  background:#243c50!important;
+  color:#fff!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-caption{
+  background:#111e2b!important;
+  color:#c2d2df!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-caption span{
+  color:#8fa7ba!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-list{
+  background:#111e2b!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-row{
+  background:linear-gradient(135deg,#1d3041,#182a3a)!important;
+  border-color:#354e63!important;
+  color:#e3edf6!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.2)!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-number{
+  color:#8ea7bb!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-row>img,
+html body[data-theme="night"] .team-profile-view .hltv-roster-placeholder{
+  background:#142536!important;
+  border-color:#3a5368!important;
+  color:#c9d9e6!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-player-name .player-profile-link{
+  color:#f0f6fc!important;
+}
+html body[data-theme="night"] .team-profile-view .hltv-roster-player-name .player-profile-link:hover{
+  color:#f0c45a!important;
+}
+/* Transfer delete action: keep the destructive action visible without a white button. */
+html body[data-theme="night"] .news-transfer-admin button,
+html body[data-theme="night"] .news-all-entry .news-transfer-admin button{
+  background:linear-gradient(135deg,#512b34,#3d222a)!important;
+  color:#ffdce1!important;
+  border:1px solid #92515d!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.05)!important;
+}
+html body[data-theme="night"] .news-transfer-admin button:hover,
+html body[data-theme="night"] .news-all-entry .news-transfer-admin button:hover{
+  background:linear-gradient(135deg,#693541,#512a34)!important;
+  color:#fff!important;
+  border-color:#bd6a78!important;
+}
+</style>
