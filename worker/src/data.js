@@ -37,6 +37,11 @@ const TABLES = {
     write: ["title","youtube_url","created_at","created_by"],
     permission: "manage_streams",
   },
+  mvp_site_news: {
+    read: ["id","event_type","player_id","player_name","player_photo_url","team_id","team_name","team_logo","team_snapshot_id","from_team_id","from_team_name","from_team_logo","from_team_snapshot_id","to_team_id","to_team_name","to_team_logo","to_team_snapshot_id","reason","created_at","updated_at"],
+    write: [],
+    permission: "manage_news",
+  },
   mvp_site_settings: {
     read: ["setting_key","setting_value","updated_at","updated_by"],
     privateRead: true,
