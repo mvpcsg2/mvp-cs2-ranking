@@ -15682,17 +15682,18 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
 </style>
 
 
-<style id="cstt-player-team-tint-and-avatar-glow-final">
-/* Tint the existing portrait background texture with the player's team color.
-   Keep the portrait image dimensions and position unchanged; add a restrained team-colored edge glow to the image itself. */
+<style id="cstt-player-team-color-on-background-art-only">
+/* Apply the team color to the decorative artwork behind the portrait only.
+   Keep the photo tile itself neutral and do not tint or glow the player's avatar. */
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
-  background-color:var(--team-profile-color,#8295b4)!important;
+  background-color:#343a40!important;
 }
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before{
+  background-color:transparent!important;
   background-image:
     linear-gradient(0deg,
-      color-mix(in srgb,var(--team-profile-color,#8295b4) 52%,transparent),
-      color-mix(in srgb,var(--team-profile-color,#8295b4) 52%,transparent)),
+      color-mix(in srgb,var(--team-profile-color,#8295b4) 58%,transparent),
+      color-mix(in srgb,var(--team-profile-color,#8295b4) 58%,transparent)),
     var(--cstt-player-profile-bg-image,url("/assets/player-portrait-bg.png"))!important;
   background-position:center center!important;
   background-size:100% 100%,100% 100%!important;
@@ -15701,9 +15702,7 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
   opacity:1!important;
 }
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
-  filter:
-    drop-shadow(0 0 5px color-mix(in srgb,var(--team-profile-color,#8295b4) 62%,transparent))
-    drop-shadow(0 0 12px color-mix(in srgb,var(--team-profile-color,#8295b4) 34%,transparent))!important;
+  filter:none!important;
 }
 </style>
 </body></html>
