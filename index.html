@@ -19207,3 +19207,66 @@ html body .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats
   z-index:3!important;
 }
 </style>
+
+<style id="cstt-player-portrait-photo-fit-final-20261212">
+/* The portrait artwork is the background layer; keep the actual player
+   image fully visible above it without cropping or stretching. */
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+  position:relative!important;
+  display:block!important;
+  height:255px!important;
+  min-height:255px!important;
+  max-height:255px!important;
+  overflow:hidden!important;
+  isolation:isolate!important;
+  background-color:var(--team-profile-color,#8295b4)!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before{
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  z-index:0!important;
+  pointer-events:none!important;
+  background:
+    linear-gradient(0deg,
+      color-mix(in srgb,var(--team-profile-color,#8295b4) 35%,transparent),
+      color-mix(in srgb,var(--team-profile-color,#8295b4) 35%,transparent)
+    ),
+    url("/assets/player-portrait-bg.webp") center/cover no-repeat!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-main-avatar{
+  position:absolute!important;
+  left:6%!important;
+  right:6%!important;
+  bottom:0!important;
+  top:0!important;
+  z-index:1!important;
+  display:block!important;
+  width:88%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-width:88%!important;
+  max-height:100%!important;
+  margin:0 auto!important;
+  padding:0!important;
+  object-fit:contain!important;
+  object-position:center bottom!important;
+  background:transparent!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker,
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-role-marker,
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
+  z-index:3!important;
+}
+@media(max-width:720px){
+  html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+    height:255px!important;
+    min-height:255px!important;
+    max-height:255px!important;
+  }
+}
+</style>
