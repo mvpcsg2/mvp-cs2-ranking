@@ -6274,24 +6274,32 @@ function openTeamSocialEditor(team,socials={}){
 }
 function openTeamColorEditor(team){
   const current=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
-  modal('<h2>Цвет фона профилей игроков</h2><p class="page-intro">Этот цвет будет использоваться только за фотографией игроков команды.</p><div class="field"><label for="teamProfileColorPicker">Цвет команды</label><div style="display:flex;align-items:center;gap:12px"><input id="teamProfileColorPicker" type="color" value="'+current+'" style="width:72px;height:48px;padding:3px"><strong id="teamProfileColorValue">'+current.toUpperCase()+'</strong></div></div><div class="field"><div id="teamProfileColorPreview" style="height:112px;border-radius:12px;overflow:hidden;background:linear-gradient(0deg,color-mix(in srgb,'+current+' 34%,transparent),color-mix(in srgb,'+current+' 34%,transparent)),url(/assets/team-profile-silhouette.svg) center/cover,#8295b4;border:1px solid rgba(255,255,255,.2)"></div><small>Предпросмотр фона фотографии игрока.</small></div><div class="modalfoot"><button class="btn" id="teamProfileColorCancel">Отмена</button><button class="btn primary" id="teamProfileColorSave">Сохранить</button></div>');
+  modal('<h2>Цвет фона профилей игроков</h2><p class="page-intro">Этот цвет будет использоваться только за фотографией игроков команды.</p><div class="field"><label for="teamProfileColorPicker">Цвет команды</label><div style="display:flex;align-items:center;gap:12px"><input id="teamProfileColorPicker" type="color" value="'+current+'" style="width:72px;height:48px;padding:3px"><strong id="teamProfileColorValue">'+current.toUpperCase()+'</strong></div></div><div class="field"><div id="teamProfileColorPreview" style="height:112px;border-radius:12px;overflow:hidden;background:linear-gradient(0deg,color-mix(in srgb,'+current+' 34%,transparent),color-mix(in srgb,'+current+' 34%,transparent)),url(/assets/team-profile-silhouette.svg) center/cover,#8295b4;border:1px solid rgba(255,255,255,.2)"></div><small>Предпросмотр фона фотографии игрока.</small></div><div class="modalfoot"><button class="btn" id="teamProfileColorCancel">Отмена</button><button class="btn primary" id="teamProfileColorSave">Сохранить цвет</button></div>');
   const picker=document.getElementById('teamProfileColorPicker'),preview=document.getElementById('teamProfileColorPreview'),value=document.getElementById('teamProfileColorValue');
   picker.oninput=()=>{const color=picker.value;value.textContent=color.toUpperCase();preview.style.background='linear-gradient(0deg,color-mix(in srgb,'+color+' 34%,transparent),color-mix(in srgb,'+color+' 34%,transparent)),url(/assets/team-profile-silhouette.svg) center/cover,'+color;};
   document.getElementById('teamProfileColorCancel').onclick=closeModal;
   document.getElementById('teamProfileColorSave').onclick=async()=>{
-    const button=document.getElementById('teamProfileColorSave');button.disabled=true;button.textContent='Сохраняю…';
+    const button=document.getElementById('teamProfileColorSave');
+    const color=String(picker.value||'').trim().toLowerCase();
+    if(!/^#[0-9a-f]{6}$/.test(color)){alert('Выбери корректный цвет.');return;}
+    button.disabled=true;button.textContent='Сохраняю цвет…';
     try{
-      await mvpApiRequest('/api/teams/profile-color',{method:'POST',body:JSON.stringify({team_id:team.id,profile_color:picker.value})});
-      team.profile_color=picker.value;closeModal();await openPlayerProfileForTeamColorRefresh(team);
-    }catch(error){alert(error.message||'Не удалось сохранить цвет команды.');button.disabled=false;button.textContent='Сохранить';}
+      const result=await mvpApiRequest('/api/teams/profile-color',{method:'POST',body:JSON.stringify({team_id:team.id,profile_color:color})});
+      const savedColor=String(result?.team?.profile_color||'').toLowerCase();
+      if(!result?.ok||String(result?.team?.id)!==String(team.id)||savedColor!==color){
+        throw new Error('Сервер не подтвердил сохранение выбранного цвета. Попробуй ещё раз.');
+      }
+      team.profile_color=savedColor;
+      const cachedTeam=teams.find(item=>String(item.id)===String(team.id));
+      if(cachedTeam)cachedTeam.profile_color=savedColor;
+      closeModal();
+      openTeamProfile(cachedTeam||team);
+      setStatus('Цвет команды '+savedColor.toUpperCase()+' сохранён.','success');
+    }catch(error){
+      alert(error.message||'Не удалось сохранить цвет команды.');
+      button.disabled=false;button.textContent='Сохранить цвет';
+    }
   };
-}
-async function openPlayerProfileForTeamColorRefresh(team){
-  const panel=document.getElementById('mainWorkspacePanel');
-  if(panel?.classList.contains('player-profile-modal'))return;
-  const host=document.querySelector('#mainWorkspacePanel .team-profile-view');
-  if(host){const source=teams.find(item=>String(item.id)===String(team.id));if(source)source.profile_color=team.profile_color;}
-  await loadTeamSocialsAndEditor(team);
 }
 function wirePlayerProfileLinks(){
   document.querySelectorAll('#modalRoot [data-player-profile-name], #mainWorkspacePanel [data-player-profile-name]').forEach(btn=>{
