@@ -405,19 +405,15 @@
 }
 
 
-/* Team tournament awards: one card per unique team trophy, not one per player. */
-.team-awards-section{margin:12px 0 16px;padding:12px 14px;border:1px solid #dfe4ea;border-radius:9px;background:#f8fafc}
-.team-awards-grid{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-.team-award-card{position:relative;display:flex;flex:0 0 112px;min-width:0;flex-direction:column;align-items:center;gap:6px;padding:9px 7px;border:1px solid #e1e6ec;border-radius:8px;background:#fff;text-align:center}
-.team-award-card img{width:78px;height:78px;max-width:100%;object-fit:contain}
-.team-award-card strong{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
-.team-award-card small{font-size:9px;line-height:1.3;color:#7b8490;overflow-wrap:anywhere}
-.team-awards-empty{padding:9px 2px;color:#89919b;font-size:11px}
-body[data-theme="night"] .team-awards-section{background:#202a35;border-color:#3b4856}
-body[data-theme="night"] .team-award-card{background:#283441;border-color:#465363}
-body[data-theme="night"] .team-award-card strong{color:#edf2f7}
-body[data-theme="night"] .team-award-card small{color:#aab5c1}
-@media(max-width:560px){.team-awards-section{padding:9px}.team-awards-grid{gap:6px}.team-award-card{flex-basis:calc(33.333% - 5px);padding:7px 4px}.team-award-card img{width:60px;height:60px}.team-award-card strong{font-size:10px}}
+/* Team awards use the same compact horizontal trophy rail as player profiles. */
+.team-profile-awards{margin:0 0 10px;min-width:0}
+.team-profile-awards-strip{grid-column:auto!important;margin:0!important;border-radius:6px!important}
+.team-profile-awards-strip .player-trophies{min-height:66px!important}
+.team-profile-awards-strip .player-trophy{cursor:pointer!important}
+html body[data-theme="day"] .team-profile-awards-strip{background:#edf3f8!important;border:1px solid #d5e0e9!important}
+html body[data-theme="day"] .team-profile-awards-strip .player-trophy{background:#f8fafc!important;border-color:#d5e0e9!important}
+html body[data-theme="day"] .team-profile-awards-strip .player-trophies-empty{color:#60768b!important}
+@media(max-width:700px){.team-profile-awards-strip .player-trophies{min-height:56px!important}}
 /* CSTT: contrast, schedules, tournament wins and player awards */
 .crumb,.sub{color:#fff!important;text-shadow:0 2px 5px rgba(0,0,0,.92),0 0 2px rgba(0,0,0,.8)!important}
 .top-player-list,.top-player-row,.top-player-row>*{direction:ltr!important;unicode-bidi:isolate!important;writing-mode:horizontal-tb!important}
@@ -6137,9 +6133,8 @@ function openTeamProfile(t){
       <div class="hltv-team-fact"><span class="hltv-fact-icon">🏆</span><span>Победы в турнирах</span><strong>${wins}</strong></div>
       <div class="hltv-team-fact"><span class="hltv-fact-icon">👥</span><span>Состав команды</span><strong>${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</strong></div>
     </div>
-    <section class="team-awards-section" aria-label="Награды команды">
-      <div class="hltv-roster-caption">НАГРАДЫ КОМАНДЫ <span id="teamAwardsCount">Загрузка…</span></div>
-      <div id="teamTournamentAwards" class="team-awards-grid" data-team-id="${esc(t.id)}"><div class="team-awards-empty">Загружаем награды команды…</div></div>
+    <section class="team-profile-awards" aria-label="Награды команды">
+      <div id="teamTournamentAwards" class="player-hltv-awards-strip player-hltv-awards-strip-full team-profile-awards-strip" data-team-id="${esc(t.id)}"><div class="player-trophies"><div class="player-trophies-empty">Загружаем награды команды…</div></div></div>
     </section>
     <div class="hltv-profile-tabs"><span class="active">Обзор</span><span>Состав</span><button id="openTeamMatchHistory" type="button">История боёв</button></div>
     <div class="hltv-roster-caption">СОСТАВ КОМАНДЫ <span>Нажми на игрока, чтобы открыть профиль</span></div>
@@ -6180,31 +6175,29 @@ function openTeamProfile(t){
 
 async function loadTeamTournamentAwards(team){
   const host=document.getElementById('teamTournamentAwards');
-  const count=document.getElementById('teamAwardsCount');
   if(!host||!team?.id)return;
   try{
     const rows=await mvpApiGet('/api/team-trophies?team_id='+encodeURIComponent(team.id));
     const currentHost=document.getElementById('teamTournamentAwards');
     if(!currentHost||currentHost.dataset.teamId!==String(team.id))return;
     const awards=Array.isArray(rows)?rows:[];
-    if(count)count.textContent=awards.length+' '+(awards.length===1?'награда':awards.length<5?'награды':'наград');
     if(!awards.length){
-      host.innerHTML='<div class="team-awards-empty">У команды пока нет сохранённых турнирных наград.</div>';
+      host.innerHTML='<div class="player-trophies"><div class="player-trophies-empty">У команды пока нет турнирных наград.</div></div>';
       return;
     }
-    host.innerHTML=awards.map(award=>{
+    host.innerHTML='<div class="player-trophies">'+awards.map(award=>{
       const place=Number(award.place)||0;
-      const name=award.custom_trophy_name|| (place>0?place+' место':'Турнирная награда');
+      const name=award.custom_trophy_name||(place>0?place+' место':'Турнирная награда');
       const image=award.custom_trophy_image_url||TROPHY_IMAGES[place]||'';
       const tournament=String(award.tournament_name||'Турнир').trim();
-      const details=[tournament,place>0?place+' место':'',award.custom_trophy_description||''].filter(Boolean).join(' · ');
-      const imageMarkup=image?'<img src="'+esc(image)+'" alt="'+esc(name)+'" loading="lazy">':'<span aria-hidden="true" style="font-size:42px;padding:18px 0">🏆</span>';
-      return '<article class="team-award-card" title="'+esc(details)+'">'+imageMarkup+'<strong>'+esc(name)+'</strong><small>'+esc(details)+'</small></article>';
-    }).join('');
+      const details=[name,tournament,place>0?place+' место':'',award.custom_trophy_description||''].filter(Boolean).join(' · ');
+      const imageMarkup=image?'<img src="'+esc(image)+'" alt="'+esc(name)+'" loading="lazy">':'<span aria-hidden="true">🏆</span>';
+      return '<div class="player-trophy is-linked" tabindex="0" role="link" data-open-trophy-event="'+esc(award.tournament_id||'')+'" data-trophy-tournament-name="'+esc(tournament)+'" data-tooltip="'+esc(details)+'" aria-label="'+esc(details)+'" title="'+esc(details)+'">'+imageMarkup+'</div>';
+    }).join('')+'</div>';
   }catch(error){
     console.warn('Не удалось загрузить награды команды:',error);
-    if(host)host.innerHTML='<div class="team-awards-empty">Не удалось загрузить награды команды.</div>';
-    if(count)count.textContent='';
+    const currentHost=document.getElementById('teamTournamentAwards');
+    if(currentHost&&currentHost.dataset.teamId===String(team.id))host.innerHTML='<div class="player-trophies"><div class="player-trophies-empty">Не удалось загрузить награды команды.</div></div>';
   }
 }
 
