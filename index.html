@@ -18498,3 +18498,25 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-mat
   }
 }
 </style>
+
+<style id="cstt-team-lineup-final-dark-background">
+/* Final override: one dark shared backdrop behind all five player cutouts. */
+body[data-design="ahltv"] .team-profile-view .hltv-profile-rosterbar,
+body .team-profile-view .hltv-profile-rosterbar{
+  background-color:#080d14!important;
+  background-image:
+    radial-gradient(ellipse at 50% 40%,rgba(55,76,101,.52) 0%,rgba(20,31,45,.28) 52%,transparent 82%),
+    linear-gradient(180deg,#080d14 0%,#111a25 56%,#070b11 100%)!important;
+  border-bottom:3px solid #c99a32!important;
+}
+body[data-design="ahltv"] .team-profile-view .hltv-profile-rosterbar>.hltv-player-card,
+body .team-profile-view .hltv-profile-rosterbar>.hltv-player-card,
+body[data-design="ahltv"] .team-profile-view .hltv-profile-rosterbar .hltv-player-photo,
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-photo{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+}
+</style>
