@@ -835,6 +835,10 @@
 .news-rail-empty{font-size:10px;color:#8a929b;line-height:1.4;padding:10px 8px}
 .news-kind-transfer{border-left:2px solid #4a83bf;padding-left:6px}
 .news-kind-ban{border-left:2px solid #bc4545;padding-left:6px}
+.news-transfer-admin{display:flex;justify-content:flex-end;margin-top:3px}
+.news-transfer-admin button{border:1px solid #e3b5b5!important;border-radius:4px!important;padding:2px 6px!important;background:#fff5f5!important;color:#a52d2d!important;font-size:9px!important;font-weight:800!important;cursor:pointer}
+.news-transfer-admin button:hover{background:#ffe5e5!important;text-decoration:none!important}
+.news-all-entry .news-transfer-admin{margin:4px 0}
 .player-external-links{display:flex;align-items:center;gap:9px;margin:11px 0 5px}
 .player-external-link{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:5px;border:1px solid #d8dde3;border-radius:7px;background:#fff;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
 .player-external-link:hover{background:#f5f6f8;transform:translateY(-2px);box-shadow:0 2px 7px #00000018}
@@ -10016,6 +10020,18 @@ function transferHeadline(row){
   else title='ИСКЛЮЧЁН ИЗ СОСТАВА';
   return `<div class="news-transfer-title">${title}</div><div class="news-transfer-visual">${newsPlayerChip(row)}<div class="news-team-path">${from}<span class="news-transfer-arrow">→</span>${to}</div></div>`;
 }
+function transferAdminAction(row){
+  return can('manage_news')?'<div class="news-transfer-admin"><button type="button" data-delete-transfer="'+esc(row.id)+'" title="Удалить эту запись о трансфере">Удалить</button></div>':'';
+}
+async function deleteTransferNews(id,host){
+  if(!can('manage_news')||!id)return;
+  if(!confirm('Удалить эту запись о трансфере? Это действие нельзя отменить.'))return;
+  const {error}=await client.from('mvp_site_news').delete().eq('id',id);
+  if(error){alert('Не удалось удалить запись: '+niceError(error));return;}
+  if(host?.classList?.contains('news-all-modal'))await openAllTransfers();
+  else if(host?.id==='newsHubContent')await loadNewsHubItems(newsCenterFilter);
+  else await loadNewsRail();
+}
 function banHeadline(row){
   if(row.event_type==='team_banned'){
     const id=row.team_snapshot_id||row.team_id||'';
@@ -10025,6 +10041,7 @@ function banHeadline(row){
 }
 function wireNewsActions(host){
   if(!host)return;
+  host.querySelectorAll('[data-delete-transfer]').forEach(btn=>{btn.onclick=()=>deleteTransferNews(btn.dataset.deleteTransfer,host);});
   host.querySelectorAll('[data-news-player]').forEach(btn=>{btn.onclick=()=>openPlayerProfile(btn.dataset.newsPlayer||'',btn.dataset.newsPhoto||'');});
   host.querySelectorAll('[data-news-team-id]').forEach(btn=>{btn.onclick=()=>{
     const id=btn.dataset.newsTeamId||'',name=btn.dataset.newsTeamName||'Команда',logo=btn.dataset.newsTeamLogo||'';
@@ -10047,7 +10064,7 @@ async function loadNewsRail(){
   rows=rows.filter(row=>!row.created_at||new Date(row.created_at).getFullYear()===Number(selectedSeasonYear));
   if(isViewingPastDay())rows=rows.filter(row=>String(row.created_at||'').slice(0,10)===selectedRankDate);
   const transferRows=rows.filter(x=>['player_released','player_transfer','player_rejoined','player_joined'].includes(x.event_type)),banRows=rows.filter(x=>['player_banned','team_banned'].includes(x.event_type));
-  transfersHost.innerHTML=transferRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-transfer">${transferHeadline(row)}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Трансферных новостей пока нет.</div>';
+  transfersHost.innerHTML=transferRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-transfer">${transferHeadline(row)}${transferAdminAction(row)}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Трансферных новостей пока нет.</div>';
   bansHost.innerHTML=banRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-ban">${banHeadline(row)}${row.reason?`<span class="news-rail-reason">${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Блокировок пока нет.</div>';
   wireNewsActions(transfersHost);wireNewsActions(bansHost);
 }
@@ -10062,7 +10079,7 @@ async function openAllTransfers(){
   }
   rows=rows.filter(row=>['player_released','player_transfer','player_rejoined','player_joined'].includes(row.event_type)&&(!row.created_at||new Date(row.created_at).getFullYear()===Number(selectedSeasonYear)));
   if(isViewingPastDay())rows=rows.filter(row=>String(row.created_at||'').slice(0,10)===selectedRankDate);
-  const body=rows.map(row=>`<article class="news-all-entry">${transferHeadline(row)}<small>${esc(newsDate(row.created_at))}</small></article>`).join('')||'<div class="help-empty">Трансферов за этот год пока нет.</div>';
+  const body=rows.map(row=>`<article class="news-all-entry">${transferHeadline(row)}${transferAdminAction(row)}<small>${esc(newsDate(row.created_at))}</small></article>`).join('')||'<div class="help-empty">Трансферов за этот год пока нет.</div>';
   showMainWorkspace(`<div class="help-header"><h2>Трансферы ${selectedSeasonYear}</h2><button class="btn" id="closeAllTransfers">Закрыть</button></div><div class="news-all-modal">${body}</div>`,true);
   document.getElementById('closeAllTransfers').onclick=closeMainWorkspace;
   wireNewsActions(document.querySelector('#mainWorkspacePanel .news-all-modal'));
@@ -10095,7 +10112,7 @@ function newsEditorialCard(row){
 function newsAutomaticCard(row){
   const isTransfer=['player_released','player_transfer','player_rejoined','player_joined'].includes(row.event_type);
   const heading=isTransfer?transferHeadline(row):banHeadline(row);
-  return `<article class="news-hub-event ${isTransfer?'news-kind-transfer':'news-kind-ban'}">${heading}${row.reason?`<span class="news-rail-reason">Причина: ${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))} · ${isTransfer?'ТРАНСФЕР':'БЛОКИРОВКА'}</span></article>`;
+  return `<article class="news-hub-event ${isTransfer?'news-kind-transfer':'news-kind-ban'}">${heading}${isTransfer?transferAdminAction(row):''}${row.reason?`<span class="news-rail-reason">Причина: ${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))} · ${isTransfer?'ТРАНСФЕР':'БЛОКИРОВКА'}</span></article>`;
 }
 function newsPageCard(item){return item.kind==='editorial'?newsEditorialCard(item.row):newsAutomaticCard(item.row)}
 async function openNewsCenter(filter='all'){
