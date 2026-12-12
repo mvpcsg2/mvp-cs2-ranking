@@ -6276,7 +6276,7 @@ function openTeamColorEditor(team){
   const current=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
   modal('<h2>Цвет фона профилей игроков</h2><p class="page-intro">Этот цвет будет использоваться только за фотографией игроков команды.</p><div class="field"><label for="teamProfileColorPicker">Цвет команды</label><div style="display:flex;align-items:center;gap:12px"><input id="teamProfileColorPicker" type="color" value="'+current+'" style="width:72px;height:48px;padding:3px"><strong id="teamProfileColorValue">'+current.toUpperCase()+'</strong></div></div><div class="field"><div id="teamProfileColorPreview" style="height:112px;border-radius:12px;overflow:hidden;background:linear-gradient(0deg,color-mix(in srgb,'+current+' 34%,transparent),color-mix(in srgb,'+current+' 34%,transparent)),url(/assets/player-portrait-bg.webp) center/cover,#8295b4;border:1px solid rgba(255,255,255,.2)"></div><small>Предпросмотр фона фотографии игрока.</small></div><div class="modalfoot"><button class="btn" id="teamProfileColorCancel">Отмена</button><button class="btn primary" id="teamProfileColorSave">Сохранить цвет</button></div>');
   const picker=document.getElementById('teamProfileColorPicker'),preview=document.getElementById('teamProfileColorPreview'),value=document.getElementById('teamProfileColorValue');
-  picker.oninput=()=>{const color=picker.value;value.textContent=color.toUpperCase();preview.style.background='linear-gradient(0deg,color-mix(in srgb,'+color+' 34%,transparent),color-mix(in srgb,'+color+' 34%,transparent)),url(/assets/player-portrait-bg.webp) center/cover,'+color;};
+  picker.oninput=()=>{const color=picker.value;value.textContent=color.toUpperCase();preview.style.background='linear-gradient(0deg,color-mix(in srgb,'+color+' 58%,transparent),color-mix(in srgb,'+color+' 58%,transparent)),url(/assets/player-portrait-bg.webp) center/contain no-repeat,'+color;};
   document.getElementById('teamProfileColorCancel').onclick=closeModal;
   document.getElementById('teamProfileColorSave').onclick=async()=>{
     const button=document.getElementById('teamProfileColorSave');
@@ -19091,46 +19091,45 @@ html body .player-profile-layout-hltv .player-profile-photo{
 </style>
 
 
-<style id="cstt-player-photo-texture-layer-final">
-/* Explicit stacked layers: uploaded transparent texture behind the unchanged player cutout. */
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+<style id="cstt-player-photo-team-tint-final">
+/* Visible team-colored backdrop behind the transparent player cutout. */
+html body .player-profile-layout-hltv .player-profile-photo{
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
-  background-color:#343a40!important;
+  background-color:var(--team-profile-color,#8295b4)!important;
   background-image:none!important;
 }
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before{
+html body .player-profile-layout-hltv .player-profile-photo::before{
   content:""!important;
   display:block!important;
   position:absolute!important;
   inset:0!important;
   z-index:0!important;
   pointer-events:none!important;
-  background-color:var(--team-profile-color,#8295b4)!important;
-  background-image:url("/assets/player-portrait-bg.webp")!important;
-  background-blend-mode:multiply!important;
-  background-repeat:no-repeat!important;
-  background-position:center center!important;
-  background-size:contain!important;
-  -webkit-mask-image:url("/assets/player-portrait-bg.webp")!important;
-  -webkit-mask-repeat:no-repeat!important;
-  -webkit-mask-position:center center!important;
-  -webkit-mask-size:contain!important;
-  mask-image:url("/assets/player-portrait-bg.webp")!important;
-  mask-mode:alpha!important;
-  mask-repeat:no-repeat!important;
-  mask-position:center center!important;
-  mask-size:contain!important;
   opacity:1!important;
+  background-color:var(--team-profile-color,#8295b4)!important;
+  background-image:linear-gradient(var(--team-profile-color,#8295b4),var(--team-profile-color,#8295b4)),url("/assets/player-portrait-bg.webp")!important;
+  background-blend-mode:color,multiply!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:100% 100%,contain!important;
+  -webkit-mask:none!important;
+  mask:none!important;
 }
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
+html body .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
   position:relative!important;
   z-index:1!important;
+  width:88%!important;
+  height:88%!important;
+  margin:auto!important;
+  object-fit:contain!important;
+  background:transparent!important;
 }
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker,
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
+html body .player-profile-layout-hltv .player-profile-photo > .player-team-marker,
+html body .player-profile-layout-hltv .player-profile-photo > .player-role-marker,
+html body .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
+html body .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
   z-index:2!important;
 }
 </style>
