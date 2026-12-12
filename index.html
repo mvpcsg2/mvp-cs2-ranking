@@ -19305,14 +19305,14 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
 
 
 <style id="cstt-player-effects-team-tint-final-20261212">
-/* Tint only the decorative artwork. The SVG alpha mask clips every painted pixel
-   to the effect silhouette; the transparent canvas and player portrait stay untouched. */
+/* Restore the portrait's decorative background to its original untinted artwork.
+   Use the team's accent only as a lightweight glow on the team logo marker. */
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo,
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
   position:relative!important;
   isolation:isolate!important;
   overflow:hidden!important;
-  background:#343a40!important;
+  background-color:#343a40!important;
   background-image:none!important;
 }
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before,
@@ -19330,24 +19330,13 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
   pointer-events:none!important;
   opacity:1!important;
   background-color:transparent!important;
-  background-image:
-    linear-gradient(0deg,
-      color-mix(in srgb,var(--team-profile-color,#8295b4) 62%,transparent),
-      color-mix(in srgb,var(--team-profile-color,#8295b4) 62%,transparent)),
-    url("/assets/player-portrait-bg.png")!important;
-  background-position:center center,center center!important;
-  background-size:100% 100%,100% 100%!important;
-  background-repeat:no-repeat,no-repeat!important;
-  background-blend-mode:color,normal!important;
-  -webkit-mask-image:url("/assets/player-portrait-bg-mask.svg")!important;
-  -webkit-mask-repeat:no-repeat!important;
-  -webkit-mask-position:center center!important;
-  -webkit-mask-size:100% 100%!important;
-  mask-image:url("/assets/player-portrait-bg-mask.svg")!important;
-  mask-mode:alpha!important;
-  mask-repeat:no-repeat!important;
-  mask-position:center center!important;
-  mask-size:100% 100%!important;
+  background-image:var(--cstt-player-profile-bg-image,url("/assets/player-portrait-bg.png"))!important;
+  background-position:center center!important;
+  background-size:100% 100%!important;
+  background-repeat:no-repeat!important;
+  background-blend-mode:normal!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
   mix-blend-mode:normal!important;
 }
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar,
@@ -19357,10 +19346,18 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
   filter:none!important;
 }
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker,
+html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker{
+  position:relative!important;
+  z-index:2!important;
+  filter:
+    drop-shadow(0 0 2px color-mix(in srgb,var(--team-profile-color,#8295b4) 95%,transparent))
+    drop-shadow(0 0 6px color-mix(in srgb,var(--team-profile-color,#8295b4) 82%,transparent))
+    drop-shadow(0 2px 3px rgba(0,0,0,.65))!important;
+  transition:filter .18s ease!important;
+}
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-role-marker,
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab,
-html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker,
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-role-marker,
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
