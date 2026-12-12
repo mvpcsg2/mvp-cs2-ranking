@@ -96,6 +96,13 @@ async function handleApi(request,env,cors,sql){
   const url=new URL(request.url),path=url.pathname,method=request.method;
   if(path==="/api/teams/steam/start"&&method==="GET")return steamStart(request,env,cors,sql);
   if(path==="/api/teams/steam/callback"&&method==="GET")return steamCallback(request,env,cors,sql);
+  if(path==='/api/teams/public-socials'&&method==='GET'){
+    const teamId=String(url.searchParams.get('team_id')||'');
+    if(!/^\\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
+    const rows=await sql`SELECT id,social_x_url,social_twitch_url,social_instagram_url,social_youtube_url,social_telegram_url FROM public.teams WHERE id=${teamId}::bigint AND is_banned=false LIMIT 1`;
+    if(!rows.length)return fail('Команда не найдена.',404,cors);
+    return json({ok:true,data:rows[0]},200,cors);
+  }
   if(path==='/api/teams/public-roster'&&method==='GET'){
     const teamId=String(url.searchParams.get('team_id')||'');
     if(!/^\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
