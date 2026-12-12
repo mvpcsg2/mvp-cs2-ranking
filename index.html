@@ -6102,7 +6102,7 @@ function openTeamProfile(t){
     const photo=meta.photo_url||playerPhotos[n]||'';
     return `<div class="hltv-player-card">
       <div class="hltv-player-photo"><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"></div>
-      <div class="hltv-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div>
+      <div class="hltv-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button>${playerRoleMarkup(meta.role)}</div>
     </div>`;
   }).join('');
   showMainWorkspace(`<section class="team-profile-view">
@@ -6131,10 +6131,11 @@ function openTeamProfile(t){
       if(!player)return `<div class="hltv-roster-row hltv-roster-row-empty"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><span class="hltv-roster-placeholder hltv-roster-empty-avatar"><img src="${DEFAULT_PLAYER_AVATAR}" alt=""><b>?</b></span><div class="hltv-roster-player-name"><span class="hltv-empty-player-name">?</span></div></div>`;
       const meta=getRosterPlayerMeta(player,playerPhotos[n]);
       const photo=meta.photo_url||playerPhotos[n]||'';
-      return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"><div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div></div>`;
+      return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"><div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button>${playerRoleMarkup(meta.role)}</div></div>`;
     }).join('')}</div>
   </section>`,true,'team-profile-workspace');
   if(teamFaceitLevel){const social=document.querySelector('.hltv-team-social');if(social){const badge=document.createElement('div');badge.className='hltv-team-faceit-rank';badge.innerHTML=faceitBadgeMarkup(teamFaceitLevel)+'<span>AVG '+averageFaceitElo.toLocaleString('ru-RU')+' ELO</span>';social.appendChild(badge);}}
+  loadTeamSocialsAndEditor(t);
   if(reserveRoster.length){const teamProfile=document.querySelector('.team-profile-view');const primaryList=teamProfile?.querySelector('.hltv-roster-list');if(primaryList){const caption=document.createElement('div');caption.className='hltv-roster-caption reserve-roster-caption';caption.textContent='РЕЗЕРВНЫЕ ИГРОКИ · '+reserveRoster.length;const list=document.createElement('div');list.className='hltv-roster-list reserve-roster-list';reserveRoster.forEach((player,n)=>{const meta=getRosterPlayerMeta(player),photo=meta.photo_url||'',row=document.createElement('div');row.className='hltv-roster-row reserve-roster-row';const number=document.createElement('span');number.className='hltv-roster-number';number.textContent=String(n+1).padStart(2,'0');const pic=document.createElement(photo?'img':'span');if(photo){pic.src=photo;pic.alt='Фото '+player;}else{pic.className='hltv-roster-placeholder';pic.textContent='CS';}const name=document.createElement('div');name.className='hltv-roster-player-name';name.innerHTML=countryFlagMarkup(meta.country_code,'roster-player-country-flag');const link=document.createElement('button');link.type='button';link.className='player-profile-link';link.dataset.playerProfileName=player;link.dataset.playerProfilePhoto=photo;link.textContent=player;const tag=document.createElement('small');tag.className='player-reserve-tag';tag.textContent='RESERVE';name.append(link,tag);row.append(number,pic,name);list.appendChild(row);});primaryList.insertAdjacentElement('afterend',caption);caption.insertAdjacentElement('afterend',list);}}
   document.getElementById('openTeamMatchHistory').onclick=()=>openTeamMatchHistory(t);
   document.getElementById('teamJoinFromProfile').onclick=()=>{if(!currentUser){authModal('login');return;}modal('<h2>Заявка в '+esc(t.name)+'</h2><div class="field"><label>Telegram (@username)</label><input id="teamProfileTelegram" placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}" required></div><div class="field"><label>Сообщение капитану</label><textarea id="teamProfileMessage" rows="4" minlength="10" maxlength="1200" placeholder="Расскажи о себе и почему хочешь вступить"></textarea></div><div class="modalfoot"><button class="btn" id="teamProfileCancel">Отмена</button><button class="btn primary" id="teamProfileSubmit">Отправить</button></div>');document.getElementById('teamProfileCancel').onclick=closeModal;document.getElementById('teamProfileSubmit').onclick=async()=>{const button=document.getElementById('teamProfileSubmit');button.disabled=true;try{await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:t.id,telegram:document.getElementById('teamProfileTelegram').value,message:document.getElementById('teamProfileMessage').value})});closeModal();alert('Заявка отправлена капитану.');}catch(error){alert(error.message);if(/Steam/i.test(error.message)){closeModal();openTeamHub();}else button.disabled=false;}};};
@@ -6157,6 +6158,50 @@ function openTeamProfile(t){
     section.innerHTML='<div class="hltv-roster-caption">УЧАСТНИКИ СООБЩЕСТВА</div><div class="hltv-roster-list">'+displayedMembers.map(member=>'<div class="hltv-roster-row"><span class="hltv-roster-number">•</span>'+(member.avatar_url?'<img src="'+esc(member.avatar_url)+'" alt="">':'<span class="hltv-roster-placeholder">CS</span>')+'<div class="hltv-roster-player-name"><b>'+esc(member.username)+'</b><small style="display:block;color:#78818d">'+esc(roleNames[member.role]||'Игрок')+(member.is_reserve?' · RESERVE':'')+(member.faceit_nickname?' · FACEIT '+esc(member.faceit_nickname)+' · '+esc(member.faceit_elo??'—')+' Elo':'')+'</small>'+(member.steam_id64?'<a href="https://steamcommunity.com/profiles/'+esc(member.steam_id64)+'" target="_blank" rel="noopener noreferrer">Steam</a>':'')+(member.faceit_profile_url?' · <a href="'+esc(member.faceit_profile_url)+'" target="_blank" rel="noopener noreferrer">FACEIT</a>':'')+'</div></div>').join('')+'</div>';
     list.insertAdjacentElement('afterend',section);
   }).catch(error=>console.warn('Не удалось загрузить участников команды:',error));
+}
+
+const TEAM_SOCIAL_FIELDS=[
+  {key:'social_x_url',label:'X',glyph:'𝕏'},
+  {key:'social_twitch_url',label:'Twitch',glyph:'▣'},
+  {key:'social_instagram_url',label:'Instagram',glyph:'◎'},
+  {key:'social_youtube_url',label:'YouTube',glyph:'▶'},
+  {key:'social_telegram_url',label:'Telegram',glyph:'➤'}
+];
+function teamSocialLinksMarkup(socials){
+  return TEAM_SOCIAL_FIELDS.filter(item=>socials?.[item.key]).map(item=>'<a class="team-social-link" href="'+esc(socials[item.key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(item.label)+'" title="'+esc(item.label)+'"><span>'+item.glyph+'</span><small>'+esc(item.label)+'</small></a>').join('');
+}
+async function loadTeamSocialsAndEditor(team){
+  const host=document.querySelector('#mainWorkspacePanel .hltv-team-social');if(!host)return;
+  let socials={};
+  try{
+    const response=await mvpApiRequest('/api/teams/public-socials?team_id='+encodeURIComponent(team.id),{method:'GET'});
+    socials=response.data||{};
+  }catch(error){console.warn('Не удалось загрузить соцсети команды:',error);}
+  if(!document.querySelector('#mainWorkspacePanel .hltv-team-social'))return;
+  host.querySelector('.team-social-links')?.remove();
+  const links=document.createElement('div');links.className='team-social-links';links.innerHTML=teamSocialLinksMarkup(socials)||'<span class="team-social-empty">Социальные сети пока не добавлены</span>';
+  host.appendChild(links);
+  if(currentUser){
+    try{
+      const captain=await mvpApiRequest('/api/data/rpc',{method:'POST',body:JSON.stringify({name:'captain_get_my_team',args:{}})});
+      if(String(captain.data?.id)!==String(team.id)||!document.querySelector('#mainWorkspacePanel .hltv-team-social'))return;
+      const edit=document.createElement('button');edit.type='button';edit.className='team-social-edit';edit.textContent='⚙ Настроить соцсети';edit.onclick=()=>openTeamSocialEditor(team,socials);host.appendChild(edit);
+    }catch(_){}
+  }
+}
+function openTeamSocialEditor(team,socials={}){
+  const values=TEAM_SOCIAL_FIELDS.map(item=>'<div class="field"><label for="teamSocial_'+item.key+'">'+esc(item.label)+'</label><input type="url" id="teamSocial_'+item.key+'" maxlength="500" placeholder="https://..." value="'+esc(socials[item.key]||'')+'"></div>').join('');
+  modal('<h2>Социальные сети команды</h2><p class="page-intro">Добавь официальные ссылки команды. Они будут видны всем посетителям профиля.</p>'+values+'<div class="modalfoot"><button class="btn" id="teamSocialCancel">Отмена</button><button class="btn primary" id="teamSocialSave">Сохранить</button></div>');
+  document.getElementById('teamSocialCancel').onclick=closeModal;
+  document.getElementById('teamSocialSave').onclick=async()=>{
+    const button=document.getElementById('teamSocialSave');button.disabled=true;
+    const args={};
+    for(const item of TEAM_SOCIAL_FIELDS)args['p_'+item.key.replace('social_','').replace('_url','')]=document.getElementById('teamSocial_'+item.key).value.trim();
+    try{
+      await mvpApiRequest('/api/data/rpc',{method:'POST',body:JSON.stringify({name:'captain_save_my_team_socials',args})});
+      closeModal();await loadTeamSocialsAndEditor(team);
+    }catch(error){alert(error.message||'Не удалось сохранить ссылки.');button.disabled=false;}
+  };
 }
 function wirePlayerProfileLinks(){
   document.querySelectorAll('#modalRoot [data-player-profile-name], #mainWorkspacePanel [data-player-profile-name]').forEach(btn=>{
@@ -12331,6 +12376,20 @@ body[data-theme="night"] #teams>.team-card>.roster-expanded .roster-player-photo
 .hltv-team-name{font-size:25px;line-height:1.1;font-weight:900;color:#f4f6f8;overflow-wrap:anywhere}
 .hltv-team-tag{font-size:12px;color:#9eacba;margin-top:4px}
 .hltv-team-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#8c9baa}
+.hltv-team-social{display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+.team-social-links{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.team-social-link{display:flex;align-items:center;justify-content:center;gap:5px;min-width:36px;height:34px;padding:0 9px;border-radius:7px;background:#17232e;border:1px solid #536474;color:#f5f7fa!important;text-decoration:none!important;font-weight:800;transition:transform .15s,background .15s}
+.team-social-link:hover{transform:translateY(-2px);background:#304354}
+.team-social-link span{font-size:17px;line-height:1}
+.team-social-link small{font-size:10px}
+.team-social-empty{font-size:11px;color:#9eacba}
+.team-social-edit{border:1px solid #647587;background:#344454;color:#fff;border-radius:5px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}
+.team-social-edit:hover{background:#e5a900;color:#17212b}
+.hltv-player-name .player-role-marker{width:19px;height:19px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 1px 2px #0007)}
+.hltv-roster-player-name .player-role-marker{width:22px;height:22px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 1px 2px #0007)}
+.hltv-roster-player-name .player-role-awper{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#c59b38;color:#111;font-size:8px;font-weight:900}
+@media(max-width:620px){.hltv-team-social{align-items:flex-end;gap:5px}.team-social-links{gap:4px}.team-social-link{height:30px;padding:0 6px}.team-social-link small{display:none}.team-social-edit{font-size:9px;padding:5px 6px}}
+
 .hltv-team-ranking{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#25313d;padding:0 18px}
 .hltv-team-ranking>div{padding:12px 10px 13px 0;border-bottom:1px solid #465361;min-width:0}
 .hltv-team-ranking>div+div{padding-left:14px;border-left:1px solid #465361}
