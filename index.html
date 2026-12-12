@@ -1508,36 +1508,26 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
 body[data-theme="night"] #mainWorkspacePanel .notice,body[data-theme="night"] #mainWorkspacePanel .sub,body[data-theme="night"] #mainWorkspacePanel label,body[data-theme="night"] #mainWorkspacePanel small,body[data-theme="night"] #mainWorkspacePanel summary,body[data-theme="night"] #mainWorkspacePanel p,body[data-theme="night"] #mainWorkspacePanel .page-intro{color:#d5dde7!important;}
 #mainWorkspacePanel .legacy-roster-entry{background:#f4f6f8;border:1px solid #dfe4ea;border-radius:8px;}
 
-/* CSTT team roster: premium dark player backdrop */
+/* CSTT team roster: one shared backdrop behind the complete player lineup */
 .hltv-profile-rosterbar{
   background:
-    radial-gradient(ellipse at 50% 12%,rgba(49,67,86,.72) 0%,rgba(15,23,34,.28) 48%,transparent 76%),
-    linear-gradient(180deg,#080d14 0%,#111a25 58%,#070b11 100%)!important;
+    radial-gradient(ellipse at 50% 42%,rgba(53,72,94,.48) 0%,rgba(22,33,48,.22) 54%,transparent 82%),
+    linear-gradient(180deg,#080d14 0%,#111a25 54%,#070b11 100%)!important;
   border-bottom:3px solid #c99a32!important;
 }
-.hltv-player-card{
-  background:linear-gradient(180deg,rgba(18,29,42,.35) 0%,rgba(5,9,15,.9) 100%)!important;
-  border-left:1px solid rgba(174,194,215,.12);
-  border-right:1px solid rgba(174,194,215,.12);
+/* Keep each player tile and photo area transparent so the shared backdrop remains continuous. */
+.hltv-profile-rosterbar .hltv-player-card,
+.hltv-profile-rosterbar .hltv-player-photo{
+  background:transparent!important;
+  border-left:0!important;
+  border-right:0!important;
 }
-.hltv-player-photo{
-  background:
-    radial-gradient(ellipse at 50% 76%,rgba(58,77,98,.38) 0%,rgba(14,22,32,.2) 46%,transparent 74%),
-    linear-gradient(180deg,#101925 0%,#080d14 100%)!important;
-}
+/* Do not modify player image sizing, filters, or rendering. */
 body[data-theme="day"] .hltv-profile-rosterbar{
   background:
-    radial-gradient(ellipse at 50% 12%,rgba(49,67,86,.72) 0%,rgba(15,23,34,.28) 48%,transparent 76%),
-    linear-gradient(180deg,#080d14 0%,#111a25 58%,#070b11 100%)!important;
+    radial-gradient(ellipse at 50% 42%,rgba(53,72,94,.48) 0%,rgba(22,33,48,.22) 54%,transparent 82%),
+    linear-gradient(180deg,#080d14 0%,#111a25 54%,#070b11 100%)!important;
   border-bottom:3px solid #c99a32!important;
-}
-body[data-theme="day"] .hltv-player-card{
-  background:linear-gradient(180deg,rgba(18,29,42,.35) 0%,rgba(5,9,15,.9) 100%)!important;
-}
-body[data-theme="day"] .hltv-player-photo{
-  background:
-    radial-gradient(ellipse at 50% 76%,rgba(58,77,98,.38) 0%,rgba(14,22,32,.2) 46%,transparent 74%),
-    linear-gradient(180deg,#101925 0%,#080d14 100%)!important;
 }
 
 </style>
