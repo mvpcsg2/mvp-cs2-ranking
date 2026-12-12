@@ -5484,7 +5484,7 @@ function renderSiteBrand(){
 }
 function applyPlayerPortraitBackground(url){
   const value=String(url||'/assets/player-portrait-bg.png').trim()||'/assets/player-portrait-bg.png';
-  const safe=value.replace(/\\/g,'%5C').replace(/\"/g,'%22').replace(/[\\r\\n]/g,'');
+  const safe=value.replace(/\\/g,'%5C').replace(/\"/g,'%22').replace(/[\r\n]/g,'');
   document.documentElement.style.setProperty('--cstt-player-profile-bg-image',`url(\"${safe}\")`);
   currentPlayerPortraitBackgroundUrl=String(url||'').trim();
 }
@@ -5799,7 +5799,7 @@ async function openSettingsCenter(){
  <div class="site-logo-admin site-background-admin">
     <div class="site-logo-admin site-background-admin">
    <div class="roster-heading">ФОН ФОТОГРАФИЙ ИГРОКОВ</div>
-   <div class="side-ad-admin-preview" id="playerPortraitBackgroundPreview" style="min-height:180px;background-color:#252b33;background-image:url('\${esc(currentPlayerPortraitBackgroundUrl||'/assets/player-portrait-bg.png')}');background-position:center;background-size:contain;background-repeat:no-repeat"><span\${currentPlayerPortraitBackgroundUrl?' hidden':''}>Стандартный фон</span></div>
+   <div class="side-ad-admin-preview" id="playerPortraitBackgroundPreview" style="min-height:180px;background-color:#252b33;background-image:url('${esc(currentPlayerPortraitBackgroundUrl||'/assets/player-portrait-bg.png')}');background-position:center;background-size:contain;background-repeat:no-repeat"><span${currentPlayerPortraitBackgroundUrl?' hidden':''}>Стандартный фон</span></div>
    <div class="field"><label for="playerPortraitBackgroundFile">Загрузить новый фон</label><input id="playerPortraitBackgroundFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
    <div class="site-logo-admin-actions"><button class="btn primary" id="uploadPlayerPortraitBackgroundBtn" type="button">Загрузить и применить</button><button class="btn" id="removePlayerPortraitBackgroundBtn" type="button">Вернуть стандартный фон</button></div>
    <div class="notice">Фон применяется за фотографиями игроков на всём сайте. Изображение игрока остаётся без прозрачности, фильтров и изменения размеров. PNG, JPG и WebP до 8 МБ.</div>
