@@ -4,7 +4,7 @@ import { getSessionUser } from "./auth.js";
 const TABLES = {
   teams: {
     read: ["id","name","tag","points","players","reserve_players","logo","created_at","player_photos","tournament_wins","profile_color","is_banned","ban_reason","social_x_url","social_twitch_url","social_instagram_url","social_youtube_url","social_telegram_url"],
-    write: ["name","tag","points","players","logo","player_photos","tournament_wins","created_at","social_x_url","social_twitch_url","social_instagram_url","social_youtube_url","social_telegram_url"],
+    write: ["name","tag","points","players","logo","player_photos","tournament_wins","profile_color","created_at","social_x_url","social_twitch_url","social_instagram_url","social_youtube_url","social_telegram_url"],
     permission: "manage_teams",
   },
   cs2_players: {
