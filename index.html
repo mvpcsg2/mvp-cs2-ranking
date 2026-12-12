@@ -19305,8 +19305,8 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
 
 
 <style id="cstt-player-effects-team-tint-final-20261212">
-/* Restore the portrait's decorative background to its original untinted artwork.
-   Use the team's accent only as a lightweight glow on the team logo marker. */
+/* Keep the portrait artwork untinted. Team colors are used only for soft alpha-edge glows.
+   Do not change the position, size, or layout of the team logo marker. */
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo,
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
   position:relative!important;
@@ -19343,24 +19343,19 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
   position:relative!important;
   z-index:1!important;
-  filter:none!important;
+  filter:
+    drop-shadow(0 0 2px color-mix(in srgb,var(--team-profile-color,#8295b4) 95%,transparent))
+    drop-shadow(0 0 7px color-mix(in srgb,var(--team-profile-color,#8295b4) 78%,transparent))
+    drop-shadow(0 0 13px color-mix(in srgb,var(--team-profile-color,#8295b4) 38%,transparent))!important;
+  transition:filter .18s ease!important;
 }
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker,
 html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-team-marker{
-  position:relative!important;
-  z-index:2!important;
+  /* Glow only. The marker keeps its existing absolute top/left/size rules. */
   filter:
     drop-shadow(0 0 2px color-mix(in srgb,var(--team-profile-color,#8295b4) 95%,transparent))
     drop-shadow(0 0 6px color-mix(in srgb,var(--team-profile-color,#8295b4) 82%,transparent))
     drop-shadow(0 2px 3px rgba(0,0,0,.65))!important;
   transition:filter .18s ease!important;
-}
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-role-marker,
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab,
-html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-role-marker,
-html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-country-marker,
-html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-hltv-stats-tab{
-  z-index:2!important;
 }
 </style>
