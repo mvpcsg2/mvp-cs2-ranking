@@ -15555,6 +15555,26 @@ html body .player-trophy .player-trophy-rank b {
 .player-profile-photo .player-team-marker,.player-profile-photo .player-role-marker,.player-profile-photo .player-role-marker-text,.player-profile-photo .player-country-marker,.player-profile-photo .player-hltv-stats-tab{z-index:3}
 .team-profile-color-edit{margin-left:6px}
 </style>
+
+<style id="cstt-player-photo-charcoal-tile">
+/* Dark charcoal tile directly behind each player portrait, so pale/white portraits
+   have a clean contrast without changing the portrait image itself. */
+body .team-profile-view .hltv-profile-rosterbar>.hltv-player-card{
+  background:linear-gradient(145deg,#30363e 0%,#242a31 58%,#1d2229 100%)!important;
+  border:1px solid rgba(133,145,158,.24)!important;
+  border-radius:7px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 5px 14px rgba(0,0,0,.2)!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-photo{
+  background-color:#292f37!important;
+  background-image:linear-gradient(145deg,#343b44 0%,#252b33 100%)!important;
+  border-color:rgba(133,145,158,.22)!important;
+}
+body .team-profile-view .hltv-profile-rosterbar>.hltv-player-card .hltv-player-name{
+  background:linear-gradient(90deg,rgba(8,11,15,.16),rgba(8,11,15,.62) 50%,rgba(8,11,15,.16))!important;
+}
+</style>
+
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
