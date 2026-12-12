@@ -719,6 +719,39 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/team-trophies") {
+      const teamId = url.searchParams.get("team_id");
+      if (!teamId || !/^\d+$/.test(teamId)) return json({ ok: false, error: "A valid team_id is required" }, 400, cors);
+      try {
+        const rows = await sql`
+          SELECT id, team_id, place, tournament_name, awarded_at,
+                 custom_trophy_name, custom_trophy_image_url,
+                 custom_trophy_description, custom_trophy_is_featured,
+                 tournament_id
+          FROM (
+            SELECT pt.*,
+              ROW_NUMBER() OVER (
+                PARTITION BY
+                  COALESCE(pt.tournament_id::text, lower(trim(COALESCE(pt.tournament_name,'')))),
+                  COALESCE(pt.place,0),
+                  lower(trim(COALESCE(pt.custom_trophy_name,''))),
+                  COALESCE(pt.custom_trophy_image_url,'')
+                ORDER BY pt.awarded_at DESC NULLS LAST, pt.id DESC
+              ) AS duplicate_number
+            FROM public.player_trophies pt
+            WHERE pt.team_id = ${teamId}::bigint
+          ) deduplicated
+          WHERE duplicate_number = 1
+          ORDER BY awarded_at DESC NULLS LAST, id DESC
+          LIMIT 100
+        `;
+        return json({ ok: true, data: rows }, 200, cors);
+      } catch (error) {
+        console.error("Team trophies query failed", error);
+        return json({ ok: false, error: "Could not load team trophies" }, 503, cors);
+      }
+    }
+
     if (url.pathname === "/api/player-prize-money") {
       const playerId = url.searchParams.get("player_id");
       if (!playerId || !/^\d+$/.test(playerId)) return json({ ok: false, error: "A valid player_id is required" }, 400, cors);
