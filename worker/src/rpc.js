@@ -294,6 +294,21 @@ async function runRpc(sql,user,name,args,env){
       const own=await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${user.id}::uuid LIMIT 1`;if(!own.length)throw new Error("Тебе не назначена команда.");
       const result=await sql`SELECT public.mvp_captain_save_team(${own[0].team_id}::bigint,${name},${tag},${players},${logo},${JSON.stringify(photos)}::jsonb) AS team`;return result[0].team;
     }
+    case "captain_save_my_team_socials": {
+      if(!user)throw new Error("Требуется вход.");
+      const own=await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${user.id}::uuid LIMIT 1`;
+      if(!own.length)throw new Error("Редактировать ссылки может только капитан своей команды.");
+      const cleanUrl=value=>{
+        const raw=String(value||"").trim().slice(0,500);
+        if(!raw)return "";
+        let parsed;try{parsed=new URL(raw);}catch{throw new Error("Укажи полную ссылку, начинающуюся с https://");}
+        if(!["https:","http:"].includes(parsed.protocol)||!parsed.hostname.includes("."))throw new Error("Разрешены только обычные веб-ссылки.");
+        return parsed.toString();
+      };
+      const x=cleanUrl(p.p_x),twitch=cleanUrl(p.p_twitch),instagram=cleanUrl(p.p_instagram),youtube=cleanUrl(p.p_youtube),telegram=cleanUrl(p.p_telegram);
+      const rows=await sql`UPDATE public.teams SET social_x_url=${x},social_twitch_url=${twitch},social_instagram_url=${instagram},social_youtube_url=${youtube},social_telegram_url=${telegram} WHERE id=${own[0].team_id}::bigint RETURNING id,social_x_url,social_twitch_url,social_instagram_url,social_youtube_url,social_telegram_url`;
+      return rows[0]||null;
+    }
     case "captain_apply_tournament": {
       if(!user)throw new Error("Требуется вход.");const id=String(p.p_tournament_id||"");if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))throw new Error("Некорректный турнир.");
       const rows=await sql`SELECT c.team_id FROM public.mvp_team_captains c JOIN public.mvp_tournaments t ON t.id=${id}::uuid AND t.allow_captain_registration=true AND t.event_status<>'completed' WHERE c.user_id=${user.id}::uuid LIMIT 1`;if(!rows.length)throw new Error("Регистрация закрыта или тебе не назначена команда.");
