@@ -19021,3 +19021,16 @@ html body .player-profile-layout-hltv .player-profile-photo{
 html body .player-profile-photo{background:#343a40!important;}
 html body .player-profile-photo::before{background-image:none!important;opacity:0!important;}
 </style>
+
+<style id="cstt-player-photo-day-panel-dark-gray-final">
+/* The day-theme rule above was overriding the portrait panel color. Change only the panel, never the player image. */
+html body[data-theme="day"] .player-profile-layout-hltv .player-profile-photo{
+  background:#343a40!important;
+  background-image:none!important;
+}
+html body[data-theme="day"] .player-profile-layout-hltv .player-profile-photo::before{
+  content:none!important;
+  display:none!important;
+  background-image:none!important;
+}
+</style>
