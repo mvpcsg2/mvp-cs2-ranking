@@ -19328,3 +19328,23 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
   transform-origin:center center!important;
 }
 </style>
+
+
+<style id="cstt-player-portrait-effect-image-plus-10-final">
+/* Enlarge only the decorative portrait-background artwork/mask by 10%.
+   Keep the player's avatar image and its frame at their original dimensions. */
+html body .player-profile-layout-hltv .player-profile-photo::before{
+  background-size:110% 110%!important;
+  -webkit-mask-size:110% 110%!important;
+  mask-size:110% 110%!important;
+}
+html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before{
+  -webkit-mask-size:110% 110%!important;
+  mask-size:110% 110%!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-main-avatar{
+  transform:none!important;
+  width:88%!important;
+  height:88%!important;
+}
+</style>
