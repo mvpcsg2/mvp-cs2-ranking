@@ -6291,7 +6291,7 @@ const TROPHY_WINNER_BADGE_IMAGE='data:image/webp;base64,UklGRkYIAABXRUJQVlA4WAoA
 const TROPHY_MVP_BADGE_IMAGE='/assets/mvp-top1-badge.webp';
 // Игрок может иметь несколько ролей одновременно; старые одиночные значения остаются совместимыми.
 const PLAYER_ROLE_LABELS={captain:'Капитан',sniper:'Снайпер',awper:'АВПЕР'};
-const PLAYER_ROLE_ICONS={captain:'https://i.imgur.com/m6xutaW.png',sniper:'https://i.imgur.com/QDVtKiG.png'};
+const PLAYER_ROLE_ICONS={captain:'data:image/png;base64,CAPTAIN_BASE64_PLACEHOLDER',sniper:'data:image/png;base64,SNIPER_BASE64_PLACEHOLDER'};
 function parsePlayerRoles(value){
   if(Array.isArray(value))return value.filter(role=>Object.prototype.hasOwnProperty.call(PLAYER_ROLE_LABELS,role));
   return String(value||'').split(/[,+;|]/).map(role=>role.trim()).filter(role=>Object.prototype.hasOwnProperty.call(PLAYER_ROLE_LABELS,role));
@@ -18708,6 +18708,53 @@ body .team-profile-view .hltv-profile-rosterbar .hltv-player-name .player-role-m
   }
   body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay .player-role-marker{
     width:17px!important;height:17px!important;max-width:17px!important;max-height:17px!important;flex-basis:17px!important;
+  }
+}
+</style>
+
+
+<style id="cstt-role-icons-clean-aligned">
+/* Transparent, evenly aligned role badges; no tile or dark blending layer. */
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay{
+  right:12px!important;
+  bottom:44px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-direction:row!important;
+  gap:5px!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay .player-role-marker{
+  display:block!important;
+  position:static!important;
+  width:22px!important;
+  height:22px!important;
+  max-width:22px!important;
+  max-height:22px!important;
+  flex:0 0 22px!important;
+  object-fit:contain!important;
+  padding:0!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+}
+@media(max-width:560px){
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay{
+    right:6px!important;
+    bottom:35px!important;
+    gap:3px!important;
+  }
+  body .team-profile-view .hltv-profile-rosterbar .hltv-player-role-overlay .player-role-marker{
+    width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;flex-basis:18px!important;
   }
 }
 </style>
