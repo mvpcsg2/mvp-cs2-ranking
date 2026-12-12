@@ -19272,79 +19272,9 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
   left:3.8%!important;top:6%!important;width:92.4%!important;height:88%!important;inset:auto!important;
   z-index:0!important;pointer-events:none!important;opacity:1!important;background-color:transparent!important;
   background-image:var(--cstt-player-profile-bg-image,url("/assets/player-portrait-bg.png"))!important;
-  background-position:center center!important;background-size:100% 100%!important;background-repeat:no-repeat!important;
+  background-position:center center!important;background-size:110% 110%!important;background-repeat:no-repeat!important;
   -webkit-mask-image:none!important;mask-image:none!important;mix-blend-mode:normal!important;
 }
 </style>
 
 
-<style id="cstt-player-avatar-10-percent-glow">
-/* Player profile only: enlarge the portrait by 10% and add a subtle team-colored halo behind it. */
-html body .player-profile-layout-hltv .player-profile-photo{
-  isolation:isolate!important;
-}
-html body .player-profile-layout-hltv .player-profile-photo::after{
-  content:""!important;
-  position:absolute!important;
-  inset:3%!important;
-  z-index:0!important;
-  pointer-events:none!important;
-  border-radius:50%!important;
-  background:radial-gradient(ellipse at center,
-    color-mix(in srgb,var(--team-profile-color,#8295b4) 48%,transparent) 0%,
-    color-mix(in srgb,var(--team-profile-color,#8295b4) 22%,transparent) 48%,
-    transparent 76%)!important;
-  filter:blur(12px)!important;
-  opacity:.8!important;
-}
-html body .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
-  width:96.8%!important;
-  height:96.8%!important;
-  filter:drop-shadow(0 0 5px color-mix(in srgb,var(--team-profile-color,#8295b4) 55%,transparent))
-         drop-shadow(0 0 11px color-mix(in srgb,var(--team-profile-color,#8295b4) 28%,transparent))!important;
-}
-</style>
-
-
-<style id="cstt-player-avatar-scale-110-final">
-/* Force the actual player image to render 10% larger; do not resize its frame or surrounding layout. */
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-main-avatar{
-  transform:scale(1.1)!important;
-  transform-origin:center center!important;
-  position:relative!important;
-  z-index:1!important;
-}
-</style>
-
-
-<style id="cstt-player-avatar-restore-glow-plus-10">
-/* Restore the original portrait size; enlarge only the halo behind it by 10%. */
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-main-avatar{
-  transform:none!important;
-  filter:none!important;
-}
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::after{
-  transform:scale(1.1)!important;
-  transform-origin:center center!important;
-}
-</style>
-
-
-<style id="cstt-player-portrait-effect-image-plus-10-final">
-/* Enlarge only the decorative portrait-background artwork/mask by 10%.
-   Keep the player's avatar image and its frame at their original dimensions. */
-html body .player-profile-layout-hltv .player-profile-photo::before{
-  background-size:110% 110%!important;
-  -webkit-mask-size:110% 110%!important;
-  mask-size:110% 110%!important;
-}
-html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::before{
-  -webkit-mask-size:110% 110%!important;
-  mask-size:110% 110%!important;
-}
-html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-main-avatar{
-  transform:none!important;
-  width:88%!important;
-  height:88%!important;
-}
-</style>
