@@ -19315,3 +19315,16 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
   z-index:1!important;
 }
 </style>
+
+
+<style id="cstt-player-avatar-restore-glow-plus-10">
+/* Restore the original portrait size; enlarge only the halo behind it by 10%. */
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-main-avatar{
+  transform:none!important;
+  filter:none!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo::after{
+  transform:scale(1.1)!important;
+  transform-origin:center center!important;
+}
+</style>
