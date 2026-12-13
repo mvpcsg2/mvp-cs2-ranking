@@ -5384,6 +5384,18 @@ body[data-theme="night"] .cstt-hltv-fixture-empty{color:#b4c1cc}
 .cstt-home-featured-upload small{display:block;margin-top:6px;color:var(--muted,#71808b)}
 #homeFeaturedImagePreview{min-height:70px;display:grid;place-items:center;padding:8px;border:1px dashed var(--line,#cbd0d4);border-radius:6px;background:rgba(120,140,160,.06);color:var(--muted,#71808b);font-size:12px;text-align:center}
 #homeFeaturedImagePreview img{display:block;max-width:min(100%,360px);max-height:300px;object-fit:contain}
+.cstt-home-ad-preview{min-height:64px;display:grid;place-items:center;padding:8px;border:1px dashed var(--line,#cbd0d4);border-radius:6px;background:rgba(120,140,160,.06);color:var(--muted,#71808b);font-size:12px;text-align:center}
+.cstt-home-ad-preview img{display:block;max-width:100%;max-height:180px;object-fit:contain}
+.cstt-home-ad-link{display:flex;width:100%;height:100%;align-items:center;justify-content:center;color:inherit;text-decoration:none}
+.cstt-hltv-topad .cstt-home-ad-link{max-width:100%;max-height:64px}
+.cstt-hltv-topad .cstt-home-ad-link img{display:block;width:100%;height:62px;max-height:62px;object-fit:cover}
+.cstt-hltv-tall-ad .cstt-home-ad-link img{display:block;width:100%;height:100%;max-height:240px;object-fit:cover}
+.cstt-home-news-list{display:grid;gap:0}
+.cstt-home-news-link{display:block;padding:9px 12px;border-bottom:1px solid rgba(140,155,170,.2);color:inherit;text-decoration:none;font-size:13px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.cstt-home-news-link:last-child{border-bottom:0}
+.cstt-home-news-link:hover{background:rgba(120,150,180,.1);color:#79c5ed}
+.cstt-home-news-empty{padding:12px;color:var(--muted,#8997a5);font-size:12px}
+.cstt-home-news-panel h2{margin:0;padding:9px 12px;border-bottom:1px solid rgba(140,155,170,.25)}
 @media(max-width:680px){
  .cstt-hltv-featured.has-image{height:140px;min-height:140px}
 }
@@ -7918,7 +7930,7 @@ async function openNewsEditorByRoute(articleId){
   }catch(_){await openNewsCenter('all');}
 }
 
-const DEFAULT_HOME_CONFIG={headline:'Новости и события Counter-Strike',subtitle:'Матчи, турниры, команды и игроки — всё сообщество CSTT на одной странице.',hero_image:'',mini1_title:'Ближайшие матчи',mini1_text:'Расписание и результаты',mini2_title:'Турнирная сцена',mini2_text:'События и соревнования',sponsor_top:'Партнёр CSTT',sponsor_left:'Место для партнёра',sponsor_right:'Место для партнёра',featured_image:'',featured_kicker:'МАТЕРИАЛ CSTT',featured_title:'Главные события и новости Counter-Strike',featured_description:'Открыть новостной центр →',featured_url:'/news'};
+const DEFAULT_HOME_CONFIG={headline:'Новости и события Counter-Strike',subtitle:'Матчи, турниры, команды и игроки — всё сообщество CSTT на одной странице.',hero_image:'',mini1_title:'Ближайшие матчи',mini1_text:'Расписание и результаты',mini2_title:'Турнирная сцена',mini2_text:'События и соревнования',sponsor_top:'Партнёр CSTT',sponsor_top_url:'',sponsor_left:'Место для партнёра',sponsor_right:'Место для партнёра',featured_image:'',featured_kicker:'МАТЕРИАЛ CSTT',featured_title:'Главные события и новости Counter-Strike',featured_description:'Открыть новостной центр →',featured_url:'/news'};
 let currentHomeConfig={...DEFAULT_HOME_CONFIG};
 function homeAdBlock(label,side){const image=String(currentHomeConfig['ad_'+side+'_image']||'').trim();const href=String(currentHomeConfig['ad_'+side+'_url']||'').trim();const inner=image?'<img src="'+esc(image)+'" alt="'+esc(label)+'">':'<b>'+esc(label)+'</b><small>Рекламное место CSTT · партнёр проекта</small>';return href&&/^https:\/\//i.test(href)?'<a class="cstt-home-ad" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>':'<div class="cstt-home-ad">'+inner+'</div>';}
 
@@ -7926,18 +7938,21 @@ async function openCsttHome(){
  closeModal();
  try{const rows=await mvpApiGet('/api/site-brand')||[];const raw=rows.find(x=>x.setting_key==='homepage_config')?.setting_value;if(raw)currentHomeConfig={...DEFAULT_HOME_CONFIG,...JSON.parse(String(raw))};}catch(e){console.warn('Homepage settings unavailable',e);}
  const c=currentHomeConfig;
+ let homeEditorialArticles=[];
+ if(isViewingHistoricalData())homeEditorialArticles=snapshotRows('editorial_news').filter(row=>row.published!==false);
+ else if(!isFutureSeason()){
+   try{homeEditorialArticles=(await mvpApiGet('/api/editorial-news')||[]).filter(row=>row.published!==false);}
+   catch(error){console.warn('Homepage editorial news unavailable',error);}
+ }
+ homeEditorialArticles.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
  const rankRows=(Array.isArray(teams)?teams:[]).slice(0,5).map((team,index)=>'<a class="cstt-hltv-rank-row" href="'+esc(teamRoutePath(team))+'"><b>'+(index+1)+'.</b><span>'+esc(team.name||team.tag||'Team')+'</span></a>').join('')||'<a class="cstt-hltv-rank-row" href="/ranking"><b>1.</b><span>Полный рейтинг CSTT →</span></a>';
  const heroImage=c.hero_image?'<img src="'+esc(c.hero_image)+'" alt="">':'';
- const topImage=c.sponsor_top_image?'<img src="'+esc(c.sponsor_top_image)+'" alt="Партнёр CSTT">':'<div><b>'+esc(c.sponsor_top)+'</b><small>Рекламное место · баннер партнёра</small></div>';
- const leftImage=c.ad_left_image?'<img src="'+esc(c.ad_left_image)+'" alt="Реклама CSTT">':'<div class="cstt-hltv-ad-placeholder"><b>РЕКЛАМНОЕ МЕСТО</b><small>Партнёр CSTT</small></div>';
- const rightImage=c.ad_right_image?'<img src="'+esc(c.ad_right_image)+'" alt="Реклама CSTT">':'<div class="cstt-hltv-ad-placeholder"><b>РЕКЛАМА CSTT</b><small>Место для партнёра</small></div>';
- const news=[
- ['CSTT','Новости сообщества Counter-Strike','Анонсы и обновления CSTT.','/news'],
- ['↗','Трансферы и изменения составов','Переходы игроков и обновления команд.','/transfers'],
- ['LIVE','Матчи и трансляции','Игровые события и эфиры.','/live'],
- ['EVENT','Турнирная сцена','Турниры, сетки и результаты.','/tournaments']
- ];
- const newsHtml=news.map((n,i)=>'<a class="cstt-hltv-news" href="'+n[3]+'"><span class="cstt-hltv-news-thumb">'+n[0]+'</span><span class="cstt-hltv-news-copy"><small>'+(i===0?'CSTT NEWS':'COUNTER-STRIKE')+'</small><b>'+n[1]+'</b><em>'+n[2]+'</em></span></a>').join('');
+ const makeHomeAd=(image,label,href,placeholder)=>{const inner=image?'<img src="'+esc(image)+'" alt="'+esc(label)+'">':placeholder;return href&&/^https:\/\//i.test(String(href).trim())?'<a class="cstt-home-ad-link" href="'+esc(String(href).trim())+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>':inner;};
+ const topInner=makeHomeAd(c.sponsor_top_image,'Партнёр CSTT',c.sponsor_top_url,'<div><b>'+esc(c.sponsor_top)+'</b><small>Рекламное место · баннер партнёра</small></div>');
+ const topImage=topInner;
+ const leftImage=makeHomeAd(c.ad_left_image,'Реклама CSTT',c.ad_left_url,'<div class="cstt-hltv-ad-placeholder"><b>РЕКЛАМНОЕ МЕСТО</b><small>Партнёр CSTT</small></div>');
+ const rightImage=makeHomeAd(c.ad_right_image,'Реклама CSTT',c.ad_right_url,'<div class="cstt-hltv-ad-placeholder"><b>РЕКЛАМА CSTT</b><small>Место для партнёра</small></div>');
+ const newsHtml=homeEditorialArticles.length?homeEditorialArticles.map(row=>'<a class="cstt-home-news-link" href="/news/article/'+encodeURIComponent(row.id)+'">'+esc(row.title||'Новость CSTT')+'</a>').join(''):'<div class="cstt-home-news-empty">Опубликованных новостей пока нет.</div>';
  const [matchData,weeklyMvp]=await Promise.all([
    (!isViewingHistoricalData()&&!isFutureSeason())?(mvpApiGet('/api/matches').catch(()=>[])||[]):Promise.resolve([]),
    mvpApiGet('/api/player-of-week').catch(()=>null)
@@ -8007,8 +8022,7 @@ async function openCsttHome(){
  '<section class="cstt-hltv-major"><a class="cstt-hltv-event cstt-hltv-match-event" href="/matches">'+upcomingMatchHtml+'</a><nav class="cstt-hltv-tabs"><a href="/tournaments">Обзор</a><a href="/matches">Матчи</a><a href="/news">Результаты</a><a href="/tournaments">Турниры</a></nav></section>'+
  '<a class="cstt-hltv-featured'+(c.featured_image?' has-image':'')+'" href="'+esc((String(c.featured_url||'/news').trim().startsWith('/')||/^https:\/\//i.test(String(c.featured_url||'')))?String(c.featured_url||'/news').trim():'/news')+'"><span class="cstt-hltv-featured-image">'+(c.featured_image?'<img src="'+esc(c.featured_image)+'" alt="'+esc(c.featured_title||'CSTT MEDIA')+'" loading="lazy">':'CSTT MEDIA')+'</span><span class="cstt-hltv-featured-copy"><small>'+esc(c.featured_kicker||'МАТЕРИАЛ CSTT')+'</small><b>'+esc(c.featured_title||'Главные события и новости Counter-Strike')+'</b><em>'+esc(c.featured_description||'Открыть новостной центр →')+'</em></span></a>'+
  '<div class="cstt-hltv-newsbar"><span class="cstt-hltv-live-dot"></span><b>LIVE: НОВОСТИ CSTT</b><a href="/news">Все новости →</a></div>'+
- '<section class="cstt-hltv-newslist"><h2>Сегодняшние новости</h2>'+newsHtml+'</section>'+
- '<section class="cstt-hltv-newslist cstt-hltv-yesterday"><h2>Другие публикации</h2><a class="cstt-hltv-simple-news" href="/social">Новости и обсуждения сообщества CSTT →</a><a class="cstt-hltv-simple-news" href="/transfers">История трансферов команд →</a></section>'+
+ '<section class="cstt-hltv-newslist cstt-home-news-panel"><h2>Новости сайта</h2><div class="cstt-home-news-list">'+newsHtml+'</div></section>'+
  '</main>'+
  '<aside class="cstt-hltv-right">'+
  '<section class="cstt-hltv-side-box cstt-hltv-near-matches"><h3>БЛИЖАЙШИЕ МАТЧИ <a href="/matches">Все</a></h3><div class="cstt-hltv-match-list">'+homeMatchesPanel+'</div><a class="cstt-hltv-side-link" href="/matches">Все матчи →</a></section>'+
@@ -8036,7 +8050,7 @@ function openHomePageEditor(){
  const c=currentHomeConfig;
  const fields=[
   ['homeHeadline','Заголовок',c.headline],['homeSubtitle','Подзаголовок',c.subtitle],['homeHeroImage','Изображение главного блока (HTTPS)',c.hero_image],
-  ['homeSponsorTop','Верхний блок — партнёр',c.sponsor_top],['homeSponsorTopImage','Верхнее изображение (HTTPS)',c.sponsor_top_image||''],
+  ['homeSponsorTop','Верхний блок — партнёр',c.sponsor_top],['homeSponsorTopImage','Верхнее изображение (HTTPS)',c.sponsor_top_image||''],['homeSponsorTopUrl','Ссылка верхнего рекламного блока (HTTPS)',c.sponsor_top_url||''],
   ['homeMini1Title','Заголовок карточки матчей',c.mini1_title],['homeMini1Text','Подпись карточки матчей',c.mini1_text],
   ['homeMini2Title','Заголовок карточки турниров',c.mini2_title],['homeMini2Text','Подпись карточки турниров',c.mini2_text],
   ['homeSponsorLeft','Левый блок — название',c.sponsor_left],['homeAdLeftImage','Изображение слева (HTTPS)',c.ad_left_image||''],['homeAdLeftUrl','Ссылка слева (HTTPS)',c.ad_left_url||''],
@@ -8048,9 +8062,26 @@ function openHomePageEditor(){
  ];
  let html='<div class="page-head"><div><h2>Редактор главной страницы</h2><div class="page-intro">Тексты, главный баннер и рекламные места CSTT.</div></div><button class="btn" id="homeEditorBack">Назад</button></div><div class="notice">Используй только изображения и материалы, на которые у проекта есть права. Рекламные блоки — для обычных партнёров.</div><div class="cstt-home-editor-grid">';
  for(const f of fields)html+='<div class="field"><label for="'+f[0]+'">'+f[1]+'</label><input id="'+f[0]+'" value="'+esc(f[2]||'')+'"></div>';
- html+='</div><section class="cstt-home-featured-upload"><div class="field"><label for="homeFeaturedImageFile">CSTT MEDIA — загрузить фотографию</label><input id="homeFeaturedImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small id="homeFeaturedImageUploadState">PNG, JPG, WebP или GIF · до 8 МБ. После загрузки нажми «Сохранить главную страницу».</small></div><input id="homeFeaturedImageUrl" type="hidden" value="'+esc(c.featured_image||'')+'"><div id="homeFeaturedImagePreview">'+(c.featured_image?'<img src="'+esc(c.featured_image)+'" alt="Предпросмотр изображения CSTT MEDIA">':'<span>Предпросмотр фотографии появится здесь</span>')+'</div><button class="btn" type="button" id="clearHomeFeaturedImage">Убрать фотографию</button></section><p class="cstt-home-editor-note">Карточка CSTT MEDIA будет показывать загруженное фото, подпись, заголовок, описание и ссылку.</p><button class="btn primary" id="saveHomePageConfig">Сохранить главную страницу</button>';
+ html+='</div><h3>Рекламные места</h3><div class="notice">Загрузи отдельный баннер для каждого места. Форматы PNG, JPG, WebP или GIF, размер до 8 МБ.</div>';
+ const adUploadSlots=[
+  {field:'homeSponsorTopImage',name:'Верхний рекламный баннер',key:'top'},
+  {field:'homeAdLeftImage',name:'Левое рекламное место',key:'left'},
+  {field:'homeAdRightImage',name:'Правое рекламное место',key:'right'}
+ ];
+ for(const slot of adUploadSlots){const current=String(c[slot.field==='homeSponsorTopImage'?'sponsor_top_image':slot.key==='left'?'ad_left_image':'ad_right_image']||'');html+='<section class="cstt-home-featured-upload cstt-home-ad-upload"><div class="field"><label for="homeAdUpload_'+slot.key+'">'+slot.name+' — загрузить изображение</label><input id="homeAdUpload_'+slot.key+'" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small id="homeAdUploadState_'+slot.key+'">Выбери рекламное изображение. После загрузки сохрани главную страницу.</small></div><div id="homeAdPreview_'+slot.key+'" class="cstt-home-ad-preview">'+(current?'<img src="'+esc(current)+'" alt="Предпросмотр '+esc(slot.name)+'">':'Предпросмотр рекламного изображения появится здесь')+'</div><button class="btn" type="button" id="clearHomeAd_'+slot.key+'">Убрать изображение</button></section>';}
+ html+='<section class="cstt-home-featured-upload"><div class="field"><label for="homeFeaturedImageFile">CSTT MEDIA — загрузить фотографию</label><input id="homeFeaturedImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small id="homeFeaturedImageUploadState">PNG, JPG, WebP или GIF · до 8 МБ. После загрузки нажми «Сохранить главную страницу».</small></div><input id="homeFeaturedImageUrl" type="hidden" value="'+esc(c.featured_image||'')+'"><div id="homeFeaturedImagePreview">'+(c.featured_image?'<img src="'+esc(c.featured_image)+'" alt="Предпросмотр изображения CSTT MEDIA">':'<span>Предпросмотр фотографии появится здесь</span>')+'</div><button class="btn" type="button" id="clearHomeFeaturedImage">Убрать фотографию</button></section><p class="cstt-home-editor-note">Карточка CSTT MEDIA будет показывать загруженное фото, подпись, заголовок, описание и ссылку.</p><button class="btn primary" id="saveHomePageConfig">Сохранить главную страницу</button>';
  showMainWorkspace(html,true);
  document.getElementById('homeEditorBack').onclick=()=>openSettingsCenter();
+ const adUploadSlots=[
+  {key:'top',field:'homeSponsorTopImage',label:'верхнего рекламного баннера'},
+  {key:'left',field:'homeAdLeftImage',label:'левого рекламного места'},
+  {key:'right',field:'homeAdRightImage',label:'правого рекламного места'}
+ ];
+ for(const slot of adUploadSlots){
+  const fileInput=document.getElementById('homeAdUpload_'+slot.key),state=document.getElementById('homeAdUploadState_'+slot.key),preview=document.getElementById('homeAdPreview_'+slot.key),urlField=document.getElementById(slot.field);
+  fileInput.onchange=async()=>{const file=fileInput.files?.[0];if(!file)return;fileInput.disabled=true;state.textContent='Загружаем изображение…';try{const url=await uploadHomeFeaturedImage(file);urlField.value=url;preview.innerHTML='<img src="'+esc(url)+'" alt="Предпросмотр '+esc(slot.label)+'">';state.textContent='Изображение загружено. Сохрани главную страницу.';}catch(error){state.textContent='Не удалось загрузить изображение.';alert('Ошибка загрузки: '+niceError(error));}finally{fileInput.disabled=false;fileInput.value='';}};
+  document.getElementById('clearHomeAd_'+slot.key).onclick=()=>{urlField.value='';preview.textContent='Изображение будет удалено после сохранения.';state.textContent='Изображение не выбрано.';};
+ }
  const imageInput=document.getElementById('homeFeaturedImageFile');
  const imageUrl=document.getElementById('homeFeaturedImageUrl');
  const imagePreview=document.getElementById('homeFeaturedImagePreview');
@@ -8078,7 +8109,7 @@ function openHomePageEditor(){
    const config={...DEFAULT_HOME_CONFIG};
    const keyMap={
     homeHeadline:'headline',homeSubtitle:'subtitle',homeHeroImage:'hero_image',
-    homeSponsorTop:'sponsor_top',homeSponsorTopImage:'sponsor_top_image',
+    homeSponsorTop:'sponsor_top',homeSponsorTopImage:'sponsor_top_image',homeSponsorTopUrl:'sponsor_top_url',
     homeMini1Title:'mini1_title',homeMini1Text:'mini1_text',homeMini2Title:'mini2_title',homeMini2Text:'mini2_text',
     homeSponsorLeft:'sponsor_left',homeAdLeftImage:'ad_left_image',homeAdLeftUrl:'ad_left_url',
     homeSponsorRight:'sponsor_right',homeAdRightImage:'ad_right_image',homeAdRightUrl:'ad_right_url',
