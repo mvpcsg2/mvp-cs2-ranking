@@ -1596,17 +1596,18 @@ body[data-theme="day"] .hltv-profile-rosterbar{
 .cstt-hltv-match-team-bg.left{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--team-color) 45%,transparent),transparent)}
 .cstt-hltv-match-team-bg.right{right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--team-color) 45%,transparent),transparent)}
 .cstt-hltv-match-team-bg img{width:75%;height:90%;object-fit:contain;filter:grayscale(1)}
-.cstt-hltv-match-playerline{position:absolute;z-index:2;bottom:18px;height:calc(100% - 34px);max-height:148px;width:44%;display:flex;align-items:flex-end;justify-content:flex-start;gap:0;overflow:visible}
+/* Two fixed team zones with a clear, protected center lane. */
+.cstt-hltv-match-playerline{position:absolute;z-index:2;bottom:18px;height:calc(100% - 34px);max-height:148px;width:36%;display:flex;align-items:flex-end;justify-content:flex-start;gap:0;overflow:hidden}
 .cstt-hltv-match-playerline.left{left:0}
 .cstt-hltv-match-playerline.right{right:0;flex-direction:row-reverse}
-.cstt-hltv-match-player{position:relative;display:flex;align-items:flex-end;justify-content:center;flex:0 0 clamp(78px,15vw,108px);min-width:clamp(78px,15vw,108px);height:100%;margin-left:clamp(-68px,-9.4vw,-42px);overflow:visible}
+.cstt-hltv-match-player{position:relative;display:flex;align-items:flex-end;justify-content:center;flex:0 0 86px;min-width:86px;height:100%;margin-left:-48px;overflow:visible}
 .cstt-hltv-match-player:first-child{margin-left:0}
-.cstt-hltv-match-player img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:scale(1.04);transform-origin:center bottom;filter:drop-shadow(0 2px 4px #000b)}
-.cstt-hltv-match-center{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(128px,24%,178px);box-sizing:border-box;padding:8px 8px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;text-shadow:0 2px 7px #000;background:radial-gradient(ellipse at center,rgba(5,15,26,.94) 0%,rgba(5,15,26,.82) 70%,rgba(5,15,26,.55) 100%);border:1px solid rgba(151,192,218,.16);border-radius:5px;box-shadow:0 4px 16px rgba(0,0,0,.24);backdrop-filter:blur(2px)}
+.cstt-hltv-match-player img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:scale(1.02);transform-origin:center bottom;filter:drop-shadow(0 2px 4px #000b)}
+.cstt-hltv-match-center{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);width:25%;box-sizing:border-box;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;text-shadow:0 2px 7px #000,0 0 12px #000;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
 .cstt-hltv-match-center small{font-size:8px;font-weight:800;letter-spacing:.13em;color:#d4e4f0}
-.cstt-hltv-match-center strong{font-size:clamp(29px,5vw,44px);line-height:.98;font-weight:900;color:#fff;white-space:nowrap}
-.cstt-hltv-match-center-meta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:14px;margin-top:1px}
-.cstt-hltv-match-center-meta b{font-size:9px;line-height:1;font-weight:900;letter-spacing:.12em;color:#7dcaf0}
+.cstt-hltv-match-center strong{font-size:clamp(29px,4.7vw,42px);line-height:.98;font-weight:900;color:#fff;white-space:nowrap}
+.cstt-hltv-match-center-meta{display:flex;align-items:center;justify-content:center;gap:9px;min-height:14px;margin-top:1px;white-space:nowrap}
+.cstt-hltv-match-center-meta b{font-size:10px;line-height:1;font-weight:900;letter-spacing:.12em;color:#7dcaf0}
 .cstt-hltv-match-center-meta span{margin:0;font-size:10px;line-height:1;font-weight:800;color:#dbe5ed}
 
 .cstt-hltv-match-teamname{position:absolute;z-index:4;bottom:5px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 2px 5px #000}
@@ -1621,13 +1622,13 @@ body[data-theme="day"] .hltv-profile-rosterbar{
  .cstt-hltv-match-content{min-height:150px;padding:7px}
  .cstt-hltv-match-tournament{left:8px;top:5px}
  .cstt-hltv-match-tournament>span{width:21px;height:21px}
- .cstt-hltv-match-playerline{height:calc(100% - 34px);max-height:118px;width:44%;bottom:18px}
- .cstt-hltv-match-player{flex-basis:clamp(66px,15vw,90px);min-width:clamp(66px,15vw,90px);margin-left:clamp(-56px,-9vw,-34px)}
+ .cstt-hltv-match-playerline{height:calc(100% - 34px);max-height:112px;width:36%;bottom:18px}
+ .cstt-hltv-match-player{flex-basis:45px;min-width:45px;margin-left:-24px}
  .cstt-hltv-match-player:first-child{margin-left:0}
  .cstt-hltv-match-player img{transform:scale(1.02)}
- .cstt-hltv-match-center{width:clamp(112px,26%,150px);padding:7px 5px 6px;gap:4px}
- .cstt-hltv-match-center strong{font-size:clamp(25px,5vw,34px)}
- .cstt-hltv-match-center-meta{gap:7px}
+ .cstt-hltv-match-center{width:27%;padding:0;gap:4px}
+ .cstt-hltv-match-center strong{font-size:clamp(22px,6vw,30px)}
+ .cstt-hltv-match-center-meta{gap:6px}
  .cstt-hltv-match-teamname.left{left:8px}
  .cstt-hltv-match-teamname.right{right:8px}
 }
