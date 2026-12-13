@@ -6291,7 +6291,14 @@ const TEAM_SOCIAL_FIELDS=[
   {key:'social_telegram_url',label:'Telegram',glyph:'➤'}
 ];
 function teamSocialLinksMarkup(socials){
-  return TEAM_SOCIAL_FIELDS.filter(item=>socials?.[item.key]).map(item=>'<a class="team-social-link" href="'+esc(socials[item.key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(item.label)+'" title="'+esc(item.label)+'"><span>'+item.glyph+'</span><small>'+esc(item.label)+'</small></a>').join('');
+  const icons={
+    social_x_url:'https://cdn.simpleicons.org/x/111827',
+    social_twitch_url:'https://cdn.simpleicons.org/twitch/9146FF',
+    social_instagram_url:'https://cdn.simpleicons.org/instagram/E4405F',
+    social_youtube_url:'https://cdn.simpleicons.org/youtube/FF0000',
+    social_telegram_url:'https://cdn.simpleicons.org/telegram/229ED9'
+  };
+  return TEAM_SOCIAL_FIELDS.filter(item=>/^https?:\\/\\//i.test(String(socials?.[item.key]||''))).map(item=>'<a class="team-social-link" href="'+esc(socials[item.key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(item.label)+'" title="'+esc(item.label)+'"><img src="'+icons[item.key]+'" alt="" loading="lazy"><small>'+esc(item.label)+'</small></a>').join('');
 }
 async function loadTeamSocialsAndEditor(team){
   const host=document.querySelector('#mainWorkspacePanel .hltv-team-social');if(!host)return;
@@ -6327,7 +6334,7 @@ function openTeamSocialEditor(team,socials={}){
   document.getElementById('teamSocialSave').onclick=async()=>{
     const button=document.getElementById('teamSocialSave');button.disabled=true;
     const args={};
-    for(const item of TEAM_SOCIAL_FIELDS)args['p_'+item.key.replace('social_','').replace('_url','')]=document.getElementById('teamSocial_'+item.key).value.trim();
+    args.p_team_id=String(team.id);for(const item of TEAM_SOCIAL_FIELDS)args['p_'+item.key.replace('social_','').replace('_url','')]=document.getElementById('teamSocial_'+item.key).value.trim();
     try{
       await mvpApiRequest('/api/data/rpc',{method:'POST',body:JSON.stringify({name:'captain_save_my_team_socials',args})});
       closeModal();await loadTeamSocialsAndEditor(team);
@@ -12563,6 +12570,7 @@ body[data-theme="night"] #teams>.team-card>.roster-expanded .roster-player-photo
 .team-social-links{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
 .team-social-link{display:flex;align-items:center;justify-content:center;gap:5px;min-width:36px;height:34px;padding:0 9px;border-radius:7px;background:#17232e;border:1px solid #536474;color:#f5f7fa!important;text-decoration:none!important;font-weight:800;transition:transform .15s,background .15s}
 .team-social-link:hover{transform:translateY(-2px);background:#304354}
+.team-social-link img{display:block;width:19px;height:19px;object-fit:contain;flex:0 0 19px}
 .team-social-link span{font-size:17px;line-height:1}
 .team-social-link small{font-size:10px}
 .team-social-empty{font-size:11px;color:#9eacba}
