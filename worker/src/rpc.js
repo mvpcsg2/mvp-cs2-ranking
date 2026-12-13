@@ -300,7 +300,11 @@ async function runRpc(sql,user,name,args,env){
     case "captain_save_my_team_socials": {
       if(!user)throw new Error("Требуется вход.");
       const own=await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${user.id}::uuid LIMIT 1`;
-      if(!own.length)throw new Error("Редактировать ссылки может только капитан своей команды.");
+      const requestedTeamId=String(p.p_team_id||"");
+      if(!/^\\d+$/.test(requestedTeamId))throw new Error("Не удалось определить команду для сохранения соцсетей.");
+      const isOwnTeam=Boolean(own.length&&String(own[0].team_id)===requestedTeamId);
+      if(!isOwnTeam&&!hasPermission(user,"manage_teams"))throw new Error("Редактировать ссылки может только капитан этой команды или администратор с правом управления командами.");
+      const targetTeamId=isOwnTeam?String(own[0].team_id):requestedTeamId;
       const cleanUrl=value=>{
         const raw=String(value||"").trim().slice(0,500);
         if(!raw)return "";
@@ -309,7 +313,7 @@ async function runRpc(sql,user,name,args,env){
         return parsed.toString();
       };
       const x=cleanUrl(p.p_x),twitch=cleanUrl(p.p_twitch),instagram=cleanUrl(p.p_instagram),youtube=cleanUrl(p.p_youtube),telegram=cleanUrl(p.p_telegram);
-      const rows=await sql`UPDATE public.teams SET social_x_url=${x},social_twitch_url=${twitch},social_instagram_url=${instagram},social_youtube_url=${youtube},social_telegram_url=${telegram} WHERE id=${own[0].team_id}::bigint RETURNING id,social_x_url,social_twitch_url,social_instagram_url,social_youtube_url,social_telegram_url`;
+      const rows=await sql`UPDATE public.teams SET social_x_url=${x},social_twitch_url=${twitch},social_instagram_url=${instagram},social_youtube_url=${youtube},social_telegram_url=${telegram} WHERE id=${targetTeamId}::bigint RETURNING id,social_x_url,social_twitch_url,social_instagram_url,social_youtube_url,social_telegram_url`;
       return rows[0]||null;
     }
     case "captain_apply_tournament": {
