@@ -20238,3 +20238,26 @@ body[data-theme="night"] .cstt-hltv-match-event{
   background-image:none!important;
 }
 </style>
+
+<style id="mvp-match-banner-no-black-center">
+/* Match banner only: blend the two team colors directly, with no black center. */
+.cstt-hltv-match-content,
+.cstt-hltv-match-event{
+  background:linear-gradient(90deg,
+    var(--home-team-color,#ff7900) 0%,
+    color-mix(in srgb,var(--home-team-color,#ff7900) 50%,var(--away-team-color,#e52b36) 50%) 50%,
+    var(--away-team-color,#e52b36) 100%
+  )!important;
+  background-color:var(--home-team-color,#ff7900)!important;
+  background-image:linear-gradient(90deg,
+    var(--home-team-color,#ff7900) 0%,
+    color-mix(in srgb,var(--home-team-color,#ff7900) 50%,var(--away-team-color,#e52b36) 50%) 50%,
+    var(--away-team-color,#e52b36) 100%
+  )!important;
+}
+.cstt-hltv-match-event:after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+}
+</style>
