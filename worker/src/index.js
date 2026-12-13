@@ -780,7 +780,7 @@ export default {
       if (!playerId || !/^\d+$/.test(playerId)) return json({ ok: false, error: "A valid player_id is required" }, 400, cors);
       try {
         const rows = await sql`
-          SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.created_at,
+          SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.adr, s.kast, s.rating, s.headshots, s.opening_kills, s.multi_kills, s.created_at,
                  CASE WHEN s.team_id IS NULL THEN NULL ELSE s.team_id = m.team_id END AS player_is_home,
                  m.team_name, m.opponent_name, m.opponent_team_id, m.team_score, m.opponent_score,
                  home_team.name AS home_team_db_name,
@@ -869,7 +869,7 @@ export default {
         if (!matchRows.length) return json({ ok: false, error: "Match not found" }, 404, cors);
         const stats = await sql`
           SELECT s.id, s.match_id, s.team_id, s.player_id, s.kills, s.deaths,
-                 s.assists, s.kd, p.nickname, p.photo_url
+                 s.assists, s.kd, s.adr, s.kast, s.rating, s.headshots, s.opening_kills, s.multi_kills, p.nickname, p.photo_url
           FROM public.match_player_stats s
           LEFT JOIN public.cs2_players p ON p.id = s.player_id
           WHERE s.match_id = ${resolvedMatchId}::bigint
