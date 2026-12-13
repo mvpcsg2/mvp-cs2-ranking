@@ -1530,6 +1530,8 @@ body[data-theme="day"] .hltv-profile-rosterbar{
   border-bottom:3px solid #c99a32!important;
 }
 
+
+#mainWorkspace.cstt-home-overlay{position:fixed;inset:142px 0 0;z-index:50;display:block!important;overflow:auto;background:#0b111a;padding:16px clamp(10px,3vw,40px);box-sizing:border-box}#mainWorkspace.cstt-home-overlay #mainWorkspacePanel{width:min(1400px,100%);max-width:1400px;margin:0 auto;background:transparent;border:0;box-shadow:none;padding:0;overflow:visible}.cstt-home{color:#eaf1f8;max-width:1400px;margin:auto}.cstt-home a{color:inherit;text-decoration:none}.cstt-home a:hover{color:#8edff1}.cstt-home-topline{display:flex;justify-content:space-between;padding:8px 0 14px;color:#93a6b8;font-size:12px;text-transform:uppercase}.cstt-home-ad{border:1px dashed #536b7d;border-radius:9px;min-height:84px;background:repeating-linear-gradient(135deg,#121f2b,#121f2b 12px,#162635 12px,#162635 24px);display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#9eb2c3;overflow:hidden}.cstt-home-ad img{max-width:100%;max-height:150px;object-fit:contain}.cstt-home-hero{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin:16px 0}.cstt-home-feature{min-height:250px;border-radius:12px;overflow:hidden;position:relative;background:linear-gradient(120deg,#172d42,#0c1724 65%,#163d4b);border:1px solid #2a4358;display:flex;align-items:flex-end}.cstt-home-feature img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}.cstt-home-feature:after{content:'';position:absolute;inset:30% 0 0;background:linear-gradient(transparent,rgba(4,10,17,.94))}.cstt-home-feature-copy{position:relative;z-index:1;padding:24px}.cstt-home-feature h1{font-size:clamp(25px,3vw,42px);margin:10px 0}.cstt-home-feature p{color:#c3d1de}.cstt-home-hero-side{display:grid;gap:12px}.cstt-home-mini,.cstt-home-section{border:1px solid #293d50;border-radius:11px;background:#121d29;padding:16px}.cstt-home-mini{display:flex;flex-direction:column;justify-content:space-between;background:#172638;min-height:110px}.cstt-home-mini small,.cstt-home-muted{color:#91a5b6}.cstt-home-columns{display:grid;grid-template-columns:1.6fr .9fr;gap:14px}.cstt-home-section{padding:0;margin-bottom:14px;overflow:hidden}.cstt-home-section h2{font-size:13px;text-transform:uppercase;margin:0;padding:13px 15px;border-bottom:1px solid #2b3d4d}.cstt-home-section-body{padding:14px 15px}.cstt-home-news{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #263747}.cstt-home-news:last-child{border:0}.cstt-home-news-art{min-width:84px;min-height:70px;border-radius:8px;background:linear-gradient(135deg,#24435c,#142230);display:grid;place-items:center;color:#8fd7e8;font-weight:900}.cstt-home-quicklinks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cstt-home-quicklinks a{padding:13px;border:1px solid #2b4052;border-radius:8px;background:#172636;font-weight:800}.cstt-home-list a{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #263747}.cstt-home-footer{display:flex;justify-content:space-between;gap:12px;color:#8296a8;font-size:12px;padding:18px 0}.cstt-home-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cstt-home-editor-grid input{width:100%;box-sizing:border-box}@media(max-width:850px){#mainWorkspace.cstt-home-overlay{inset:120px 0 0}.cstt-home-hero,.cstt-home-columns{grid-template-columns:1fr}}@media(max-width:520px){.cstt-home-hero-side{grid-template-columns:1fr 1fr}.cstt-home-editor-grid{grid-template-columns:1fr}}
 </style>
 <style>
 /* Transparent photo/logo holders: never paint a white #fff tile behind cut-out assets. */
@@ -5218,6 +5220,7 @@ body[data-theme="day"] .hltv-match-page-v2{--m-line:#dce1e6;--m-card:#fff;--m-so
 <header class="top">
   <div class="online-presence" id="onlinePresence" aria-live="polite"><span class="online-presence-dot"></span><span>Сейчас на сайте</span><button id="onlinePresenceToggle" type="button" aria-expanded="false" aria-controls="onlineUsersPanel"><strong id="onlineVisitorCount">—</strong></button><section id="onlineUsersPanel" class="online-users-panel" hidden><div class="online-users-heading"><strong>Пользователи на сайте</strong><button type="button" id="onlineUsersClose" aria-label="Закрыть">×</button></div><div class="online-users-meta" id="onlineUsersMeta">Обновление каждые 45 секунд</div><div id="onlineUsersList" class="online-users-list">Загрузка…</div></section></div>
   <nav class="main-nav" aria-label="Основная навигация">
+    <button class="nav-btn" type="button" data-main-nav="home">Главная</button>
     <button class="nav-btn active" type="button" data-main-nav="ranking" aria-current="page">Рейтинг</button>
     <button class="nav-btn" type="button" data-main-nav="live">LIVE</button>
     <button class="nav-btn" type="button" data-main-nav="tournament">Турнир</button>
@@ -5601,6 +5604,8 @@ let currentSiteLogoUrl='/assets/cstt-logo.svg', currentSiteBackgroundUrl='', cur
 function renderSiteBrand(){
   const host=document.getElementById('siteBrandLogo');
   if(!host)return;
+  host.setAttribute('role','link');host.setAttribute('tabindex','0');host.setAttribute('aria-label','На главную CSTT');host.style.cursor='pointer';
+  if(!host.dataset.homeBound){host.dataset.homeBound='1';const go=()=>{navigateAppRoute('/');renderAppRoute();};host.addEventListener('click',go);host.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});}
   host.replaceChildren();
   if(currentSiteLogoUrl){
     const img=document.createElement('img');
@@ -5650,6 +5655,7 @@ async function loadSiteBrand(){
     currentSideAdsEnabled=String(rows.find(x=>x.setting_key==='site_ad_sides_enabled')?.setting_value??'true')!=='false';
     currentTopAdEnabled=String(rows.find(x=>x.setting_key==='site_ad_top_enabled')?.setting_value??'true')!=='false';
     currentHolidayThemeEnabled=String(rows.find(x=>x.setting_key==='site_holiday_theme_enabled')?.setting_value??'false')==='true';
+    try{currentHomeConfig={...DEFAULT_HOME_CONFIG,...JSON.parse(String(rows.find(x=>x.setting_key==='homepage_config')?.setting_value||'{}'))};}catch(_){currentHomeConfig={...DEFAULT_HOME_CONFIG};}
     renderSiteBrand();applySiteBackground(currentSiteBackgroundUrl);applyPlayerPortraitBackground(currentPlayerPortraitBackgroundUrl);applySideAds();applyTopAd();applyHolidayTheme(currentHolidayThemeEnabled);
   }catch(error){
     console.warn('Настройки бренда Neon API пока не загружены.',error);
@@ -5898,6 +5904,7 @@ async function openSettingsCenter(){
  ${can('manage_bans')?'<button class="btn" id="adminHubBans" type="button"><b>Блокировки</b><small>Игроки, команды и email</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="verification" type="button"><b>Верификация CSTT</b><small>Синие галочки аккаунтов</small></button>':''}
  ${can('manage_site_settings')?'<button class="btn" data-admin-open="appearance" type="button"><b>Внешний вид и реклама</b><small>Логотип, фон и баннеры</small></button>':''}
+ ${can('manage_site_settings')?'<button class="btn primary" data-admin-open="homepage" type="button"><b>Редактор главной страницы</b><small>Блоки, тексты и рекламные места</small></button>':''}
  ${can('manage_trophies')?'<button class="btn" data-admin-open="trophies" type="button"><b>Конструктор кубков</b><small>Шаблоны наград и MVP</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="synthetic" type="button"><b>Искусственные профили</b><small>Связать профиль с аккаунтом</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="season" type="button"><b>Сезон и архив</b><small>Архив и годовой вайп</small></button>':''}
@@ -5965,11 +5972,11 @@ async function openSettingsCenter(){
  </div><div class="roster-heading" style="margin-top:18px">ЦВЕТОВОЙ РЕЖИМ CSTT CLASSIC</div><div class="theme-choice-row">
  <button class="theme-choice ${current==='day'?'active':''}" data-theme-choice="day" type="button"><div class="theme-preview"></div><strong>DAY · Дневная</strong><span>Светлая палитра</span></button>
  <button class="theme-choice ${current==='night'?'active':''}" data-theme-choice="night" type="button"><div class="theme-preview night"></div><strong>NIGHT · Ночная</strong><span>Тёмно-серые панели</span></button>
- </div><div class="notice">Выбранный дизайн сохраняется на этом устройстве. Все данные и функции рейтинга общие для обеих тем.</div><section id="adminToolAppearance" class="admin-tool-screen" style="display:none">${siteAdmin}</section><section id="adminToolTrophies" class="admin-tool-screen" style="display:none">${trophyAdmin}</section><section id="adminToolSynthetic" class="admin-tool-screen" style="display:none">${syntheticPlayersAdmin}</section><section id="adminToolSeason" class="admin-tool-screen" style="display:none">${seasonAdmin}</section>`,false);
+ </div><div class="notice">Выбранный дизайн сохраняется на этом устройстве. Все данные и функции рейтинга общие для обеих тем.</div><section id="adminToolAppearance" class="admin-tool-screen" style="display:none">${siteAdmin}</section><section id="adminToolHomepage" class="admin-tool-screen" style="display:none"><div class="notice">Настройка блоков, текстов и рекламных мест главной страницы.</div><button class="btn primary" id="openHomePageEditor" type="button">Открыть редактор главной страницы</button></section><section id="adminToolTrophies" class="admin-tool-screen" style="display:none">${trophyAdmin}</section><section id="adminToolSynthetic" class="admin-tool-screen" style="display:none">${syntheticPlayersAdmin}</section><section id="adminToolSeason" class="admin-tool-screen" style="display:none">${seasonAdmin}</section>`,false);
  document.getElementById('closeSettings').onclick=closeModal;
 if(staffAdmin){
-  const screens=['adminToolHome','adminToolVerification','adminToolAppearance','adminToolTrophies','adminToolSynthetic','adminToolSeason'];
-  const titles={adminToolHome:'Панель администратора',adminToolVerification:'Верификация CSTT',adminToolAppearance:'Внешний вид и реклама',adminToolTrophies:'Конструктор кубков',adminToolSynthetic:'Искусственные профили',adminToolSeason:'Сезон и архив'};
+  const screens=['adminToolHome','adminToolVerification','adminToolAppearance','adminToolHomepage','adminToolTrophies','adminToolSynthetic','adminToolSeason'];
+  const titles={adminToolHome:'Панель администратора',adminToolVerification:'Верификация CSTT',adminToolAppearance:'Внешний вид и реклама',adminToolHomepage:'Редактор главной страницы',adminToolTrophies:'Конструктор кубков',adminToolSynthetic:'Искусственные профили',adminToolSeason:'Сезон и архив'};
   const showAdminScreen=id=>{
     screens.forEach(screenId=>{const el=document.getElementById(screenId);if(el)el.style.display=screenId===id?'block':'none';});
     const heading=document.querySelector('#modalRoot .page-head h2');if(heading)heading.textContent=titles[id]||'Панель администратора';
@@ -5977,8 +5984,9 @@ if(staffAdmin){
   };
   const head=document.querySelector('#modalRoot .page-head');
   if(head&&!document.getElementById('adminToolBack')){const back=document.createElement('button');back.id='adminToolBack';back.type='button';back.className='btn';back.textContent='← Все инструменты';back.style.display='none';back.onclick=()=>showAdminScreen('adminToolHome');head.insertBefore(back,head.lastElementChild);}
-  document.querySelectorAll('[data-admin-open]').forEach(button=>button.addEventListener('click',()=>showAdminScreen(({verification:'adminToolVerification',appearance:'adminToolAppearance',trophies:'adminToolTrophies',synthetic:'adminToolSynthetic',season:'adminToolSeason'})[button.dataset.adminOpen]||'adminToolHome')));
+  document.querySelectorAll('[data-admin-open]').forEach(button=>button.addEventListener('click',()=>showAdminScreen(({verification:'adminToolVerification',appearance:'adminToolAppearance',homepage:'adminToolHomepage',trophies:'adminToolTrophies',synthetic:'adminToolSynthetic',season:'adminToolSeason'})[button.dataset.adminOpen]||'adminToolHome')));
 }
+ document.getElementById('openHomePageEditor')?.addEventListener('click',openHomePageEditor);
  const syntheticPlayersButton=document.getElementById('openSyntheticPlayersPanel');if(syntheticPlayersButton)syntheticPlayersButton.onclick=openSyntheticPlayersPanel;
  const hubUsers=document.getElementById('adminHubUsers');if(hubUsers)hubUsers.onclick=()=>openSiteManagement(false);
   const hubVisitorHistory=document.getElementById('adminHubVisitorHistory');if(hubVisitorHistory)hubVisitorHistory.onclick=openVisitorHistoryPanel;
@@ -7625,6 +7633,7 @@ function showMainWorkspace(content,wide=true,extraClass=''){
   document.getElementById('rankingCrumb')?.classList.add('hidden');
   document.getElementById('rankingHeading')?.classList.add('hidden');
   panel.className='modal'+(wide?' modal-page':'')+(extraClass?' '+extraClass:'');
+  workspace.classList.toggle('cstt-home-overlay',extraClass==='cstt-home-workspace');
   panel.innerHTML=content;
   if(window.mvpApplyLanguage)window.mvpApplyLanguage();
   return panel;
@@ -7639,6 +7648,7 @@ function closeMainWorkspace(){
   const panel=document.getElementById('mainWorkspacePanel');
   panel?.classList.remove('social-modal');
   workspace?.classList.add('hidden');
+  workspace?.classList.remove('cstt-home-overlay');
   panel?.classList.remove('tourney-modal');
   document.getElementById('rankingPanelContent')?.classList.remove('hidden');
   document.getElementById('rankingCrumb')?.classList.remove('hidden');
@@ -7649,7 +7659,7 @@ function closeMainWorkspace(){
 let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
-  ranking:'/ranking',matches:'/matches',live:'/live',tournament:'/tournaments',
+  home:'/',ranking:'/ranking',matches:'/matches',live:'/live',tournament:'/tournaments',
   streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
 };
 function routeDecodePart(value){
@@ -7672,13 +7682,13 @@ function navigateAppRoute(path,{replace=false}={}){
   let next=String(path);
   if(!next.startsWith('/'))next='/'+next;
   next=next.replace(/\/{2,}/g,'/').replace(/\/+$/,'')||'/';
-  if(next==='/')next='/ranking';
   if(window.location.pathname===next&&!window.location.search)return;
   window.history[replace?'replaceState':'pushState']({csttRoute:true},'',next);
 }
 function parseAppRoute(){
   const parts=String(window.location.pathname||'/').split('/').filter(Boolean).map(routeDecodePart);
-  if(!parts.length||(parts[0]==='ranking'&&parts.length===1))return {type:'ranking'};
+  if(!parts.length)return {type:'home'};
+  if(parts[0]==='ranking'&&parts.length===1)return {type:'ranking'};
   if(parts[0]==='teams'&&parts.length>=2){
     if(parts[3]==='matches')return {type:'team-matches',teamId:parts[1]};
     return {type:'team',teamId:parts[1]};
@@ -7733,11 +7743,19 @@ async function openNewsEditorByRoute(articleId){
     else await openNewsCenter('all');
   }catch(_){await openNewsCenter('all');}
 }
+
+const DEFAULT_HOME_CONFIG={headline:'Новости и события Counter-Strike',subtitle:'Матчи, турниры, команды и игроки — всё сообщество CSTT на одной странице.',hero_image:'',mini1_title:'Ближайшие матчи',mini1_text:'Расписание и результаты',mini2_title:'Турнирная сцена',mini2_text:'События и соревнования',sponsor_top:'Партнёр CSTT',sponsor_left:'Место для партнёра',sponsor_right:'Место для партнёра'};
+let currentHomeConfig={...DEFAULT_HOME_CONFIG};
+function homeAdBlock(label,side){const image=String(currentHomeConfig['ad_'+side+'_image']||'').trim();const href=String(currentHomeConfig['ad_'+side+'_url']||'').trim();const inner=image?'<img src="'+esc(image)+'" alt="'+esc(label)+'">':'<b>'+esc(label)+'</b><small>Рекламное место CSTT · партнёр проекта</small>';return href&&/^https:\/\//i.test(href)?'<a class="cstt-home-ad" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>':'<div class="cstt-home-ad">'+inner+'</div>';}
+async function openCsttHome(){closeModal();try{const rows=await mvpApiGet('/api/site-brand')||[];const raw=rows.find(x=>x.setting_key==='homepage_config')?.setting_value;if(raw)currentHomeConfig={...DEFAULT_HOME_CONFIG,...JSON.parse(String(raw))};}catch(e){console.warn(e);}const c=currentHomeConfig;const top=c.sponsor_top_image?'<img src="'+esc(c.sponsor_top_image)+'" alt="Партнёр CSTT">':'<div><b>'+esc(c.sponsor_top)+'</b><small>Центральное место для партнёра CSTT</small></div>';const img=c.hero_image?'<img src="'+esc(c.hero_image)+'" alt="">':'';const html='<div class="cstt-home"><div class="cstt-home-topline"><b>CSTT · Counter-Strike community</b><span>Новости · Матчи · Турниры · Рейтинг</span></div><div class="cstt-home-ad" style="min-height:72px;margin-bottom:14px">'+top+'</div><section class="cstt-home-hero"><a class="cstt-home-feature" href="/news">'+img+'<div class="cstt-home-feature-copy"><small>ГЛАВНАЯ ТЕМА CSTT</small><h1>'+esc(c.headline)+'</h1><p>'+esc(c.subtitle)+'</p></div></a><div class="cstt-home-hero-side"><a class="cstt-home-mini" href="/matches"><small>МАТЧИ</small><strong>'+esc(c.mini1_title)+'</strong><small>'+esc(c.mini1_text)+'</small></a><a class="cstt-home-mini" href="/tournaments"><small>ТУРНИРЫ</small><strong>'+esc(c.mini2_title)+'</strong><small>'+esc(c.mini2_text)+'</small></a></div></section><div class="cstt-home-columns"><div><section class="cstt-home-section"><h2>Последние новости</h2><div class="cstt-home-section-body"><a class="cstt-home-news" href="/news"><span class="cstt-home-news-art">CSTT</span><span><b>Новости сообщества Counter-Strike</b><p class="cstt-home-muted">Публикации и обновления команд в новостном центре.</p></span></a><a class="cstt-home-news" href="/transfers"><span class="cstt-home-news-art">↗</span><span><b>Трансферы и изменения составов</b><p class="cstt-home-muted">Переходы игроков и обновления команд.</p></span></a><a class="cstt-home-news" href="/social"><span class="cstt-home-news-art">◎</span><span><b>Сообщество CSTT</b><p class="cstt-home-muted">Общение и профили игроков.</p></span></a></div></section><section class="cstt-home-section"><h2>Обзор CSTT</h2><div class="cstt-home-section-body"><div class="cstt-home-quicklinks"><a href="/ranking">Рейтинг команд</a><a href="/players">Топ игроков</a><a href="/matches">Матчи и результаты</a><a href="/streams">Трансляции</a></div></div></section><section class="cstt-home-section"><h2>Партнёры проекта</h2><div class="cstt-home-section-body">'+homeAdBlock(c.sponsor_left,'left')+'</div></section></div><aside><section class="cstt-home-section"><h2>Разделы CSTT</h2><div class="cstt-home-section-body cstt-home-list"><a href="/live"><b>LIVE</b><span>Матчи в реальном времени →</span></a><a href="/tournaments"><b>Турниры</b><span>События и сетки →</span></a><a href="/ranking"><b>Рейтинг команд</b><span>Таблица CSTT →</span></a><a href="/players"><b>Игроки</b><span>Профили и статистика →</span></a><a href="/streams"><b>Трансляции</b><span>Эфиры →</span></a></div></section><section class="cstt-home-section"><h2>События сообщества</h2><div class="cstt-home-section-body"><p class="cstt-home-muted">Здесь будут анонсы турниров, важные матчи и новости организаторов.</p><a class="btn" href="/tournaments">Календарь турниров</a></div></section><section class="cstt-home-section"><h2>Партнёр CSTT</h2><div class="cstt-home-section-body">'+homeAdBlock(c.sponsor_right,'right')+'</div></section></aside></div><div class="cstt-home-footer"><span>© CSTT · Counter-Strike Top Team</span><a href="/about">О проекте</a><a href="/ranking">Рейтинг команд</a></div></div>';showMainWorkspace(html,true,'cstt-home-workspace');setMainNavActive('home','/');}
+function openHomePageEditor(){const c=currentHomeConfig;const fields=[['homeHeadline','Заголовок',c.headline],['homeSubtitle','Подзаголовок',c.subtitle],['homeHeroImage','Изображение главного блока (HTTPS)',c.hero_image],['homeSponsorTop','Верхний блок — партнёр',c.sponsor_top],['homeSponsorTopImage','Верхнее изображение (HTTPS)',c.sponsor_top_image||''],['homeMini1Title','Заголовок карточки матчей',c.mini1_title],['homeMini1Text','Подпись карточки матчей',c.mini1_text],['homeMini2Title','Заголовок карточки турниров',c.mini2_title],['homeMini2Text','Подпись карточки турниров',c.mini2_text],['homeSponsorLeft','Левый блок — название',c.sponsor_left],['homeAdLeftImage','Изображение слева (HTTPS)',c.ad_left_image||''],['homeAdLeftUrl','Ссылка слева (HTTPS)',c.ad_left_url||''],['homeSponsorRight','Правый блок — название',c.sponsor_right],['homeAdRightImage','Изображение справа (HTTPS)',c.ad_right_image||''],['homeAdRightUrl','Ссылка справа (HTTPS)',c.ad_right_url||'']];let html='<div class="page-head"><div><h2>Редактор главной страницы</h2><div class="page-intro">Тексты, главный баннер и рекламные места CSTT.</div></div><button class="btn" id="homeEditorBack">Назад</button></div><div class="notice">Используй только изображения и материалы, на которые у проекта есть права. Рекламные блоки — для обычных партнёров.</div><div class="cstt-home-editor-grid">';for(const f of fields)html+='<div class="field"><label for="'+f[0]+'">'+f[1]+'</label><input id="'+f[0]+'" value="'+esc(f[2]||'')+'"></div>';html+='</div><p class="cstt-home-editor-note">Карточки новостей, матчей и турниров пока являются навигационными заглушками.</p><button class="btn primary" id="saveHomePageConfig">Сохранить главную страницу</button>';showMainWorkspace(html,true);document.getElementById('homeEditorBack').onclick=()=>openSettingsCenter();document.getElementById('saveHomePageConfig').onclick=async()=>{const btn=document.getElementById('saveHomePageConfig');btn.disabled=true;try{const config={...DEFAULT_HOME_CONFIG};for(const f of fields)config[f[0].replace(/^home/,'').replace(/^[A-Z]/,x=>x.toLowerCase()).replace('SponsorTopImage','sponsor_top_image').replace('SponsorTop','sponsor_top').replace('SponsorLeft','sponsor_left').replace('SponsorRight','sponsor_right').replace('HeroImage','hero_image').replace('Headline','headline').replace('Subtitle','subtitle').replace('Mini1Title','mini1_title').replace('Mini1Text','mini1_text').replace('Mini2Title','mini2_title').replace('Mini2Text','mini2_text').replace('AdLeftImage','ad_left_image').replace('AdLeftUrl','ad_left_url').replace('AdRightImage','ad_right_image').replace('AdRightUrl','ad_right_url')]=document.getElementById(f[0]).value.trim();const {error}=await client.from('mvp_site_settings').upsert({setting_key:'homepage_config',setting_value:JSON.stringify(config),updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});if(error)throw error;currentHomeConfig=config;alert('Главная страница сохранена для всех посетителей.');}catch(e){alert('Не удалось сохранить: '+niceError(e));}finally{btn.disabled=false;}};}
+
 async function renderAppRoute(){
   const route=parseAppRoute();
   appRouterApplying=true;
   try{
     if(route.type==='team-hub'){await openTeamHub();return;}
+    if(route.type==='home'){await openCsttHome();return;}
     if(route.type==='ranking'){
       closeModal();closeMainWorkspace();
       if(window.location.pathname!=='/ranking')window.history.replaceState({csttRoute:true},'','/ranking');
