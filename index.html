@@ -7928,15 +7928,14 @@ async function openCsttHome(){
    (!isViewingHistoricalData()&&!isFutureSeason())?(mvpApiGet('/api/matches').catch(()=>[])||[]):Promise.resolve([]),
    mvpApiGet('/api/player-of-week').catch(()=>null)
  ]);
- const scheduledHomeMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>m.match_status==='scheduled'&&m.played_at&&Number.isFinite(new Date(m.played_at).getTime()));
- const futureHomeMatches=scheduledHomeMatches.filter(m=>new Date(m.played_at)>=new Date()).sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
- const overdueHomeMatches=scheduledHomeMatches.filter(m=>new Date(m.played_at)<new Date()).sort((a,b)=>new Date(b.played_at)-new Date(a.played_at));
- const homeScheduledMatches=futureHomeMatches.length?futureHomeMatches:overdueHomeMatches;
+ const scheduledHomeMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>String(m.match_status||'').toLowerCase()==='scheduled'&&m.played_at&&Number.isFinite(new Date(m.played_at).getTime()));
+ // Sort every scheduled match by its actual scheduled start time, not by whether its timestamp is already past.
+ // A match still marked scheduled for earlier today must appear before a match scheduled for tomorrow.
+ const homeScheduledMatches=scheduledHomeMatches.sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
  const nextMatch=homeScheduledMatches[0]||null;
  const homeTeamMap=new Map((Array.isArray(teams)?teams:[]).map(t=>[String(t.id),t]));
  const liveHomeMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>['live','in_progress'].includes(String(m.match_status||'').toLowerCase())).sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
- const nearHomeMatches=[...liveHomeMatches,...futureHomeMatches].slice(0,10);
- if(!nearHomeMatches.length)nearHomeMatches.push(...overdueHomeMatches.slice(0,10));
+ const nearHomeMatches=[...liveHomeMatches,...homeScheduledMatches].slice(0,10);
  const homeMatchFixtures=nearHomeMatches.map(m=>{
    const home=homeTeamMap.get(String(m.team_id)),away=homeTeamMap.get(String(m.opponent_team_id));
    const homeName=home?.name||m.team_name||'Команда',awayName=away?.name||m.opponent_name||'Соперник';
