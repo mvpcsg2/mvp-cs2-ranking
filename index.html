@@ -7887,7 +7887,7 @@ async function openCsttHome(){
    const homePlayersMarkup=teamPlayersMarkup(home),awayPlayersMarkup=teamPlayersMarkup(away);
    const timeLabel=matchDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
    const shortDate=matchDate.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
-   upcomingMatchHtml='<div class="cstt-hltv-match-content">'+
+   upcomingMatchHtml='<div class="cstt-hltv-match-content" style="--home-team-color:'+homeColor+';--away-team-color:'+awayColor+'">'+
      '<div class="cstt-hltv-match-tournament"><b>'+esc(tournamentLabel)+'</b></div>'+
      '<div class="cstt-hltv-match-team-bg left" style="--team-color:'+homeColor+'">'+logo(homeLogo,homeName)+'</div><div class="cstt-hltv-match-team-bg right" style="--team-color:'+awayColor+'">'+logo(awayLogo,awayName)+'</div>'+
      '<div class="cstt-hltv-match-playerline left">'+homePlayersMarkup+'</div><div class="cstt-hltv-match-playerline right">'+awayPlayersMarkup+'</div>'+
@@ -20172,5 +20172,29 @@ body[data-theme="night"] .cstt-hltv-match-event{
   opacity:1!important;
   filter:none!important;
   text-shadow:0 2px 7px rgba(0,0,0,.8)!important;
+}
+</style>
+
+
+<style id="mvp-match-banner-team-colors-only">
+/* Use the two actual team profile colors for the match backdrop; no invented blue tint. */
+.cstt-hltv-match-content{
+  background:
+    linear-gradient(90deg,
+      color-mix(in srgb,var(--home-team-color,#e47b22) 88%,#080b12 12%) 0%,
+      color-mix(in srgb,var(--home-team-color,#e47b22) 52%,#11131b 48%) 34%,
+      #11131b 50%,
+      color-mix(in srgb,var(--away-team-color,#c73535) 52%,#11131b 48%) 66%,
+      color-mix(in srgb,var(--away-team-color,#c73535) 88%,#080b12 12%) 100%
+    )!important;
+}
+.cstt-hltv-major,
+.cstt-hltv-match-event,
+body:not([data-theme="night"]) .cstt-hltv-major,
+body:not([data-theme="night"]) .cstt-hltv-match-event,
+body[data-theme="night"] .cstt-hltv-major,
+body[data-theme="night"] .cstt-hltv-match-event{
+  background:#11131b!important;
+  background-image:none!important;
 }
 </style>
