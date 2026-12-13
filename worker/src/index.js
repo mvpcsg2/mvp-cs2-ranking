@@ -886,9 +886,47 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/player-of-week") {
+      try {
+        const rows = await sql`
+          WITH weekly AS (
+            SELECT s.player_id,
+                   SUM(COALESCE(s.kills, 0))::int AS kills,
+                   SUM(COALESCE(s.deaths, 0))::int AS deaths,
+                   COUNT(DISTINCT m.id)::int AS maps,
+                   MAX(m.played_at) AS latest_match_at,
+                   CASE WHEN SUM(COALESCE(s.deaths, 0)) > 0
+                     THEN ROUND(SUM(COALESCE(s.kills, 0))::numeric /
+                                SUM(COALESCE(s.deaths, 0))::numeric, 2)::float8
+                     ELSE SUM(COALESCE(s.kills, 0))::float8
+                   END AS kd
+            FROM public.match_player_stats s
+            INNER JOIN public.team_matches m ON m.id = s.match_id
+            WHERE m.match_status = 'completed'
+              AND m.played_at >= now() - interval '7 days'
+            GROUP BY s.player_id
+            HAVING COUNT(DISTINCT m.id) >= 2
+          )
+          SELECT p.id::text AS id, p.nickname, p.photo_url, p.country_code,
+                 t.name AS team_name, weekly.kills, weekly.deaths,
+                 weekly.maps, weekly.kd, weekly.latest_match_at
+          FROM weekly
+          INNER JOIN public.cs2_players p ON p.id = weekly.player_id
+          LEFT JOIN public.teams t ON t.id = p.team_id
+          WHERE COALESCE(p.is_banned, false) = false
+          ORDER BY weekly.kd DESC, weekly.kills DESC, weekly.maps DESC, p.nickname ASC
+          LIMIT 1
+        `;
+        return json({ ok: true, data: rows[0] || null }, 200, cors);
+      } catch (error) {
+        console.error("Player of the week query failed", error);
+        return json({ ok: false, error: "Could not load player of the week" }, 503, cors);
+      }
+    }
+
     if (url.pathname === "/api/matches") {
       try {
-        const rows = await sql`SELECT id, team_id, opponent_team_id, opponent_name, team_score, opponent_score, map_name, played_at, match_status, tournament_name FROM public.team_matches ORDER BY played_at ASC LIMIT 500`;
+        const rows = await sql`SELECT id, team_id, opponent_team_id, team_name, opponent_name, team_score, opponent_score, map_name, played_at, match_status, tournament_name FROM public.team_matches ORDER BY played_at ASC LIMIT 500`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Matches query failed", error);
