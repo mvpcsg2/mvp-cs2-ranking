@@ -16192,6 +16192,29 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
   .cstt-hltv-match-player img{height:80%!important;bottom:0!important}
 }
 </style>
+
+<style id="mvp-match-center-transparent-background">
+/* Only remove any panel/background behind the central match labels. */
+.cstt-hltv-match-center,
+.cstt-hltv-match-center-meta{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.cstt-hltv-match-center::before,
+.cstt-hltv-match-center::after,
+.cstt-hltv-match-center-meta::before,
+.cstt-hltv-match-center-meta::after{
+  content:none!important;
+  display:none!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+</style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
