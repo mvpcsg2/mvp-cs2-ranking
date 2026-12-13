@@ -16172,6 +16172,16 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
 .cstt-hltv-match-team-bg img{transform:translateY(-10%)}
 .cstt-hltv-match-tournament>span{display:none!important}
 </style>
+
+<style id="mvp-match-banner-second-adjustments">
+/* Only the upcoming-match banner: hide team labels, lower portraits, reduce timer. */
+.cstt-hltv-match-teamname{display:none!important}
+.cstt-hltv-match-player img{bottom:-15%!important}
+.cstt-hltv-match-center strong{font-size:calc(clamp(29px,4.7vw,42px) * .9)!important}
+@media(max-width:600px){
+  .cstt-hltv-match-center strong{font-size:calc(clamp(22px,6vw,30px) * .9)!important}
+}
+</style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
