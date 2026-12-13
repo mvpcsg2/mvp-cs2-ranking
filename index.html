@@ -6298,7 +6298,7 @@ function teamSocialLinksMarkup(socials){
     social_youtube_url:'https://cdn.simpleicons.org/youtube/FF0000',
     social_telegram_url:'https://cdn.simpleicons.org/telegram/229ED9'
   };
-  return TEAM_SOCIAL_FIELDS.filter(item=>/^https?:\\/\\//i.test(String(socials?.[item.key]||''))).map(item=>'<a class="team-social-link" href="'+esc(socials[item.key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(item.label)+'" title="'+esc(item.label)+'"><img src="'+icons[item.key]+'" alt="" loading="lazy"><small>'+esc(item.label)+'</small></a>').join('');
+  return TEAM_SOCIAL_FIELDS.filter(item=>/^https?:\/\//i.test(String(socials?.[item.key]||''))).map(item=>'<a class="team-social-link" href="'+esc(socials[item.key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(item.label)+'" title="'+esc(item.label)+'"><img src="'+icons[item.key]+'" alt="" loading="lazy"><small>'+esc(item.label)+'</small></a>').join('');
 }
 async function loadTeamSocialsAndEditor(team){
   const host=document.querySelector('#mainWorkspacePanel .hltv-team-social');if(!host)return;
