@@ -8993,7 +8993,7 @@ async function saveTournamentEvent(event){
     let bracket_data={version:2,teams:[],lower_teams:[],scores:{}},existingTournament=null;
     if(id){const existing=await client.from('mvp_tournaments').select('bracket_data,team_count,best_of').eq('id',id).single();if(existing.error)throw existing.error;existingTournament=existing.data;bracket_data=existing.data?.bracket_data&&typeof existing.data.bracket_data==='object'?existing.data.bracket_data:bracket_data;}
     const oldBracketFormat=existingTournament?.bracket_data?.bracket_format||'elimination';
-    const resetResults=Boolean(id&&(oldBracketFormat!==bracketFormat||Number(existingTournament?.team_count)!==team_count||Number(existingTournament?.best_of)!==best_of||(existingTournament?.bracket_data?.platform||'cstt')!==platform));
+    const resetResults=Boolean(id&&(oldBracketFormat!==bracketFormat||Number(existingTournament?.team_count)!==team_count||Number(existingTournament?.best_of)!==best_of||(existingTournament?.bracket_data?.platform||'cstt')!==platform||(bracketFormat==='elimination'&&(existingTournament?.bracket_data?.lower_bracket_enabled!==false)!==(field('tourneyEventLowerBracketEnabled')?.checked!==false))));
     if(resetResults&&(Object.keys(bracket_data.scores||{}).length||(Array.isArray(bracket_data.placements)&&bracket_data.placements.length))){
       if(!confirm('Изменение формата сетки, числа команд или BO сбросит сохранённые результаты и итоговые места, чтобы старые счёты не попали в новые пары. Продолжить?')){
         if(btn){btn.disabled=false;btn.textContent=id?'Сохранить изменения':'＋ Создать турнир';}
