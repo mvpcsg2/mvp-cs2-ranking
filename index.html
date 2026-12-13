@@ -5448,7 +5448,7 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
 .swiss-flow-section{overflow:hidden;background:#101216!important;border-color:#55442b!important;color:#f5f0e7}
 .swiss-flow-intro{padding:5px 8px;color:#c5bdaf;font-size:8px;line-height:1.3;background:#17191d;border-bottom:1px solid rgba(202,160,91,.2)}
 .swiss-flow-scroll{overflow-x:auto;padding:12px 12px 16px;scrollbar-width:thin;scrollbar-color:#80613a #191b1f}
-.swiss-flow-board{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));column-gap:20.8px;row-gap:18.2px;align-items:stretch;min-width:760px;width:85%;margin:0 auto;padding:7px;background:radial-gradient(ellipse at 12% 0%,rgba(38,76,111,.22),transparent 42%),linear-gradient(125deg,#101820,#171d35 56%,#0d3439);border:1px solid #344d68;border-radius:8px}
+.swiss-flow-board{display:grid;grid-template-columns:repeat(6,minmax(100px,1fr));column-gap:20.8px;row-gap:18.2px;align-items:stretch;min-width:760px;width:85%;margin:0 auto;padding:7px;background:radial-gradient(ellipse at 12% 0%,rgba(38,76,111,.22),transparent 42%),linear-gradient(125deg,#101820,#171d35 56%,#0d3439);border:1px solid #344d68;border-radius:8px}
 .swiss-progression-column{display:flex;flex-direction:column;row-gap:18.2px;min-width:0;position:relative}
 .swiss-progression-column:not(:last-child):after{content:"";position:absolute;z-index:3;right:-17px;top:50%;width:13px;border-top:2px solid #54c879;box-shadow:0 6px 0 #d35c70;pointer-events:none}
 .swiss-progression-column:not(:last-child):before{content:"";position:absolute;z-index:4;right:-19px;top:calc(50% - 4px);border-left:6px solid #54c879;border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 6px 0 #d35c70);pointer-events:none}
@@ -5485,7 +5485,7 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
 .swiss-outcome-team.is-eliminated{border-left:2px solid #dc626b}
 .swiss-outcome-team b{font-size:6.8px;color:#f1d08d;font-variant-numeric:tabular-nums}
 .swiss-outcome-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:900px){.swiss-flow-board{grid-template-columns:repeat(5,minmax(100px,1fr));min-width:760px;width:85%;column-gap:20.8px;row-gap:18.2px;padding:7px}.swiss-flow-scroll{padding:9px}}
+@media(max-width:900px){.swiss-flow-board{grid-template-columns:repeat(6,minmax(100px,1fr));min-width:760px;width:85%;column-gap:20.8px;row-gap:18.2px;padding:7px}.swiss-flow-scroll{padding:9px}}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -9298,14 +9298,15 @@ function tournamentSwissRoundsMarkup(tournament,resolved){
     {key:'1-1',title:'1–1',subtitle:'Равный счёт',tone:'neutral'},
     {key:'0-2',title:'0–2',subtitle:'Матч на выбывание',tone:'loss'},
     {key:'2-1',title:'2–1',subtitle:'Последний шанс пройти',tone:'win'},
-    {key:'1-2',title:'1–2',subtitle:'Последний шанс остаться',tone:'loss'}
+    {key:'1-2',title:'1–2',subtitle:'Последний шанс остаться',tone:'loss'},
+    {key:'2-2',title:'2–2',subtitle:'Решающий матч пятого раунда',tone:'neutral'}
   ];
   const byStage=new Map(stages.map(stage=>[stage.key,[]]));
   (resolved.swissRounds||[]).forEach(round=>{
     (round.keys||[]).forEach(key=>{
       const game=resolved.games[key];
       if(!game)return;
-      const stageKey=byStage.has(game.stageKey)?game.stageKey:'0-0';
+      const stageKey=byStage.has(game.stageKey)?game.stageKey:'2-2';
       byStage.get(stageKey).push(game);
     });
   });
@@ -9318,7 +9319,8 @@ function tournamentSwissRoundsMarkup(tournament,resolved){
     {title:'РАУНД 1',keys:['0-0']},
     {title:'РАУНД 2',keys:['1-0','0-1']},
     {title:'РАУНД 3',keys:['2-0','1-1','0-2']},
-    {title:'РАУНД 4',keys:['2-1','1-2']}
+    {title:'РАУНД 4',keys:['2-1','1-2']},
+    {title:'РАУНД 5',keys:['2-2']}
   ];
   const stageCards=progression.map((column,index)=>'<div class="swiss-progression-column" data-progression="'+(index+1)+'">'+column.keys.map(key=>stageMarkup(stages.find(stage=>stage.key===key))).join('')+'</div>').join('');
   const advancing=(resolved.standings||[]).filter(entry=>entry.status==='qualified');
