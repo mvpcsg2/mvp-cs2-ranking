@@ -1,5 +1,10 @@
 -- Optional ISO 3166-1 alpha-2 country for each team.
--- Captains/admins can maintain this through POST /api/teams/country.
+-- Older rows may contain an empty string; normalize those to NULL before
+-- enforcing the two-letter format.
+UPDATE public.teams
+SET country_code = NULL
+WHERE country_code = '';
+
 ALTER TABLE public.teams
   ADD COLUMN IF NOT EXISTS country_code text;
 
