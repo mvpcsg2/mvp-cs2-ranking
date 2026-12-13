@@ -7840,7 +7840,10 @@ async function openCsttHome(){
  ];
  const newsHtml=news.map((n,i)=>'<a class="cstt-hltv-news" href="'+n[3]+'"><span class="cstt-hltv-news-thumb">'+n[0]+'</span><span class="cstt-hltv-news-copy"><small>'+(i===0?'CSTT NEWS':'COUNTER-STRIKE')+'</small><b>'+n[1]+'</b><em>'+n[2]+'</em></span></a>').join('');
  const matchData=(!isViewingHistoricalData()&&!isFutureSeason())?(await mvpApiGet('/api/matches').catch(()=>[])||[]):[];
- const homeScheduledMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>m.match_status==='scheduled'&&m.played_at&&new Date(m.played_at)>=new Date()).sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
+ const scheduledHomeMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>m.match_status==='scheduled'&&m.played_at&&Number.isFinite(new Date(m.played_at).getTime()));
+ const futureHomeMatches=scheduledHomeMatches.filter(m=>new Date(m.played_at)>=new Date()).sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
+ const overdueHomeMatches=scheduledHomeMatches.filter(m=>new Date(m.played_at)<new Date()).sort((a,b)=>new Date(b.played_at)-new Date(a.played_at));
+ const homeScheduledMatches=futureHomeMatches.length?futureHomeMatches:overdueHomeMatches;
  const nextMatch=homeScheduledMatches[0]||null;
  const homeTeamMap=new Map((Array.isArray(teams)?teams:[]).map(t=>[String(t.id),t]));
  let upcomingMatchHtml='<div class="cstt-hltv-match-empty"><small>БЛИЖАЙШИЙ МАТЧ CSTT</small><b>Пока нет запланированных матчей</b><span>Расписание появится здесь автоматически</span></div>';
