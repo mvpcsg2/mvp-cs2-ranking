@@ -165,7 +165,7 @@
 /* Compact HLTV-inspired layout and built-in support chat */
 .top{padding-left:max(12px,calc((100% - 900px)/2));padding-right:max(12px,calc((100% - 900px)/2))}
 .wrap{max-width:900px;padding-left:14px;padding-right:14px}
-.help-fab{position:fixed;right:18px;bottom:18px;z-index:8;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;background:#20242a;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer}
+.help-fab{position:fixed;right:18px;bottom:18px;z-index:8;display:flex;align-items:center;white-space:nowrap;gap:9px;border:0;border-radius:999px;background:#20242a;color:#fff;padding:13px 18px;font-weight:800;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer}
 .help-fab:hover{background:#343a42;transform:translateY(-1px)}
 .help-fab.has-unread{background:#c91f32;box-shadow:0 0 0 3px rgba(220,38,55,.16),0 8px 28px rgba(0,0,0,.28);animation:helpBeaconPulse 1.5s ease-in-out infinite}
 .help-fab.has-unread:hover{background:#a91527}
@@ -5463,7 +5463,7 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
   </div>
 </footer>
 </main><div id="modalRoot"></div>
-<button id="helpFab" class="help-fab" type="button" aria-label="Открыть помощь"><span class="help-fab-icon">?</span><span>Помощь</span><span class="help-unread-count" id="helpUnreadCount" hidden>0</span></button>
+<button id="helpFab" class="help-fab" type="button" aria-label="Открыть поддержку"><span class="help-fab-icon">?</span><span>Поддержка</span><span class="help-unread-count" id="helpUnreadCount" hidden>0</span></button>
 
 <script>
 if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorized domain'); }
@@ -5706,7 +5706,7 @@ function setHelpUnreadCount(count){
   const button=document.getElementById("helpFab"),badge=document.getElementById("helpUnreadCount");
   if(!button||!badge)return;
   const n=Math.max(0,Number(count)||0);button.classList.toggle("has-unread",n>0);badge.hidden=n===0;badge.textContent=n>99?"99+":String(n);
-  button.setAttribute("aria-label",n?`Помощь: ${n} непрочитанных обращений`:"Открыть помощь");
+  button.setAttribute("aria-label",n?`Поддержка: ${n} непрочитанных обращений`:"Открыть поддержку");
 }
 async function refreshHelpUnreadIndicator(){
   if(!can("manage_support")){setHelpUnreadCount(0);return;}
