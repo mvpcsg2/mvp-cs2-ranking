@@ -291,6 +291,12 @@ export async function handleAuthRequest(request, env, cors) {
       if (!EMAIL_RE.test(email) || email.length > 254) return json({ ok: false, error: "Введи корректный email." }, 400, cors);
       if (username.length < 2 || username.length > 24) return json({ ok: false, error: "Имя пользователя должно содержать от 2 до 24 символов." }, 400, cors);
       if (password.length < 10 || password.length > 128) return json({ ok: false, error: "Пароль должен содержать от 10 до 128 символов." }, 400, cors);
+      const usernameTaken = await sql`
+        SELECT 1 FROM public.mvp_auth_users
+        WHERE lower(username) = lower(${username})
+        LIMIT 1
+      `;
+      if (usernameTaken.length) return json({ ok: false, error: "Это имя пользователя уже занято. Выбери другое." }, 409, cors);
       if (!env.MAIL_RELAY_URL || !env.MAIL_RELAY_SECRET) return json({ ok: false, error: "Регистрация временно недоступна: не настроена отправка почты." }, 503, cors);
       const salt = randomToken();
       const hash = await passwordHash(password, salt);
@@ -302,7 +308,14 @@ export async function handleAuthRequest(request, env, cors) {
           RETURNING id, email, username
         `;
       } catch (error) {
-        if (String(error?.message || "").toLowerCase().includes("unique")) return json({ ok: false, error: "Аккаунт с таким email уже существует. Попробуй войти или восстановить пароль." }, 409, cors);
+        if (String(error?.message || "").toLowerCase().includes("unique")) {
+          const [sameUsername, sameEmail] = await Promise.all([
+            sql`SELECT 1 FROM public.mvp_auth_users WHERE lower(username) = lower(${username}) LIMIT 1`,
+            sql`SELECT 1 FROM public.mvp_auth_users WHERE lower(email) = lower(${email}) LIMIT 1`
+          ]);
+          if (sameUsername.length) return json({ ok: false, error: "Это имя пользователя уже занято. Выбери другое." }, 409, cors);
+          if (sameEmail.length) return json({ ok: false, error: "Аккаунт с таким email уже существует. Попробуй войти или восстановить пароль." }, 409, cors);
+        }
         throw error;
       }
       const user = inserted[0];
