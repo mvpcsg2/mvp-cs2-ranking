@@ -8694,7 +8694,7 @@ function tournamentEditSeedGridMarkup(count,selected=[]){
     const id=String(selected[i]?.id??'');
     const hasOption=teams.some(t=>String(t.id)===id);
     const missing=id&&!hasOption?`<option value="${esc(id)}" selected>${esc(selected[i]?.name||'Команда вне рейтинга')} (нет в рейтинге)</option>`:'';
-    return `<div class="field"><label for="tourneyEditSeed${i+1}">Посев ${i+1}</label><select id="tourneyEditSeed${i+1}" required>${missing}${tournamentTeamOptions(id)}</select></div>`;
+    return `<div class="field"><label for="tourneyEditSeed${i+1}">Место ${i+1}</label><select id="tourneyEditSeed${i+1}">${missing}${tournamentTeamOptions(id)}</select></div>`;
   }).join('');
 }
 function tournamentEditMarkup(tournament,open=false){
@@ -8702,8 +8702,8 @@ function tournamentEditMarkup(tournament,open=false){
   const selected=Array.isArray(current.teams)?current.teams:[];
   const isSwiss=current.bracket_format==='swiss';
   const teamCount=Number(tournament?.team_count)===32&&isSwiss?32:Number(tournament?.team_count)===16?16:8;
-  const available=teams.length>=teamCount;
-  return `<details class="tourney-create" id="tourneyEditDetails" ${open?'open':''}><summary>✎ Редактировать созданную сетку</summary><form id="tourneyEditForm"><div class="field" style="margin-top:12px"><label for="tourneyEditName">Название турнира</label><input id="tourneyEditName" maxlength="100" value="${esc(tournament?.name||'')}" required></div><div class="field"><label for="tourneyEditTeamCount">Количество команд</label><select id="tourneyEditTeamCount"><option value="8" ${teamCount===8?'selected':''}>8 команд</option><option value="16" ${teamCount===16?'selected':''}>16 команд</option><option value="32" ${teamCount===32?'selected':''} ${isSwiss?'':'disabled'}>32 команды · только Swiss</option></select></div><div class="field"><label for="tourneyEditBestOf">Формат матчей</label><select id="tourneyEditBestOf"><option value="1" ${Number(tournament?.best_of)===1?'selected':''}>BO1 — до 1 победы</option><option value="3" ${Number(tournament?.best_of)===3?'selected':''}>BO3 — до 2 побед</option><option value="5" ${Number(tournament?.best_of)===5?'selected':''}>BO5 — до 3 побед</option></select></div><div class="field" id="tourneyEditLowerBracketWrap" ${isSwiss?'hidden':''}><label><input id="tourneyEditLowerBracketEnabled" type="checkbox" ${current.lower_bracket_enabled!==false?'checked':''}> Включить нижнюю сетку (Double Elimination)</label><small>Если отключить, турнир будет идти только по верхней сетке.</small></div><div class="tourney-public-note">Для Swiss: 3 победы — квалификация, 3 поражения — вылет; максимум 5 раундов. При изменении состава, числа команд или BO результаты будут сброшены после подтверждения.</div><div class="tourney-create-grid" id="tourneyEditSeedGrid">${tournamentEditSeedGridMarkup(teamCount,selected)}</div><div class="tourney-score-actions" style="margin-top:10px"><button class="btn primary" type="submit" ${available?'':'disabled'}>Сохранить изменения</button><button class="btn" type="button" id="cancelTourneyEdit">Отмена</button></div><div class="tourney-public-note">В сетке должны быть выбраны ${teamCount} разных команд.</div></form></details>`;
+  const available=true;
+  return `<details class="tourney-create" id="tourneyEditDetails" ${open?'open':''}><summary>✎ Редактировать созданную сетку</summary><form id="tourneyEditForm"><div class="field" style="margin-top:12px"><label for="tourneyEditName">Название турнира</label><input id="tourneyEditName" maxlength="100" value="${esc(tournament?.name||'')}" required></div><div class="field"><label for="tourneyEditTeamCount">Количество команд</label><select id="tourneyEditTeamCount"><option value="8" ${teamCount===8?'selected':''}>8 команд</option><option value="16" ${teamCount===16?'selected':''}>16 команд</option><option value="32" ${teamCount===32?'selected':''} ${isSwiss?'':'disabled'}>32 команды · только Swiss</option></select></div><div class="field"><label for="tourneyEditBestOf">Формат матчей</label><select id="tourneyEditBestOf"><option value="1" ${Number(tournament?.best_of)===1?'selected':''}>BO1 — до 1 победы</option><option value="3" ${Number(tournament?.best_of)===3?'selected':''}>BO3 — до 2 побед</option><option value="5" ${Number(tournament?.best_of)===5?'selected':''}>BO5 — до 3 побед</option></select></div><div class="field" id="tourneyEditLowerBracketWrap" ${isSwiss?'hidden':''}><label><input id="tourneyEditLowerBracketEnabled" type="checkbox" ${current.lower_bracket_enabled!==false?'checked':''}> Включить нижнюю сетку (Double Elimination)</label><small>Если отключить, турнир будет идти только по верхней сетке.</small></div><div class="tourney-public-note">Для Swiss: 3 победы — квалификация, 3 поражения — вылет; максимум 5 раундов. При изменении состава, числа команд или BO результаты будут сброшены после подтверждения.</div><div class="tourney-create-grid" id="tourneyEditSeedGrid">${tournamentEditSeedGridMarkup(teamCount,selected)}</div><div class="tourney-score-actions" style="margin-top:10px"><button class="btn primary" type="submit" ${available?'':'disabled'}>Сохранить изменения</button><button class="btn" type="button" id="cancelTourneyEdit">Отмена</button></div><div class="tourney-public-note">Можешь оставить места пустыми и добавить команды позже. Сейчас выбрано: ${selected.filter(Boolean).length} из ${teamCount}.</div></form></details>`;
 }
 function bindTournamentEditCount(form){
   const countSelect=form?.querySelector('#tourneyEditTeamCount');
@@ -8718,9 +8718,9 @@ function bindTournamentEditCount(form){
     });
     grid.innerHTML=tournamentEditSeedGridMarkup(count,selected);
     const submit=form.querySelector('button[type="submit"]');
-    if(submit)submit.disabled=teams.length<count;
+    if(submit)submit.disabled=false;
     const note=form.querySelectorAll('.tourney-public-note');
-    if(note.length)note[note.length-1].textContent='В сетке должны быть выбраны '+count+' разных команд.';
+    if(note.length)note[note.length-1].textContent='Можешь оставить места пустыми и добавить команды позже. Выбрано: '+selected.filter(Boolean).length+' из '+count+'.';
   });
 }
 
@@ -9322,10 +9322,10 @@ async function saveTournamentEdits(event){
   const lowerBracketEnabled=document.getElementById('tourneyEditLowerBracketEnabled')?.checked!==false;
   const oldTeams=Array.isArray(oldData.teams)?oldData.teams:[];
   const lineupChanged=teamCount!==Number(activeTournament.team_count)||bestOf!==Number(activeTournament.best_of)||ids.some((id,i)=>String(oldTeams[i]?.id??'')!==String(id));
-  const completeLineup=ids.every(Boolean)&&new Set(ids).size===teamCount;
-  if(lineupChanged&&!completeLineup)return alert(`Выбери ${teamCount} разных команд для новой сетки.`);
-  const picked=lineupChanged?ids.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean):oldTeams;
-  if(lineupChanged&&picked.length!==teamCount)return alert('Одна из команд больше недоступна в рейтинге. Выбери её заново.');
+  const pickedIds=ids.filter(Boolean);
+  if(new Set(pickedIds).size!==pickedIds.length)return alert('Одна команда не может занимать два места в сетке.');
+  const picked=lineupChanged?pickedIds.map(id=>teams.find(t=>String(t.id)===String(id))).filter(Boolean):oldTeams;
+  if(lineupChanged&&picked.length!==pickedIds.length)return alert('Одна из выбранных команд больше недоступна в рейтинге. Выбери её заново.');
   const hadScores=Object.keys(oldData.scores||{}).length>0;
   if(lineupChanged&&hadScores&&!confirm('Изменяется формат сетки, состав, порядок посева или BO. Все результаты матчей будут сброшены, чтобы не перенести старые счёты в другие пары. Продолжить?'))return;
   if(lineupChanged&&!hadScores&&!confirm('Сохранить новый состав, количество команд и формат турнира?'))return;
