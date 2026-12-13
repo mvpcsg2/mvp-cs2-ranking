@@ -6295,6 +6295,8 @@ function teamSocialLinksMarkup(socials){
 }
 async function loadTeamSocialsAndEditor(team){
   const host=document.querySelector('#mainWorkspacePanel .hltv-team-social');if(!host)return;
+  // Re-rendering team socials must not accumulate the editor controls.
+  host.querySelectorAll('.team-social-edit').forEach(button=>button.remove());
   let socials={};
   try{
     const response=await mvpApiRequest('/api/teams/public-socials?team_id='+encodeURIComponent(team.id),{method:'GET'});
@@ -6311,6 +6313,8 @@ async function loadTeamSocialsAndEditor(team){
       isCaptain=String(captain.data?.id)===String(team.id);
     }catch(_){}
     if((isCaptain||can('manage_teams'))&&document.querySelector('#mainWorkspacePanel .hltv-team-social')){
+      // Remove any controls added by an overlapping/previous load before appending fresh ones.
+      host.querySelectorAll('.team-social-edit').forEach(button=>button.remove());
       const edit=document.createElement('button');edit.type='button';edit.className='team-social-edit';edit.textContent='⚙ Настроить соцсети';edit.onclick=()=>openTeamSocialEditor(team,socials);host.appendChild(edit);
       const colorEdit=document.createElement('button');colorEdit.type='button';colorEdit.className='team-social-edit team-profile-color-edit';colorEdit.textContent='🎨 Цвет фона игроков';colorEdit.onclick=()=>openTeamColorEditor(team);host.appendChild(colorEdit);
     }
