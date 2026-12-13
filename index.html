@@ -8893,8 +8893,7 @@ async function openMatchDetail(matchId){
   const normalizedMatchId=String(matchId).trim();
   if(!/^\d+$/.test(normalizedMatchId))return;
   setMainNavActive('matches','/matches/'+encodeURIComponent(normalizedMatchId));
-  showMainWorkspace('<div class="page-head"><div><h2>Матч</h2><div class="page-intro">Загружаем подробности матча…</div></div><button class="btn" id="backToMatches">Ко всем матчам</button></div>',true);
-  document.getElementById('backToMatches').onclick=()=>openMatchesCenter();
+  showMainWorkspace('<div class="page-head"><div><h2>Матч</h2><div class="page-intro">Загружаем подробности матча…</div></div></div>',true);
   try{
     let match=null,statRows=[],players=[];
     if(isViewingHistoricalData()){
@@ -8935,18 +8934,15 @@ async function openMatchDetail(matchId){
     const score=scheduled?'Матч ещё не завершён':Number(match.team_score||0)+' : '+Number(match.opponent_score||0);
     const panel=document.getElementById('mainWorkspacePanel');
     if(!panel)return;
-    panel.innerHTML='<div class="page-head"><div><div class="crumb">Матчи / Подробности</div><h2>'+esc(homeName)+' — '+esc(awayName)+'</h2><div class="page-intro">'+esc(match.tournament_name||'Турнир не указан')+'</div></div><button class="btn" id="backToMatches">Ко всем матчам</button></div>'+
+    panel.innerHTML='<div class="page-head"><div><div class="crumb">Матчи / Подробности</div><h2>'+esc(homeName)+' — '+esc(awayName)+'</h2><div class="page-intro">'+esc(match.tournament_name||'Турнир не указан')+'</div></div></div>'+
       '<section class="match-detail-hero"><div class="match-detail-team-name">'+esc(homeName)+'</div><div class="match-detail-score">'+esc(String(score))+'</div><div class="match-detail-team-name">'+esc(awayName)+'</div></section>'+
       '<div class="match-detail-meta"><span>'+esc(date)+'</span><span>'+esc(match.map_name||'Карта не указана')+'</span><span>'+esc(match.tournament_name||'Турнир не указан')+'</span></div>'+
       (scheduled?'<div class="notice">Подробная статистика появится после завершения матча.</div>':'<div class="match-detail-stats-grid">'+teamTable(match.team_id,homeName)+teamTable(match.opponent_team_id,awayName)+'</div>')+
-      '<div class="match-detail-footer"><button class="btn" id="backToMatchesBottom">Вернуться к матчам</button></div>';
-    document.getElementById('backToMatches').onclick=()=>openMatchesCenter();
-    document.getElementById('backToMatchesBottom')?.addEventListener('click',()=>openMatchesCenter());
-    wirePlayerProfileLinks();
+      '';
+      wirePlayerProfileLinks();
   }catch(error){
     const panel=document.getElementById('mainWorkspacePanel');
-    if(panel)panel.innerHTML='<div class="page-head"><div><h2>Не удалось открыть матч</h2><div class="page-intro">'+esc(niceError(error))+'</div></div><button class="btn" id="backToMatches">Ко всем матчам</button></div>';
-    document.getElementById('backToMatches')?.addEventListener('click',()=>openMatchesCenter());
+    if(panel)panel.innerHTML='<div class="page-head"><div><h2>Не удалось открыть матч</h2><div class="page-intro">'+esc(niceError(error))+'</div></div></div>';
   }
 }
 async function openMatchesCenter(){
