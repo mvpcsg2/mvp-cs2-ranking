@@ -15,7 +15,7 @@ function decodeAssetPath(path){
     // Normalize them to the canonical R2 folders before permission checks and storage.
     const prefixAliases={"team-logo":"team-logos","team-player":"team-players"};
     const prefix=prefixAliases[decoded[0]]||decoded[0];
-    if(!["site-logo","site-background","player-trophies","team-logos","team-players","team-request-logos","tournament-organizers","social-posts"].includes(prefix))return "";
+    if(!["site-logo","site-background","player-trophies","team-logos","team-players","team-request-logos","tournament-organizers","social-posts","homepage-featured"].includes(prefix))return "";
     return prefix+"/"+decoded[1];
   }catch{return "";}
 }
