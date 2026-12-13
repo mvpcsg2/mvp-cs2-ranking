@@ -19921,3 +19921,16 @@ html body[data-theme="day"] #mainWorkspacePanel.player-profile-modal .player-pro
   transition:filter .18s ease!important;
 }
 </style>
+
+<style id="mvp-match-player-edge-overflow-fix">
+/* Keep the original team zones and avatar dimensions; only stop clipping portraits at each zone edge. */
+.cstt-hltv-match-playerline{
+  overflow:visible!important;
+}
+.cstt-hltv-match-player{
+  overflow:visible!important;
+}
+.cstt-hltv-match-player img{
+  max-width:none!important;
+}
+</style>
