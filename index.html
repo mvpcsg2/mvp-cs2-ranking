@@ -7988,7 +7988,7 @@ async function openCsttHome(){
    const event=String(m.tournament_name||'CSTT').trim();
    const homeScore=isLive?'<strong>'+Number(m.team_score||0)+'</strong>':'';
    const awayScore=isLive?'<strong>'+Number(m.opponent_score||0)+'</strong>':'';
-   return '<a class="cstt-hltv-fixture" href="/matches"><div class="cstt-hltv-fixture-meta"><span>'+esc(event)+'</span><time class="'+(isLive?'is-live':'')+'">'+esc(when)+'</time></div><div class="cstt-hltv-fixture-team">'+flagOrLogo(home,homeName)+'<b>'+esc(homeName)+'</b>'+homeScore+'</div><div class="cstt-hltv-fixture-team">'+flagOrLogo(away,awayName)+'<b>'+esc(awayName)+'</b>'+awayScore+'</div></a>';
+   return '<a class="cstt-hltv-fixture" href="/matches/'+encodeURIComponent(String(m.id||''))+'"><div class="cstt-hltv-fixture-meta"><span>'+esc(event)+'</span><time class="'+(isLive?'is-live':'')+'">'+esc(when)+'</time></div><div class="cstt-hltv-fixture-team">'+flagOrLogo(home,homeName)+'<b>'+esc(homeName)+'</b>'+homeScore+'</div><div class="cstt-hltv-fixture-team">'+flagOrLogo(away,awayName)+'<b>'+esc(awayName)+'</b>'+awayScore+'</div></a>';
  }).join('');
  const homeMatchesPanel=homeMatchFixtures||'<div class="cstt-hltv-fixture-empty">Пока нет матчей в расписании CSTT</div>';
 
@@ -8027,7 +8027,7 @@ async function openCsttHome(){
  '</aside>'+
  '<main class="cstt-hltv-center">'+
  '<a class="cstt-hltv-promo" href="/live"><span><small>CSTT · LIVE</small><b>СМОТРИ МАТЧИ И ТРАНСЛЯЦИИ</b></span><strong>LIVE</strong></a>'+
- '<section class="cstt-hltv-major"><a class="cstt-hltv-event cstt-hltv-match-event" href="/matches">'+upcomingMatchHtml+'</a><nav class="cstt-hltv-tabs"><a href="/tournaments">Обзор</a><a href="/matches">Матчи</a><a href="/news">Результаты</a><a href="/tournaments">Турниры</a></nav></section>'+
+ '<section class="cstt-hltv-major"><a class="cstt-hltv-event cstt-hltv-match-event" href="'+(nextMatch&&/^\d+$/.test(String(nextMatch.id||''))?'/matches/'+encodeURIComponent(String(nextMatch.id)):'/matches')+'">'+upcomingMatchHtml+'</a><nav class="cstt-hltv-tabs"><a href="/tournaments">Обзор</a><a href="/matches">Матчи</a><a href="/news">Результаты</a><a href="/tournaments">Турниры</a></nav></section>'+
  '<a class="cstt-hltv-featured'+(c.featured_image?' has-image':'')+'" href="'+esc((String(c.featured_url||'/news').trim().startsWith('/')||/^https:\/\//i.test(String(c.featured_url||'')))?String(c.featured_url||'/news').trim():'/news')+'"><span class="cstt-hltv-featured-image">'+(c.featured_image?'<img src="'+esc(c.featured_image)+'" alt="'+esc(c.featured_title||'CSTT MEDIA')+'" loading="lazy">':'CSTT MEDIA')+'</span><span class="cstt-hltv-featured-copy"><small>'+esc(c.featured_kicker||'МАТЕРИАЛ CSTT')+'</small><b>'+esc(c.featured_title||'Главные события и новости Counter-Strike')+'</b><em>'+esc(c.featured_description||'Открыть новостной центр →')+'</em></span></a>'+
  '<div class="cstt-hltv-newsbar"><span class="cstt-hltv-live-dot"></span><b>LIVE: НОВОСТИ CSTT</b><a href="/news">Все новости →</a></div>'+
  '<section class="cstt-hltv-newslist cstt-home-news-panel"><h2>Новости сайта</h2><div class="cstt-home-news-list">'+newsHtml+'</div></section>'+
