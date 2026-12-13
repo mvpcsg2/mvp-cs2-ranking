@@ -5487,6 +5487,31 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
 .swiss-outcome-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:900px){.swiss-flow-board{grid-template-columns:repeat(6,minmax(100px,1fr));min-width:760px;width:85%;column-gap:20.8px;row-gap:18.2px;padding:7px}.swiss-flow-scroll{padding:9px}}
 </style>
+<style id="cstt-swiss-panel-spacing">
+/* Give result paths enough horizontal room to travel between Swiss stages. */
+.swiss-flow-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+.swiss-flow-board{
+  grid-template-columns:repeat(6,160px)!important;
+  column-gap:78px!important;
+  row-gap:18.2px;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:none!important;
+  margin:0!important;
+}
+.swiss-progression-column,.swiss-final-column{min-width:0}
+.swiss-stage-column,.swiss-outcome-column{width:160px;min-width:0;box-sizing:border-box}
+@media(max-width:900px){
+  .swiss-flow-board{
+    grid-template-columns:repeat(6,150px)!important;
+    column-gap:62px!important;
+    width:max-content!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  .swiss-stage-column,.swiss-outcome-column{width:150px}
+}
+</style>
 <style id="cstt-swiss-real-connectors">
 .swiss-connection-layer{position:absolute;inset:0;z-index:0;overflow:visible;pointer-events:none}
 .swiss-progression-column,.swiss-final-column{z-index:1}
