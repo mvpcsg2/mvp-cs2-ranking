@@ -7022,7 +7022,7 @@ async function openCsttMatchDetails(match,context={}){
 async function openTeamMatchHistory(t){
   if(!t)return;
   setMainNavActive('ranking',teamRoutePath(t,'matches'));
-  showMainWorkspace(`<div class="help-header"><div><h2>История боёв</h2><div class="notice">${esc(t.name)}</div></div><button class="btn" id="backTeamProfile">Профиль команды</button></div>${can('manage_matches')?'<div style="margin-bottom:12px"><button class="btn primary" id="addTeamMatch">＋ Добавить бой</button></div>':''}<div id="teamMatchList" class="match-list"><div class="help-empty">Загружаем матчи…</div></div><div class="modalfoot"><button class="btn" id="closeMatchHistory">Закрыть</button></div>`,true);
+  showMainWorkspace(`<div class="help-header"><div><h2>История боёв</h2><div class="notice">${countryFlagMarkup(t.country_code,'team-country-flag')}${esc(t.name)}</div></div><button class="btn" id="backTeamProfile">Профиль команды</button></div>${can('manage_matches')?'<div style="margin-bottom:12px"><button class="btn primary" id="addTeamMatch">＋ Добавить бой</button></div>':''}<div id="teamMatchList" class="match-list"><div class="help-empty">Загружаем матчи…</div></div><div class="modalfoot"><button class="btn" id="closeMatchHistory">Закрыть</button></div>`,true);
   document.getElementById('backTeamProfile').onclick=()=>openTeamProfile(t);
   document.getElementById('closeMatchHistory').onclick=closeMainWorkspace;
   if(can('manage_matches')&&document.getElementById('addTeamMatch'))document.getElementById('addTeamMatch').onclick=()=>editTeamMatch(t,null);
@@ -7052,12 +7052,13 @@ async function openTeamMatchHistory(t){
     const away=teams.find(x=>String(x.id)===String(m.opponent_team_id));
     const isHome=String(m.team_id)===String(t.id);
     const leftName=isHome?(home?.name||t.name):(away?.name||t.name);
+    const leftTeam=isHome?home:away,rightTeam=isHome?away:home;
     const rightName=isHome?(away?.name||m.opponent_name||'Соперник'):(home?.name||m.opponent_name||'Соперник');
     const leftScore=isHome?m.team_score:m.opponent_score,rightScore=isHome?m.opponent_score:m.team_score;
     const sideRows=(statRows||[]).filter(st=>String(st.match_id)===String(m.id)&&String(st.team_id||m.team_id)===String(t.id));
     const statsTable=sideRows.length?`<table class="match-stats"><thead><tr><th>Игрок</th><th>K</th><th>D</th><th>K/D</th></tr></thead><tbody>${sideRows.map(st=>{const pl=pmap.get(String(st.player_id));return `<tr><td><button type="button" class="player-profile-link" data-player-profile-name="${esc(pl?.nickname||'Игрок')}" data-player-profile-photo="${esc(pl?.photo_url||'')}">${esc(pl?.nickname||'Игрок')}</button></td><td>${Number(st.kills)}</td><td>${Number(st.deaths)}</td><td><strong>${formatKD(st.kd)}</strong></td></tr>`}).join('')}</tbody></table>`:'<div class="notice">Статистика игроков этой команды ещё не внесена.</div>';
     const isScheduled=m.match_status==='scheduled';
-    return `<article class="match-card" data-match-detail-id="${esc(m.id)}"><div class="match-card-head"><div><div class="match-opponent">${esc(leftName)} vs ${esc(rightName)}</div><div class="match-meta">${isScheduled?'Запланирован: ':''}${esc(fmtDate(m.played_at))}${m.map_name?' · '+esc(m.map_name):''}</div></div><div class="match-score">${isScheduled?'VS':`${Number(leftScore)}<span class="score-dash">:</span>${Number(rightScore)}`}</div></div><div class="match-card-body">${isScheduled?'<div class="notice">Матч ещё не завершён.</div>':statsTable}</div>${can('manage_matches')?`<div class="match-card-actions"><button class="btn" type="button" data-edit-match="${m.id}">Редактировать матч и статистику</button><button class="btn" type="button" data-delete-match="${m.id}">Удалить</button></div>`:''}</article>`;
+    return `<article class="match-card" data-match-detail-id="${esc(m.id)}"><div class="match-card-head"><div><div class="match-opponent">${countryFlagMarkup(leftTeam?.country_code,'team-country-flag')}${esc(leftName)} vs ${countryFlagMarkup(rightTeam?.country_code,'team-country-flag')}${esc(rightName)}</div><div class="match-meta">${isScheduled?'Запланирован: ':''}${esc(fmtDate(m.played_at))}${m.map_name?' · '+esc(m.map_name):''}</div></div><div class="match-score">${isScheduled?'VS':`${Number(leftScore)}<span class="score-dash">:</span>${Number(rightScore)}`}</div></div><div class="match-card-body">${isScheduled?'<div class="notice">Матч ещё не завершён.</div>':statsTable}</div>${can('manage_matches')?`<div class="match-card-actions"><button class="btn" type="button" data-edit-match="${m.id}">Редактировать матч и статистику</button><button class="btn" type="button" data-delete-match="${m.id}">Удалить</button></div>`:''}</article>`;
   }).join('');
   wirePlayerProfileLinks();
   list.querySelectorAll('.match-card-head').forEach(head=>{head.style.cursor='pointer';head.title='Открыть подробности матча';head.addEventListener('click',()=>{const id=head.closest('.match-card')?.dataset.matchDetailId;const match=matches.find(row=>String(row.id)===String(id));if(match)openCsttMatchDetails(match)});});
@@ -15800,6 +15801,7 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
 .team-country-flag .country-flag-inline{width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(120,140,160,.25)}
 .hltv-team-name .team-country-flag .country-flag-inline{width:25px;height:17px}
 .cstt-match-team .team-country-flag .country-flag-inline{width:34px;height:23px}
+.match-opponent .team-country-flag .country-flag-inline{width:18px;height:12px}
 </style></body></html>
 <style id="cstt-tournament-panel-full-height">
 /* Keep the tournament page in normal document flow: the full bracket grows downward instead of creating an inner vertical scrollbar. */
