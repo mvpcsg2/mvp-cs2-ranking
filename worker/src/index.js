@@ -826,7 +826,7 @@ export default {
 
     if (url.pathname.startsWith("/api/matches/")) {
       const matchId = url.pathname.slice("/api/matches/".length);
-      if (!/^\\d+$/.test(matchId)) return json({ ok: false, error: "A valid match ID is required" }, 400, cors);
+      if (!/^\d+$/.test(matchId)) return json({ ok: false, error: "A valid match ID is required" }, 400, cors);
       try {
         const matchRows = await sql`
           SELECT m.*,
