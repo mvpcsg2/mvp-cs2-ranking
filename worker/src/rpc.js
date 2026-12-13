@@ -184,7 +184,10 @@ async function runRpc(sql,user,name,args,env){
       `;
       const saved=rows?.[0]?.saved;
       if(!saved)throw new Error("Не удалось сохранить команду.");
-      return saved;
+      const countryCode=String(p.p_country_code||'').trim().toUpperCase();
+      if(countryCode&&!/^[A-Z]{2}$/.test(countryCode))throw new Error('Код страны должен состоять из двух латинских букв.');
+      const countryRows=await sql`UPDATE public.teams SET country_code=${countryCode} WHERE id=${saved.id}::bigint RETURNING *`;
+      return countryRows?.[0]||saved;
     }
 
     case "organizer_create": {
