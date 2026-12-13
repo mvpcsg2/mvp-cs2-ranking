@@ -7903,7 +7903,7 @@ async function openCsttHome(){
    const homePlayersMarkup=teamPlayersMarkup(home),awayPlayersMarkup=teamPlayersMarkup(away);
    const timeLabel=matchDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
    const shortDate=matchDate.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
-   upcomingMatchHtml='<div class="cstt-hltv-match-content" style="--home-team-color:'+homeColor+';--away-team-color:'+awayColor+'">'+
+   upcomingMatchHtml='<div class="cstt-hltv-match-content" style="--home-team-color:'+homeColor+';--away-team-color:'+awayColor+';background-color:'+homeColor+'!important;background-image:linear-gradient(90deg,'+homeColor+' 0%,'+awayColor+' 100%)!important;background:linear-gradient(90deg,'+homeColor+' 0%,'+awayColor+' 100%)!important">'+
      '<div class="cstt-hltv-match-tournament"><b>'+esc(tournamentLabel)+'</b></div>'+
      '<div class="cstt-hltv-match-team-bg left" style="--team-color:'+homeColor+'">'+logo(homeLogo,homeName)+'</div><div class="cstt-hltv-match-team-bg right" style="--team-color:'+awayColor+'">'+logo(awayLogo,awayName)+'</div>'+
      '<div class="cstt-hltv-match-playerline left">'+homePlayersMarkup+'</div><div class="cstt-hltv-match-playerline right">'+awayPlayersMarkup+'</div>'+
