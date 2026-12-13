@@ -8978,13 +8978,15 @@ async function saveTournamentEvent(event){
     if(id){const existing=await client.from('mvp_tournaments').select('bracket_data,team_count,best_of').eq('id',id).single();if(existing.error)throw existing.error;existingTournament=existing.data;bracket_data=existing.data?.bracket_data&&typeof existing.data.bracket_data==='object'?existing.data.bracket_data:bracket_data;}
     const oldBracketFormat=existingTournament?.bracket_data?.bracket_format||'elimination';
     const resetResults=Boolean(id&&(oldBracketFormat!==bracketFormat||Number(existingTournament?.team_count)!==team_count||Number(existingTournament?.best_of)!==best_of||(existingTournament?.bracket_data?.platform||'cstt')!==platform||(bracketFormat==='elimination'&&(existingTournament?.bracket_data?.lower_bracket_enabled!==false)!==(field('tourneyEventLowerBracketEnabled')?.checked!==false))));
-    if(resetResults&&(Object.keys(bracket_data.scores||{}).length||(Array.isArray(bracket_data.placements)&&bracket_data.placements.length))){
-      if(!confirm('Изменение формата сетки, числа команд или BO сбросит сохранённые результаты и итоговые места, чтобы старые счёты не попали в новые пары. Продолжить?')){
+    const rosterWillBeTrimmed=Boolean(id&&platform==='cstt'&&Number(existingTournament?.team_count)>team_count&&(Array.isArray(bracket_data.teams)?bracket_data.teams.slice(team_count).some(Boolean):false));
+    if(resetResults&&(Object.keys(bracket_data.scores||{}).length||(Array.isArray(bracket_data.placements)&&bracket_data.placements.length)||rosterWillBeTrimmed)){
+      if(!confirm('Изменение формата сетки, числа команд или BO сбросит сохранённые результаты. Команды, которые не помещаются в новый размер сетки, будут удалены из неё. Продолжить?')){
         if(btn){btn.disabled=false;btn.textContent=id?'Сохранить изменения':'＋ Создать турнир';}
         return;
       }
     }
     if(resetResults){bracket_data={...bracket_data,scores:{}};delete bracket_data.placements;}
+    if(platform==='cstt'&&(!id||Number(existingTournament?.team_count)!==team_count))bracket_data={...bracket_data,teams:(Array.isArray(bracket_data.teams)?bracket_data.teams:[]).slice(0,team_count)};
     const lowerBracketEnabled=field('tourneyEventLowerBracketEnabled')?.checked!==false;
     bracket_data={...bracket_data,platform,registration_url:platform==='faceit'?registrationUrl:'',bracket_format:bracketFormat,lower_bracket_enabled:lowerBracketEnabled,trophies:selectedTrophiesSnapshot,trophy:selectedTrophiesSnapshot.find(t=>t.place===1)||selectedTrophiesSnapshot[0]||null};
     const p={name,prize_pool:prize,prize_currency,team_count,best_of,event_status,description,start_date,end_date,allow_captain_registration:allowCaptainRegistration,bracket_data,organizer_id:activeTournamentOrganizer.id,updated_at:new Date().toISOString()};
