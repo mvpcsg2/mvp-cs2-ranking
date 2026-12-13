@@ -301,7 +301,7 @@ async function runRpc(sql,user,name,args,env){
       if(!user)throw new Error("Требуется вход.");
       const own=await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${user.id}::uuid LIMIT 1`;
       const requestedTeamId=String(p.p_team_id||"");
-      if(!/^\\d+$/.test(requestedTeamId))throw new Error("Не удалось определить команду для сохранения соцсетей.");
+      if(!/^\d+$/.test(requestedTeamId))throw new Error("Не удалось определить команду для сохранения соцсетей.");
       const isOwnTeam=Boolean(own.length&&String(own[0].team_id)===requestedTeamId);
       if(!isOwnTeam&&!hasPermission(user,"manage_teams"))throw new Error("Редактировать ссылки может только капитан этой команды или администратор с правом управления командами.");
       const targetTeamId=isOwnTeam?String(own[0].team_id):requestedTeamId;
