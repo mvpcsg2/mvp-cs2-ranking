@@ -1598,12 +1598,15 @@ body[data-theme="day"] .hltv-profile-rosterbar{
 .cstt-hltv-match-team-bg img{width:75%;height:90%;object-fit:contain;filter:grayscale(1)}
 /* Two fixed team zones with a clear, protected center lane. */
 /* Five evenly spaced portrait centers; silhouettes overlap only inside their own team area. */
-.cstt-hltv-match-playerline{position:absolute;z-index:2;bottom:18px;height:calc(100% - 34px);max-height:148px;width:35%;box-sizing:border-box;padding:0 18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;justify-items:center;overflow:hidden}
+/* Portraits are bounded to their own side; flex overlap is measured from the banner width. */
+.cstt-hltv-match-content{container-type:inline-size}
+.cstt-hltv-match-playerline{position:absolute;z-index:2;bottom:18px;height:calc(100% - 34px);max-height:148px;width:39.5%;box-sizing:border-box;padding:0 9px;display:flex;align-items:flex-end;justify-content:flex-start;gap:0;overflow:hidden}
 .cstt-hltv-match-playerline.left{left:0}
-.cstt-hltv-match-playerline.right{right:0}
-.cstt-hltv-match-player{position:relative;display:flex;align-items:flex-end;justify-content:center;width:100%;min-width:0;height:100%;margin:0;overflow:visible}
-.cstt-hltv-match-player img{display:block;width:auto;max-width:none;height:94%;object-fit:contain;object-position:center bottom;transform:none;transform-origin:center bottom;filter:drop-shadow(0 2px 4px #000b)}
-.cstt-hltv-match-center{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);width:25%;box-sizing:border-box;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;text-shadow:0 2px 7px #000,0 0 12px #000;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
+.cstt-hltv-match-playerline.right{right:0;flex-direction:row-reverse}
+.cstt-hltv-match-player{position:relative;display:flex;align-items:flex-end;justify-content:center;flex:0 0 clamp(48px,13cqi,88px);width:clamp(48px,13cqi,88px);min-width:clamp(48px,13cqi,88px);height:100%;margin-left:clamp(-54px,-8cqi,-25px);overflow:visible}
+.cstt-hltv-match-player:first-child{margin-left:0}
+.cstt-hltv-match-player img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;object-position:center bottom;transform:none;transform-origin:center bottom;filter:drop-shadow(0 2px 4px #000b)}
+.cstt-hltv-match-center{position:absolute;z-index:5;top:50%;left:50%;transform:translate(-50%,-50%);width:21%;box-sizing:border-box;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;text-shadow:0 2px 7px #000,0 0 12px #000;background:transparent;border:0;border-radius:0;box-shadow:none;backdrop-filter:none}
 .cstt-hltv-match-center small{font-size:8px;font-weight:800;letter-spacing:.13em;color:#d4e4f0}
 .cstt-hltv-match-center strong{font-size:clamp(29px,4.7vw,42px);line-height:.98;font-weight:900;color:#fff;white-space:nowrap}
 .cstt-hltv-match-center-meta{display:flex;align-items:center;justify-content:center;gap:9px;min-height:14px;margin-top:1px;white-space:nowrap}
@@ -1622,10 +1625,11 @@ body[data-theme="day"] .hltv-profile-rosterbar{
  .cstt-hltv-match-content{min-height:150px;padding:7px}
  .cstt-hltv-match-tournament{left:8px;top:5px}
  .cstt-hltv-match-tournament>span{width:21px;height:21px}
- .cstt-hltv-match-playerline{height:calc(100% - 34px);max-height:112px;width:35%;bottom:18px;padding:0 10px}
- .cstt-hltv-match-player{width:100%;min-width:0;margin:0}
- .cstt-hltv-match-player img{height:90%}
- .cstt-hltv-match-center{width:27%;padding:0;gap:4px}
+ .cstt-hltv-match-playerline{height:calc(100% - 34px);max-height:112px;width:38.5%;bottom:18px;padding:0 6px}
+ .cstt-hltv-match-player{flex-basis:clamp(40px,11.5cqi,66px);width:clamp(40px,11.5cqi,66px);min-width:clamp(40px,11.5cqi,66px);margin-left:clamp(-42px,-7.2cqi,-22px)}
+ .cstt-hltv-match-player:first-child{margin-left:0}
+ .cstt-hltv-match-player img{width:100%;height:100%;max-width:100%}
+ .cstt-hltv-match-center{width:23%;padding:0;gap:4px}
  .cstt-hltv-match-center strong{font-size:clamp(22px,6vw,30px)}
  .cstt-hltv-match-center-meta{gap:6px}
  .cstt-hltv-match-teamname.left{left:8px}
