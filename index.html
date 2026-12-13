@@ -760,6 +760,37 @@ html body[data-theme="day"] .team-profile-awards-strip .player-trophies-empty{co
 .tourney-score-actions button:disabled{opacity:.5;cursor:wait}
 .tourney-match-hint{padding:0 8px 7px;font-size:9px;color:#bdb3a1;position:relative;line-height:1.35}
 .tourney-round-note{font-size:10px;color:#777f89;line-height:1.5;margin:5px 1px 0}
+.swiss-flow-section{background:#101216!important;border-color:#55442b!important;color:#f5f0e7}
+.swiss-flow-intro{padding:10px 14px;color:#c5bdaf;font-size:11px;line-height:1.5;background:#17191d;border-bottom:1px solid rgba(202,160,91,.2)}
+.swiss-flow-scroll{overflow-x:auto;padding:16px 14px 20px;scrollbar-width:thin;scrollbar-color:#80613a #191b1f}
+.swiss-flow-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(185px,205px);gap:22px;align-items:start;width:max-content;min-width:100%}
+.swiss-stage-column{position:relative;min-width:0;min-height:180px;padding:0 0 8px}
+.swiss-stage-column:not(:nth-last-child(-n+2)):after{content:"";position:absolute;right:-18px;top:50%;width:13px;border-top:2px solid rgba(91,205,119,.75)}
+.swiss-stage-column:not(:nth-last-child(-n+2)):before{content:"";position:absolute;right:-19px;top:calc(50% - 4px);border-left:6px solid rgba(91,205,119,.85);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.swiss-stage-head,.swiss-outcome-column>header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid #9a713e;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#9b7040,#6d4d2d);color:#fff}
+.swiss-stage-head strong{font-size:16px;letter-spacing:.5px}
+.swiss-stage-head span,.swiss-outcome-column>header span{font-size:9px;font-weight:800;color:#f4dfbb}
+.swiss-stage-caption{padding:6px 9px;margin-bottom:9px;background:#1a1c20;border:1px solid rgba(188,143,78,.4);border-top:0;color:#b8ad9a;font-size:9px;text-align:center;letter-spacing:.3px}
+.swiss-stage-matches{display:grid;gap:9px}
+.swiss-stage-column .tourney-match{margin:0;border-radius:8px;border-color:#735a3b;box-shadow:0 4px 12px rgba(0,0,0,.24)}
+.swiss-stage-column .tourney-match-top{font-size:9px;padding:7px 8px 5px}
+.swiss-stage-column .tourney-teamline{min-height:31px;padding:3px 8px}
+.swiss-stage-column .tourney-team-logo{width:18px;height:18px}
+.swiss-stage-column .tourney-team-name{font-size:10px}
+.swiss-stage-column .tourney-team-score{font-size:12px}
+.swiss-stage-column .tourney-match-hint{font-size:8px}
+.swiss-stage-empty{padding:18px 8px;text-align:center;border:1px dashed #514536;border-radius:7px;color:#8f877a;font-size:10px;background:rgba(255,255,255,.025)}
+.swiss-outcome-column{min-width:185px;border:1px solid #4d5949;border-radius:8px;background:#171b1a;overflow:hidden}
+.swiss-outcome-column.advancing>header{background:linear-gradient(180deg,#487b4b,#2c5434);border-color:#568d5a}
+.swiss-outcome-column.eliminated{border-color:#654047;background:#1c1719}
+.swiss-outcome-column.eliminated>header{background:linear-gradient(180deg,#81444b,#5c2d34);border-color:#9b535a}
+.swiss-outcome-list{display:grid;gap:6px;padding:8px}
+.swiss-outcome-team{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 9px;border-radius:6px;background:#22272a;border:1px solid rgba(255,255,255,.07);font-size:10px;color:#eee}
+.swiss-outcome-team.is-advancing{border-left:3px solid #65c878}
+.swiss-outcome-team.is-eliminated{border-left:3px solid #dc626b}
+.swiss-outcome-team b{font-size:11px;color:#f1d08d;font-variant-numeric:tabular-nums}
+.swiss-outcome-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.swiss-flow-scroll{padding:12px 10px 16px}.swiss-flow-board{grid-auto-columns:190px;gap:18px}.swiss-stage-column:not(:nth-last-child(-n+2)):after{right:-15px;width:10px}.swiss-stage-column:not(:nth-last-child(-n+2)):before{right:-16px}}
 .tourney-empty{padding:28px 18px;text-align:center;border:1px dashed #b8bec7;border-radius:10px;background:rgba(255,255,255,.88);color:#727a84}
 .tourney-create{margin:14px 0;border:1px solid #e4d3a8;border-radius:9px;background:#fffdf8;padding:12px}
 .tourney-create summary{cursor:pointer;font-weight:900;color:#70521d;font-size:13px}
@@ -8478,7 +8509,10 @@ function resolveSwissTournament(tournament){
       pairs.forEach((pair,index)=>{
         const key='sw'+roundNumber+'m'+(index+1);
         keys.push(key);
-        roundGames.push(makeGame(key,'Раунд '+roundNumber+' · матч '+(index+1),pair[0].team,pair[1].team));
+        const stageKey=pair[0].wins+'-'+pair[0].losses;
+        const match=makeGame(key,'Раунд '+roundNumber+' · матч '+(index+1),pair[0].team,pair[1].team);
+        match.stageKey=stageKey;
+        roundGames.push(match);
       });
       if(byeTeam){
         byeHistory.add(String(byeTeam.team.id));
@@ -9251,41 +9285,36 @@ function tournamentSwissRoundsMarkup(tournament,resolved){
     {key:'0-0',title:'0–0',subtitle:'Стартовый раунд',tone:'neutral'},
     {key:'1-0',title:'1–0',subtitle:'Одна победа',tone:'win'},
     {key:'0-1',title:'0–1',subtitle:'Одно поражение',tone:'loss'},
-    {key:'2-0',title:'2–0',subtitle:'До квалификации один шаг',tone:'win'},
+    {key:'2-0',title:'2–0',subtitle:'Матч за проход',tone:'win'},
     {key:'1-1',title:'1–1',subtitle:'Равный счёт',tone:'neutral'},
-    {key:'0-2',title:'0–2',subtitle:'До вылета один шаг',tone:'loss'},
-    {key:'2-1',title:'2–1',subtitle:'Матч за проход',tone:'win'},
-    {key:'1-2',title:'1–2',subtitle:'Матч за выживание',tone:'loss'},
-    {key:'3-0',title:'3–0',subtitle:'Квалифицированы',tone:'qualified'},
-    {key:'0-3',title:'0–3',subtitle:'Выбыли',tone:'eliminated'}
+    {key:'0-2',title:'0–2',subtitle:'Матч на выбывание',tone:'loss'},
+    {key:'2-1',title:'2–1',subtitle:'Последний шанс пройти',tone:'win'},
+    {key:'1-2',title:'1–2',subtitle:'Последний шанс остаться',tone:'loss'}
   ];
-  const byScore=new Map(stages.map(stage=>[stage.key,[]]));
-  (resolved.standings||[]).forEach(entry=>{
-    const key=entry.wins+'-'+entry.losses;
-    if(byScore.has(key))byScore.get(key).push(entry);
+  const byStage=new Map(stages.map(stage=>[stage.key,[]]));
+  (resolved.swissRounds||[]).forEach(round=>{
+    (round.keys||[]).forEach(key=>{
+      const game=resolved.games[key];
+      if(!game)return;
+      const stageKey=byStage.has(game.stageKey)?game.stageKey:'0-0';
+      byStage.get(stageKey).push(game);
+    });
   });
-  const unassigned=(resolved.seeds||[]).filter(team=>!(resolved.standings||[]).some(entry=>String(entry.team.id)===String(team.id)));
-  unassigned.forEach((team,index)=>byScore.get('0-0').push({team,wins:0,losses:0,status:'active',seed:(resolved.standings||[]).length+index+1}));
-  if(!resolved.hasFullField){
-    const missing=Math.max(0,resolved.upperSize-(resolved.seeds||[]).length);
-    for(let i=0;i<missing;i++)byScore.get('0-0').push({placeholder:true,seed:(resolved.seeds||[]).length+i+1});
-  }
   const stageCards=stages.map(stage=>{
-    const entries=byScore.get(stage.key)||[];
-    const rows=entries.map(entry=>entry.placeholder
-      ?'<div class="swiss-flow-team is-empty"><span class="swiss-flow-seed">#'+entry.seed+'</span><span>Ожидает команду</span><em>—</em></div>'
-      :'<div class="swiss-flow-team '+(entry.status==='qualified'?'is-qualified':entry.status==='eliminated'?'is-eliminated':'')+'"><span class="swiss-flow-seed">#'+(entry.seed||'—')+'</span><span>'+esc(entry.team.name)+'</span><em>'+entry.wins+'–'+entry.losses+'</em></div>'
-    ).join('');
-    const empty=!entries.length;
-    return '<article class="swiss-flow-group tone-'+stage.tone+'"><header><strong>'+stage.title+'</strong><span>'+entries.length+'</span></header><div class="swiss-flow-caption">'+stage.subtitle+'</div><div class="swiss-flow-list">'+(rows||'<div class="swiss-flow-empty">Команды появятся после результатов предыдущего этапа.</div>')+'</div></article>';
+    const games=byStage.get(stage.key)||[];
+    const cards=games.map(game=>tournamentMatchCard(game,tournament)).join('');
+    return '<section class="swiss-stage-column tone-'+stage.tone+'" data-swiss-stage="'+stage.key+'"><header class="swiss-stage-head"><strong>'+stage.title+'</strong><span>'+games.length+' '+(games.length===1?'МАТЧ':'МАТЧЕЙ')+'</span></header><div class="swiss-stage-caption">'+stage.subtitle+'</div><div class="swiss-stage-matches">'+(cards||'<div class="swiss-stage-empty">Ожидание матчей</div>')+'</div></section>';
   }).join('');
-  const rounds=resolved.swissRounds||[];
-  const roundMarkup=rounds.map(round=>'<div class="tourney-swiss-round"><h4 class="swiss-round-heading">'+esc(round.title)+'</h4>'+tournamentRoundHtml(round,tournament)+(round.byeTeam?'<div class="tourney-public-note">BYE: '+esc(round.byeTeam.name)+' получает одну техническую победу без матча.</div>':'')+'</div>').join('');
-  const currentRound=rounds.length?Math.min(5,rounds.length):1;
+  const advancing=(resolved.standings||[]).filter(entry=>entry.status==='qualified');
+  const eliminated=(resolved.standings||[]).filter(entry=>entry.status==='eliminated');
+  const teamRows=(entries,kind)=>entries.map(entry=>'<div class="swiss-outcome-team '+kind+'"><span class="swiss-outcome-name">'+esc(entry.team.name)+'</span><b>'+entry.wins+'–'+entry.losses+'</b></div>').join('');
+  const outcomes='<section class="swiss-outcome-column advancing"><header><strong>ADVANCING</strong><span>'+advancing.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(advancing,'is-advancing')||'<div class="swiss-stage-empty">Команды появятся после 3 побед</div>')+'</div></section>'+
+    '<section class="swiss-outcome-column eliminated"><header><strong>ELIMINATED</strong><span>'+eliminated.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(eliminated,'is-eliminated')||'<div class="swiss-stage-empty">Команды появятся после 3 поражений</div>')+'</div></section>';
   const intro=resolved.hasFullField
-    ?'Команды автоматически переходят в группу своего счёта после каждого результата. Пары следующего раунда подбираются внутри одинаковых групп результатов, без повторных соперников, если это возможно.'
-    :'Добавляй команды в свободные места. После заполнения всех '+resolved.upperSize+' мест автоматически появятся пары первого раунда, а результаты будут перемещать команды между группами.';
-  return '<section class="tourney-section swiss-flow-section"><div class="tourney-section-head"><strong>ШВЕЙЦАРСКАЯ СИСТЕМА</strong><span>'+(resolved.hasFullField?'РАУНД '+currentRound+' / 5':'ПРЕДПРОСМОТР · '+resolved.seeds.length+' / '+resolved.upperSize+' КОМАНД')+'</span></div><div class="tourney-public-note">'+intro+'</div><div class="swiss-flow-board">'+stageCards+'</div>'+(roundMarkup?'<div class="swiss-rounds-live"><h3>МАТЧИ ПО РАУНДАМ</h3>'+roundMarkup+'</div>':'<div class="swiss-flow-wait">Ожидание полного состава. Сетка матчей сформируется автоматически после добавления последней команды.</div>')+'</section>';
+    ?'Матчи сгруппированы по текущему счёту команд. Нажми на карточку матча, чтобы внести результат. После сохранения участники автоматически перейдут в следующую группу.'
+    :'Добавь команды в свободные места. Когда состав будет заполнен, появятся матчи первого раунда.';
+  const currentRound=resolved.swissRounds?.length?Math.min(5,resolved.swissRounds.length):1;
+  return '<section class="tourney-section swiss-flow-section"><div class="tourney-section-head"><strong>ШВЕЙЦАРСКАЯ СИСТЕМА</strong><span>'+(resolved.hasFullField?'РАУНД '+currentRound+' / 5':'СОСТАВ '+resolved.seeds.length+' / '+resolved.upperSize)+'</span></div><div class="swiss-flow-intro">'+intro+'</div><div class="swiss-flow-scroll"><div class="swiss-flow-board">'+stageCards+outcomes+'</div></div></section>';
 }
 function tournamentSwissStandingsMarkup(resolved){
   const rows=(resolved.standings||[]).map((entry,index)=>{
