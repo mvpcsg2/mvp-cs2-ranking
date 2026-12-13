@@ -1534,24 +1534,52 @@ body[data-theme="day"] .hltv-profile-rosterbar{
 
 
 /* Homepage lives only inside the existing center column. Existing season/news rails remain untouched. */
+
 #mainWorkspace.cstt-home-overlay{position:static!important;inset:auto!important;z-index:auto!important;display:block!important;overflow:visible!important;width:100%;min-width:0;background:transparent!important;padding:0!important;box-sizing:border-box;color:#172331}
 #mainWorkspace.cstt-home-overlay #mainWorkspacePanel{position:static!important;width:100%!important;max-width:none!important;min-height:540px;margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
 .cstt-hltv-page{position:relative;width:100%;min-width:0;min-height:100%;background:transparent;color:#27323d;font-family:Arial,Helvetica,sans-serif;padding:0 0 24px;box-sizing:border-box}
 .cstt-hltv-layout{width:100%;max-width:none;margin:0}
-.cstt-hltv-topad{height:76px;background:#f4f5f6;border:1px solid #c8cdd1;display:flex;align-items:center;justify-content:center;text-align:center;margin:0 0 14px;color:#526170;font-size:12px}
-.cstt-hltv-topad img{max-width:100%;max-height:74px;object-fit:contain}.cstt-hltv-topad small{display:block;color:#71808d;margin-top:5px}
-.cstt-hltv-grid{display:block;width:100%;min-width:0}
+.cstt-hltv-topad{height:64px;background:#f4f5f6;border:1px solid #c8cdd1;display:flex;align-items:center;justify-content:center;text-align:center;margin:0 0 12px;color:#526170;font-size:12px}
+.cstt-hltv-topad img{max-width:100%;max-height:62px;object-fit:contain}.cstt-hltv-topad small{display:block;color:#71808d;margin-top:5px}
+.cstt-hltv-grid{display:grid;grid-template-columns:minmax(104px,.95fr) minmax(0,3.1fr) minmax(108px,.98fr);gap:10px;align-items:start;width:100%;min-width:0}
+.cstt-hltv-left,.cstt-hltv-right{display:grid;gap:10px;min-width:0;align-content:start}
+.cstt-hltv-side-box{background:#f4f5f6;border:1px solid #cbd0d4;margin:0;overflow:hidden;min-width:0}
+.cstt-hltv-side-box h3{margin:0;padding:8px 7px;background:#e8ebed;border-bottom:1px solid #cbd0d4;font-size:9px;line-height:1.2;color:#435261;font-weight:800;letter-spacing:.02em;overflow-wrap:anywhere}
+.cstt-hltv-side-box h3 a{float:right;color:#2d6d9d;text-decoration:none}
+.cstt-hltv-tall-ad{min-height:150px;display:flex;align-items:center;justify-content:center;background:#e1e5e8;text-align:center;overflow:hidden;color:#526170;font-size:10px}
+.cstt-hltv-tall-ad img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain}
+.cstt-hltv-ad-placeholder{display:grid;gap:6px;padding:10px;overflow-wrap:anywhere}.cstt-hltv-ad-placeholder small{color:#7b8790}
+.cstt-hltv-player{padding:8px;text-align:center;display:grid;gap:6px;font-size:10px;overflow-wrap:anywhere}
+.cstt-hltv-avatar{height:78px;display:grid;place-items:center;background:linear-gradient(145deg,#24435c,#101c2a);color:white;font-weight:900;font-size:19px}
+.cstt-hltv-player small,.cstt-hltv-player a{color:#597184;text-decoration:none}
+.cstt-hltv-rank{padding:2px 6px}
+.cstt-hltv-rank-row{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid #d8dcdf;color:#456a88;text-decoration:none;font-size:9px;overflow-wrap:anywhere}
+.cstt-hltv-more,.cstt-hltv-side-link{display:block;text-align:center;padding:8px 5px;background:#dce4e9;color:#326b92;text-decoration:none;font-size:9px;font-weight:bold}
+.cstt-hltv-events,.cstt-hltv-activity{padding:4px 7px}
+.cstt-hltv-events a,.cstt-hltv-activity a{display:block;padding:7px 0;border-bottom:1px solid #d9dddf;color:#4b6f89;text-decoration:none;font-size:9px;overflow-wrap:anywhere}
+.cstt-hltv-events a:last-child,.cstt-hltv-activity a:last-child{border:0}
 .cstt-hltv-center{display:block;width:100%;min-width:0}
-.cstt-hltv-promo{height:78px;background:linear-gradient(100deg,#071d2c,#0d3249 70%,#102334);display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-bottom:6px;color:#58a6d3;text-decoration:none;box-sizing:border-box}
-.cstt-hltv-promo span{display:grid;gap:5px}.cstt-hltv-promo small{font-size:10px;color:#9eb8c9}.cstt-hltv-promo b{font-size:18px;letter-spacing:.03em}.cstt-hltv-promo strong{background:#d21f2b;color:white;padding:10px 18px;font-size:16px}
-.cstt-hltv-event{height:260px;display:flex;align-items:flex-end;position:relative;overflow:hidden;background:linear-gradient(120deg,#1d4058,#0b1722);color:white;text-decoration:none}
+.cstt-hltv-promo{height:68px;background:linear-gradient(100deg,#071d2c,#0d3249 70%,#102334);display:flex;align-items:center;justify-content:space-between;padding:0 12px;margin-bottom:6px;color:#58a6d3;text-decoration:none;box-sizing:border-box;gap:8px}
+.cstt-hltv-promo span{display:grid;gap:4px;min-width:0}.cstt-hltv-promo small{font-size:9px;color:#9eb8c9}.cstt-hltv-promo b{font-size:clamp(11px,1.35vw,18px);letter-spacing:.02em}.cstt-hltv-promo strong{background:#d21f2b;color:white;padding:9px 10px;font-size:13px;flex-shrink:0}
+.cstt-hltv-major{background:#192a3b}
+.cstt-hltv-event{height:190px;display:flex;align-items:flex-end;position:relative;overflow:hidden;background:linear-gradient(120deg,#1d4058,#0b1722);color:white;text-decoration:none}
 .cstt-hltv-event>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65}.cstt-hltv-event:after{content:'';position:absolute;inset:20% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.9))}
-.cstt-hltv-event-copy{position:relative;z-index:1;padding:20px;width:100%;box-sizing:border-box}.cstt-hltv-event-copy small{color:#71c5eb;font-size:10px;font-weight:bold}.cstt-hltv-event h1{font-size:clamp(23px,3vw,34px);line-height:1.08;margin:8px 0}.cstt-hltv-event p{font-size:13px;margin:0 0 18px;color:#e3eaf0}.cstt-hltv-event-copy>b{display:block;border-top:1px solid #ffffff44;padding-top:10px;font-size:11px}
-.cstt-hltv-newsbar{display:flex;align-items:center;gap:8px;background:#d4dadd;padding:9px 11px;margin:10px 0 0;font-size:11px;color:#4a5a66}.cstt-hltv-newsbar a{margin-left:auto;color:#39759c;text-decoration:none}.cstt-hltv-live-dot{width:8px;height:8px;border-radius:50%;background:#d21f2b}
-.cstt-hltv-newslist{background:#f7f8f8;border:1px solid #cbd0d4}.cstt-hltv-newslist h2{font-size:14px;margin:0;padding:11px;border-bottom:1px solid #d5d9dc;color:#394957}
-.cstt-hltv-news{display:flex;gap:12px;padding:10px;border-bottom:1px solid #dce0e2;color:#356d96;text-decoration:none;min-height:76px;box-sizing:border-box}.cstt-hltv-news:hover{background:#edf2f5}.cstt-hltv-news-thumb{width:100px;min-width:100px;min-height:64px;display:grid;place-items:center;background:linear-gradient(135deg,#234b67,#142536);color:#e4edf4;font-size:15px;font-weight:900}.cstt-hltv-news-copy{display:grid;align-content:center;gap:4px}.cstt-hltv-news-copy small{font-size:9px;color:#8a969f}.cstt-hltv-news-copy b{font-size:13px}.cstt-hltv-news-copy em{font-size:11px;color:#7a858d;font-style:normal}
-.cstt-hltv-footer{margin:16px 0 0;padding:12px 0;color:#7b8790;font-size:11px;display:flex;gap:18px;border-top:1px solid #d5d9dc}.cstt-hltv-footer a{color:#557b98;text-decoration:none}
-@media(max-width:620px){.cstt-hltv-event{height:220px}.cstt-hltv-promo b{font-size:13px}.cstt-hltv-news-thumb{width:76px;min-width:76px}.cstt-hltv-topad{height:58px}}
+.cstt-hltv-event-copy{position:relative;z-index:1;padding:13px;width:100%;box-sizing:border-box}.cstt-hltv-event-copy small{color:#71c5eb;font-size:9px;font-weight:bold}.cstt-hltv-event h1{font-size:clamp(18px,2.2vw,29px);line-height:1.08;margin:7px 0}.cstt-hltv-event p{font-size:11px;margin:0 0 13px;color:#e3eaf0}
+.cstt-hltv-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#252f38}.cstt-hltv-tabs a{text-align:center;padding:8px 3px;color:#dfe7ed;text-decoration:none;font-size:9px;border-right:1px solid #45505a}.cstt-hltv-tabs a:last-child{border:0}
+.cstt-hltv-featured{display:flex;gap:8px;margin:8px 0;background:#111b26;color:#f1f5f8;text-decoration:none;min-height:92px;overflow:hidden}
+.cstt-hltv-featured-image{width:42%;min-width:70px;display:grid;place-items:center;background:linear-gradient(135deg,#24435c,#101b28);color:#92d8ea;font-weight:900;font-size:11px}
+.cstt-hltv-featured-copy{padding:9px 5px;display:grid;align-content:center;gap:5px;min-width:0}.cstt-hltv-featured-copy small{color:#77c7e6;font-size:8px}.cstt-hltv-featured-copy b{font-size:11px;line-height:1.25}.cstt-hltv-featured-copy em{font-size:9px;color:#9eb2c1;font-style:normal}
+.cstt-hltv-newsbar{display:flex;align-items:center;gap:6px;background:#d4dadd;padding:8px;margin:8px 0 0;font-size:9px;color:#4a5a66}.cstt-hltv-newsbar a{margin-left:auto;color:#39759c;text-decoration:none;white-space:nowrap}.cstt-hltv-live-dot{width:7px;height:7px;border-radius:50%;background:#d21f2b;flex-shrink:0}
+.cstt-hltv-newslist{background:#f7f8f8;border:1px solid #cbd0d4}.cstt-hltv-newslist h2{font-size:12px;margin:0;padding:9px;border-bottom:1px solid #d5d9dc;color:#394957}
+.cstt-hltv-news{display:flex;gap:8px;padding:8px;border-bottom:1px solid #dce0e2;color:#356d96;text-decoration:none;min-height:58px;box-sizing:border-box}.cstt-hltv-news:hover{background:#edf2f5}
+.cstt-hltv-news-thumb{width:48px;min-width:48px;min-height:45px;display:grid;place-items:center;background:linear-gradient(135deg,#234b67,#142536);color:#e4edf4;font-size:9px;font-weight:900}
+.cstt-hltv-news-copy{display:grid;align-content:center;gap:3px;min-width:0}.cstt-hltv-news-copy small{font-size:7px;color:#8a969f}.cstt-hltv-news-copy b{font-size:10px;line-height:1.2}.cstt-hltv-news-copy em{font-size:8px;color:#7a858d;font-style:normal}
+.cstt-hltv-simple-news{display:block;padding:8px 10px;border-bottom:1px solid #dce0e2;color:#356d96;text-decoration:none;font-size:10px}
+.cstt-hltv-placeholder-row{display:grid;gap:5px;padding:9px 7px;border-bottom:1px solid #d9dddf;font-size:9px;overflow-wrap:anywhere}.cstt-hltv-placeholder-row b{color:#416f91}.cstt-hltv-placeholder-row small{color:#71808b;font-size:8px}
+.cstt-hltv-right-ad .cstt-hltv-tall-ad{min-height:110px}
+.cstt-hltv-footer{margin:14px 0 0;padding:10px 0;color:#7b8790;font-size:9px;display:flex;gap:12px;border-top:1px solid #d5d9dc}.cstt-hltv-footer a{color:#557b98;text-decoration:none}
+@media(max-width:680px){.cstt-hltv-grid{grid-template-columns:minmax(0,.82fr) minmax(0,2.4fr) minmax(0,.86fr);gap:5px}.cstt-hltv-side-box h3{font-size:8px;padding:6px 4px}.cstt-hltv-player{padding:5px;font-size:8px}.cstt-hltv-tall-ad{min-height:95px}.cstt-hltv-rank-row{font-size:8px}.cstt-hltv-events a,.cstt-hltv-activity a{font-size:8px}.cstt-hltv-featured-copy b{font-size:9px}.cstt-hltv-news-copy b{font-size:9px}.cstt-hltv-news{padding:6px 4px;gap:5px}.cstt-hltv-news-thumb{width:30px;min-width:30px;font-size:7px}.cstt-hltv-promo{padding:0 7px}.cstt-hltv-promo strong{font-size:10px;padding:7px 5px}.cstt-hltv-topad{height:52px}}
+@media(max-width:440px){.cstt-hltv-grid{grid-template-columns:minmax(0,.75fr) minmax(0,2.5fr) minmax(0,.75fr);gap:4px}.cstt-hltv-rank-row{grid-template-columns:12px minmax(0,1fr);font-size:7px}.cstt-hltv-event{height:150px}.cstt-hltv-event h1{font-size:16px}.cstt-hltv-event p{font-size:9px}}
 .cstt-home-editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cstt-home-editor-grid input{width:100%;box-sizing:border-box}@media(max-width:850px){#mainWorkspace.cstt-home-overlay{inset:120px 0 0}.cstt-home-hero,.cstt-home-columns{grid-template-columns:1fr}}@media(max-width:520px){.cstt-home-hero-side{grid-template-columns:1fr 1fr}.cstt-home-editor-grid{grid-template-columns:1fr}}
 </style>
 <style>
@@ -7773,26 +7801,42 @@ async function openCsttHome(){
  closeModal();
  try{const rows=await mvpApiGet('/api/site-brand')||[];const raw=rows.find(x=>x.setting_key==='homepage_config')?.setting_value;if(raw)currentHomeConfig={...DEFAULT_HOME_CONFIG,...JSON.parse(String(raw))};}catch(e){console.warn('Homepage settings unavailable',e);}
  const c=currentHomeConfig;
- const rankRows=(Array.isArray(teams)?teams:[]).slice(0,6).map((team,index)=>'<a class="cstt-hltv-rank-row" href="'+esc(teamRoutePath(team))+'"><b>'+(index+1)+'.</b><span>'+esc(team.name||team.tag||'Team')+'</span><strong>'+(Number(team.points||team.cstt_points||0)||'—')+'</strong></a>').join('')||'<a class="cstt-hltv-rank-row" href="/ranking"><b>1.</b><span>Открыть рейтинг CSTT</span><strong>→</strong></a>';
+ const rankRows=(Array.isArray(teams)?teams:[]).slice(0,5).map((team,index)=>'<a class="cstt-hltv-rank-row" href="'+esc(teamRoutePath(team))+'"><b>'+(index+1)+'.</b><span>'+esc(team.name||team.tag||'Team')+'</span></a>').join('')||'<a class="cstt-hltv-rank-row" href="/ranking"><b>1.</b><span>Полный рейтинг CSTT →</span></a>';
  const heroImage=c.hero_image?'<img src="'+esc(c.hero_image)+'" alt="">':'';
  const topImage=c.sponsor_top_image?'<img src="'+esc(c.sponsor_top_image)+'" alt="Партнёр CSTT">':'<div><b>'+esc(c.sponsor_top)+'</b><small>Рекламное место · баннер партнёра</small></div>';
+ const leftImage=c.ad_left_image?'<img src="'+esc(c.ad_left_image)+'" alt="Реклама CSTT">':'<div class="cstt-hltv-ad-placeholder"><b>РЕКЛАМНОЕ МЕСТО</b><small>Партнёр CSTT</small></div>';
+ const rightImage=c.ad_right_image?'<img src="'+esc(c.ad_right_image)+'" alt="Реклама CSTT">':'<div class="cstt-hltv-ad-placeholder"><b>РЕКЛАМА CSTT</b><small>Место для партнёра</small></div>';
  const news=[
- ['CSTT','Новости сообщества Counter-Strike','Анонсы, результаты и важные обновления CSTT.','/news'],
- ['↗','Трансферы и изменения составов','Последние переходы игроков и изменения команд.','/transfers'],
- ['LIVE','Матчи и трансляции','Следи за игровыми событиями и эфирами.','/live'],
- ['EVENT','Турнирная сцена','Турниры, сетки и результаты соревнований.','/tournaments']
+ ['CSTT','Новости сообщества Counter-Strike','Анонсы и обновления CSTT.','/news'],
+ ['↗','Трансферы и изменения составов','Переходы игроков и обновления команд.','/transfers'],
+ ['LIVE','Матчи и трансляции','Игровые события и эфиры.','/live'],
+ ['EVENT','Турнирная сцена','Турниры, сетки и результаты.','/tournaments']
  ];
  const newsHtml=news.map((n,i)=>'<a class="cstt-hltv-news" href="'+n[3]+'"><span class="cstt-hltv-news-thumb">'+n[0]+'</span><span class="cstt-hltv-news-copy"><small>'+(i===0?'CSTT NEWS':'COUNTER-STRIKE')+'</small><b>'+n[1]+'</b><em>'+n[2]+'</em></span></a>').join('');
- const html='<div class="cstt-hltv-page">'+
-
- '<div class="cstt-hltv-layout">'+
+ const html='<div class="cstt-hltv-page"><div class="cstt-hltv-layout">'+
  '<div class="cstt-hltv-topad">'+topImage+'</div>'+
  '<div class="cstt-hltv-grid">'+
- '<main class="cstt-hltv-center"><a class="cstt-hltv-promo" href="/live"><span><small>CSTT · LIVE</small><b>СМОТРИ МАТЧИ И ТРАНСЛЯЦИИ</b></span><strong>LIVE</strong></a>'+
- '<a class="cstt-hltv-event" href="/tournaments">'+heroImage+'<div class="cstt-hltv-event-copy"><small>ГЛАВНОЕ СОБЫТИЕ CSTT</small><h1>'+esc(c.headline)+'</h1><p>'+esc(c.subtitle)+'</p><b>Обзор　 Матчи　 Результаты　 Турниры</b></div></a>'+
- '<div class="cstt-hltv-newsbar"><span class="cstt-hltv-live-dot"></span><b>НОВОСТИ CSTT</b><a href="/news">Все новости →</a></div>'+
- '<section class="cstt-hltv-newslist"><h2>Последние новости</h2>'+newsHtml+'</section>'+
- '</main></div><footer class="cstt-hltv-footer"><span>© CSTT · Counter-Strike Top Team</span><a href="/about">О проекте</a><a href="/ranking">Рейтинг</a></footer></div></div>';
+ '<aside class="cstt-hltv-left">'+
+ '<section class="cstt-hltv-side-box cstt-hltv-ad-box"><h3>РЕКЛАМА</h3><div class="cstt-hltv-tall-ad">'+leftImage+'</div></section>'+
+ '<section class="cstt-hltv-side-box"><h3>ИГРОК НЕДЕЛИ</h3><div class="cstt-hltv-player"><div class="cstt-hltv-avatar">CSTT</div><b>Игрок недели</b><small>Профили и статистика игроков</small><a href="/players">Топ игроков →</a></div></section>'+
+ '<section class="cstt-hltv-side-box"><h3>РЕЙТИНГ</h3><div class="cstt-hltv-rank">'+rankRows+'</div><a class="cstt-hltv-more" href="/ranking">Полный рейтинг</a></section>'+
+ '<section class="cstt-hltv-side-box"><h3>СОБЫТИЯ</h3><div class="cstt-hltv-events"><a href="/tournaments">Турниры CSTT <b>→</b></a><a href="/matches">Календарь матчей <b>→</b></a><a href="/about">О проекте <b>→</b></a></div></section>'+
+ '</aside>'+
+ '<main class="cstt-hltv-center">'+
+ '<a class="cstt-hltv-promo" href="/live"><span><small>CSTT · LIVE</small><b>СМОТРИ МАТЧИ И ТРАНСЛЯЦИИ</b></span><strong>LIVE</strong></a>'+
+ '<section class="cstt-hltv-major"><a class="cstt-hltv-event" href="/tournaments">'+heroImage+'<div class="cstt-hltv-event-copy"><small>ГЛАВНОЕ СОБЫТИЕ CSTT</small><h1>'+esc(c.headline)+'</h1><p>'+esc(c.subtitle)+'</p></div></a><nav class="cstt-hltv-tabs"><a href="/tournaments">Обзор</a><a href="/matches">Матчи</a><a href="/news">Результаты</a><a href="/tournaments">Турниры</a></nav></section>'+
+ '<a class="cstt-hltv-featured" href="/news"><span class="cstt-hltv-featured-image">CSTT MEDIA</span><span class="cstt-hltv-featured-copy"><small>МАТЕРИАЛ CSTT</small><b>Главные события и новости Counter-Strike</b><em>Открыть новостной центр →</em></span></a>'+
+ '<div class="cstt-hltv-newsbar"><span class="cstt-hltv-live-dot"></span><b>LIVE: НОВОСТИ CSTT</b><a href="/news">Все новости →</a></div>'+
+ '<section class="cstt-hltv-newslist"><h2>Сегодняшние новости</h2>'+newsHtml+'</section>'+
+ '<section class="cstt-hltv-newslist cstt-hltv-yesterday"><h2>Другие публикации</h2><a class="cstt-hltv-simple-news" href="/social">Новости и обсуждения сообщества CSTT →</a><a class="cstt-hltv-simple-news" href="/transfers">История трансферов команд →</a></section>'+
+ '</main>'+
+ '<aside class="cstt-hltv-right">'+
+ '<section class="cstt-hltv-side-box"><h3>БЛИЖАЙШИЕ МАТЧИ <a href="/matches">Все</a></h3><div class="cstt-hltv-placeholder-row"><b>Расписание CSTT</b><small>Матчи появятся после подключения расписания</small></div><div class="cstt-hltv-placeholder-row"><b>LIVE-матчи</b><small>Текущие трансляции</small></div><a class="cstt-hltv-side-link" href="/matches">Все матчи →</a></section>'+
+ '<section class="cstt-hltv-side-box"><h3>ПОСЛЕДНЯЯ АКТИВНОСТЬ</h3><div class="cstt-hltv-activity"><a href="/transfers">Трансферы команд</a><a href="/news">Новости CSTT</a><a href="/social">Обсуждения</a><a href="/tournaments">Турнирные события</a></div></section>'+
+ '<section class="cstt-hltv-side-box cstt-hltv-right-ad"><h3>ПАРТНЁР CSTT</h3><div class="cstt-hltv-tall-ad">'+rightImage+'</div></section>'+
+ '<section class="cstt-hltv-side-box"><h3>РЕЗУЛЬТАТЫ</h3><div class="cstt-hltv-placeholder-row"><b>Результаты матчей</b><small>Данные будут подключены позже</small></div><a class="cstt-hltv-side-link" href="/matches">Все результаты →</a></section>'+
+ '</aside>'+
+ '</div><footer class="cstt-hltv-footer"><span>© CSTT · Counter-Strike Top Team</span><a href="/about">О проекте</a><a href="/ranking">Рейтинг</a></footer></div></div>';
  showMainWorkspace(html,true,'cstt-home-workspace');setMainNavActive('home','/');
 }
 function openHomePageEditor(){const c=currentHomeConfig;const fields=[['homeHeadline','Заголовок',c.headline],['homeSubtitle','Подзаголовок',c.subtitle],['homeHeroImage','Изображение главного блока (HTTPS)',c.hero_image],['homeSponsorTop','Верхний блок — партнёр',c.sponsor_top],['homeSponsorTopImage','Верхнее изображение (HTTPS)',c.sponsor_top_image||''],['homeMini1Title','Заголовок карточки матчей',c.mini1_title],['homeMini1Text','Подпись карточки матчей',c.mini1_text],['homeMini2Title','Заголовок карточки турниров',c.mini2_title],['homeMini2Text','Подпись карточки турниров',c.mini2_text],['homeSponsorLeft','Левый блок — название',c.sponsor_left],['homeAdLeftImage','Изображение слева (HTTPS)',c.ad_left_image||''],['homeAdLeftUrl','Ссылка слева (HTTPS)',c.ad_left_url||''],['homeSponsorRight','Правый блок — название',c.sponsor_right],['homeAdRightImage','Изображение справа (HTTPS)',c.ad_right_image||''],['homeAdRightUrl','Ссылка справа (HTTPS)',c.ad_right_url||'']];let html='<div class="page-head"><div><h2>Редактор главной страницы</h2><div class="page-intro">Тексты, главный баннер и рекламные места CSTT.</div></div><button class="btn" id="homeEditorBack">Назад</button></div><div class="notice">Используй только изображения и материалы, на которые у проекта есть права. Рекламные блоки — для обычных партнёров.</div><div class="cstt-home-editor-grid">';for(const f of fields)html+='<div class="field"><label for="'+f[0]+'">'+f[1]+'</label><input id="'+f[0]+'" value="'+esc(f[2]||'')+'"></div>';html+='</div><p class="cstt-home-editor-note">Карточки новостей, матчей и турниров пока являются навигационными заглушками.</p><button class="btn primary" id="saveHomePageConfig">Сохранить главную страницу</button>';showMainWorkspace(html,true);document.getElementById('homeEditorBack').onclick=()=>openSettingsCenter();document.getElementById('saveHomePageConfig').onclick=async()=>{const btn=document.getElementById('saveHomePageConfig');btn.disabled=true;try{const config={...DEFAULT_HOME_CONFIG};const keyMap={homeHeadline:'headline',homeSubtitle:'subtitle',homeHeroImage:'hero_image',homeSponsorTop:'sponsor_top',homeSponsorTopImage:'sponsor_top_image',homeMini1Title:'mini1_title',homeMini1Text:'mini1_text',homeMini2Title:'mini2_title',homeMini2Text:'mini2_text',homeSponsorLeft:'sponsor_left',homeAdLeftImage:'ad_left_image',homeAdLeftUrl:'ad_left_url',homeSponsorRight:'sponsor_right',homeAdRightImage:'ad_right_image',homeAdRightUrl:'ad_right_url'};for(const f of fields)config[keyMap[f[0]]]=document.getElementById(f[0]).value.trim();const {error}=await client.from('mvp_site_settings').upsert({setting_key:'homepage_config',setting_value:JSON.stringify(config),updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});if(error)throw error;currentHomeConfig=config;alert('Главная страница сохранена для всех посетителей.');}catch(e){alert('Не удалось сохранить: '+niceError(e));}finally{btn.disabled=false;}};}
