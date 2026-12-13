@@ -5140,6 +5140,7 @@ body[data-theme="day"] .hltv-match-page{background:#fff;color:#222}
 </style>
 <style id="cstt-match-advanced-editor">.match-editor-modal .match-edit-players{grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(60px,.6fr))}.match-editor-modal .match-player-row .match-edit-players .field{min-width:0}@media(max-width:720px){.match-editor-modal .match-edit-players{grid-template-columns:minmax(0,1fr) repeat(2,minmax(55px,.6fr))}}</style>
 <style id="cstt-route-page-layout">.hltv-player-profile-page,.hltv-team-history-page{width:100%;max-width:none!important;min-height:0!important;padding:18px 20px!important;background:var(--surface,#fff)!important;border:0!important;border-radius:0!important;box-shadow:none!important}.hltv-player-profile-page .player-profile-content-grid{max-width:1220px;margin:0 auto}.hltv-team-history-page .help-header,.hltv-team-history-page #teamMatchList{max-width:1220px;margin-left:auto;margin-right:auto}.team-country-flag{display:inline-block;vertical-align:middle;margin-right:5px}@media(max-width:720px){.hltv-player-profile-page,.hltv-team-history-page{padding:10px!important}}</style>
+<style id="cstt-match-actions">.hltv-match-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:720px){.hltv-match-actions{width:100%;justify-content:stretch}.hltv-match-actions .btn{flex:1}}</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -9006,8 +9007,9 @@ async function openMatchDetail(matchId){
       (mvp&&!scheduled?'<section class="hltv-match-mvp"><div><small>'+(hasOfficialRatings?'ЛУЧШИЙ РЕЙТИНГ МАТЧА':'ЛИДЕР ПО УБИЙСТВАМ')+'</small><strong>'+esc(mvpPlayer?.nickname||mvp.nickname||'Игрок')+'</strong><span>'+mvp.kills+' убийств · '+mvp.deaths+' смертей · '+mvp.assists+' ассистов'+(hasOfficialRatings?' · Rating '+Number(mvp.rating).toFixed(2):'')+'</span></div><div class="hltv-match-mvp-badge">BEST</div></section>':'')+
       '<div class="hltv-match-section-head"><h3>Статистика матча</h3><span>K / D / A / K-D</span></div>'+
       (scheduled?'<div class="notice">Подробная статистика появится после завершения матча.</div>':'<div class="match-detail-stats-grid">'+teamTable(match.team_id,homeName)+teamTable(match.opponent_team_id,awayName)+'</div>')+
-      '<div class="hltv-match-footer"><span>Данные CSTT · Neon</span><button class="btn" type="button" id="hltvBackToMatches">К списку матчей</button></div></div>';
+      '<div class="hltv-match-footer"><span>Данные CSTT · Neon</span><div class="hltv-match-actions">'+(can('manage_matches')?'<button class="btn" type="button" id="hltvEditMatchDetails">Редактировать статистику и veto</button>':'')+'<button class="btn" type="button" id="hltvBackToMatches">К списку матчей</button></div></div></div>';
     document.getElementById('hltvBackToMatches').onclick=()=>openMatchesCenter();
+    const editDetails=document.getElementById('hltvEditMatchDetails');if(editDetails&&can('manage_matches'))editDetails.onclick=()=>{const owner=teams.find(row=>String(row.id)===String(match.team_id));if(owner)editTeamMatch(owner,match);};
     wirePlayerProfileLinks();
   }catch(error){
     const panel=document.getElementById('mainWorkspacePanel');
