@@ -8371,7 +8371,7 @@ function resolveSwissTournament(tournament){
     return games[key];
   }
   function pairPool(pool){
-    const ordered=pool.slice().sort((a,b)=>a.seed-b.seed);
+    const ordered=pool.slice().sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.seed-b.seed);
     let explored=0;
     function search(left){
       if(!left.length)return [];
@@ -8381,6 +8381,9 @@ function resolveSwissTournament(tournament){
         const repeatA=playedPairs.has(pairKey(first.team,a.team))?1:0;
         const repeatB=playedPairs.has(pairKey(first.team,b.team))?1:0;
         if(repeatA!==repeatB)return repeatA-repeatB;
+        const scoreGapA=Math.abs(first.wins-a.wins)*10+Math.abs(first.losses-a.losses);
+        const scoreGapB=Math.abs(first.wins-b.wins)*10+Math.abs(first.losses-b.losses);
+        if(scoreGapA!==scoreGapB)return scoreGapA-scoreGapB;
         const crossA=left.indexOf(a)>=midpoint?0:1;
         const crossB=left.indexOf(b)>=midpoint?0:1;
         if(crossA!==crossB)return crossA-crossB;
@@ -8409,36 +8412,17 @@ function resolveSwissTournament(tournament){
     return fallback;
   }
   function buildRoundPairings(active){
-    const groups=Object.create(null);
-    active.forEach(record=>{
-      const key=record.wins+'-'+record.losses;
-      if(!groups[key])groups[key]=[];
-      groups[key].push(record);
-    });
-    const groupKeys=Object.keys(groups).sort((a,b)=>{
-      const aa=a.split('-').map(Number),bb=b.split('-').map(Number);
-      return bb[0]-aa[0]||aa[1]-bb[1];
-    });
-    const pairs=[];
-    let floater=null,byeTeam=null;
-    groupKeys.forEach((key,index)=>{
-      const pool=groups[key].slice();
-      if(floater){pool.push(floater);floater=null;}
-      pool.sort((a,b)=>a.seed-b.seed);
-      if(pool.length%2){
-        if(index===groupKeys.length-1){
-          let byeIndex=-1;
-          for(let i=pool.length-1;i>=0;i--){
-            if(!byeHistory.has(String(pool[i].team.id))){byeIndex=i;break;}
-          }
-          if(byeIndex<0)byeIndex=pool.length-1;
-          byeTeam=pool.splice(byeIndex,1)[0];
-        }else floater=pool.pop();
+    const pool=active.slice().sort((a,b)=>b.wins-a.wins||a.losses-b.losses||a.seed-b.seed);
+    let byeTeam=null;
+    if(pool.length%2){
+      let byeIndex=-1;
+      for(let i=pool.length-1;i>=0;i--){
+        if(!byeHistory.has(String(pool[i].team.id))){byeIndex=i;break;}
       }
-      pairs.push(...pairPool(pool));
-    });
-    if(floater)byeTeam=floater;
-    return {pairs,byeTeam};
+      if(byeIndex<0)byeIndex=pool.length-1;
+      byeTeam=pool.splice(byeIndex,1)[0];
+    }
+    return {pairs:pairPool(pool),byeTeam};
   }
   const hasFullField=teamCount>0&&seeds.length===teamCount;
   if(hasFullField){
