@@ -106,7 +106,7 @@ async function handleApi(request,env,cors,sql){
       allowed=Boolean(captain.length);
     }
     if(!allowed)return fail("Страну команды может менять только её капитан или администратор.",403,cors);
-    const updated=await sql`UPDATE public.teams SET country_code=${country||null} WHERE id=${teamId}::bigint RETURNING id,country_code`;
+    const updated=await sql`UPDATE public.teams SET country_code=${country} WHERE id=${teamId}::bigint RETURNING id,country_code`;
     if(!updated.length)return fail("Команда не найдена.",404,cors);
     return json({ok:true,team:updated[0]},200,cors);
   }
