@@ -388,7 +388,7 @@ async function runRpc(sql,user,name,args,env){
               SELECT 1 FROM jsonb_array_elements(p.upper_teams||p.lower_teams) existing
               WHERE existing->>'id'=p.team_id::text
             )
-            AND jsonb_array_length(p.upper_teams)<LEAST(16,GREATEST(8,COALESCE(p.team_count,8)))
+            AND jsonb_array_length(p.upper_teams)<CASE WHEN p.bracket_data->>'bracket_format'='swiss' THEN LEAST(32,GREATEST(8,COALESCE(p.team_count,8))) ELSE LEAST(16,GREATEST(8,COALESCE(p.team_count,8))) END
           RETURNING t.id
         )
         UPDATE public.mvp_tournament_applications a
