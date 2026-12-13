@@ -5396,6 +5396,14 @@ body[data-theme="night"] .cstt-hltv-fixture-empty{color:#b4c1cc}
 .cstt-home-news-link:hover{background:rgba(120,150,180,.1);color:#79c5ed}
 .cstt-home-news-empty{padding:12px;color:var(--muted,#8997a5);font-size:12px}
 .cstt-home-news-panel h2{margin:0;padding:9px 12px;border-bottom:1px solid rgba(140,155,170,.25)}
+/* Keep homepage editorial headlines visibly blue on dark and light themes,
+   overriding the site's global night-theme anchor colors. */
+body[data-theme="night"] .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-news-link,
+body[data-theme="night"] .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-news-link:visited{color:#4da3ff!important}
+body:not([data-theme="night"]) .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-news-link,
+body:not([data-theme="night"]) .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-news-link:visited{color:#1769aa!important}
+body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-news-link:hover,
+body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-news-link:focus-visible{color:#79c5ed!important;text-decoration:underline!important}
 @media(max-width:680px){
  .cstt-hltv-featured.has-image{height:140px;min-height:140px}
 }
