@@ -7456,7 +7456,7 @@ async function openTeamHub(){
   if(steamState){const messages={linked:'Steam успешно привязан.',expired:'Ссылка Steam устарела. Попробуй ещё раз.',already_linked:'Этот Steam уже привязан к другому аккаунту.',verification_failed:'Steam не подтвердил привязку.'};if(messages[steamState])setTimeout(()=>alert(messages[steamState]),0);history.replaceState({csttRoute:true},'','/team-hub');}
   await load();
 }
-async function teamCountrySelectOptions(selected=''){
+function teamCountrySelectOptions(selected=''){
  const countries=[['','Не указана'],['DE','Германия'],['UA','Украина'],['RU','Россия'],['KZ','Казахстан'],['PL','Польша'],['FR','Франция'],['GB','Великобритания'],['US','США'],['CA','Канада'],['BR','Бразилия'],['DK','Дания'],['SE','Швеция'],['FI','Финляндия'],['NO','Норвегия'],['NL','Нидерланды'],['BE','Бельгия'],['ES','Испания'],['PT','Португалия'],['IT','Италия'],['TR','Турция'],['RO','Румыния'],['RS','Сербия'],['HR','Хорватия'],['BA','Босния и Герцеговина'],['CZ','Чехия'],['SK','Словакия'],['HU','Венгрия'],['GR','Греция'],['CH','Швейцария'],['AT','Австрия'],['IE','Ирландия'],['IS','Исландия'],['GE','Грузия'],['AM','Армения'],['AZ','Азербайджан'],['LV','Латвия'],['LT','Литва'],['EE','Эстония'],['CN','Китай'],['JP','Япония'],['KR','Южная Корея'],['MN','Монголия'],['AU','Австралия'],['NZ','Новая Зеландия'],['AR','Аргентина'],['CL','Чили'],['UY','Уругвай'],['MX','Мексика'],['ZA','ЮАР']];
  const current=String(selected||'').toUpperCase();
  return countries.map(([code,name])=>'<option value="'+code+'" '+(code===current?'selected':'')+'>'+name+(code?' ('+code+')':'')+'</option>').join('');
