@@ -8938,7 +8938,7 @@ async function openTopPlayersCenter(){
 async function openMatchDetail(matchId){
   if(!matchId)return;
   const normalizedMatchId=String(matchId).trim();
-  if(!/^\\d+$/.test(normalizedMatchId))return;
+  if(!/^\d+$/.test(normalizedMatchId))return;
   setMainNavActive('matches','/matches/'+encodeURIComponent(normalizedMatchId));
   showMainWorkspace('<div class="page-head"><div><h2>Матч</h2><div class="page-intro">Загружаем подробности матча…</div></div></div>',true,'hltv-match-workspace');
   try{
