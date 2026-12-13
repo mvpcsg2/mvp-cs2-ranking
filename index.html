@@ -9936,7 +9936,8 @@ document.querySelectorAll('[data-stats-nav]').forEach(btn=>btn.addEventListener(
 }));
 document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('click',()=>{
   const page=btn.dataset.mainNav;
-  if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
+  if(page==='home'){navigateAppRoute('/');renderAppRoute();}
+  else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
   else if(page==='matches')openMatchesCenter();
   else if(page==='live')openLiveCenter();
   else if(page==='tournament')openTournamentCenter();
