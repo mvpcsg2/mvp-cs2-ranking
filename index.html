@@ -5102,6 +5102,36 @@ html body .player-hltv-awards-strip-full .player-trophy img.player-trophy-rank-i
 @media(max-width:720px){.match-detail-hero{gap:7px;padding:18px 9px}.match-detail-stats-grid{grid-template-columns:minmax(0,1fr)}.match-detail-team{padding:10px}}
 </style>
 
+<style id="cstt-hltv-match-and-team-country">
+#mainWorkspacePanel.hltv-match-workspace{width:100%!important;max-width:none!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--surface,#fff)!important}
+.hltv-match-page{max-width:1120px;margin:0 auto;padding:20px;min-height:560px;background:var(--surface,#fff);color:var(--text,#222)}
+.hltv-match-topline{display:flex;justify-content:space-between;gap:12px;padding:8px 11px;background:#1e2935;color:#d9e3ed;font-size:10px;font-weight:900;letter-spacing:1px}
+.hltv-match-hero{margin:0 0 16px;border-radius:0;border-color:var(--line,#dce2e8);background:var(--surface-soft,#f5f7f9);padding:24px 18px;min-height:180px}
+.hltv-match-team{min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.hltv-match-logo{width:74px;height:74px;display:grid;place-items:center;border-radius:50%;background:var(--surface,#fff);border:1px solid var(--line,#dce2e8);overflow:hidden;font-size:18px;font-weight:900}
+.hltv-match-logo img{width:100%;height:100%;object-fit:contain}
+.hltv-match-center{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:150px}
+.hltv-match-date,.hltv-match-state{font-size:11px;color:var(--muted,#78818d);font-weight:800}
+.hltv-match-state{letter-spacing:1px}
+.hltv-match-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.hltv-match-info-card{padding:13px;border:1px solid var(--line,#e1e6eb);background:var(--surface-soft,#f8f9fa);min-width:0}
+.hltv-match-info-card h3{margin:0 0 7px;font-size:10px;color:var(--muted,#77818c);text-transform:uppercase;letter-spacing:.7px}
+.hltv-match-info-card strong{font-size:14px;overflow-wrap:anywhere}
+.hltv-match-mvp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:0 0 5px;background:linear-gradient(110deg,#f4c95c22,#e9edf2);border:1px solid #d6bd78;border-radius:7px}
+.hltv-match-mvp>div:first-child{display:grid;gap:4px}.hltv-match-mvp small{font-size:9px;font-weight:900;letter-spacing:1px;color:#98721d}.hltv-match-mvp strong{font-size:17px}.hltv-match-mvp span{font-size:11px;color:var(--muted,#77818c)}
+.hltv-match-mvp-badge{font-weight:1000;font-size:19px;color:#9a721a}.hltv-match-footnote{font-size:10px;color:var(--muted,#77818c);margin:0 0 18px}
+.hltv-match-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}.hltv-match-section-head h3{margin:0;font-size:17px}.hltv-match-section-head span{font-size:10px;color:var(--muted,#77818c)}
+.hltv-match-team-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.hltv-match-team-heading span{font-size:10px;color:var(--muted,#77818c)}.match-detail-team .match-stats tfoot th{background:var(--surface-soft,#f4f6f8);font-weight:900}
+.hltv-match-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid var(--line,#e2e6eb);font-size:10px;color:var(--muted,#78818d)}
+.team-country-flag{display:inline-block;width:19px;height:13px;object-fit:cover;vertical-align:middle;margin-right:6px;border:1px solid #8a929b44;border-radius:2px}
+body[data-theme="night"] .hltv-match-info-card,body[data-theme="night"] .match-detail-team{background:#202a35!important;border-color:#3a4653!important;color:#e3eaf1}
+body[data-theme="night"] .hltv-match-hero{background:#1b2632!important;border-color:#3a4653!important}
+body[data-theme="night"] .hltv-match-mvp{background:linear-gradient(110deg,#604c1d55,#273341)!important;border-color:#826b35!important}
+body[data-theme="night"] .hltv-match-mvp strong{color:#f1f4f7}
+body[data-theme="night"] .match-detail-team .match-stats td,body[data-theme="night"] .match-detail-team .match-stats th{border-color:#3a4653!important;color:#dce4ec}
+body[data-theme="day"] .hltv-match-page{background:#fff;color:#222}
+@media(max-width:720px){.hltv-match-page{padding:10px}.hltv-match-hero{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padding:14px 6px;gap:5px}.hltv-match-logo{width:48px;height:48px}.hltv-match-team .match-detail-team-name{font-size:12px}.hltv-match-center{min-width:0}.hltv-match-info-grid{grid-template-columns:1fr}.hltv-match-footer{align-items:flex-start;flex-direction:column}}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -6220,7 +6250,7 @@ function openTeamProfile(t){
     <div class="hltv-team-overview">
       <div class="hltv-team-identity">
         <div class="hltv-team-logo">${t.logo?`<img src="${esc(t.logo)}" alt="Логотип ${esc(t.name)}">`:esc(t.tag||t.name.slice(0,4).toUpperCase())}</div>
-        <div class="hltv-team-title"><div class="hltv-team-name">${esc(t.name)}</div><div class="hltv-team-tag">${esc(t.tag||'Команда CS2')}</div></div>
+        <div class="hltv-team-title"><div class="hltv-team-name">${countryFlagMarkup(t.country_code,'team-country-flag')} ${esc(t.name)}</div><div class="hltv-team-tag">${esc(t.tag||'Команда CS2')} · ${t.country_code?esc(t.country_code):'Страна не указана'}</div></div>
       </div>
       <div class="hltv-team-social" aria-label="Профиль команды"><span class="hltv-team-label">TEAM PROFILE</span></div>
     </div>
@@ -6343,6 +6373,7 @@ async function loadTeamSocialsAndEditor(team){
       host.querySelectorAll('.team-social-edit').forEach(button=>button.remove());
       const edit=document.createElement('button');edit.type='button';edit.className='team-social-edit';edit.textContent='⚙ Настроить соцсети';edit.onclick=()=>openTeamSocialEditor(team,socials);host.appendChild(edit);
       const colorEdit=document.createElement('button');colorEdit.type='button';colorEdit.className='team-social-edit team-profile-color-edit';colorEdit.textContent='🎨 Цвет фона игроков';colorEdit.onclick=()=>openTeamColorEditor(team);host.appendChild(colorEdit);
+      const countryEdit=document.createElement('button');countryEdit.type='button';countryEdit.className='team-social-edit team-profile-country-edit';countryEdit.textContent='🌍 Страна команды';countryEdit.onclick=()=>openTeamCountryEditor(team);host.appendChild(countryEdit);
     }
   }
 }
@@ -6358,6 +6389,22 @@ function openTeamSocialEditor(team,socials={}){
       await mvpApiRequest('/api/data/rpc',{method:'POST',body:JSON.stringify({name:'captain_save_my_team_socials',args})});
       closeModal();await loadTeamSocialsAndEditor(team);
     }catch(error){alert(error.message||'Не удалось сохранить ссылки.');button.disabled=false;}
+  };
+}
+function openTeamCountryEditor(team){
+  const current=String(team?.country_code||'').toUpperCase();
+  const countries=[['','Не указана'],['DE','Германия'],['UA','Украина'],['RU','Россия'],['KZ','Казахстан'],['PL','Польша'],['FR','Франция'],['GB','Великобритания'],['US','США'],['CA','Канада'],['BR','Бразилия'],['DK','Дания'],['SE','Швеция'],['FI','Финляндия'],['NO','Норвегия'],['NL','Нидерланды'],['BE','Бельгия'],['ES','Испания'],['PT','Португалия'],['IT','Италия'],['TR','Турция'],['RO','Румыния'],['RS','Сербия'],['HR','Хорватия'],['BA','Босния и Герцеговина'],['CZ','Чехия'],['SK','Словакия'],['HU','Венгрия'],['BG','Болгария'],['GR','Греция'],['IL','Израиль'],['AU','Австралия'],['CN','Китай'],['MN','Монголия'],['AR','Аргентина'],['CL','Чили'],['UY','Уругвай'],['MX','Мексика'],['ZA','ЮАР'],['GE','Грузия'],['AM','Армения'],['AZ','Азербайджан'],['LV','Латвия'],['LT','Литва'],['EE','Эстония']];
+  modal('<h2>Страна команды</h2><p class="page-intro">Выбери страну, которую будет показывать флаг рядом с названием команды. Изменять её может капитан или администратор.</p><div class="field"><label for="teamCountrySelect">Страна</label><select id="teamCountrySelect">'+countries.map(([code,name])=>'<option value="'+code+'" '+(code===current?'selected':'')+'>'+name+(code?' ('+code+')':'')+'</option>').join('')+'</select></div><div class="modalfoot"><button class="btn" id="teamCountryCancel">Отмена</button><button class="btn primary" id="teamCountrySave">Сохранить</button></div>');
+  document.getElementById('teamCountryCancel').onclick=closeModal;
+  document.getElementById('teamCountrySave').onclick=async()=>{
+    const button=document.getElementById('teamCountrySave');button.disabled=true;button.textContent='Сохраняю…';
+    try{
+      const country=document.getElementById('teamCountrySelect').value;
+      const result=await mvpApiRequest('/api/teams/country',{method:'POST',body:JSON.stringify({team_id:team.id,country_code:country})});
+      team.country_code=result?.team?.country_code||null;
+      const cached=teams.find(item=>String(item.id)===String(team.id));if(cached)cached.country_code=team.country_code;
+      closeModal();openTeamProfile(cached||team);setStatus('Страна команды обновлена.','success');
+    }catch(error){alert(error.message||'Не удалось сохранить страну.');button.disabled=false;button.textContent='Сохранить';}
   };
 }
 function openTeamColorEditor(team){
@@ -8891,9 +8938,9 @@ async function openTopPlayersCenter(){
 async function openMatchDetail(matchId){
   if(!matchId)return;
   const normalizedMatchId=String(matchId).trim();
-  if(!/^\d+$/.test(normalizedMatchId))return;
+  if(!/^\\d+$/.test(normalizedMatchId))return;
   setMainNavActive('matches','/matches/'+encodeURIComponent(normalizedMatchId));
-  showMainWorkspace('<div class="page-head"><div><h2>Матч</h2><div class="page-intro">Загружаем подробности матча…</div></div></div>',true);
+  showMainWorkspace('<div class="page-head"><div><h2>Матч</h2><div class="page-intro">Загружаем подробности матча…</div></div></div>',true,'hltv-match-workspace');
   try{
     let match=null,statRows=[],players=[];
     if(isViewingHistoricalData()){
@@ -8904,16 +8951,11 @@ async function openMatchDetail(matchId){
         players=snapshotRows('players').filter(row=>playerIds.has(String(row.id)));
       }
     }
-    // A profile/history card may refer to a live match that is absent from the
-    // selected daily archive. Resolve the match directly by its stable database ID.
     if(!match||!isViewingHistoricalData()){
       const detail=await mvpApiGet('/api/matches/'+encodeURIComponent(normalizedMatchId));
       if(detail?.match){
-        match=detail.match;
-        statRows=detail.stats||[];
-        players=statRows.filter(row=>row.player_id!=null).map(row=>({
-          id:row.player_id,nickname:row.nickname||'Игрок',photo_url:row.photo_url||''
-        }));
+        match=detail.match;statRows=detail.stats||[];
+        players=statRows.filter(row=>row.player_id!=null).map(row=>({id:row.player_id,nickname:row.nickname||'Игрок',photo_url:row.photo_url||''}));
       }
     }
     if(!match)throw new Error('Матч не найден в текущих данных или архиве.');
@@ -8921,25 +8963,37 @@ async function openMatchDetail(matchId){
     const away=teams.find(row=>String(row.id)===String(match.opponent_team_id));
     const homeName=home?.name||match.home_team_db_name||match.team_name||'Команда';
     const awayName=away?.name||match.away_team_db_name||match.opponent_name||'Соперник';
+    const homeLogo=home?.logo||match.home_team_db_logo||'',awayLogo=away?.logo||match.away_team_db_logo||'';
     const scheduled=match.match_status==='scheduled';
     const playerMap=new Map(players.map(row=>[String(row.id),row]));
+    const allStats=statRows.map(row=>({...row,kills:Number(row.kills)||0,deaths:Number(row.deaths)||0,assists:Number(row.assists)||0}));
+    const mvp=[...allStats].sort((a,b)=>b.kills-a.kills||b.assists-a.assists||a.deaths-b.deaths)[0];
+    const mvpPlayer=mvp?playerMap.get(String(mvp.player_id)):null;
     const teamTable=(teamId,teamName)=>{
-      const rows=statRows.filter(row=>String(row.team_id||match.team_id)===String(teamId));
-      return '<section class="match-detail-team"><h3>'+esc(teamName)+'</h3>'+(rows.length?
-        '<div class="match-detail-table-wrap"><table class="match-stats"><thead><tr><th>Игрок</th><th>K</th><th>D</th><th>A</th><th>K/D</th></tr></thead><tbody>'+
-        rows.map(row=>{const player=playerMap.get(String(row.player_id));const nickname=player?.nickname||row.nickname||'Игрок';return '<tr><td><button type="button" class="player-profile-link" data-player-profile-name="'+esc(nickname)+'" data-player-profile-photo="'+esc(player?.photo_url||row.photo_url||'')+'">'+esc(nickname)+'</button></td><td>'+Number(row.kills||0)+'</td><td>'+Number(row.deaths||0)+'</td><td>'+Number(row.assists||0)+'</td><td><strong>'+formatKD(row.kd)+'</strong></td></tr>'}).join('')+
-        '</tbody></table></div>':'<div class="notice">Статистика игроков этой команды ещё не внесена.</div>')+'</section>';
+      const rows=allStats.filter(row=>String(row.team_id||match.team_id)===String(teamId)).sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths);
+      const totals=rows.reduce((sum,row)=>({kills:sum.kills+row.kills,deaths:sum.deaths+row.deaths,assists:sum.assists+row.assists}),{kills:0,deaths:0,assists:0});
+      return '<section class="match-detail-team"><div class="match-detail-team-heading"><h3>'+esc(teamName)+'</h3><span>'+rows.length+' игроков</span></div>'+
+        (rows.length?'<div class="match-detail-table-wrap"><table class="match-stats"><thead><tr><th>Игрок</th><th>K</th><th>D</th><th>A</th><th>K/D</th></tr></thead><tbody>'+
+        rows.map(row=>{const player=playerMap.get(String(row.player_id));const nickname=player?.nickname||row.nickname||'Игрок';const kd=row.deaths>0?(row.kills/row.deaths).toFixed(2):row.kills.toFixed(2);return '<tr><td><button type="button" class="player-profile-link" data-player-profile-name="'+esc(nickname)+'" data-player-profile-photo="'+esc(player?.photo_url||row.photo_url||'')+'">'+esc(nickname)+'</button></td><td>'+row.kills+'</td><td>'+row.deaths+'</td><td>'+row.assists+'</td><td><strong>'+kd+'</strong></td></tr>'}).join('')+
+        '</tbody><tfoot><tr><th>Итого</th><th>'+totals.kills+'</th><th>'+totals.deaths+'</th><th>'+totals.assists+'</th><th>'+(totals.deaths?(totals.kills/totals.deaths).toFixed(2):'—')+'</th></tr></tfoot></table></div>':'<div class="notice">Статистика игроков этой команды ещё не внесена.</div>')+'</section>';
     };
     const date=match.played_at?new Date(match.played_at).toLocaleString('ru-RU',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Дата не указана';
     const score=scheduled?'Матч ещё не завершён':Number(match.team_score||0)+' : '+Number(match.opponent_score||0);
-    const panel=document.getElementById('mainWorkspacePanel');
-    if(!panel)return;
-    panel.innerHTML='<div class="page-head"><div><div class="crumb">Матчи / Подробности</div><h2>'+esc(homeName)+' — '+esc(awayName)+'</h2><div class="page-intro">'+esc(match.tournament_name||'Турнир не указан')+'</div></div></div>'+
-      '<section class="match-detail-hero"><div class="match-detail-team-name">'+esc(homeName)+'</div><div class="match-detail-score">'+esc(String(score))+'</div><div class="match-detail-team-name">'+esc(awayName)+'</div></section>'+
-      '<div class="match-detail-meta"><span>'+esc(date)+'</span><span>'+esc(match.map_name||'Карта не указана')+'</span><span>'+esc(match.tournament_name||'Турнир не указан')+'</span></div>'+
+    const teamLogo=(logo,name)=>logo?'<img src="'+esc(logo)+'" alt="Логотип '+esc(name)+'">':'<span>'+esc(name.slice(0,3).toUpperCase())+'</span>';
+    const map=String(match.map_name||'').replace(/^de_/,'');
+    const panel=document.getElementById('mainWorkspacePanel');if(!panel)return;
+    panel.innerHTML='<div class="hltv-match-page">'+
+      '<div class="hltv-match-topline"><span>COUNTER-STRIKE 2</span><span>MATCH #'+esc(normalizedMatchId)+'</span></div>'+
+      '<section class="match-detail-hero hltv-match-hero"><div class="hltv-match-team"><div class="hltv-match-logo">'+teamLogo(homeLogo,homeName)+'</div><div class="match-detail-team-name">'+countryFlagMarkup(home?.country_code,'team-country-flag')+esc(homeName)+'</div></div>'+
+      '<div class="hltv-match-center"><div class="hltv-match-date">'+esc(date)+'</div><div class="match-detail-score">'+esc(String(score))+'</div><div class="hltv-match-state">'+(scheduled?'SCHEDULED':'MATCH OVER')+'</div></div>'+
+      '<div class="hltv-match-team"><div class="hltv-match-logo">'+teamLogo(awayLogo,awayName)+'</div><div class="match-detail-team-name">'+countryFlagMarkup(away?.country_code,'team-country-flag')+esc(awayName)+'</div></div></section>'+
+      '<div class="hltv-match-info-grid"><section class="hltv-match-info-card"><h3>Карта</h3><strong>'+esc(map||'Не указана')+'</strong></section><section class="hltv-match-info-card"><h3>Турнир</h3><strong>'+esc(match.tournament_name||'Не указан')+'</strong></section><section class="hltv-match-info-card"><h3>Формат</h3><strong>Данные не указаны</strong></section></div>'+
+      (mvp&&!scheduled?'<section class="hltv-match-mvp"><div><small>ЛИДЕР ПО УБИЙСТВАМ</small><strong>'+esc(mvpPlayer?.nickname||mvp.nickname||'Игрок')+'</strong><span>'+mvp.kills+' убийств · '+mvp.deaths+' смертей · '+mvp.assists+' ассистов</span></div><div class="hltv-match-mvp-badge">MVP*</div></section><p class="hltv-match-footnote">* MVP отмечен по наибольшему числу убийств в сохранённой статистике матча.</p>':'')+
+      '<div class="hltv-match-section-head"><h3>Статистика матча</h3><span>K / D / A / K-D</span></div>'+
       (scheduled?'<div class="notice">Подробная статистика появится после завершения матча.</div>':'<div class="match-detail-stats-grid">'+teamTable(match.team_id,homeName)+teamTable(match.opponent_team_id,awayName)+'</div>')+
-      '';
-      wirePlayerProfileLinks();
+      '<div class="hltv-match-footer"><span>Данные CSTT · Neon</span><button class="btn" type="button" id="hltvBackToMatches">К списку матчей</button></div></div>';
+    document.getElementById('hltvBackToMatches').onclick=()=>openMatchesCenter();
+    wirePlayerProfileLinks();
   }catch(error){
     const panel=document.getElementById('mainWorkspacePanel');
     if(panel)panel.innerHTML='<div class="page-head"><div><h2>Не удалось открыть матч</h2><div class="page-intro">'+esc(niceError(error))+'</div></div></div>';
