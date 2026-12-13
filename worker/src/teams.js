@@ -232,16 +232,18 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/create-request"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request);
-    const name=clean(p.name,80),tag=clean(p.tag,12),logo=clean(p.logo_url,2000),telegram=clean(p.telegram,80);
+    const name=clean(p.name,80),tag=clean(p.tag,12),logo=clean(p.logo_url,2000),telegram=clean(p.telegram,80),profileColor=clean(p.profile_color,7).toLowerCase(),countryCode=clean(p.country_code,2).toUpperCase();
     if(name.length<2||!/^[-A-Za-z0-9_]{2,12}$/.test(tag))return fail("Название должно быть от 2 до 80 символов, тег — 2–12 латинских букв, цифр, _ или -.",400,cors);
     if(!/^@[A-Za-z0-9_]{5,32}$/.test(telegram))return fail("Укажи Telegram username в формате @username.",400,cors);
+    if(!/^#[0-9a-f]{6}$/.test(profileColor))return fail("Укажи корректный HEX-цвет команды.",400,cors);
+    if(countryCode!==""&&!/^[A-Z]{2}$/.test(countryCode))return fail("Укажи код страны из двух латинских букв.",400,cors);
     if(!logo||!/^https:\/\//i.test(logo))return fail("Загрузи логотип команды в формате HTTPS.",400,cors);
     const existing=await sql`SELECT id FROM public.mvp_team_creation_requests WHERE user_id=${active.id}::uuid AND status='pending' LIMIT 1`;
     const alreadyCaptain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
     const activeMember=await sql`SELECT 1 FROM public.mvp_team_memberships WHERE user_id=${active.id}::uuid AND status='active' LIMIT 1`;
     if(existing.length)return fail("У тебя уже есть заявка на создание команды.",409,cors);
     if(alreadyCaptain.length||activeMember.length)return fail("Перед созданием команды нужно выйти из текущей команды.",409,cors);
-    const rows=await sql`INSERT INTO public.mvp_team_creation_requests(user_id,name,tag,logo_url,telegram) VALUES(${active.id}::uuid,${name},${tag},${logo},${telegram}) RETURNING id,status,created_at`;
+    const rows=await sql`INSERT INTO public.mvp_team_creation_requests(user_id,name,tag,logo_url,telegram,profile_color,country_code) VALUES(${active.id}::uuid,${name},${tag},${logo},${telegram},${profileColor},${countryCode}) RETURNING id,status,created_at`;
     return json({ok:true,request:rows[0]},201,cors);
   }
   if(path==="/api/teams/join-request"&&method==="POST"){
@@ -521,20 +523,21 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/admin/requests"&&method==="GET"){
     const active=await currentUser(sql,request);if(!canReview(active))return fail("Недостаточно прав.",403,cors);
-    const rows=await sql`SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,r.telegram,r.status,r.created_at,u.username,u.email FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.status='pending' ORDER BY r.created_at ASC LIMIT 200`;
+    const rows=await sql`SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,r.telegram,r.profile_color,r.country_code,r.status,r.created_at,u.username,u.email FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.status='pending' ORDER BY r.created_at ASC LIMIT 200`;
     return json({ok:true,requests:rows},200,cors);
   }
   if(path==="/api/teams/admin/review"&&method==="POST"){
     const active=await currentUser(sql,request);if(!canReview(active))return fail("Недостаточно прав.",403,cors);
     const p=await readJson(request),id=String(p.request_id||""),decision=p.decision==="approve"?"approved":p.decision==="reject"?"rejected":"";
     if(!/^\d+$/.test(id)||!decision)return fail("Некорректное решение.",400,cors);
-    const requests=await sql`SELECT id,user_id,name,tag,logo_url FROM public.mvp_team_creation_requests WHERE id=${id}::bigint AND status='pending' LIMIT 1`;
+    const requests=await sql`SELECT id,user_id,name,tag,logo_url,profile_color,country_code FROM public.mvp_team_creation_requests WHERE id=${id}::bigint AND status='pending' LIMIT 1`;
     if(!requests.length)return fail("Заявка уже рассмотрена или не найдена.",404,cors);
     let team=null;
     if(decision==='approved'){
-      const saved=await sql`WITH request AS MATERIALIZED (SELECT r.id,r.user_id,r.name,r.tag,r.logo_url FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.id=${id}::bigint AND r.status='pending' AND NOT EXISTS(SELECT 1 FROM public.mvp_team_captains c WHERE c.user_id=r.user_id) AND NOT EXISTS(SELECT 1 FROM public.mvp_team_memberships m WHERE m.user_id=r.user_id AND m.status='active') FOR UPDATE OF r), created AS MATERIALIZED (SELECT public.mvp_admin_save_team(NULL,r.name,r.tag,0,'','',r.logo_url,'[]'::jsonb,0,false,'') AS team,r.user_id,r.id FROM request r), synced AS MATERIALIZED (SELECT public.mvp_sync_team_captain((created.team).id,created.user_id,${active.id}::uuid) AS result FROM created), reviewed AS (UPDATE public.mvp_team_creation_requests r SET status='approved',reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} FROM created JOIN synced ON true WHERE r.id=created.id RETURNING r.id) SELECT to_jsonb(created.team) AS team FROM created JOIN reviewed ON true`;
+      const saved=await sql`WITH request AS MATERIALIZED (SELECT r.id,r.user_id,r.name,r.tag,r.logo_url,r.profile_color,r.country_code FROM public.mvp_team_creation_requests r JOIN public.mvp_auth_users u ON u.id=r.user_id WHERE r.id=${id}::bigint AND r.status='pending' AND NOT EXISTS(SELECT 1 FROM public.mvp_team_captains c WHERE c.user_id=r.user_id) AND NOT EXISTS(SELECT 1 FROM public.mvp_team_memberships m WHERE m.user_id=r.user_id AND m.status='active') FOR UPDATE OF r), created AS MATERIALIZED (SELECT public.mvp_admin_save_team(NULL,r.name,r.tag,0,'','',r.logo_url,'[]'::jsonb,0,r.profile_color,false,'') AS team,r.user_id,r.id FROM request r), synced AS MATERIALIZED (SELECT public.mvp_sync_team_captain((created.team).id,created.user_id,${active.id}::uuid) AS result FROM created), reviewed AS (UPDATE public.mvp_team_creation_requests r SET status='approved',reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} FROM created JOIN synced ON true WHERE r.id=created.id RETURNING r.id) SELECT to_jsonb(created.team) AS team FROM created JOIN reviewed ON true`;
       if(!saved.length)return fail('Заявка уже рассмотрена, не найдена или её автор уже состоит в команде.',409,cors);
       team=saved[0].team;
+      await sql`UPDATE public.teams SET country_code=${requests[0].country_code} WHERE id=${team.id}::bigint`;
     }else{
       await sql`UPDATE public.mvp_team_creation_requests SET status='rejected',reviewed_at=now(),reviewed_by=${active.id}::uuid,moderator_note=${clean(p.note,500)} WHERE id=${id}::bigint AND status='pending'`;
     }
