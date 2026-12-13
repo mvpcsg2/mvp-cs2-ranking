@@ -94,6 +94,22 @@ async function steamCallback(request,env,cors,sql){
 }
 async function handleApi(request,env,cors,sql){
   const url=new URL(request.url),path=url.pathname,method=request.method;
+  if(path==="/api/teams/country"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request);
+    const teamId=String(p.team_id||"");
+    const countryCode=String(p.country_code||"").trim().toUpperCase();
+    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    if(countryCode!==""&&!/^[A-Z]{2}$/.test(countryCode))return fail("Выбери корректную страну.",400,cors);
+    let allowed=canReview(active);
+    if(!allowed){
+      const captain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid AND team_id=${teamId}::bigint LIMIT 1`;
+      allowed=Boolean(captain.length);
+    }
+    if(!allowed)return fail("Изменять страну может только капитан этой команды или администратор с правом управления командами.",403,cors);
+    const updated=await sql`UPDATE public.teams SET country_code=${countryCode} WHERE id=${teamId}::bigint RETURNING id,country_code`;
+    if(!updated.length)return fail("Команда не найдена.",404,cors);
+    return json({ok:true,team:updated[0]},200,cors);
+  }
   if(path==="/api/teams/profile-color"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request);
     const teamId=String(p.team_id||"");
