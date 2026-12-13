@@ -5445,38 +5445,45 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
 }
 </style>
 <style id="cstt-swiss-result-flow-board">
-.swiss-flow-section{overflow:hidden}
-.swiss-flow-board{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:18px 22px;padding:18px 16px 22px;background:radial-gradient(ellipse at 12% 0%,rgba(38,76,111,.34),transparent 42%),linear-gradient(125deg,#101820,#171d35 56%,#0d3439);border:1px solid #344d68;border-radius:9px;overflow-x:auto}
-.swiss-flow-group{position:relative;min-width:190px;align-self:start;border:1px solid #52647e;border-radius:8px;background:linear-gradient(150deg,rgba(35,51,78,.97),rgba(17,26,45,.98));box-shadow:0 7px 18px rgba(0,0,0,.2);overflow:hidden}
-.swiss-flow-group:after{content:"";position:absolute;right:-23px;top:50%;width:22px;border-top:2px solid rgba(202,180,111,.62);pointer-events:none}
-.swiss-flow-group:nth-child(4n):after,.swiss-flow-group:last-child:after{display:none}
-.swiss-flow-group header{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:linear-gradient(100deg,#252f59,#174d59);border-bottom:1px solid rgba(175,197,219,.28);color:#fff}
-.swiss-flow-group header strong{font-size:19px;letter-spacing:1px}
-.swiss-flow-group header span{font-size:11px;color:#d4dfeb;background:rgba(0,0,0,.25);border-radius:20px;padding:3px 8px}
-.swiss-flow-caption{padding:7px 10px 2px;color:#9eb0c7;font-size:10px;min-height:26px}
-.swiss-flow-list{display:grid;gap:5px;padding:7px 8px 9px}
-.swiss-flow-team{display:grid;grid-template-columns:25px minmax(0,1fr) 34px;gap:6px;align-items:center;min-height:30px;padding:5px 6px;border:1px solid rgba(143,169,196,.24);border-radius:5px;background:rgba(7,15,29,.46);color:#f0f4fa;font-size:11px;font-weight:700}
-.swiss-flow-team>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
-.swiss-flow-team em{font-style:normal;text-align:center;color:#e4d59e;font-weight:900}
-.swiss-flow-seed{color:#8fa7c3;font-size:10px}
-.swiss-flow-team.is-empty{color:#8294a9;font-style:italic;font-weight:500;border-style:dashed;background:rgba(7,15,29,.25)}
-.swiss-flow-team.is-empty em{color:#73849a}
-.swiss-flow-team.is-qualified{border-color:rgba(91,207,157,.6);background:rgba(27,95,75,.22)}
-.swiss-flow-team.is-qualified em{color:#7ee0b4}
-.swiss-flow-team.is-eliminated{border-color:rgba(227,103,112,.55);background:rgba(104,35,48,.22)}
-.swiss-flow-team.is-eliminated em{color:#ff9ba2}
-.tone-win header{background:linear-gradient(100deg,#26385e,#155c5b)}
-.tone-loss header{background:linear-gradient(100deg,#4b2948,#63343e)}
-.tone-qualified{border-color:#4b9d7c}.tone-qualified header{background:linear-gradient(100deg,#174b46,#24694e)}
-.tone-eliminated{border-color:#a34e5b}.tone-eliminated header{background:linear-gradient(100deg,#542536,#793440)}
-.swiss-flow-empty{padding:10px 8px;color:#8293aa;font-size:10px;line-height:1.45}
-.swiss-flow-wait{padding:13px 16px;color:#aabbd0;font-size:12px;background:#111b2b;border:1px solid #334761;border-top:0;border-radius:0 0 8px 8px}
-.swiss-rounds-live{padding-top:17px}
-.swiss-rounds-live>h3{margin:0 0 10px;color:#b9c9dc;font-size:11px;letter-spacing:1.2px}
-.swiss-round-heading{margin:12px 0 8px;color:#d6e0ee;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
-.swiss-rounds-live .tourney-round{background:rgba(15,24,39,.7)}
-@media(max-width:900px){.swiss-flow-board{grid-template-columns:repeat(2,minmax(190px,1fr));min-width:430px}.swiss-flow-group:nth-child(2n):after{display:none}}
-@media(max-width:520px){.swiss-flow-board{grid-template-columns:repeat(2,minmax(170px,1fr));gap:12px;padding:12px;min-width:390px}.swiss-flow-group{min-width:170px}.swiss-flow-group header strong{font-size:16px}.swiss-flow-team{font-size:10px;grid-template-columns:22px minmax(0,1fr) 30px}}
+.swiss-flow-section{overflow:hidden;background:#101216!important;border-color:#55442b!important;color:#f5f0e7}
+.swiss-flow-intro{padding:7px 11px;color:#c5bdaf;font-size:10px;line-height:1.35;background:#17191d;border-bottom:1px solid rgba(202,160,91,.2)}
+.swiss-flow-scroll{overflow-x:auto;padding:12px 12px 16px;scrollbar-width:thin;scrollbar-color:#80613a #191b1f}
+.swiss-flow-board{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;align-items:start;min-width:880px;width:100%;padding:10px;background:radial-gradient(ellipse at 12% 0%,rgba(38,76,111,.22),transparent 42%),linear-gradient(125deg,#101820,#171d35 56%,#0d3439);border:1px solid #344d68;border-radius:8px}
+.swiss-progression-column{display:flex;flex-direction:column;gap:12px;min-width:0;position:relative}
+.swiss-progression-column:not(:last-child):after{content:"";position:absolute;right:-10px;top:50%;width:8px;border-top:2px solid rgba(91,205,119,.7);pointer-events:none}
+.swiss-stage-column{min-width:0;border:1px solid #735a3b;border-radius:6px;background:rgba(17,20,25,.96);overflow:hidden;box-shadow:0 3px 9px rgba(0,0,0,.22)}
+.swiss-stage-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 7px;background:linear-gradient(180deg,#9b7040,#6d4d2d);color:#fff}
+.swiss-stage-head strong{font-size:13px;letter-spacing:.3px}
+.swiss-stage-head span{font-size:8px;font-weight:800;color:#f4dfbb}
+.swiss-stage-caption{padding:4px 6px;margin:0;background:#1a1c20;border-bottom:1px solid rgba(188,143,78,.25);color:#b8ad9a;font-size:8px;text-align:center;line-height:1.25}
+.swiss-stage-matches{display:grid;gap:5px;padding:5px}
+.swiss-stage-column .tourney-match{margin:0;border-radius:5px;border-color:#554936;box-shadow:none;background:#1b1d21}
+.swiss-stage-column .tourney-match-top{font-size:8px;padding:4px 6px 3px}
+.swiss-stage-column .tourney-teamline{min-height:24px;padding:2px 6px;gap:5px}
+.swiss-stage-column .tourney-team-logo{width:15px;height:15px}
+.swiss-stage-column .tourney-team-name{font-size:9px}
+.swiss-stage-column .tourney-team-score{font-size:10px}
+.swiss-stage-column .tourney-match-hint{font-size:7px;padding:0 5px 4px}
+.swiss-stage-column .tourney-match-admin{padding:4px}
+.swiss-stage-column .tourney-score-form input{height:25px;font-size:12px}
+.swiss-stage-column .tourney-score-actions button{padding:4px;font-size:8px}
+.swiss-stage-empty{padding:10px 5px;text-align:center;border:1px dashed #514536;border-radius:5px;color:#8f877a;font-size:8px;background:rgba(255,255,255,.025)}
+.tone-win .swiss-stage-head{background:linear-gradient(180deg,#527d52,#315b3b)}
+.tone-loss .swiss-stage-head{background:linear-gradient(180deg,#8b4b50,#5e3038)}
+.swiss-final-column{gap:12px}
+.swiss-outcome-column{min-width:0;border:1px solid #4d5949;border-radius:6px;background:#171b1a;overflow:hidden}
+.swiss-outcome-column>header{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:linear-gradient(180deg,#487b4b,#2c5434);color:#fff}
+.swiss-outcome-column>header strong{font-size:11px;letter-spacing:.4px}
+.swiss-outcome-column>header span{font-size:9px}
+.swiss-outcome-column.eliminated{border-color:#654047;background:#1c1719}
+.swiss-outcome-column.eliminated>header{background:linear-gradient(180deg,#81444b,#5c2d34)}
+.swiss-outcome-list{display:grid;gap:4px;padding:5px}
+.swiss-outcome-team{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;border-radius:4px;background:#22272a;border:1px solid rgba(255,255,255,.07);font-size:8px;color:#eee}
+.swiss-outcome-team.is-advancing{border-left:2px solid #65c878}
+.swiss-outcome-team.is-eliminated{border-left:2px solid #dc626b}
+.swiss-outcome-team b{font-size:9px;color:#f1d08d;font-variant-numeric:tabular-nums}
+.swiss-outcome-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){.swiss-flow-board{grid-template-columns:repeat(5,minmax(145px,1fr));min-width:820px;gap:9px;padding:8px}.swiss-flow-scroll{padding:9px}}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -9300,16 +9307,22 @@ function tournamentSwissRoundsMarkup(tournament,resolved){
       byStage.get(stageKey).push(game);
     });
   });
-  const stageCards=stages.map(stage=>{
+  const stageMarkup=stage=>{
     const games=byStage.get(stage.key)||[];
     const cards=games.map(game=>tournamentMatchCard(game,tournament)).join('');
-    return '<section class="swiss-stage-column tone-'+stage.tone+'" data-swiss-stage="'+stage.key+'"><header class="swiss-stage-head"><strong>'+stage.title+'</strong><span>'+games.length+' '+(games.length===1?'МАТЧ':'МАТЧЕЙ')+'</span></header><div class="swiss-stage-caption">'+stage.subtitle+'</div><div class="swiss-stage-matches">'+(cards||'<div class="swiss-stage-empty">Ожидание матчей</div>')+'</div></section>';
-  }).join('');
+    return '<section class="swiss-stage-column tone-'+stage.tone+'" data-swiss-stage="'+stage.key+'"><header class="swiss-stage-head"><strong>'+stage.title+'</strong><span>'+games.length+'</span></header><div class="swiss-stage-caption">'+stage.subtitle+'</div><div class="swiss-stage-matches">'+(cards||'<div class="swiss-stage-empty">Ожидание матчей</div>')+'</div></section>';
+  };
+  const progression=[
+    {title:'РАУНД 1',keys:['0-0']},
+    {title:'РАУНД 2',keys:['1-0','0-1']},
+    {title:'РАУНД 3',keys:['2-0','1-1','0-2']},
+    {title:'РАУНД 4',keys:['2-1','1-2']}
+  ];
+  const stageCards=progression.map((column,index)=>'<div class="swiss-progression-column" data-progression="'+(index+1)+'">'+column.keys.map(key=>stageMarkup(stages.find(stage=>stage.key===key))).join('')+'</div>').join('');
   const advancing=(resolved.standings||[]).filter(entry=>entry.status==='qualified');
   const eliminated=(resolved.standings||[]).filter(entry=>entry.status==='eliminated');
   const teamRows=(entries,kind)=>entries.map(entry=>'<div class="swiss-outcome-team '+kind+'"><span class="swiss-outcome-name">'+esc(entry.team.name)+'</span><b>'+entry.wins+'–'+entry.losses+'</b></div>').join('');
-  const outcomes='<section class="swiss-outcome-column advancing"><header><strong>ADVANCING</strong><span>'+advancing.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(advancing,'is-advancing')||'<div class="swiss-stage-empty">Команды появятся после 3 побед</div>')+'</div></section>'+
-    '<section class="swiss-outcome-column eliminated"><header><strong>ELIMINATED</strong><span>'+eliminated.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(eliminated,'is-eliminated')||'<div class="swiss-stage-empty">Команды появятся после 3 поражений</div>')+'</div></section>';
+  const outcomes='<div class="swiss-progression-column swiss-final-column"><section class="swiss-outcome-column advancing"><header><strong>ADVANCING</strong><span>'+advancing.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(advancing,'is-advancing')||'<div class="swiss-stage-empty">После 3 побед</div>')+'</div></section><section class="swiss-outcome-column eliminated"><header><strong>ELIMINATED</strong><span>'+eliminated.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(eliminated,'is-eliminated')||'<div class="swiss-stage-empty">После 3 поражений</div>')+'</div></section></div>';
   const intro=resolved.hasFullField
     ?'Матчи сгруппированы по текущему счёту команд. Нажми на карточку матча, чтобы внести результат. После сохранения участники автоматически перейдут в следующую группу.'
     :'Добавь команды в свободные места. Когда состав будет заполнен, появятся матчи первого раунда.';
