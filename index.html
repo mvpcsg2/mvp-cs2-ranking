@@ -5083,6 +5083,32 @@ html body .player-hltv-awards-strip-full .player-trophy img.player-trophy-rank-i
   pointer-events:none!important;
 }
 </style>
+<style id="cstt-match-detail-route-style">
+body.cstt-page-open{overflow:hidden}
+body.cstt-page-open #mainWorkspace{position:fixed!important;inset:0!important;z-index:90!important;overflow:auto!important;padding:18px 12px!important;background:var(--page-bg,#eef2f6)!important}
+body.cstt-page-open #mainWorkspacePanel.route-page-workspace{width:min(1240px,100%)!important;max-width:1240px!important;min-height:calc(100vh - 36px)!important;max-height:none!important;margin:0 auto!important;border-radius:12px!important;padding:clamp(16px,2.4vw,30px)!important;overflow:visible!important}
+.match-detail-kicker{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#c58c22;margin-bottom:6px}
+.match-detail-scoreboard{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.7fr) minmax(0,1fr);align-items:center;gap:14px;padding:26px 18px;border:1px solid var(--match-border);border-radius:12px;background:var(--match-surface);box-shadow:0 10px 28px rgba(20,35,52,.07)}
+.match-detail-team{display:flex;align-items:center;justify-content:center;gap:13px;min-width:0;font-size:clamp(14px,2vw,22px);font-weight:900;text-align:center}
+.match-detail-team img{width:clamp(42px,6vw,72px);height:clamp(42px,6vw,72px);object-fit:contain;flex:0 0 auto}
+.match-detail-result{text-align:center}.match-detail-result span{display:block;font-size:clamp(25px,4vw,42px);font-weight:1000}.match-detail-result small{display:block;margin-top:7px;color:var(--match-muted);font-size:10px;font-weight:900}
+.match-detail-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0 24px}
+.match-detail-facts>div{display:grid;gap:6px;padding:13px;border:1px solid var(--match-border);border-radius:9px;background:var(--match-surface)}
+.match-detail-facts small{color:var(--match-muted);font-size:9px;font-weight:900;letter-spacing:.8px}.match-detail-facts strong{font-size:12px;overflow-wrap:anywhere}
+.match-detail-section-title{margin:22px 0 10px;font-size:11px;font-weight:900;letter-spacing:1.2px;color:var(--match-muted)}
+.match-detail-lineups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.match-detail-side{min-width:0;border:1px solid var(--match-border);border-radius:10px;overflow:hidden;background:var(--match-surface)}
+.match-detail-side h3{display:flex;align-items:center;gap:9px;margin:0;padding:13px;border-bottom:1px solid var(--match-border);font-size:14px}
+.match-detail-side h3 img{width:30px;height:30px;object-fit:contain}.match-detail-table-wrap{overflow-x:auto}
+.match-detail-table{width:100%;border-collapse:collapse;font-size:12px}.match-detail-table th,.match-detail-table td{padding:10px 9px;border-bottom:1px solid var(--match-border);text-align:center;white-space:nowrap}
+.match-detail-table th:first-child,.match-detail-table td:first-child{text-align:left}.match-detail-table th{background:var(--match-head);color:var(--match-muted);font-size:9px;letter-spacing:.5px}
+.match-detail-admin{display:flex;justify-content:flex-end;margin-top:16px}
+body[data-theme="night"]{--match-surface:#222932;--match-border:#3a444f;--match-head:#293440;--match-muted:#aab5c2;--page-bg:#151a20}
+body[data-theme="day"]{--match-surface:#fff;--match-border:#dce2e9;--match-head:#f2f5f8;--match-muted:#748191;--page-bg:#eef2f6}
+body[data-theme="day"] #mainWorkspacePanel.route-page-workspace{background:#fff!important;color:#202b36!important}
+body[data-theme="night"] #mainWorkspacePanel.route-page-workspace{background:#1c232b!important;color:#edf2f7!important}
+@media(max-width:720px){body.cstt-page-open #mainWorkspace{padding:7px!important}body.cstt-page-open #mainWorkspacePanel.route-page-workspace{min-height:calc(100vh - 14px)!important;padding:13px!important}.match-detail-lineups{grid-template-columns:1fr}.match-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.match-detail-scoreboard{gap:5px;padding:16px 8px}.match-detail-team{flex-direction:column;gap:5px;font-size:11px}.match-detail-result span{font-size:23px}}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -6549,7 +6575,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const playerAchievementsHtml=`<div class="player-achievements-split ${mvpAwards.length?'has-mvp':'champion-only'}"><div class="player-achievements-champion">${primaryAchievementsHtml||'—'}</div>${mvpMedalHtml}</div>`;
     const prizeTotal=prizeRows.reduce((sum,row)=>sum+Math.max(0,Number(row.amount)||0),0);
     const prizeMoneyHtml=admin?`<section class="player-prize-money"><div class="player-prize-total"><div><small>ПРИЗОВЫЕ ЗА ВЫБРАННЫЙ СЕЗОН · ТОЛЬКО АДМИНИСТРАТОР</small><strong>${formatPrizeMoney(prizeTotal)}</strong></div>${!isSeasonReadOnly()?'<button class="btn primary" id="addPlayerPrizeMoney" type="button">＋ Добавить призовые</button>':''}</div>${prizeRows.length?`<div class="player-prize-records">${prizeRows.map(row=>`<div class="player-prize-record"><div class="player-prize-record-info"><strong>${esc(row.tournament_name||'Турнир')}</strong><small>${esc(fmtDate(row.awarded_at))}${row.team_id?` · ${esc(teams.find(t=>String(t.id)===String(row.team_id))?.name||'Команда')}`:''}</small></div><b>${formatPrizeMoney(row.amount)}</b>${admin&&!isSeasonReadOnly()?`<button class="btn player-prize-remove" type="button" data-delete-prize-money="${row.id}" aria-label="Удалить запись о призовых">×</button>`:''}</div>`).join('')}</div>`:'<div class="player-prize-empty">Пока нет записей о призовых за турниры.</div>'}</section>`:'';
-    const historyHtml=history.length?history.slice(0,30).map(x=>{const match=x.match;const statTeamId=x.team_id??null;const isHome=typeof x.player_is_home==='boolean'?x.player_is_home:(statTeamId!=null?String(statTeamId)===String(match.team_id):(team?.id!=null&&String(team.id)===String(match.opponent_team_id)?false:true));const ownTeamId=statTeamId??(isHome?match.team_id:match.opponent_team_id);const opponentTeamId=isHome?match.opponent_team_id:match.team_id;const own=teams.find(t=>String(t.id)===String(ownTeamId));const opp=teams.find(t=>String(t.id)===String(opponentTeamId));const leftScore=Number(isHome?match.team_score:match.opponent_score)||0,rightScore=Number(isHome?match.opponent_score:match.team_score)||0;const outcome=leftScore>rightScore?'is-win':leftScore<rightScore?'is-loss':'is-draw';const ownName=(isHome?(match.home_team_db_name||match.team_name):(match.away_team_db_name||match.opponent_name))||own?.name||team?.name||'Команда';const opponent=(isHome?(match.away_team_db_name||match.opponent_name):(match.home_team_db_name||match.team_name))||opp?.name||match.opponent_name||'Соперник';const ownLogo=isHome?(match.home_team_db_logo||own?.logo):(match.away_team_db_logo||own?.logo);const opponentLogo=isHome?(match.away_team_db_logo||opp?.logo):(match.home_team_db_logo||opp?.logo);const event=String(match.tournament_name||'').trim()||String(match.map_name||'').trim()||'Турнир не указан';return `<article class="player-match-rail-card ${outcome}"><div class="player-match-rail-top"><div class="player-match-opponent player-match-own">${ownLogo?`<img src="${esc(ownLogo)}" alt="">`:''}<strong>${esc(ownName)}</strong></div><span class="player-match-vs">VS</span><div class="player-match-opponent">${opponentLogo?`<img src="${esc(opponentLogo)}" alt="">`:''}<strong>${esc(opponent)}</strong></div><b class="player-match-score">${leftScore}<i>:</i>${rightScore}</b></div><div class="player-match-event">${esc(event)}</div><div class="player-match-bottom"><span>${esc(fmtDate(match.played_at))}</span><span>K/D <b>${formatKD(x.kd)}</b></span></div></article>`}).join(''):'<div class="player-match-rail-empty">Матчей пока нет.</div>';
+    const historyHtml=history.length?history.slice(0,30).map(x=>{const match=x.match;const statTeamId=x.team_id??null;const isHome=typeof x.player_is_home==='boolean'?x.player_is_home:(statTeamId!=null?String(statTeamId)===String(match.team_id):(team?.id!=null&&String(team.id)===String(match.opponent_team_id)?false:true));const ownTeamId=statTeamId??(isHome?match.team_id:match.opponent_team_id);const opponentTeamId=isHome?match.opponent_team_id:match.team_id;const own=teams.find(t=>String(t.id)===String(ownTeamId));const opp=teams.find(t=>String(t.id)===String(opponentTeamId));const leftScore=Number(isHome?match.team_score:match.opponent_score)||0,rightScore=Number(isHome?match.opponent_score:match.team_score)||0;const outcome=leftScore>rightScore?'is-win':leftScore<rightScore?'is-loss':'is-draw';const ownName=(isHome?(match.home_team_db_name||match.team_name):(match.away_team_db_name||match.opponent_name))||own?.name||team?.name||'Команда';const opponent=(isHome?(match.away_team_db_name||match.opponent_name):(match.home_team_db_name||match.team_name))||opp?.name||match.opponent_name||'Соперник';const ownLogo=isHome?(match.home_team_db_logo||own?.logo):(match.away_team_db_logo||own?.logo);const opponentLogo=isHome?(match.away_team_db_logo||opp?.logo):(match.home_team_db_logo||opp?.logo);const event=String(match.tournament_name||'').trim()||String(match.map_name||'').trim()||'Турнир не указан';return `<article class="player-match-rail-card ${outcome}" role="button" tabindex="0" data-open-match="${esc(match.id)}" title="Открыть детали матча"><div class="player-match-rail-top"><div class="player-match-opponent player-match-own">${ownLogo?`<img src="${esc(ownLogo)}" alt="">`:''}<strong>${esc(ownName)}</strong></div><span class="player-match-vs">VS</span><div class="player-match-opponent">${opponentLogo?`<img src="${esc(opponentLogo)}" alt="">`:''}<strong>${esc(opponent)}</strong></div><b class="player-match-score">${leftScore}<i>:</i>${rightScore}</b></div><div class="player-match-event">${esc(event)}</div><div class="player-match-bottom"><span>${esc(fmtDate(match.played_at))}</span><span>K/D <b>${formatKD(x.kd)}</b></span></div></article>`}).join(''):'<div class="player-match-rail-empty">Матчей пока нет.</div>';
     const roleEditor=can('manage_players')?`<div class="player-role-editor"><label>Игровые роли (можно выбрать несколько)</label><div class="player-role-edit-row">${playerRoleOptions(role)}<button class="btn primary" id="savePlayerRole" type="button">Сохранить роли</button></div></div>`:'';
     const legacyFaceitUrl=player?.faceit_nickname?`https://www.faceit.com/en/players/${encodeURIComponent(player.faceit_nickname)}`:'';
     const faceitUrl=safeFaceitProfileUrl(player?.faceit_profile_url)||safeFaceitProfileUrl(legacyFaceitUrl);
@@ -7033,7 +7059,7 @@ async function openTeamMatchHistory(t){
     const isScheduled=m.match_status==='scheduled';
     return `<article class="match-card"><div class="match-card-head"><div><div class="match-opponent">${esc(leftName)} vs ${esc(rightName)}</div><div class="match-meta">${isScheduled?'Запланирован: ':''}${esc(fmtDate(m.played_at))}${m.map_name?' · '+esc(m.map_name):''}</div></div><div class="match-score">${isScheduled?'VS':`${Number(leftScore)}<span class="score-dash">:</span>${Number(rightScore)}`}</div></div><div class="match-card-body">${isScheduled?'<div class="notice">Матч ещё не завершён.</div>':statsTable}</div>${can('manage_matches')?`<div class="match-card-actions"><button class="btn" type="button" data-edit-match="${m.id}">Редактировать матч и статистику</button><button class="btn" type="button" data-delete-match="${m.id}">Удалить</button></div>`:''}</article>`;
   }).join('');
-  wirePlayerProfileLinks();
+  wirePlayerProfileLinks();wireMatchDetailLinks(list);
   if(can('manage_matches')){list.querySelectorAll('[data-edit-match]').forEach(btn=>btn.onclick=()=>{const m=matches.find(x=>String(x.id)===btn.dataset.editMatch);const home=teams.find(x=>String(x.id)===String(m?.team_id))||t;editTeamMatch(home,m)});list.querySelectorAll('[data-delete-match]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Удалить этот бой и статистику его игроков?'))return;const {error}=await client.from('team_matches').delete().eq('id',btn.dataset.deleteMatch);if(error){alert('Не удалось удалить бой: '+niceError(error));return}await openTeamMatchHistory(t)})}
 }
 async function editTeamMatch(team,match=null){
@@ -7132,6 +7158,49 @@ async function editTeamMatch(team,match=null){
     finally{busy=false;const b=document.getElementById('saveMatchEdit');if(b){b.disabled=false;b.textContent='Сохранить бой и статистику'}}
   };
 }
+async function openMatchDetails(matchId){
+  const id=String(matchId||'').trim();
+  if(!/^\d+$/.test(id))return;
+  navigateAppRoute('/matches/'+encodeURIComponent(id));
+  setMainNavActive('matches','/matches/'+encodeURIComponent(id));
+  showMainWorkspace('<div class="page-head"><div><h2>Детали матча</h2><div class="page-intro">Загружаем результат и статистику…</div></div><button class="btn" id="matchDetailBack">← К матчам</button></div><div class="stream-empty">Загрузка матча…</div>',true,'match-detail-workspace');
+  document.getElementById('matchDetailBack').onclick=()=>openMatchesCenter();
+  try{
+    const mr=await client.from('team_matches').select('*').eq('id',id).maybeSingle();
+    if(mr.error)throw mr.error;
+    const match=mr.data;if(!match)throw new Error('Матч не найден.');
+    const sr=await client.from('match_player_stats').select('id,match_id,team_id,player_id,kills,deaths,assists,kd').eq('match_id',id);
+    if(sr.error)throw sr.error;
+    const ids=[...new Set((sr.data||[]).map(x=>String(x.player_id)))];
+    let players=[];
+    if(ids.length){const pr=await client.from('cs2_players').select('id,nickname,photo_url,country_code').in('id',ids);if(pr.error)throw pr.error;players=pr.data||[];}
+    const pmap=new Map(players.map(x=>[String(x.id),x]));
+    const home=teams.find(x=>String(x.id)===String(match.team_id));
+    const away=teams.find(x=>String(x.id)===String(match.opponent_team_id));
+    const hn=home?.name||match.team_name||'Команда',an=away?.name||match.opponent_name||'Соперник';
+    const scheduled=match.match_status==='scheduled';
+    const result=scheduled?'Матч запланирован':Number(match.team_score)>Number(match.opponent_score)?hn+' победила':Number(match.team_score)<Number(match.opponent_score)?an+' победила':'Ничья';
+    const date=match.played_at?new Date(match.played_at).toLocaleString('ru-RU',{dateStyle:'long',timeStyle:'short'}):'Дата не указана';
+    const side=(teamId,name,team)=>{const rows=(sr.data||[]).filter(x=>String(x.team_id||match.team_id)===String(teamId));return '<section class="match-detail-side"><h3>'+(team?.logo?'<img src="'+esc(team.logo)+'" alt="">':'')+esc(name)+'</h3>'+(rows.length?'<div class="match-detail-table-wrap"><table class="match-detail-table"><thead><tr><th>Игрок</th><th>K</th><th>D</th><th>A</th><th>K/D</th></tr></thead><tbody>'+rows.map(x=>{const p=pmap.get(String(x.player_id));return '<tr><td>'+countryFlagMarkup(p?.country_code,'match-player-flag')+'<button type="button" class="player-profile-link" data-player-profile-name="'+esc(p?.nickname||'Игрок')+'" data-player-profile-photo="'+esc(p?.photo_url||'')+'">'+esc(p?.nickname||'Игрок')+'</button></td><td>'+Number(x.kills||0)+'</td><td>'+Number(x.deaths||0)+'</td><td>'+Number(x.assists||0)+'</td><td><b>'+formatKD(x.kd)+'</b></td></tr>';}).join('')+'</tbody></table></div>':'<div class="notice">Статистика игроков пока не внесена.</div>')+'</section>';};
+    const panel=document.getElementById('mainWorkspacePanel');
+    panel.innerHTML='<div class="page-head"><div><div class="match-detail-kicker">CSTT MATCH CENTER</div><h2>'+esc(hn)+' vs '+esc(an)+'</h2><div class="page-intro">'+esc(date)+(match.tournament_name?' · '+esc(match.tournament_name):'')+'</div></div><button class="btn" id="matchDetailBack">← К матчам</button></div><section class="match-detail-scoreboard"><div class="match-detail-team">'+(home?.logo?'<img src="'+esc(home.logo)+'" alt="">':'')+'<strong>'+esc(hn)+'</strong></div><div class="match-detail-result"><span>'+(scheduled?'VS':Number(match.team_score)+' : '+Number(match.opponent_score))+'</span><small>'+esc(result)+'</small></div><div class="match-detail-team">'+(away?.logo?'<img src="'+esc(away.logo)+'" alt="">':'')+'<strong>'+esc(an)+'</strong></div></section><div class="match-detail-facts"><div><small>КАРТА</small><strong>'+esc(match.map_name||'Не указана')+'</strong></div><div><small>ТУРНИР</small><strong>'+esc(match.tournament_name||'CSTT')+'</strong></div><div><small>ДАТА</small><strong>'+esc(date)+'</strong></div><div><small>СТАТУС</small><strong>'+esc(match.match_status||'completed')+'</strong></div></div>'+(scheduled?'<div class="notice">После завершения матча здесь появится статистика.</div>':'<div class="match-detail-section-title">СТАТИСТИКА ИГРОКОВ</div><div class="match-detail-lineups">'+side(match.team_id,hn,home)+side(match.opponent_team_id,an,away)+'</div>')+(can('manage_matches')?'<div class="match-detail-admin"><button class="btn primary" id="editOpenedMatch">Редактировать матч</button></div>':'');
+    document.getElementById('matchDetailBack').onclick=()=>openMatchesCenter();
+    document.getElementById('editOpenedMatch')?.addEventListener('click',()=>editGlobalMatch(match));
+    wirePlayerProfileLinks();
+  }catch(error){
+    const panel=document.getElementById('mainWorkspacePanel');
+    if(panel)panel.innerHTML='<div class="page-head"><h2>Не удалось открыть матч</h2><button class="btn" id="matchDetailBack">← К матчам</button></div><div class="stream-empty">'+esc(niceError(error))+'</div>';
+    document.getElementById('matchDetailBack')?.addEventListener('click',()=>openMatchesCenter());
+  }
+}
+function wireMatchDetailLinks(root=document){
+  root.querySelectorAll('[data-open-match]').forEach(button=>{
+    if(button.dataset.matchWired==='1')return;
+    button.dataset.matchWired='1';
+    button.addEventListener('click',()=>openMatchDetails(button.dataset.openMatch));
+  });
+}
+
 function stopHelpPolling(){if(helpRefreshTimer){clearInterval(helpRefreshTimer);helpRefreshTimer=null}}
 function modal(content,wide=false){stopHelpPolling();activeHelpProfile=null;document.getElementById('modalRoot').innerHTML=`<div class="modalback" id="backdrop"><div class="modal${wide?' modal-wide':''}">${content}</div></div>`;document.getElementById('backdrop').addEventListener('click',e=>{if(e.target.id==='backdrop')closeModal()});if(window.mvpApplyLanguage)window.mvpApplyLanguage()}
 function closeModal(){cleanupLiveCenter();cleanupTournamentCenter();stopHelpPolling();activeHelpProfile=null;document.getElementById('modalRoot').innerHTML=''}
@@ -7455,12 +7524,13 @@ function showMainWorkspace(content,wide=true,extraClass=''){
   const workspace=document.getElementById('mainWorkspace');
   const panel=document.getElementById('mainWorkspacePanel');
   if(!ranking||!workspace||!panel)return null;
+  document.body.classList.add('cstt-page-open');
   document.getElementById('modalRoot').innerHTML='';
   ranking.classList.add('hidden');
   workspace.classList.remove('hidden');
   document.getElementById('rankingCrumb')?.classList.add('hidden');
   document.getElementById('rankingHeading')?.classList.add('hidden');
-  panel.className='modal'+(wide?' modal-page':'')+(extraClass?' '+extraClass:'');
+  panel.className='modal'+(wide?' modal-page':'')+' route-page-workspace'+(extraClass?' '+extraClass:'');
   panel.innerHTML=content;
   if(window.mvpApplyLanguage)window.mvpApplyLanguage();
   return panel;
@@ -7473,7 +7543,8 @@ function closeMainWorkspace(){
   activeHelpProfile=null;
   const workspace=document.getElementById('mainWorkspace');
   const panel=document.getElementById('mainWorkspacePanel');
-  panel?.classList.remove('social-modal');
+  document.body.classList.remove('cstt-page-open');
+  panel?.classList.remove('social-modal','route-page-workspace');
   workspace?.classList.add('hidden');
   panel?.classList.remove('tourney-modal');
   document.getElementById('rankingPanelContent')?.classList.remove('hidden');
@@ -7523,7 +7594,7 @@ function parseAppRoute(){
     if(parts.length===1)return {type:'players'};
     return {type:'player',nickname:parts.slice(1).join('/')};
   }
-  if(parts[0]==='matches')return {type:'matches'};
+  if(parts[0]==='matches')return parts[1]?{type:'match',matchId:parts[1]}:{type:'matches'};
   if(parts[0]==='live')return {type:'live'};
   if(parts[0]==='tournaments'){
     if(parts[1]==='applications')return {type:'tournament-applications'};
@@ -7595,6 +7666,7 @@ async function renderAppRoute(){
       setMainNavActive('players');await openPlayerProfile(route.nickname);return;
     }
     if(route.type==='players'){await openTopPlayersCenter();return;}
+    if(route.type==='match'){await openMatchDetails(route.matchId);return;}
     if(route.type==='matches'){await openMatchesCenter();return;}
     if(route.type==='live'){await openLiveCenter();return;}
     if(route.type==='tournaments'){await openTournamentCenter();return;}
@@ -8887,8 +8959,9 @@ async function loadGlobalMatches(){
     const badge=t=>t?.logo?`<img src="${esc(t.logo)}" alt="">`:`<span style="width:34px;height:34px;display:grid;place-items:center;border:1px solid #e3e7eb;border-radius:6px;font-size:10px">${esc(t?.tag||t?.name?.slice(0,3)||'CS2')}</span>`;
     const scheduled=m.match_status==='scheduled';
     const when=m.played_at?new Date(m.played_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Время не указано';
-    return `<article class="global-match-card"><div class="global-match-head"><div class="global-match-team">${badge(home)}<span class="global-match-team-name">${esc(homeName)}</span></div><div class="global-match-vs">${scheduled?'VS':`<span class="global-match-score">${Number(m.team_score)} : ${Number(m.opponent_score)}</span>`}</div><div class="global-match-team">${badge(away)}<span class="global-match-team-name">${esc(awayName)}</span></div></div><div class="global-match-info"><span class="global-match-status">${scheduled?'Запланирован':'Завершён'}</span><span>${esc(when)}${m.map_name?' · '+esc(m.map_name):''}${m.tournament_name?' · '+esc(m.tournament_name):''}</span></div>${can('manage_matches')?`<div class="global-match-actions"><button class="btn" type="button" data-edit-global-match="${m.id}">Редактировать</button>${!scheduled?`<button class="btn" type="button" data-edit-match-stats="${m.id}">Статистика игроков</button>`:''}<button class="btn" type="button" data-delete-global-match="${m.id}">Удалить</button></div>`:''}</article>`;
+    return `<article class="global-match-card"><div class="global-match-head"><div class="global-match-team">${badge(home)}<span class="global-match-team-name">${esc(homeName)}</span></div><div class="global-match-vs">${scheduled?'VS':`<span class="global-match-score">${Number(m.team_score)} : ${Number(m.opponent_score)}</span>`}</div><div class="global-match-team">${badge(away)}<span class="global-match-team-name">${esc(awayName)}</span></div></div><div class="global-match-info"><span class="global-match-status">${scheduled?'Запланирован':'Завершён'}</span><span>${esc(when)}${m.map_name?' · '+esc(m.map_name):''}${m.tournament_name?' · '+esc(m.tournament_name):''}</span></div><div class="global-match-actions"><button class="btn" type="button" data-open-match="${m.id}">Детали матча</button>${can('manage_matches')?`<button class="btn" type="button" data-edit-global-match="${m.id}">Редактировать</button>${!scheduled?`<button class="btn" type="button" data-edit-match-stats="${m.id}">Статистика игроков</button>`:''}<button class="btn" type="button" data-delete-global-match="${m.id}">Удалить</button></div>`:''}</article>`;
   }).join('');
+  wireMatchDetailLinks(host);
   if(can('manage_matches')){host.querySelectorAll('[data-edit-global-match]').forEach(b=>b.onclick=()=>editGlobalMatch(data.find(m=>String(m.id)===b.dataset.editGlobalMatch)));host.querySelectorAll('[data-edit-match-stats]').forEach(b=>b.onclick=()=>{const m=data.find(x=>String(x.id)===b.dataset.editMatchStats);const home=teams.find(t=>String(t.id)===String(m?.team_id));if(home)editTeamMatch(home,m)});host.querySelectorAll('[data-delete-global-match]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить этот матч и связанную статистику?'))return;const {error}=await client.from('team_matches').delete().eq('id',b.dataset.deleteGlobalMatch);if(error){alert('Не удалось удалить матч: '+niceError(error));return}await loadGlobalMatches()})}
 }
 function localDateTimeValue(value){const d=value?new Date(value):new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
