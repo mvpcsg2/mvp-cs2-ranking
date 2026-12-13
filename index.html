@@ -5413,7 +5413,40 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
  .cstt-hltv-featured.has-image{height:140px;min-height:140px}
 }
 </style>
-</head><body data-theme="night">
+<style id="cstt-swiss-result-flow-board">
+.swiss-flow-section{overflow:hidden}
+.swiss-flow-board{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:18px 22px;padding:18px 16px 22px;background:radial-gradient(ellipse at 12% 0%,rgba(38,76,111,.34),transparent 42%),linear-gradient(125deg,#101820,#171d35 56%,#0d3439);border:1px solid #344d68;border-radius:9px;overflow-x:auto}
+.swiss-flow-group{position:relative;min-width:190px;align-self:start;border:1px solid #52647e;border-radius:8px;background:linear-gradient(150deg,rgba(35,51,78,.97),rgba(17,26,45,.98));box-shadow:0 7px 18px rgba(0,0,0,.2);overflow:hidden}
+.swiss-flow-group:after{content:"";position:absolute;right:-23px;top:50%;width:22px;border-top:2px solid rgba(202,180,111,.62);pointer-events:none}
+.swiss-flow-group:nth-child(4n):after,.swiss-flow-group:last-child:after{display:none}
+.swiss-flow-group header{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:linear-gradient(100deg,#252f59,#174d59);border-bottom:1px solid rgba(175,197,219,.28);color:#fff}
+.swiss-flow-group header strong{font-size:19px;letter-spacing:1px}
+.swiss-flow-group header span{font-size:11px;color:#d4dfeb;background:rgba(0,0,0,.25);border-radius:20px;padding:3px 8px}
+.swiss-flow-caption{padding:7px 10px 2px;color:#9eb0c7;font-size:10px;min-height:26px}
+.swiss-flow-list{display:grid;gap:5px;padding:7px 8px 9px}
+.swiss-flow-team{display:grid;grid-template-columns:25px minmax(0,1fr) 34px;gap:6px;align-items:center;min-height:30px;padding:5px 6px;border:1px solid rgba(143,169,196,.24);border-radius:5px;background:rgba(7,15,29,.46);color:#f0f4fa;font-size:11px;font-weight:700}
+.swiss-flow-team>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+.swiss-flow-team em{font-style:normal;text-align:center;color:#e4d59e;font-weight:900}
+.swiss-flow-seed{color:#8fa7c3;font-size:10px}
+.swiss-flow-team.is-empty{color:#8294a9;font-style:italic;font-weight:500;border-style:dashed;background:rgba(7,15,29,.25)}
+.swiss-flow-team.is-empty em{color:#73849a}
+.swiss-flow-team.is-qualified{border-color:rgba(91,207,157,.6);background:rgba(27,95,75,.22)}
+.swiss-flow-team.is-qualified em{color:#7ee0b4}
+.swiss-flow-team.is-eliminated{border-color:rgba(227,103,112,.55);background:rgba(104,35,48,.22)}
+.swiss-flow-team.is-eliminated em{color:#ff9ba2}
+.tone-win header{background:linear-gradient(100deg,#26385e,#155c5b)}
+.tone-loss header{background:linear-gradient(100deg,#4b2948,#63343e)}
+.tone-qualified{border-color:#4b9d7c}.tone-qualified header{background:linear-gradient(100deg,#174b46,#24694e)}
+.tone-eliminated{border-color:#a34e5b}.tone-eliminated header{background:linear-gradient(100deg,#542536,#793440)}
+.swiss-flow-empty{padding:10px 8px;color:#8293aa;font-size:10px;line-height:1.45}
+.swiss-flow-wait{padding:13px 16px;color:#aabbd0;font-size:12px;background:#111b2b;border:1px solid #334761;border-top:0;border-radius:0 0 8px 8px}
+.swiss-rounds-live{padding-top:17px}
+.swiss-rounds-live>h3{margin:0 0 10px;color:#b9c9dc;font-size:11px;letter-spacing:1.2px}
+.swiss-round-heading{margin:12px 0 8px;color:#d6e0ee;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.swiss-rounds-live .tourney-round{background:rgba(15,24,39,.7)}
+@media(max-width:900px){.swiss-flow-board{grid-template-columns:repeat(2,minmax(190px,1fr));min-width:430px}.swiss-flow-group:nth-child(2n):after{display:none}}
+@media(max-width:520px){.swiss-flow-board{grid-template-columns:repeat(2,minmax(170px,1fr));gap:12px;padding:12px;min-width:390px}.swiss-flow-group{min-width:170px}.swiss-flow-group header strong{font-size:16px}.swiss-flow-team{font-size:10px;grid-template-columns:22px minmax(0,1fr) 30px}}
+</style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <header class="top">
@@ -9213,17 +9246,45 @@ function tournamentPlacementsMarkup(tournament,resolved){
  '<div class="tourney-public-note">При одинаковом времени последнего поражения команды делят место. Повторная выдача не создаёт дубликаты наград.</div></section>';
 }
 function tournamentSwissRoundsMarkup(tournament,resolved){
+  const stages=[
+    {key:'0-0',title:'0–0',subtitle:'Стартовый раунд',tone:'neutral'},
+    {key:'1-0',title:'1–0',subtitle:'Одна победа',tone:'win'},
+    {key:'0-1',title:'0–1',subtitle:'Одно поражение',tone:'loss'},
+    {key:'2-0',title:'2–0',subtitle:'До квалификации один шаг',tone:'win'},
+    {key:'1-1',title:'1–1',subtitle:'Равный счёт',tone:'neutral'},
+    {key:'0-2',title:'0–2',subtitle:'До вылета один шаг',tone:'loss'},
+    {key:'2-1',title:'2–1',subtitle:'Матч за проход',tone:'win'},
+    {key:'1-2',title:'1–2',subtitle:'Матч за выживание',tone:'loss'},
+    {key:'3-0',title:'3–0',subtitle:'Квалифицированы',tone:'qualified'},
+    {key:'0-3',title:'0–3',subtitle:'Выбыли',tone:'eliminated'}
+  ];
+  const byScore=new Map(stages.map(stage=>[stage.key,[]]));
+  (resolved.standings||[]).forEach(entry=>{
+    const key=entry.wins+'-'+entry.losses;
+    if(byScore.has(key))byScore.get(key).push(entry);
+  });
+  const unassigned=(resolved.seeds||[]).filter(team=>!(resolved.standings||[]).some(entry=>String(entry.team.id)===String(team.id)));
+  unassigned.forEach((team,index)=>byScore.get('0-0').push({team,wins:0,losses:0,status:'active',seed:(resolved.standings||[]).length+index+1}));
   if(!resolved.hasFullField){
-    const firstRoundMatches=Math.ceil(Math.max(0,Number(resolved.upperSize)||0)/2);
-    const previewMatches=Array.from({length:firstRoundMatches},(_,index)=>{
-      const game={key:'sw-preview-'+(index+1),label:'Матч '+(index+1),a:null,b:null,score:null,winner:null,loser:null,stale:false,raw:null};
-      return tournamentMatchCard(game,tournament);
-    }).join('');
-    const futureRounds=[2,3,4,5].map(roundNumber=>'<div class="tourney-round"><div class="tourney-round-title">Раунд '+roundNumber+'</div><div class="tourney-round-matches"><article class="tourney-match"><div class="tourney-match-top"><span>Пары ещё не сформированы</span><span>ОЖИДАНИЕ</span></div><div class="tourney-match-hint">Соперники появятся после завершения предыдущего раунда.</div></article></div></div>').join('');
-    return '<section class="tourney-section"><div class="tourney-section-head"><strong>ШВЕЙЦАРСКАЯ СИСТЕМА</strong><span>ПРЕДПРОСМОТР СЕТКИ · '+resolved.seeds.length+' / '+resolved.upperSize+' КОМАНД</span></div><div class="tourney-public-note">Пустая сетка уже создана. Для старта нужны все '+resolved.upperSize+' команд. Первый раунд показывает будущие места матчей, а раунды 2–5 сформируются автоматически по результатам.</div><div class="tourney-rounds"><div class="tourney-round"><div class="tourney-round-title">Раунд 1 · '+firstRoundMatches+' матчей</div><div class="tourney-round-matches">'+previewMatches+'</div></div>'+futureRounds+'</div></section>';
+    const missing=Math.max(0,resolved.upperSize-(resolved.seeds||[]).length);
+    for(let i=0;i<missing;i++)byScore.get('0-0').push({placeholder:true,seed:(resolved.seeds||[]).length+i+1});
   }
-  const content=resolved.swissRounds.map(round=>'<div class="tourney-swiss-round">'+tournamentRoundHtml(round,tournament)+(round.byeTeam?'<div class="tourney-public-note">BYE: '+esc(round.byeTeam.name)+' получает одну техническую победу без матча.</div>':'')+'</div>').join('');
-  return '<section class="tourney-section"><div class="tourney-section-head"><strong>ШВЕЙЦАРСКАЯ СИСТЕМА · РАУНД '+resolved.roundCount+' / 5</strong><span>3 победы — проход · 3 поражения — вылет</span></div><div class="tourney-public-note">Повторные соперники не назначаются, если доступна другая пара. Следующий раунд формируется после завершения всех матчей текущего.</div>'+(content||'<div class="tourney-public-note">Ожидание первого раунда.</div>')+'</section>';
+  const stageCards=stages.map(stage=>{
+    const entries=byScore.get(stage.key)||[];
+    const rows=entries.map(entry=>entry.placeholder
+      ?'<div class="swiss-flow-team is-empty"><span class="swiss-flow-seed">#'+entry.seed+'</span><span>Ожидает команду</span><em>—</em></div>'
+      :'<div class="swiss-flow-team '+(entry.status==='qualified'?'is-qualified':entry.status==='eliminated'?'is-eliminated':'')+'"><span class="swiss-flow-seed">#'+(entry.seed||'—')+'</span><span>'+esc(entry.team.name)+'</span><em>'+entry.wins+'–'+entry.losses+'</em></div>'
+    ).join('');
+    const empty=!entries.length;
+    return '<article class="swiss-flow-group tone-'+stage.tone+'"><header><strong>'+stage.title+'</strong><span>'+entries.length+'</span></header><div class="swiss-flow-caption">'+stage.subtitle+'</div><div class="swiss-flow-list">'+(rows||'<div class="swiss-flow-empty">Команды появятся после результатов предыдущего этапа.</div>')+'</div></article>';
+  }).join('');
+  const rounds=resolved.swissRounds||[];
+  const roundMarkup=rounds.map(round=>'<div class="tourney-swiss-round"><h4 class="swiss-round-heading">'+esc(round.title)+'</h4>'+tournamentRoundHtml(round,tournament)+(round.byeTeam?'<div class="tourney-public-note">BYE: '+esc(round.byeTeam.name)+' получает одну техническую победу без матча.</div>':'')+'</div>').join('');
+  const currentRound=rounds.length?Math.min(5,rounds.length):1;
+  const intro=resolved.hasFullField
+    ?'Команды автоматически переходят в группу своего счёта после каждого результата. Пары следующего раунда подбираются внутри одинаковых групп результатов, без повторных соперников, если это возможно.'
+    :'Добавляй команды в свободные места. После заполнения всех '+resolved.upperSize+' мест автоматически появятся пары первого раунда, а результаты будут перемещать команды между группами.';
+  return '<section class="tourney-section swiss-flow-section"><div class="tourney-section-head"><strong>ШВЕЙЦАРСКАЯ СИСТЕМА</strong><span>'+(resolved.hasFullField?'РАУНД '+currentRound+' / 5':'ПРЕДПРОСМОТР · '+resolved.seeds.length+' / '+resolved.upperSize+' КОМАНД')+'</span></div><div class="tourney-public-note">'+intro+'</div><div class="swiss-flow-board">'+stageCards+'</div>'+(roundMarkup?'<div class="swiss-rounds-live"><h3>МАТЧИ ПО РАУНДАМ</h3>'+roundMarkup+'</div>':'<div class="swiss-flow-wait">Ожидание полного состава. Сетка матчей сформируется автоматически после добавления последней команды.</div>')+'</section>';
 }
 function tournamentSwissStandingsMarkup(resolved){
   const rows=(resolved.standings||[]).map((entry,index)=>{
