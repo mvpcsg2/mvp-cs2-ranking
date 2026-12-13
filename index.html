@@ -7461,7 +7461,7 @@ async function teamCountrySelectOptions(selected=''){
  const current=String(selected||'').toUpperCase();
  return countries.map(([code,name])=>'<option value="'+code+'" '+(code===current?'selected':'')+'>'+name+(code?' ('+code+')':'')+'</option>').join('');
 }
-function openCaptainPanel(){
+async function openCaptainPanel(){
  const r=await client.rpc('captain_get_my_team',{});
  if(r.error)return alert(niceError(r.error));
  const t=r.data;
