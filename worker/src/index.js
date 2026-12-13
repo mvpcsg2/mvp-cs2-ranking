@@ -833,8 +833,10 @@ export default {
           SELECT m.*,
                  home_team.name AS home_team_db_name,
                  home_team.logo AS home_team_db_logo,
+                 home_team.country_code AS home_team_country_code,
                  away_team.name AS away_team_db_name,
-                 away_team.logo AS away_team_db_logo
+                 away_team.logo AS away_team_db_logo,
+                 away_team.country_code AS away_team_country_code
           FROM public.team_matches m
           LEFT JOIN public.teams home_team ON home_team.id = m.team_id
           LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
@@ -856,8 +858,10 @@ export default {
               SELECT m.*,
                      home_team.name AS home_team_db_name,
                      home_team.logo AS home_team_db_logo,
+                     home_team.country_code AS home_team_country_code,
                      away_team.name AS away_team_db_name,
-                     away_team.logo AS away_team_db_logo
+                     away_team.logo AS away_team_db_logo,
+                     away_team.country_code AS away_team_country_code
               FROM public.team_matches m
               LEFT JOIN public.teams home_team ON home_team.id = m.team_id
               LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
