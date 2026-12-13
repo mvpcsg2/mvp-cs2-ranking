@@ -5330,6 +5330,50 @@ body[data-theme="day"] .hltv-match-page-v2{--m-line:#dce1e6;--m-card:#fff;--m-so
   background-image:none!important;
 }
 </style>
+<style id="cstt-home-side-panels-live-data">
+/* Compact data-driven side panels. The match list grows naturally with its rows. */
+.cstt-hltv-week-player{gap:5px!important;padding:7px!important}
+.cstt-hltv-week-profile{display:grid;justify-items:center;gap:4px;color:inherit;text-decoration:none;min-width:0}
+.cstt-hltv-week-photo{display:block;width:100%;height:88px;object-fit:cover;object-position:center 25%;background:#172b3b;border:0}
+.cstt-hltv-week-fallback{display:grid;place-items:center;color:#fff;font-size:18px;font-weight:900;background:linear-gradient(140deg,#24435c,#101c2a)}
+.cstt-hltv-week-profile>b{max-width:100%;font-size:11px;line-height:1.15;color:#31495d;overflow-wrap:anywhere}
+.cstt-hltv-week-profile>small{font-size:9px;color:#71808b;text-align:center;line-height:1.2}
+.cstt-hltv-week-kd{display:flex;align-items:baseline;gap:4px;color:#1b6d50;font-size:18px;font-weight:900;line-height:1.1}
+.cstt-hltv-week-kd small{font-size:8px;color:#587181;font-weight:800}
+.cstt-hltv-week-summary{font-size:8px;color:#71808b;line-height:1.2;text-align:center}
+.cstt-hltv-match-list{display:grid;grid-template-columns:minmax(0,1fr);max-height:none;overflow:visible}
+.cstt-hltv-fixture{display:grid;gap:3px;min-width:0;padding:7px 7px 6px;border-bottom:1px solid #d9dddf;color:#466d8a;text-decoration:none;background:#f7f9fa}
+.cstt-hltv-fixture:last-child{border-bottom:0}
+.cstt-hltv-fixture:hover{background:#edf2f5}
+.cstt-hltv-fixture-meta{display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0;font-size:8px;line-height:1.15;color:#607b8f}
+.cstt-hltv-fixture-meta>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cstt-hltv-fixture-meta time{flex:0 0 auto;font-size:8px;font-weight:800;color:#687a88}
+.cstt-hltv-fixture-meta time.is-live{color:#c3333d}
+.cstt-hltv-fixture-team{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:5px;min-width:0;font-size:10px;line-height:1.15;color:#466d8a}
+.cstt-hltv-fixture-team>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.cstt-hltv-fixture-team>strong{font-size:10px;font-weight:900;color:#328450;font-variant-numeric:tabular-nums}
+.cstt-hltv-fixture-flag{display:inline-flex;width:16px;height:11px;align-items:center;justify-content:center;overflow:hidden;flex:0 0 16px}
+.cstt-hltv-fixture-flag svg{display:block;width:16px;height:11px;max-width:16px;max-height:11px}
+.cstt-hltv-fixture-logo{width:16px;height:13px;object-fit:contain;display:block}
+.cstt-hltv-fixture-initial{display:grid;place-items:center;width:16px;height:11px;background:#dce4e9;color:#526b7a;font-size:6px;font-weight:900}
+.cstt-hltv-fixture-empty{padding:10px 7px;color:#71808b;font-size:9px;line-height:1.35}
+body[data-theme="night"] .cstt-hltv-week-profile>b{color:#edf3f8}
+body[data-theme="night"] .cstt-hltv-week-profile>small,
+body[data-theme="night"] .cstt-hltv-week-summary{color:#b4c1cc}
+body[data-theme="night"] .cstt-hltv-fixture{background:#202a35;border-color:#3a4653;color:#b9d1e4}
+body[data-theme="night"] .cstt-hltv-fixture:hover{background:#293847}
+body[data-theme="night"] .cstt-hltv-fixture-meta,
+body[data-theme="night"] .cstt-hltv-fixture-meta time{color:#9db1c1}
+body[data-theme="night"] .cstt-hltv-fixture-team{color:#c3d6e5}
+body[data-theme="night"] .cstt-hltv-fixture-empty{color:#b4c1cc}
+@media(max-width:680px){
+ .cstt-hltv-week-photo{height:68px}
+ .cstt-hltv-fixture{padding:6px 4px}
+ .cstt-hltv-fixture-team{grid-template-columns:13px minmax(0,1fr) auto;gap:3px;font-size:8px}
+ .cstt-hltv-fixture-flag{width:13px;height:9px;flex-basis:13px}
+ .cstt-hltv-fixture-flag svg{width:13px;height:9px;max-width:13px;max-height:9px}
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -7880,13 +7924,38 @@ async function openCsttHome(){
  ['EVENT','Турнирная сцена','Турниры, сетки и результаты.','/tournaments']
  ];
  const newsHtml=news.map((n,i)=>'<a class="cstt-hltv-news" href="'+n[3]+'"><span class="cstt-hltv-news-thumb">'+n[0]+'</span><span class="cstt-hltv-news-copy"><small>'+(i===0?'CSTT NEWS':'COUNTER-STRIKE')+'</small><b>'+n[1]+'</b><em>'+n[2]+'</em></span></a>').join('');
- const matchData=(!isViewingHistoricalData()&&!isFutureSeason())?(await mvpApiGet('/api/matches').catch(()=>[])||[]):[];
+ const [matchData,weeklyMvp]=await Promise.all([
+   (!isViewingHistoricalData()&&!isFutureSeason())?(mvpApiGet('/api/matches').catch(()=>[])||[]):Promise.resolve([]),
+   mvpApiGet('/api/player-of-week').catch(()=>null)
+ ]);
  const scheduledHomeMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>m.match_status==='scheduled'&&m.played_at&&Number.isFinite(new Date(m.played_at).getTime()));
  const futureHomeMatches=scheduledHomeMatches.filter(m=>new Date(m.played_at)>=new Date()).sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
  const overdueHomeMatches=scheduledHomeMatches.filter(m=>new Date(m.played_at)<new Date()).sort((a,b)=>new Date(b.played_at)-new Date(a.played_at));
  const homeScheduledMatches=futureHomeMatches.length?futureHomeMatches:overdueHomeMatches;
  const nextMatch=homeScheduledMatches[0]||null;
  const homeTeamMap=new Map((Array.isArray(teams)?teams:[]).map(t=>[String(t.id),t]));
+ const liveHomeMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>['live','in_progress'].includes(String(m.match_status||'').toLowerCase())).sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
+ const nearHomeMatches=[...liveHomeMatches,...futureHomeMatches].slice(0,10);
+ if(!nearHomeMatches.length)nearHomeMatches.push(...overdueHomeMatches.slice(0,10));
+ const homeMatchFixtures=nearHomeMatches.map(m=>{
+   const home=homeTeamMap.get(String(m.team_id)),away=homeTeamMap.get(String(m.opponent_team_id));
+   const homeName=home?.name||m.team_name||'Команда',awayName=away?.name||m.opponent_name||'Соперник';
+   const flagOrLogo=(team,name)=>{
+     const flag=countryFlagMarkup(team?.country_code,'cstt-hltv-fixture-flag');
+     if(flag)return flag;
+     if(team?.logo)return '<img class="cstt-hltv-fixture-logo" src="'+esc(team.logo)+'" alt="" loading="lazy">';
+     return '<span class="cstt-hltv-fixture-initial">'+esc(String(team?.tag||name||'CS').slice(0,2).toUpperCase())+'</span>';
+   };
+   const d=new Date(m.played_at),isLive=['live','in_progress'].includes(String(m.match_status||'').toLowerCase());
+   const today=new Date().toDateString()===d.toDateString();
+   const when=isLive?'LIVE':(today?d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}));
+   const event=String(m.tournament_name||'CSTT').trim();
+   const homeScore=isLive?'<strong>'+Number(m.team_score||0)+'</strong>':'';
+   const awayScore=isLive?'<strong>'+Number(m.opponent_score||0)+'</strong>':'';
+   return '<a class="cstt-hltv-fixture" href="/matches"><div class="cstt-hltv-fixture-meta"><span>'+esc(event)+'</span><time class="'+(isLive?'is-live':'')+'">'+esc(when)+'</time></div><div class="cstt-hltv-fixture-team">'+flagOrLogo(home,homeName)+'<b>'+esc(homeName)+'</b>'+homeScore+'</div><div class="cstt-hltv-fixture-team">'+flagOrLogo(away,awayName)+'<b>'+esc(awayName)+'</b>'+awayScore+'</div></a>';
+ }).join('');
+ const homeMatchesPanel=homeMatchFixtures||'<div class="cstt-hltv-fixture-empty">Пока нет матчей в расписании CSTT</div>';
+
  let upcomingMatchHtml='<div class="cstt-hltv-match-empty"><small>БЛИЖАЙШИЙ МАТЧ CSTT</small><b>Пока нет запланированных матчей</b><span>Расписание появится здесь автоматически</span></div>';
  if(nextMatch){
    const home=homeTeamMap.get(String(nextMatch.team_id)),away=homeTeamMap.get(String(nextMatch.opponent_team_id));
@@ -7916,7 +7985,7 @@ async function openCsttHome(){
  '<div class="cstt-hltv-grid">'+
  '<aside class="cstt-hltv-left">'+
  '<section class="cstt-hltv-side-box cstt-hltv-ad-box"><h3>РЕКЛАМА</h3><div class="cstt-hltv-tall-ad">'+leftImage+'</div></section>'+
- '<section class="cstt-hltv-side-box"><h3>ИГРОК НЕДЕЛИ</h3><div class="cstt-hltv-player"><div class="cstt-hltv-avatar">CSTT</div><b>Игрок недели</b><small>Профили и статистика игроков</small><a href="/players">Топ игроков →</a></div></section>'+
+ '<section class="cstt-hltv-side-box"><h3>ИГРОК НЕДЕЛИ</h3>'+(weeklyMvp?'<div class="cstt-hltv-player cstt-hltv-week-player"><a class="cstt-hltv-week-profile" href="/players">'+(weeklyMvp.photo_url?'<img class="cstt-hltv-week-photo" src="'+esc(weeklyMvp.photo_url)+'" alt="'+esc(weeklyMvp.nickname)+'" loading="lazy">':'<div class="cstt-hltv-week-photo cstt-hltv-week-fallback">'+esc(String(weeklyMvp.nickname||'CS2').slice(0,3).toUpperCase())+'</div>')+'<b>'+esc(weeklyMvp.nickname||'Игрок недели')+'</b><small>'+esc(weeklyMvp.team_name||'Игрок CSTT')+'</small><span class="cstt-hltv-week-kd">'+Number(weeklyMvp.kd||0).toFixed(2)+' <small>K/D</small></span><span class="cstt-hltv-week-summary">'+Number(weeklyMvp.kills||0)+' убийств · '+Number(weeklyMvp.deaths||0)+' смертей · '+Number(weeklyMvp.maps||0)+' карт</span></a><a href="/players">Топ игроков →</a></div>':'<div class="cstt-hltv-player"><div class="cstt-hltv-avatar">CSTT</div><b>Нет статистики за последние 7 дней</b><small>Игрок недели появится после новых матчей</small><a href="/players">Топ игроков →</a></div>')+'</section>'+
  '<section class="cstt-hltv-side-box"><h3>РЕЙТИНГ</h3><div class="cstt-hltv-rank">'+rankRows+'</div><a class="cstt-hltv-more" href="/ranking">Полный рейтинг</a></section>'+
  '<section class="cstt-hltv-side-box"><h3>СОБЫТИЯ</h3><div class="cstt-hltv-events"><a href="/tournaments">Турниры CSTT <b>→</b></a><a href="/matches">Календарь матчей <b>→</b></a><a href="/about">О проекте <b>→</b></a></div></section>'+
  '</aside>'+
@@ -7929,7 +7998,7 @@ async function openCsttHome(){
  '<section class="cstt-hltv-newslist cstt-hltv-yesterday"><h2>Другие публикации</h2><a class="cstt-hltv-simple-news" href="/social">Новости и обсуждения сообщества CSTT →</a><a class="cstt-hltv-simple-news" href="/transfers">История трансферов команд →</a></section>'+
  '</main>'+
  '<aside class="cstt-hltv-right">'+
- '<section class="cstt-hltv-side-box"><h3>БЛИЖАЙШИЕ МАТЧИ <a href="/matches">Все</a></h3><div class="cstt-hltv-placeholder-row"><b>Расписание CSTT</b><small>Матчи появятся после подключения расписания</small></div><div class="cstt-hltv-placeholder-row"><b>LIVE-матчи</b><small>Текущие трансляции</small></div><a class="cstt-hltv-side-link" href="/matches">Все матчи →</a></section>'+
+ '<section class="cstt-hltv-side-box cstt-hltv-near-matches"><h3>БЛИЖАЙШИЕ МАТЧИ <a href="/matches">Все</a></h3><div class="cstt-hltv-match-list">'+homeMatchesPanel+'</div><a class="cstt-hltv-side-link" href="/matches">Все матчи →</a></section>'+
  '<section class="cstt-hltv-side-box"><h3>ПОСЛЕДНЯЯ АКТИВНОСТЬ</h3><div class="cstt-hltv-activity"><a href="/transfers">Трансферы команд</a><a href="/news">Новости CSTT</a><a href="/social">Обсуждения</a><a href="/tournaments">Турнирные события</a></div></section>'+
  '<section class="cstt-hltv-side-box cstt-hltv-right-ad"><h3>ПАРТНЁР CSTT</h3><div class="cstt-hltv-tall-ad">'+rightImage+'</div></section>'+
  '<section class="cstt-hltv-side-box"><h3>РЕЗУЛЬТАТЫ</h3><div class="cstt-hltv-placeholder-row"><b>Результаты матчей</b><small>Данные будут подключены позже</small></div><a class="cstt-hltv-side-link" href="/matches">Все результаты →</a></section>'+
