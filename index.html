@@ -7888,7 +7888,7 @@ async function openCsttHome(){
    const timeLabel=matchDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
    const shortDate=matchDate.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
    upcomingMatchHtml='<div class="cstt-hltv-match-content">'+
-     '<div class="cstt-hltv-match-tournament"><span>'+logo(homeLogo,homeName)+'</span><b>'+esc(tournamentLabel)+'</b></div>'+
+     '<div class="cstt-hltv-match-tournament"><b>'+esc(tournamentLabel)+'</b></div>'+
      '<div class="cstt-hltv-match-team-bg left" style="--team-color:'+homeColor+'">'+logo(homeLogo,homeName)+'</div><div class="cstt-hltv-match-team-bg right" style="--team-color:'+awayColor+'">'+logo(awayLogo,awayName)+'</div>'+
      '<div class="cstt-hltv-match-playerline left">'+homePlayersMarkup+'</div><div class="cstt-hltv-match-playerline right">'+awayPlayersMarkup+'</div>'+
      '<div class="cstt-hltv-match-center"><small>МАТЧ CSTT</small><strong>'+esc(timeLabel)+'</strong><div class="cstt-hltv-match-center-meta"><b>VS</b><span>'+esc(shortDate)+'</span></div></div>'+
@@ -16163,6 +16163,14 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
 html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .player-main-avatar{
   filter:none!important;
 }
+</style>
+
+<style id="mvp-match-banner-requested-adjustments">
+/* Only the upcoming-match banner: requested visual adjustments. */
+.cstt-hltv-match-event:after{background:none!important}
+.cstt-hltv-match-player img{height:72%!important}
+.cstt-hltv-match-team-bg img{transform:translateY(-10%)}
+.cstt-hltv-match-tournament>span{display:none!important}
 </style>
 </body></html>
 <style id="cstt-tournament-panel-full-height">
