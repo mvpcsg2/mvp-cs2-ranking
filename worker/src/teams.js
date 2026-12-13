@@ -98,7 +98,7 @@ async function handleApi(request,env,cors,sql){
     const active=await currentUser(sql,request),p=await readJson(request);
     const teamId=String(p.team_id||"");
     const country=String(p.country_code||"").trim().toUpperCase();
-    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
     if(country!==""&&!/^[A-Z]{2}$/.test(country))return fail("Выбери корректную страну.",400,cors);
     let allowed=canReview(active);
     if(!allowed){
