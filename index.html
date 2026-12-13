@@ -20198,3 +20198,27 @@ body[data-theme="night"] .cstt-hltv-match-event{
   background-image:none!important;
 }
 </style>
+
+
+<style id="mvp-match-banner-vivid-team-colors">
+/* Keep the match backdrop vivid: orange on the left, red on the right, dark neutral center. */
+.cstt-hltv-match-content{
+  background:
+    linear-gradient(90deg,
+      var(--home-team-color,#ff7900) 0%,
+      color-mix(in srgb,var(--home-team-color,#ff7900) 82%,#101018 18%) 36%,
+      #101018 50%,
+      color-mix(in srgb,var(--away-team-color,#e52b36) 82%,#101018 18%) 64%,
+      var(--away-team-color,#e52b36) 100%
+    )!important;
+}
+.cstt-hltv-match-event:after{
+  content:none!important;
+  display:none!important;
+}
+.cstt-hltv-major,
+.cstt-hltv-match-event{
+  background:#101018!important;
+  background-image:none!important;
+}
+</style>
