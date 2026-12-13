@@ -5314,6 +5314,22 @@ body[data-theme="day"] .hltv-match-page-v2{--m-line:#dce1e6;--m-card:#fff;--m-so
 @media(max-width:640px){.hltv-match-page-v2{padding:7px}.hltv-scoreboard{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:5px;padding:15px 7px}.hltv-score-logo{height:48px}.hltv-score-logo img{max-width:48px;max-height:48px}.hltv-score-logo>span{width:43px;height:43px;font-size:13px}.hltv-score-center{min-width:92px}.hltv-score-date{font-size:9px}.hltv-score-value{gap:7px;font-size:29px}.hltv-score-value i{font-size:17px}.hltv-score-name{font-size:12px}.hltv-score-team>small{font-size:8px}.hltv-score-event{font-size:9px}.hltv-match-info-stack{grid-template-columns:1fr}.hltv-lineup-grid{grid-template-columns:1fr}.hltv-lineup-cards{gap:2px;padding:5px}.hltv-lineup-player strong{font-size:9px}.hltv-map-grid{grid-template-columns:1fr}.hltv-mvp-card{align-items:flex-start;flex-direction:column}.hltv-mvp-numbers{width:100%;justify-content:space-around;gap:8px}.hltv-protocol-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hltv-section-meta{font-size:8px}.hltv-match-anchor-nav a{padding:8px 10px}}
 </style>
 
+<style id="mvp-match-banner-team-color-background">
+/* Only the match banner background: deep burgundy with each team's profile color at the edges. */
+.cstt-hltv-match-content{
+  background:linear-gradient(90deg,
+    color-mix(in srgb,var(--home-team-color,#a51f2b) 78%,#5a1018 22%) 0%,
+    color-mix(in srgb,var(--home-team-color,#a51f2b) 58%,#5a1018 42%) 36%,
+    #5a1018 50%,
+    color-mix(in srgb,var(--away-team-color,#a51f2b) 58%,#5a1018 42%) 64%,
+    color-mix(in srgb,var(--away-team-color,#a51f2b) 78%,#5a1018 22%) 100%
+  )!important;
+}
+.cstt-hltv-major,.cstt-hltv-match-event{
+  background:#5a1018!important;
+  background-image:none!important;
+}
+</style>
 </head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
