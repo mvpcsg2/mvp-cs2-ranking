@@ -7939,7 +7939,7 @@ async function openCsttHome(){
  try{const rows=await mvpApiGet('/api/site-brand')||[];const raw=rows.find(x=>x.setting_key==='homepage_config')?.setting_value;if(raw)currentHomeConfig={...DEFAULT_HOME_CONFIG,...JSON.parse(String(raw))};}catch(e){console.warn('Homepage settings unavailable',e);}
  const c=currentHomeConfig;
  let homeEditorialArticles=[];
- if(isViewingHistoricalData())homeEditorialArticles=snapshotRows('editorial_news').filter(row=>row.published!==false);
+ if(isViewingHistoricalData())homeEditorialArticles=snapshotRows('editorial_news').filter(row=>row.published);
  else if(!isFutureSeason()){
    try{homeEditorialArticles=(await mvpApiGet('/api/editorial-news')||[]).filter(row=>row.published!==false);}
    catch(error){console.warn('Homepage editorial news unavailable',error);}
@@ -8119,6 +8119,10 @@ function openHomePageEditor(){
    config.featured_image=imageUrl.value.trim();
    const featuredUrl=String(config.featured_url||'/news').trim();
    if(!(featuredUrl.startsWith('/')||/^https:\/\//i.test(featuredUrl)))throw new Error('Ссылка CSTT MEDIA должна начинаться с / или https://.');
+   for(const [label,value] of [['Верхний рекламный блок',config.sponsor_top_url],['Левое рекламное место',config.ad_left_url],['Правое рекламное место',config.ad_right_url]]){
+    const href=String(value||'').trim();
+    if(href&&!/^https:\/\//i.test(href))throw new Error('Ссылка «'+label+'» должна начинаться с https://.');
+   }
    const {error}=await client.from('mvp_site_settings').upsert({setting_key:'homepage_config',setting_value:JSON.stringify(config),updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});
    if(error)throw error;
    currentHomeConfig=config;alert('Главная страница сохранена для всех посетителей.');
