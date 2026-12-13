@@ -5448,7 +5448,7 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
 .swiss-flow-section{overflow:hidden;background:#101216!important;border-color:#55442b!important;color:#f5f0e7}
 .swiss-flow-intro{padding:5px 8px;color:#c5bdaf;font-size:8px;line-height:1.3;background:#17191d;border-bottom:1px solid rgba(202,160,91,.2)}
 .swiss-flow-scroll{overflow-x:auto;padding:12px 12px 16px;scrollbar-width:thin;scrollbar-color:#80613a #191b1f}
-.swiss-flow-board{display:grid;grid-template-columns:repeat(6,minmax(100px,1fr));column-gap:20.8px;row-gap:18.2px;align-items:stretch;min-width:760px;width:85%;margin:0 auto;padding:7px;background:radial-gradient(ellipse at 12% 0%,rgba(38,76,111,.22),transparent 42%),linear-gradient(125deg,#101820,#171d35 56%,#0d3439);border:1px solid #344d68;border-radius:8px}
+.swiss-flow-board{position:relative;display:grid;grid-template-columns:repeat(6,minmax(100px,1fr));column-gap:20.8px;row-gap:18.2px;align-items:stretch;min-width:760px;width:85%;margin:0 auto;padding:7px;background:radial-gradient(ellipse at 12% 0%,rgba(38,76,111,.22),transparent 42%),linear-gradient(125deg,#101820,#171d35 56%,#0d3439);border:1px solid #344d68;border-radius:8px}
 .swiss-progression-column{display:flex;flex-direction:column;row-gap:18.2px;min-width:0;position:relative}
 .swiss-progression-column:not(:last-child):after{content:"";position:absolute;z-index:3;right:-17px;top:50%;width:13px;border-top:2px solid #54c879;box-shadow:0 6px 0 #d35c70;pointer-events:none}
 .swiss-progression-column:not(:last-child):before{content:"";position:absolute;z-index:4;right:-19px;top:calc(50% - 4px);border-left:6px solid #54c879;border-top:5px solid transparent;border-bottom:5px solid transparent;filter:drop-shadow(0 6px 0 #d35c70);pointer-events:none}
@@ -5486,6 +5486,13 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
 .swiss-outcome-team b{font-size:6.8px;color:#f1d08d;font-variant-numeric:tabular-nums}
 .swiss-outcome-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:900px){.swiss-flow-board{grid-template-columns:repeat(6,minmax(100px,1fr));min-width:760px;width:85%;column-gap:20.8px;row-gap:18.2px;padding:7px}.swiss-flow-scroll{padding:9px}}
+</style>
+<style id="cstt-swiss-real-connectors">
+.swiss-connection-layer{position:absolute;inset:0;z-index:0;overflow:visible;pointer-events:none}
+.swiss-progression-column,.swiss-final-column{z-index:1}
+.swiss-stage-column,.swiss-outcome-column{position:relative;z-index:1}
+.swiss-progression-column:before,.swiss-progression-column:after{display:none!important}
+.swiss-stage-column .tourney-match{position:relative;z-index:2}
 </style></head><body data-theme="night">
 <aside class="side-ad-slot left" id="siteAdLeft" aria-label="Реклама слева"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
 <aside class="side-ad-slot right" id="siteAdRight" aria-label="Реклама справа"><a href="#" target="_blank" rel="noopener noreferrer" aria-label="Перейти к рекламе"><img alt="Реклама" loading="lazy"></a></aside>
@@ -8713,7 +8720,7 @@ function tournamentTeamLine(team,score,isWinner){
   // Bracket data stores compact team IDs; resolve the current logo from the teams list.
   const current=team?teams.find(t=>String(t.id)===String(team.id)):null;
   const logo=safeTournamentLogo(current?.logo)||safeTournamentLogo(team?.logo);
-  return `<div class="tourney-teamline ${isWinner?'winner':''}">${team?(logo?`<img class="tourney-team-logo" src="${esc(logo)}" alt="">`:`<span class="tourney-team-logo" aria-hidden="true"></span>`):`<span class="tourney-team-logo" aria-hidden="true"></span>`}<span class="tourney-team-name ${team?'':'tbd'}">${team?esc(team.name):'Ожидает команду'}</span><span class="tourney-team-score">${score===null?'—':score}</span></div>`;
+  return `<div class="tourney-teamline ${isWinner?'winner':''}" ${team?`data-team-id="${esc(team.id)}"`:''}>${team?(logo?`<img class="tourney-team-logo" src="${esc(logo)}" alt="">`:`<span class="tourney-team-logo" aria-hidden="true"></span>`):`<span class="tourney-team-logo" aria-hidden="true"></span>`}<span class="tourney-team-name ${team?'':'tbd'}">${team?esc(team.name):'Ожидает команду'}</span><span class="tourney-team-score">${score===null?'—':score}</span></div>`;
 }
 function tournamentMatchCard(game,tournament){
   // Use the same organizer permission as score saving; manage_matches alone hid score editing from tournament owners.
@@ -8726,7 +8733,7 @@ function tournamentMatchCard(game,tournament){
   // Admins edit a match by clicking its card; no separate score button.
   const adminForm=manager&&hasPair?`<details class="tourney-match-admin"><form class="tourney-score-form" data-tourney-score="${game.key}"><label>${esc(game.a.name)}<input name="scoreA" type="number" min="0" max="${target}" step="1" value="${game.score?game.score.a:''}" required></label><span class="tourney-score-sep">:</span><label>${esc(game.b.name)}<input name="scoreB" type="number" min="0" max="${target}" step="1" value="${game.score?game.score.b:''}" required></label><div class="tourney-score-actions"><button type="submit">Сохранить</button>${game.raw?`<button type="button" data-tourney-clear="${game.key}">Сбросить</button>`:''}</div></form></details>`:'';
   const hint=game.stale?'<div class="tourney-match-hint">Состав участников изменился. Введите результат заново.</div>':(!game.a||!game.b?'<div class="tourney-match-hint">Ожидает результатов предыдущего этапа.</div>':(!played?'<div class="tourney-match-hint">Нажмите на карточку матча, чтобы внести счёт.</div>':''));
-  return `<article class="tourney-match ${manager&&hasPair?'tourney-match-editable':''}" ${manager&&hasPair?'data-tourney-match-editable':''}><div class="tourney-match-top"><span>${esc(game.label)}</span><span class="${played?'played':''}">${played?'ЗАВЕРШЁН':game.a&&game.b?'ОЖИДАЕТ РЕЗУЛЬТАТА':'ОЖИДАНИЕ'}</span></div>${tournamentTeamLine(game.a,game.score?game.score.a:null,!!(game.winner&&String(game.winner.id)===String(game.a?.id)))}${tournamentTeamLine(game.b,game.score?game.score.b:null,!!(game.winner&&String(game.winner.id)===String(game.b?.id)))}${hint}${adminForm}</article>`;
+  return `<article class="tourney-match ${manager&&hasPair?'tourney-match-editable':''}" data-swiss-match="${esc(game.key)}" ${manager&&hasPair?'data-tourney-match-editable':''}><div class="tourney-match-top"><span>${esc(game.label)}</span><span class="${played?'played':''}">${played?'ЗАВЕРШЁН':game.a&&game.b?'ОЖИДАЕТ РЕЗУЛЬТАТА':'ОЖИДАНИЕ'}</span></div>${tournamentTeamLine(game.a,game.score?game.score.a:null,!!(game.winner&&String(game.winner.id)===String(game.a?.id)))}${tournamentTeamLine(game.b,game.score?game.score.b:null,!!(game.winner&&String(game.winner.id)===String(game.b?.id)))}${hint}${adminForm}</article>`;
 }
 function tournamentRoundHtml(round,tournament,roundIndex=0,baseSlots=null){
   const slots=baseSlots||round.keys.length;
@@ -9289,6 +9296,66 @@ function tournamentPlacementsMarkup(tournament,resolved){
  '<div class="tourney-score-actions"><button class="btn primary" type="button" id="tourneyAutoAwardBtn" '+(!result.ready||savedMatches?'disabled':'')+'>'+(savedMatches?'Места уже зафиксированы': 'Подтвердить места и автоматически выдать кубки')+'</button></div>'+
  '<div class="tourney-public-note">При одинаковом времени последнего поражения команды делят место. Повторная выдача не создаёт дубликаты наград.</div></section>';
 }
+function drawSwissBracketConnections(host,swissRounds){
+  const board=host?.querySelector('.swiss-flow-board');
+  if(!board)return;
+  const draw=()=>{
+    const old=board.querySelector('.swiss-connection-layer');old?.remove();
+    const rect=board.getBoundingClientRect();
+    const width=Math.max(board.scrollWidth,rect.width),height=Math.max(board.scrollHeight,rect.height);
+    if(!width||!height)return;
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('class','swiss-connection-layer');
+    svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+    svg.setAttribute('width',width);svg.setAttribute('height',height);
+    svg.setAttribute('aria-hidden','true');
+    const defs=document.createElementNS(ns,'defs');
+    [['win','#58d27c'],['loss','#e45c70']].forEach(([id,color])=>{
+      const marker=document.createElementNS(ns,'marker');
+      marker.setAttribute('id','swiss-arrow-'+id);marker.setAttribute('viewBox','0 0 8 8');
+      marker.setAttribute('refX','7');marker.setAttribute('refY','4');
+      marker.setAttribute('markerWidth','6');marker.setAttribute('markerHeight','6');
+      marker.setAttribute('orient','auto');
+      const tip=document.createElementNS(ns,'path');tip.setAttribute('d','M0 0 L8 4 L0 8 Z');tip.setAttribute('fill',color);marker.appendChild(tip);defs.appendChild(marker);
+    });
+    svg.appendChild(defs);
+    const rounds=Array.isArray(swissRounds)?swissRounds:[];
+    for(let ri=0;ri<rounds.length-1;ri++){
+      const previous=rounds[ri],next=rounds[ri+1];
+      (previous.keys||[]).forEach(prevKey=>{
+        const prevGame=activeTournament?._resolved?.games?.[prevKey];
+        if(!prevGame) return;
+        const teams=[prevGame.a,prevGame.b].filter(Boolean);
+        teams.forEach(team=>{
+          const nextGame=(next.keys||[]).map(key=>activeTournament?._resolved?.games?.[key]).find(game=>game&&(String(game.a?.id)===String(team.id)||String(game.b?.id)===String(team.id)));
+          if(!nextGame) return;
+          const from=board.querySelector(`[data-swiss-match="${CSS.escape(prevKey)}"] [data-team-id="${CSS.escape(String(team.id))}"]`);
+          const to=board.querySelector(`[data-swiss-match="${CSS.escape(nextGame.key)}"] [data-team-id="${CSS.escape(String(team.id))}"]`);
+          if(!from||!to) return;
+          const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+          const x1=a.right-rect.left,y1=a.top+a.height/2-rect.top;
+          const x2=b.left-rect.left,y2=b.top+b.height/2-rect.top;
+          if(x2<=x1)return;
+          const color=prevGame.winner&&String(prevGame.winner.id)===String(team.id)?'win':'loss';
+          const bend=Math.max(16,(x2-x1)*.48);
+          const path=document.createElementNS(ns,'path');
+          path.setAttribute('d',`M ${x1} ${y1} C ${x1+bend} ${y1}, ${x2-bend} ${y2}, ${x2} ${y2}`);
+          path.setAttribute('fill','none');path.setAttribute('stroke',color==='win'?'#58d27c':'#e45c70');
+          path.setAttribute('stroke-width','2.1');path.setAttribute('stroke-linecap','round');
+          path.setAttribute('opacity','.9');path.setAttribute('marker-end','url(#swiss-arrow-'+color+')');
+          svg.appendChild(path);
+        });
+      });
+    }
+    board.prepend(svg);
+  };
+  draw();
+  if(!window.__csttSwissConnectorResize){
+    window.__csttSwissConnectorResize=()=>document.querySelectorAll('.swiss-flow-section').forEach(section=>drawSwissBracketConnections(section,activeTournament?._resolved?.swissRounds||[]));
+    window.addEventListener('resize',window.__csttSwissConnectorResize);
+  }
+}
 function tournamentSwissRoundsMarkup(tournament,resolved){
   const stages=[
     {key:'0-0',title:'0–0',subtitle:'Стартовый раунд',tone:'neutral'},
@@ -9369,7 +9436,7 @@ async function loadTournamentIntoModal(force=false){
       data=rows.find(row=>String(row.id)===String(selectedTournamentId))||null;
     }
     activeTournament=data||null;
-    host.innerHTML=tournamentMarkup(activeTournament);bindTournamentControls(host);tournamentRefreshPending=false;
+    host.innerHTML=tournamentMarkup(activeTournament);bindTournamentControls(host);if(activeTournament?._resolved?.isSwiss)drawSwissBracketConnections(host,activeTournament._resolved.swissRounds);tournamentRefreshPending=false;
   }catch(e){host.innerHTML=`<div class="tourney-empty"><b>Не удалось загрузить турнир.</b><br>Проверь SQL-миграцию CSTT Tournament Platform.<br><small>${esc(niceError(e))}</small></div>`;}
   finally{tournamentLoadBusy=false;}
 }
