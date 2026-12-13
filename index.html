@@ -8072,12 +8072,12 @@ function openHomePageEditor(){
  html+='<section class="cstt-home-featured-upload"><div class="field"><label for="homeFeaturedImageFile">CSTT MEDIA — загрузить фотографию</label><input id="homeFeaturedImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><small id="homeFeaturedImageUploadState">PNG, JPG, WebP или GIF · до 8 МБ. После загрузки нажми «Сохранить главную страницу».</small></div><input id="homeFeaturedImageUrl" type="hidden" value="'+esc(c.featured_image||'')+'"><div id="homeFeaturedImagePreview">'+(c.featured_image?'<img src="'+esc(c.featured_image)+'" alt="Предпросмотр изображения CSTT MEDIA">':'<span>Предпросмотр фотографии появится здесь</span>')+'</div><button class="btn" type="button" id="clearHomeFeaturedImage">Убрать фотографию</button></section><p class="cstt-home-editor-note">Карточка CSTT MEDIA будет показывать загруженное фото, подпись, заголовок, описание и ссылку.</p><button class="btn primary" id="saveHomePageConfig">Сохранить главную страницу</button>';
  showMainWorkspace(html,true);
  document.getElementById('homeEditorBack').onclick=()=>openSettingsCenter();
- const adUploadSlots=[
+ const adUploadBindings=[
   {key:'top',field:'homeSponsorTopImage',label:'верхнего рекламного баннера'},
   {key:'left',field:'homeAdLeftImage',label:'левого рекламного места'},
   {key:'right',field:'homeAdRightImage',label:'правого рекламного места'}
  ];
- for(const slot of adUploadSlots){
+ for(const slot of adUploadBindings){
   const fileInput=document.getElementById('homeAdUpload_'+slot.key),state=document.getElementById('homeAdUploadState_'+slot.key),preview=document.getElementById('homeAdPreview_'+slot.key),urlField=document.getElementById(slot.field);
   fileInput.onchange=async()=>{const file=fileInput.files?.[0];if(!file)return;fileInput.disabled=true;state.textContent='Загружаем изображение…';try{const url=await uploadHomeFeaturedImage(file);urlField.value=url;preview.innerHTML='<img src="'+esc(url)+'" alt="Предпросмотр '+esc(slot.label)+'">';state.textContent='Изображение загружено. Сохрани главную страницу.';}catch(error){state.textContent='Не удалось загрузить изображение.';alert('Ошибка загрузки: '+niceError(error));}finally{fileInput.disabled=false;fileInput.value='';}};
   document.getElementById('clearHomeAd_'+slot.key).onclick=()=>{urlField.value='';preview.textContent='Изображение будет удалено после сохранения.';state.textContent='Изображение не выбрано.';};
