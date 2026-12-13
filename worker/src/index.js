@@ -824,6 +824,38 @@ export default {
     }
 
 
+    if (url.pathname.startsWith("/api/matches/")) {
+      const matchId = url.pathname.slice("/api/matches/".length);
+      if (!/^\\d+$/.test(matchId)) return json({ ok: false, error: "A valid match ID is required" }, 400, cors);
+      try {
+        const matchRows = await sql`
+          SELECT m.*,
+                 home_team.name AS home_team_db_name,
+                 home_team.logo AS home_team_db_logo,
+                 away_team.name AS away_team_db_name,
+                 away_team.logo AS away_team_db_logo
+          FROM public.team_matches m
+          LEFT JOIN public.teams home_team ON home_team.id = m.team_id
+          LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
+          WHERE m.id = ${matchId}::bigint
+          LIMIT 1
+        `;
+        if (!matchRows.length) return json({ ok: false, error: "Match not found" }, 404, cors);
+        const stats = await sql`
+          SELECT s.id, s.match_id, s.team_id, s.player_id, s.kills, s.deaths,
+                 s.assists, s.kd, p.nickname, p.photo_url
+          FROM public.match_player_stats s
+          LEFT JOIN public.cs2_players p ON p.id = s.player_id
+          WHERE s.match_id = ${matchId}::bigint
+          ORDER BY s.team_id ASC NULLS LAST, p.nickname ASC NULLS LAST, s.id ASC
+        `;
+        return json({ ok: true, data: { match: matchRows[0], stats } }, 200, cors);
+      } catch (error) {
+        console.error("Match detail query failed", error);
+        return json({ ok: false, error: "Could not load match details" }, 503, cors);
+      }
+    }
+
     if (url.pathname === "/api/matches") {
       try {
         const rows = await sql`SELECT id, team_id, opponent_team_id, opponent_name, team_score, opponent_score, map_name, played_at, match_status, tournament_name FROM public.team_matches ORDER BY played_at ASC LIMIT 500`;
