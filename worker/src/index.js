@@ -828,7 +828,8 @@ export default {
       const matchId = url.pathname.slice("/api/matches/".length);
       if (!/^\d+$/.test(matchId)) return json({ ok: false, error: "A valid match ID is required" }, 400, cors);
       try {
-        const matchRows = await sql`
+        let resolvedMatchId = matchId;
+        let matchRows = await sql`
           SELECT m.*,
                  home_team.name AS home_team_db_name,
                  home_team.logo AS home_team_db_logo,
@@ -837,16 +838,41 @@ export default {
           FROM public.team_matches m
           LEFT JOIN public.teams home_team ON home_team.id = m.team_id
           LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
-          WHERE m.id = ${matchId}::bigint
+          WHERE m.id = ${resolvedMatchId}::bigint
           LIMIT 1
         `;
+        // Older player-history URLs accidentally used the stats-row ID. Keep
+        // those links working by resolving a stats ID to its parent match ID.
+        if (!matchRows.length) {
+          const statRows = await sql`
+            SELECT match_id
+            FROM public.match_player_stats
+            WHERE id = ${matchId}::bigint
+            LIMIT 1
+          `;
+          if (statRows.length && statRows[0].match_id != null) {
+            resolvedMatchId = String(statRows[0].match_id);
+            matchRows = await sql`
+              SELECT m.*,
+                     home_team.name AS home_team_db_name,
+                     home_team.logo AS home_team_db_logo,
+                     away_team.name AS away_team_db_name,
+                     away_team.logo AS away_team_db_logo
+              FROM public.team_matches m
+              LEFT JOIN public.teams home_team ON home_team.id = m.team_id
+              LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
+              WHERE m.id = ${resolvedMatchId}::bigint
+              LIMIT 1
+            `;
+          }
+        }
         if (!matchRows.length) return json({ ok: false, error: "Match not found" }, 404, cors);
         const stats = await sql`
           SELECT s.id, s.match_id, s.team_id, s.player_id, s.kills, s.deaths,
                  s.assists, s.kd, p.nickname, p.photo_url
           FROM public.match_player_stats s
           LEFT JOIN public.cs2_players p ON p.id = s.player_id
-          WHERE s.match_id = ${matchId}::bigint
+          WHERE s.match_id = ${resolvedMatchId}::bigint
           ORDER BY s.team_id ASC NULLS LAST, p.nickname ASC NULLS LAST, s.id ASC
         `;
         return json({ ok: true, data: { match: matchRows[0], stats } }, 200, cors);
