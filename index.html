@@ -17517,7 +17517,7 @@ body[data-theme="night"] .top-player-row:hover {
     if(toggle)toggle.disabled=true;
     if(status)status.textContent='Сохраняем…';
     try{
-      const result=await api('/api/music/settings',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({enabled})});
+      const result=await api('/api/music/settings',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({enabled})});
       musicEnabled=result.data.enabled===true;applyMusicVisibility();
       if(status)status.textContent=musicEnabled?'Музыка включена для всех посетителей.':'Музыка скрыта для всех посетителей.';
     }catch(error){
