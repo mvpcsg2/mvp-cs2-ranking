@@ -64,6 +64,27 @@ function audioExtension(file,type){
 
 export async function handleStorageRequest(request,env,cors){
   const url=new URL(request.url);
+  if(url.pathname==="/api/music/settings"&&request.method==="GET"){
+    try{
+      const sql=getSql(env);
+      const rows=await sql`SELECT setting_value FROM public.mvp_site_settings WHERE setting_key='music_enabled' LIMIT 1`;
+      const value=rows[0]?.setting_value;
+      const enabled=value==null?true:!["false","0","off","disabled"].includes(String(value).trim().toLowerCase());
+      return json({ok:true,data:{enabled}},200,cors);
+    }catch(error){console.error("Music settings read failed",error?.message||error);return fail("Не удалось загрузить настройки музыки.",503,cors);}
+  }
+  if(url.pathname==="/api/music/settings"&&request.method==="PUT"){
+    try{
+      const auth=await musicAdmin(request,env);
+      if(!auth)return fail("Изменять настройки музыки может только администратор.",403,cors);
+      const body=await request.json();
+      if(typeof body.enabled!=="boolean")return fail("Некорректное значение настройки.",400,cors);
+      await auth.sql`INSERT INTO public.mvp_site_settings (setting_key,setting_value,updated_at,updated_by)
+        VALUES ('music_enabled',${String(body.enabled)},now(),${auth.user.id}::uuid)
+        ON CONFLICT (setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_at=now(),updated_by=EXCLUDED.updated_by`;
+      return json({ok:true,data:{enabled:body.enabled}},200,cors);
+    }catch(error){console.error("Music settings update failed",error?.message||error);return fail("Не удалось сохранить настройку музыки.",500,cors);}
+  }
   if(url.pathname==="/api/music/tracks"&&request.method==="GET"){
     try{
       const sql=getSql(env);
