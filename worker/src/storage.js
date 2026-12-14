@@ -73,7 +73,7 @@ export async function handleStorageRequest(request,env,cors){
       return json({ok:true,data:{enabled}},200,cors);
     }catch(error){console.error("Music settings read failed",error?.message||error);return fail("Не удалось загрузить настройки музыки.",503,cors);}
   }
-  if(url.pathname==="/api/music/settings"&&request.method==="PUT"){
+  if(url.pathname==="/api/music/settings"&&request.method==="POST"){
     try{
       const auth=await musicAdmin(request,env);
       if(!auth)return fail("Изменять настройки музыки может только администратор.",403,cors);
