@@ -17486,25 +17486,56 @@ body[data-theme="night"] .top-player-row:hover {
     if(!response.ok||data.ok===false)throw new Error(data.error||('Ошибка сервера '+response.status));
     return data;
   }
+  let musicEnabled=true;
+  function ensurePlayerUi(){
+    if($('csttMusicFab'))return;
+    const fab=document.createElement('button');fab.id='csttMusicFab';fab.type='button';fab.textContent='♫ Музыка';fab.setAttribute('aria-label','Открыть музыкальный плеер');document.body.appendChild(fab);
+    const panel=document.createElement('section');panel.id='csttMusicPanel';panel.setAttribute('aria-label','Музыкальный плеер');
+    panel.innerHTML='<div class="cstt-music-head"><strong>♫ Музыкальная библиотека</strong><button class="cstt-music-close" id="csttMusicClose" aria-label="Закрыть">×</button></div><select id="csttMusicPlaylist"><option>Все плейлисты</option></select><div id="csttMusicTrackList"></div><div id="csttMusicStatus">Загружаем музыку…</div><audio id="csttMusicAudio" controls preload="none"></audio>';
+    document.body.appendChild(panel);
+    fab.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))loadTracks();});
+    $('csttMusicClose').addEventListener('click',()=>panel.classList.remove('open'));
+    $('csttMusicPlaylist').addEventListener('change',e=>{playlist=e.target.value;renderTracks();});
+    $('csttMusicAudio').addEventListener('ended',()=>playIndex(current+1,true));
+  }
+  function applyMusicVisibility(){
+    if(musicEnabled){ensurePlayerUi();return;}
+    const audio=$('csttMusicAudio');if(audio){audio.pause();audio.removeAttribute('src');}
+    $('csttMusicFab')?.remove();$('csttMusicPanel')?.remove();
+  }
+  async function refreshMusicSetting(){
+    const result=await api('/api/music/settings');
+    musicEnabled=result.data?.enabled!==false;
+    applyMusicVisibility();
+    const toggle=$('csttMusicEnabled');
+    if(toggle)toggle.checked=musicEnabled;
+    const status=$('csttMusicSettingStatus');
+    if(status)status.textContent=musicEnabled?'Плеер отображается всем посетителям.':'Плеер скрыт для всех посетителей.';
+  }
+  async function saveMusicSetting(enabled){
+    const toggle=$('csttMusicEnabled'),status=$('csttMusicSettingStatus');
+    if(toggle)toggle.disabled=true;
+    if(status)status.textContent='Сохраняем…';
+    try{
+      const result=await api('/api/music/settings',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({enabled})});
+      musicEnabled=result.data.enabled===true;applyMusicVisibility();
+      if(status)status.textContent=musicEnabled?'Музыка включена для всех посетителей.':'Музыка скрыта для всех посетителей.';
+    }catch(error){
+      if(toggle)toggle.checked=musicEnabled;
+      if(status)status.textContent=error.message;
+    }finally{if(toggle)toggle.disabled=false;}
+  }
   function ensureUi(){
-    if(!$('csttMusicFab')){
-      const fab=document.createElement('button');fab.id='csttMusicFab';fab.type='button';fab.textContent='♫ Музыка';fab.setAttribute('aria-label','Открыть музыкальный плеер');document.body.appendChild(fab);
-      const panel=document.createElement('section');panel.id='csttMusicPanel';panel.setAttribute('aria-label','Музыкальный плеер');
-      panel.innerHTML='<div class="cstt-music-head"><strong>♫ Музыкальная библиотека</strong><button class="cstt-music-close" id="csttMusicClose" aria-label="Закрыть">×</button></div><select id="csttMusicPlaylist"><option>Все плейлисты</option></select><div id="csttMusicTrackList"></div><div id="csttMusicStatus">Загружаем музыку…</div><audio id="csttMusicAudio" controls preload="none"></audio>';
-      document.body.appendChild(panel);
-      fab.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))loadTracks();});
-      $('csttMusicClose').addEventListener('click',()=>panel.classList.remove('open'));
-      $('csttMusicPlaylist').addEventListener('change',e=>{playlist=e.target.value;renderTracks();});
-      $('csttMusicAudio').addEventListener('ended',()=>playIndex(current+1,true));
-    }
     if(!$('csttMusicAdmin')){
       const overlay=document.createElement('div');overlay.id='csttMusicAdmin';
-      overlay.innerHTML='<div class="cstt-music-admin-card"><div class="cstt-music-head"><div><strong>Музыкальная библиотека</strong><div style="font-size:12px;color:#aebdca;margin-top:4px">Загрузка треков и управление плейлистами</div></div><button class="cstt-music-close" id="csttMusicAdminClose">×</button></div><form id="csttMusicUpload"><div class="cstt-music-admin-grid"><label>Название трека<input name="title" maxlength="120" required placeholder="Например, Main Theme"></label><label>Исполнитель<input name="artist" maxlength="120" placeholder="Исполнитель"></label></div><label>Плейлист<input name="playlist" maxlength="80" value="Общее" required placeholder="CS2, Chill, Tournament…"></label><label>Аудиофайл (MP3, M4A, OGG, WAV, AAC, WEBM, FLAC; до 30 МБ)<input name="file" type="file" accept="audio/*" required></label><button class="btn cstt-music-primary" type="submit">Загрузить трек</button><span id="csttMusicUploadStatus" style="font-size:12px;margin-left:10px"></span></form><hr style="border-color:#354a5b;margin:18px 0"><strong>Загруженные треки</strong><div id="csttMusicAdminList" class="cstt-music-admin-list">Загружаем…</div></div>';
+      overlay.innerHTML='<div class="cstt-music-admin-card"><div class="cstt-music-head"><div><strong>Музыкальная библиотека</strong><div style="font-size:12px;color:#aebdca;margin-top:4px">Загрузка треков и управление плейлистами</div></div><button class="cstt-music-close" id="csttMusicAdminClose">×</button></div><section style="padding:12px;border:1px solid #ffffff20;border-radius:12px;margin-bottom:16px"><label style="display:flex;align-items:center;gap:10px;color:#fff;font-weight:800"><input id="csttMusicEnabled" type="checkbox" style="width:18px;height:18px;margin:0"> Музыка на сайте (для всех посетителей)</label><div id="csttMusicSettingStatus" style="font-size:12px;color:#aebdca;margin-top:8px">Загружаем настройку…</div></section><form id="csttMusicUpload"><div class="cstt-music-admin-grid"><label>Название трека<input name="title" maxlength="120" required placeholder="Например, Main Theme"></label><label>Исполнитель<input name="artist" maxlength="120" placeholder="Исполнитель"></label></div><label>Плейлист<input name="playlist" maxlength="80" value="Общее" required placeholder="CS2, Chill, Tournament…"></label><label>Аудиофайл (MP3, M4A, OGG, WAV, AAC, WEBM, FLAC; до 30 МБ)<input name="file" type="file" accept="audio/*" required></label><button class="btn cstt-music-primary" type="submit">Загрузить трек</button><span id="csttMusicUploadStatus" style="font-size:12px;margin-left:10px"></span></form><hr style="border-color:#354a5b;margin:18px 0"><strong>Загруженные треки</strong><div id="csttMusicAdminList" class="cstt-music-admin-list">Загружаем…</div></div>';
       document.body.appendChild(overlay);
       $('csttMusicAdminClose').addEventListener('click',()=>overlay.classList.remove('open'));
       overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open');});
       $('csttMusicUpload').addEventListener('submit',uploadTrack);
+      $('csttMusicEnabled').addEventListener('change',e=>saveMusicSetting(e.target.checked));
     }
+    if(musicEnabled)ensurePlayerUi();
   }
   async function loadTracks(){
     const status=$('csttMusicStatus');if(status)status.textContent='Загружаем музыку…';
@@ -17537,7 +17568,7 @@ body[data-theme="night"] .top-player-row:hover {
     const result=await api('/api/auth/session');return result.user||null;
   }
   async function openAdmin(){
-    try{const user=await session();if(!user||user.role!=='admin')throw new Error('Раздел доступен только администратору.');adminUser=true;$('csttMusicAdmin').classList.add('open');await loadAdminTracks();}
+    try{const user=await session();if(!user||user.role!=='admin')throw new Error('Раздел доступен только администратору.');adminUser=true;$('csttMusicAdmin').classList.add('open');await refreshMusicSetting();await loadAdminTracks();}
     catch(error){alert(error.message);}
   }
   async function loadAdminTracks(){
@@ -17556,7 +17587,8 @@ body[data-theme="night"] .top-player-row:hover {
     const grid=document.querySelector('#modalRoot .admin-tools-grid');if(!grid||grid.querySelector('[data-cstt-music-admin]'))return;
     const button=document.createElement('button');button.type='button';button.className='btn';button.setAttribute('data-cstt-music-admin','1');button.innerHTML='<b>♫ Музыкальная библиотека</b><small>Загрузка треков и управление плейлистами</small>';button.addEventListener('click',openAdmin);grid.appendChild(button);
   }
-  function init(){
+  async function init(){
+    try{const result=await api('/api/music/settings');musicEnabled=result.data?.enabled!==false;}catch(error){musicEnabled=false;}
     ensureUi();
     const observer=new MutationObserver(addAdminEntry);observer.observe(document.documentElement,{childList:true,subtree:true});
     addAdminEntry();
