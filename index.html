@@ -17381,6 +17381,94 @@ body[data-theme="night"] .top-player-row:hover {
  .cstt-music-admin-card{padding:17px!important;border-radius:17px!important}
 }
 @media(prefers-reduced-motion:reduce){#csttMusicPanel.open{animation:none}#csttMusicFab,.cstt-music-track{transition:none!important}}
+
+
+/* Music player: round dock button + richer radio-style player surface */
+#csttMusicFab{
+  width:64px!important;height:64px!important;min-width:64px!important;
+  padding:0!important;display:grid!important;place-items:center!important;
+  gap:0!important;border-radius:50%!important;font-size:0!important;
+  color:transparent!important;overflow:visible!important;
+  background:radial-gradient(circle at 34% 26%,#3b527a 0%,#20213f 46%,#101322 100%)!important;
+  border:1px solid rgba(198,166,255,.72)!important;
+  box-shadow:0 10px 32px #0009,0 0 0 5px #a77cff12,0 0 28px #a77cff55,inset 0 1px 0 #ffffff35!important;
+}
+#csttMusicFab:before{
+  content:"♫"!important;display:grid!important;place-items:center!important;
+  width:42px!important;height:42px!important;border-radius:50%!important;
+  font-size:25px!important;font-weight:900!important;color:#fff!important;
+  background:linear-gradient(145deg,#c8a8ff,#8050d5 68%,#5b3aa7)!important;
+  box-shadow:0 4px 16px #9d6cff88,inset 0 1px 0 #ffffff80!important;
+}
+#csttMusicFab:after{
+  content:"";position:absolute;inset:-6px;border:1px solid #c39bff55;
+  border-radius:50%;pointer-events:none;animation:csttMusicPulse 3s ease-in-out infinite;
+}
+@keyframes csttMusicPulse{0%,100%{transform:scale(.96);opacity:.45}50%{transform:scale(1.08);opacity:.9}}
+#csttMusicFab:hover{transform:translateY(-3px) scale(1.04)!important}
+#csttMusicPanel{
+  width:min(430px,calc(100vw - 28px))!important;
+  max-height:min(82vh,760px)!important;
+  padding:20px!important;
+  border-color:#c49bff55!important;border-radius:25px!important;
+  background:
+    radial-gradient(ellipse at 12% 0%,#392653 0%,transparent 42%),
+    radial-gradient(ellipse at 100% 80%,#28214e 0%,transparent 44%),
+    linear-gradient(155deg,#171322 0%,#100f1b 58%,#171326 100%)!important;
+  box-shadow:0 26px 90px #000d,0 0 42px #9d68ff20,inset 0 1px 0 #ffffff24!important;
+}
+#csttMusicPanel:before{
+  content:"ALTV RADIO     •     COMMUNITY SOUNDTRACK\\A WINTER PLAYLIST     /     NOW PLAYING";
+  white-space:pre-wrap;display:flex;align-items:flex-end;
+  min-height:104px;margin:0 0 17px;padding:16px 116px 15px 15px;
+  border:1px solid #d5b5ff38;border-radius:17px;
+  color:#e7d5ff;font:850 11px/1.8 Arial,sans-serif;letter-spacing:1.15px;
+  background:
+    radial-gradient(circle at 82% 50%,transparent 0 24px,#b68cff 25px 26px,transparent 27px 31px,#a77cff44 32px 33px,transparent 34px 38px,#ffffff18 39px 40px,transparent 41px),
+    radial-gradient(circle at 82% 50%,#b78bff 0 4px,#231a35 5px 22px,#100e19 23px 24px,transparent 25px),
+    linear-gradient(115deg,#352044,#211a36 55%,#181629)!important;
+  box-shadow:inset 0 1px 0 #ffffff18,0 8px 24px #0004;
+}
+#csttMusicPanel .cstt-music-head{margin-bottom:13px!important;padding-bottom:12px!important}
+#csttMusicPanel .cstt-music-head:before{
+  content:"♫  CSTT / SOUNDTRACK";display:block;margin-bottom:5px;
+  color:#c6a5ff;font-size:10px;font-weight:900;letter-spacing:1.8px;
+}
+#csttMusicPanel .cstt-music-head strong{font-size:21px!important;letter-spacing:-.4px!important}
+#csttMusicPlaylist{
+  min-height:44px!important;margin-bottom:13px!important;
+  border-radius:12px!important;border-color:#c49bff45!important;
+  background-color:#ffffff0b!important;color:#f4eaff!important;
+}
+#csttMusicTrackList{max-height:300px!important;gap:8px!important}
+.cstt-music-track{
+  min-height:62px!important;border-radius:14px!important;
+  background:linear-gradient(110deg,#ffffff0c,#ffffff05)!important;
+  border-color:#ffffff13!important;
+}
+.cstt-music-track:before{
+  flex-basis:42px!important;height:42px!important;border-radius:50%!important;
+  color:#eadbff!important;background:
+    radial-gradient(circle,#241a36 0 4px,#a983e8 5px 6px,#332344 7px 13px,#171321 14px 16px,#8d70ba 17px 18px,#20182c 19px)!important;
+  box-shadow:0 0 14px #b58aff30!important;
+}
+.cstt-music-track.active{
+  border-color:#bd91ff!important;
+  background:linear-gradient(100deg,#754ba34d,#4b3b7066)!important;
+  box-shadow:inset 0 0 0 1px #bd91ff22,0 6px 20px #0005!important;
+}
+.cstt-music-track.active:before{color:#fff!important;box-shadow:0 0 18px #bb8cff66!important}
+#csttMusicAudio{
+  height:48px!important;margin-top:16px!important;
+  accent-color:#b991ff!important;filter:drop-shadow(0 5px 13px #0006)!important;
+}
+#csttMusicStatus{color:#c0b3d2!important;margin-top:12px!important}
+@media(max-width:600px){
+  #csttMusicFab{left:12px!important;bottom:12px!important;width:62px!important;height:62px!important;min-width:62px!important;padding:0!important}
+  #csttMusicPanel{left:10px!important;bottom:84px!important;width:calc(100vw - 20px)!important;max-height:calc(100dvh - 108px)!important;padding:15px!important}
+  #csttMusicPanel:before{min-height:92px;padding-right:100px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){#csttMusicFab:after{animation:none!important}}
 </style>
 <script id="cstt-music-player">
 (function(){
