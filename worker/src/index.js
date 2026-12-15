@@ -957,7 +957,17 @@ export default {
       }
     }
 
-    if (url.pathname === "/api/live-streams") {\n      try {\n        const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_live, is_active, sort_order, created_at FROM public.cs2_streams WHERE is_active = true AND is_live = true ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;\n        return json({ ok: true, data: rows }, 200, cors);\n      } catch (error) {\n        console.error("Live streams query failed", error);\n        return json({ ok: false, error: "Could not load live streams" }, 503, cors);\n      }\n    }\n\n    if (url.pathname === "/api/live-matches") {
+    if (url.pathname === "/api/live-streams") {
+      try {
+        const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_live, is_active, sort_order, created_at FROM public.cs2_streams WHERE is_active = true AND is_live = true ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;
+        return json({ ok: true, data: rows }, 200, cors);
+      } catch (error) {
+        console.error("Live streams query failed", error);
+        return json({ ok: false, error: "Could not load live streams" }, 503, cors);
+      }
+    }
+
+    if (url.pathname === "/api/live-matches") {
       try {
         const matches = await sql`SELECT id, server_key, map_name, status, round_number, score_t, score_ct, started_at, updated_at, finished_at FROM public.mvp_live_matches WHERE status IN ('live','finished') ORDER BY started_at DESC LIMIT 12`;
         if (!matches.length) return json({ ok: true, data: { matches: [], players: [], events: [] } }, 200, cors);
