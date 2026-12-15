@@ -606,7 +606,8 @@ html body[data-theme="day"] .team-profile-awards-strip .player-trophies-empty{co
 
 
 .visitor-history-modal{width:min(820px,100%)!important;height:min(760px,calc(100dvh - 40px))!important;max-height:calc(100dvh - 40px)!important;display:flex;flex-direction:column;overflow:hidden!important}.visitor-history-workspace{display:flex;flex-direction:column;min-height:0;height:100%;gap:12px}.visitor-history-head-actions{display:flex;gap:7px;flex-shrink:0}.visitor-history-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.visitor-history-toolbar input{flex:1 1 260px;min-width:0;padding:11px 12px;border:1px solid #cfd5dc;border-radius:6px;font:inherit}.visitor-history-meta{font-size:11px;color:#68717c;font-weight:700}.visitor-history-list{flex:1 1 auto;min-height:0;overflow-y:auto;border:1px solid #e3e7ec;border-radius:7px;padding:0 12px;background:#fbfcfd}.visitor-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 3px;border-bottom:1px solid #e7ebef}.visitor-history-row:last-child{border-bottom:0}.visitor-history-identity{min-width:0;overflow-wrap:anywhere}.visitor-history-identity b{display:block;font-size:13px}.visitor-history-identity small,.visitor-history-row time{display:block;color:#77818c;font-size:10px;margin-top:4px}.visitor-history-row time{text-align:right;white-space:nowrap}.visitor-history-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:2px}.visitor-history-pagination span{font-size:11px;font-weight:800;color:#59616d;min-width:110px;text-align:center}@media(max-width:600px){.visitor-history-modal{height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important}.visitor-history-row{align-items:flex-start;flex-direction:column;gap:4px}.visitor-history-row time{text-align:left}.visitor-history-head-actions .btn{padding:7px 9px;font-size:11px}.visitor-history-pagination{gap:7px}.visitor-history-pagination .btn{padding:8px 10px}}
-\n/* Player identity and staff management controls. */
+
+/* Player identity and staff management controls. */
 .adminbar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .player-id-list{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
 .player-id-chip{font-size:10px;color:#59616d;background:#eef1f4;border:1px solid #dce1e7;border-radius:4px;padding:4px 6px}
@@ -5929,14 +5930,16 @@ function renderSiteBrand(){
 }
 function applyPlayerPortraitBackground(url){
   const value=String(url||'/assets/player-portrait-bg.png').trim()||'/assets/player-portrait-bg.png';
-  const safe=value.replace(/\\/g,'%5C').replace(/\"/g,'%22').replace(/[\r\n]/g,'');
+  const safe=value.replace(/\\/g,'%5C').replace(/\"/g,'%22').replace(/[\r
+]/g,'');
   document.documentElement.style.setProperty('--cstt-player-profile-bg-image',`url(\"${safe}\")`);
   currentPlayerPortraitBackgroundUrl=String(url||'').trim();
 }
 function applySiteBackground(url){
   const value=String(url||'').trim();
   if(value){
-    const safe=value.replace(/\\/g,'%5C').replace(/\"/g,'%22').replace(/[\r\n]/g,'');
+    const safe=value.replace(/\\/g,'%5C').replace(/\"/g,'%22').replace(/[\r
+]/g,'');
     document.body.style.setProperty('--mvp-site-bg-image',`url(\"${safe}\")`);
     document.body.dataset.customBackground='true';
   }else{
@@ -6169,13 +6172,18 @@ function trophyCatalogCardMarkup(t){
        const emailInput=document.querySelector('[data-link-email-for="'+player.id+'"]');
        const email=String(emailInput?.value||'').trim();
        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){alert('Укажи email подтверждённого аккаунта CSTT.');emailInput?.focus();return;}
-       if(!confirm('Объединить искусственный профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') с аккаунтом '+email+'?\n\nСохранится ID профиля, история матчей, кубки, призовые и фотография. Steam будет привязан к этому профилю.'))return;
+       if(!confirm('Объединить искусственный профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') с аккаунтом '+email+'?
+
+Сохранится ID профиля, история матчей, кубки, призовые и фотография. Steam будет привязан к этому профилю.'))return;
        button.disabled=true;button.textContent='Объединяю…';
        try{
          const result=await client.rpc('admin_link_synthetic_player',{p_player_id:player.id,p_email:email});
          if(result.error)throw result.error;
          const linked=result.data||{};
-         alert('Профили объединены.\nИгрок: '+(linked.nickname||player.nickname)+'\nID профиля сохранён: '+(linked.player_id||player.id)+'\nПеренесено матчей: '+(linked.moved_match_stats||0)+', кубков: '+(linked.moved_trophies||0)+', призовых: '+(linked.moved_prize_rows||0)+'.');
+         alert('Профили объединены.
+Игрок: '+(linked.nickname||player.nickname)+'
+ID профиля сохранён: '+(linked.player_id||player.id)+'
+Перенесено матчей: '+(linked.moved_match_stats||0)+', кубков: '+(linked.moved_trophies||0)+', призовых: '+(linked.moved_prize_rows||0)+'.');
          await loadRows();
        }catch(error){alert('Не удалось объединить профили: '+niceError(error));button.disabled=false;button.textContent='Объединить с аккаунтом';}
      });
@@ -6183,7 +6191,9 @@ function trophyCatalogCardMarkup(t){
        if(!admin)return;
        const player=rows.find(row=>String(row.id)===button.dataset.deleteSyntheticPlayer);
        if(!player)return;
-       const warning='Удалить профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') полностью?\\n\\nБудут безвозвратно удалены его статистика матчей, кубки и призовые. Из состава команды он тоже будет убран. Это действие нельзя отменить.';
+       const warning='Удалить профиль «'+(player.nickname||'Без ника')+'» (ID '+player.id+') полностью?\
+\
+Будут безвозвратно удалены его статистика матчей, кубки и призовые. Из состава команды он тоже будет убран. Это действие нельзя отменить.';
        if(!confirm(warning))return;
        button.disabled=true;button.textContent='Удаляю…';
        try{
@@ -6385,7 +6395,9 @@ if(staffAdmin){
  if(wipeBtn&&admin)wipeBtn.onclick=async()=>{
    if(!seasonFeatureReady)return alert('Сначала выполни SQL-файл годовых архивов в Neon.');
    const typed=prompt(`Для подтверждения архива и вайпа введи текущий год: ${activeSeasonYear}`);if(typed!==String(activeSeasonYear))return;
-   if(!confirm(`Сохранить архив ${activeSeasonYear} и начать ${activeSeasonYear+1}?\n\nОчки и турнирные победы обнулятся. Матчи, K/D и награды сохранятся в архиве, затем будут очищены из активного сезона. Составы и профили останутся.`))return;
+   if(!confirm(`Сохранить архив ${activeSeasonYear} и начать ${activeSeasonYear+1}?
+
+Очки и турнирные победы обнулятся. Матчи, K/D и награды сохранятся в архиве, затем будут очищены из активного сезона. Составы и профили останутся.`))return;
    wipeBtn.disabled=true;wipeBtn.textContent='Сохраняем архив…';
    try{const {data,error}=await client.rpc('mvp_wipe_and_advance_season',{p_next_year:activeSeasonYear+1});if(error)throw error;closeModal();await loadSeasonState();selectedSeasonYear=activeSeasonYear;selectedRankDate=berlinTodayISO();dailySnapshot=null;seasonSnapshot=null;await loadTeams();alert(`Архив ${data?.archived_year||activeSeasonYear-1} сохранён. Активный сезон: ${activeSeasonYear}.`);}
    catch(error){alert('Не удалось выполнить годовой вайп: '+niceError(error));wipeBtn.disabled=false;wipeBtn.textContent=`Сохранить ${activeSeasonYear} и начать ${activeSeasonYear+1}`;}
@@ -6456,10 +6468,12 @@ function clearStatus(){const el=document.getElementById('dbStatus');if(el)el.cla
 function localTeams(){try{const val=JSON.parse(localStorage.getItem(LOCAL_STORE)||'[]');return Array.isArray(val)?val:[]}catch(_){return []}}
 function getRoster(t){
   // Return only real nicknames. Empty slots must not create visible player cards or top-player rows.
-  return String(t?.players||'').split(/[,;\n\r·•|]+/).map(x=>x.trim()).filter(Boolean).slice(0,5);
+  return String(t?.players||'').split(/[,;
+\r·•|]+/).map(x=>x.trim()).filter(Boolean).slice(0,5);
 }
 function getReserveRoster(t){
-  return String(t?.reserve_players||'').split(/[,;\n\r·•|]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
+  return String(t?.reserve_players||'').split(/[,;
+\r·•|]+/).map(x=>x.trim()).filter(Boolean).slice(0,30);
 }
 function getPlayerPhotos(t){
   let photos=t?.player_photos;
@@ -7544,7 +7558,8 @@ async function editTeamMatch(team,match=null){
     <div class="notice match-points-note">После сохранения завершённого боя победитель получит <b>+30 CSTT Points</b>, проигравшая команда потеряет <b>15 CSTT Points</b>. При ничьей очки не меняются.</div>
     <div class="match-score-inputs"><div class="field"><label>${esc(team.name)} — раунды</label><input id="matchOurScore" type="number" min="0" max="99" value="${match?.team_score??13}" required></div><div class="field"><label>Соперник — раунды</label><input id="matchOpponentScore" type="number" min="0" max="99" value="${match?.opponent_score??11}" required></div></div>
     <div class="formrow"><div class="field"><label>Карта (необязательно)</label><input id="matchMap" maxlength="50" value="${esc(match?.map_name||'')}" placeholder="Mirage"></div><div class="field"><label>Дата и время</label><input id="matchPlayedAt" type="datetime-local" value="${dateVal}"></div></div>
-    <section class="match-series-editor"><h3>Карты серии · HLTV</h3><div class="formrow"><div class="field"><label>Формат</label><select id="matchBestOf"><option value="1" ${Number(match?.best_of||1)===1?"selected":""}>Best of 1</option><option value="3" ${Number(match?.best_of||1)===3?"selected":""}>Best of 3</option><option value="5" ${Number(match?.best_of||1)===5?"selected":""}>Best of 5</option></select></div><div class="field"><label>Veto / порядок выбора карт</label><textarea id="matchVetoData" rows="3" placeholder="Team A removed Ancient">${esc(Array.isArray(match?.veto_data)?match.veto_data.join("\n"):"")}</textarea></div></div><div class="match-map-edit-list">${mapSeriesEditor}</div><small>Пустые карты не сохраняются. Указывай только подтверждённые результаты.</small></section>
+    <section class="match-series-editor"><h3>Карты серии · HLTV</h3><div class="formrow"><div class="field"><label>Формат</label><select id="matchBestOf"><option value="1" ${Number(match?.best_of||1)===1?"selected":""}>Best of 1</option><option value="3" ${Number(match?.best_of||1)===3?"selected":""}>Best of 3</option><option value="5" ${Number(match?.best_of||1)===5?"selected":""}>Best of 5</option></select></div><div class="field"><label>Veto / порядок выбора карт</label><textarea id="matchVetoData" rows="3" placeholder="Team A removed Ancient">${esc(Array.isArray(match?.veto_data)?match.veto_data.join("
+"):"")}</textarea></div></div><div class="match-map-edit-list">${mapSeriesEditor}</div><small>Пустые карты не сохраняются. Указывай только подтверждённые результаты.</small></section>
     <div class="match-lineups"><section class="match-lineup-side"><h3>${esc(team.name)} · состав на матч</h3>${oldHome}</section><section class="match-lineup-side" id="awayLineupSection"><h3 id="awayLineupTitle">${esc(awayTeam.name)} · состав на матч</h3><div id="awayLineupRows">${oldAway}</div></section></div>
     <div class="notice">Укажи фактически игравших игроков отдельно для обеих команд. Заполни убийства, смерти и помощь. K/D рассчитывается автоматически. CSTT Rating учитывает K/D и помощь.</div>
     <div class="modalfoot"><button class="btn" id="cancelMatchEdit">Отмена</button><button class="btn primary" id="saveMatchEdit">Сохранить бой и статистику</button></div>`,true);
@@ -7585,7 +7600,8 @@ async function editTeamMatch(team,match=null){
     const btn=document.getElementById('saveMatchEdit');busy=true;btn.disabled=true;btn.textContent='Сохраняю…';
     let newMatchId=match?.id;
     try{
-      const selectedTournament=(tournamentRows||[]).find(t=>String(t.id)===String(document.getElementById('matchTournamentId').value));const map_series=Array.from({length:3},(_,i)=>{const map_name=document.getElementById('matchSeriesMap'+i).value.trim();if(!map_name)return null;const a=document.getElementById('matchSeriesScoreA'+i).value,b=document.getElementById('matchSeriesScoreB'+i).value;const teamScore=a===''?null:Number(a),opponentScore=b===''?null:Number(b);if((teamScore!==null&&(!Number.isInteger(teamScore)||teamScore<0||teamScore>99))||(opponentScore!==null&&(!Number.isInteger(opponentScore)||opponentScore<0||opponentScore>99)))throw new Error('Проверь счёт карты '+map_name+'.');return {map_name,team_score:teamScore,opponent_score:opponentScore,map_order:i+1,winner_team_id:teamScore===null||opponentScore===null||teamScore===opponentScore?null:teamScore>opponentScore?team.id:opponent_team_id};}).filter(Boolean);const veto_data=document.getElementById('matchVetoData').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);const payload={team_id:team.id,opponent_team_id,opponent_name,team_score,opponent_score,map_name:document.getElementById('matchMap').value.trim(),played_at:new Date(playedValue).toISOString(),match_status:'completed',tournament_id:selectedTournament?.id||null,tournament_name:selectedTournament?.name||'',best_of:Number(document.getElementById('matchBestOf').value),map_series,veto_data};
+      const selectedTournament=(tournamentRows||[]).find(t=>String(t.id)===String(document.getElementById('matchTournamentId').value));const map_series=Array.from({length:3},(_,i)=>{const map_name=document.getElementById('matchSeriesMap'+i).value.trim();if(!map_name)return null;const a=document.getElementById('matchSeriesScoreA'+i).value,b=document.getElementById('matchSeriesScoreB'+i).value;const teamScore=a===''?null:Number(a),opponentScore=b===''?null:Number(b);if((teamScore!==null&&(!Number.isInteger(teamScore)||teamScore<0||teamScore>99))||(opponentScore!==null&&(!Number.isInteger(opponentScore)||opponentScore<0||opponentScore>99)))throw new Error('Проверь счёт карты '+map_name+'.');return {map_name,team_score:teamScore,opponent_score:opponentScore,map_order:i+1,winner_team_id:teamScore===null||opponentScore===null||teamScore===opponentScore?null:teamScore>opponentScore?team.id:opponent_team_id};}).filter(Boolean);const veto_data=document.getElementById('matchVetoData').value.split(/\r?
+/).map(x=>x.trim()).filter(Boolean).slice(0,20);const payload={team_id:team.id,opponent_team_id,opponent_name,team_score,opponent_score,map_name:document.getElementById('matchMap').value.trim(),played_at:new Date(playedValue).toISOString(),match_status:'completed',tournament_id:selectedTournament?.id||null,tournament_name:selectedTournament?.name||'',best_of:Number(document.getElementById('matchBestOf').value),map_series,veto_data};
       let mdata,error;
       if(match){({data:mdata,error}=await client.from('team_matches').update(payload).eq('id',match.id).select('*').single())}
       else{({data:mdata,error}=await client.from('team_matches').insert({...payload,created_by:currentUser.id}).select('*').single());newMatchId=mdata?.id}
@@ -7772,7 +7788,11 @@ async function openTeamHub(){
           e.preventDefault();const form=e.currentTarget,submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent='Отправляем…';
           const about=form.elements.about.value.trim(),reason=form.elements.reason.value.trim();
           try{
-            await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:team.id,telegram:form.elements.telegram.value.trim(),message:'О СЕБЕ:\n'+about+'\n\nПОЧЕМУ ХОЧУ ВСТУПИТЬ:\n'+reason})});
+            await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:team.id,telegram:form.elements.telegram.value.trim(),message:'О СЕБЕ:
+'+about+'
+
+ПОЧЕМУ ХОЧУ ВСТУПИТЬ:
+'+reason})});
             alert('Заявка отправлена капитану команды '+team.name+'.');await load();
           }catch(error){alert(error.message);submit.disabled=false;submit.textContent='Отправить заявку';}
         });
@@ -8425,7 +8445,11 @@ async function loadMvpStreamerHub(){
           await loadMvpStreamerHub();
         }catch(error){alert('Не удалось добавить стримера: '+niceError(error));btn.disabled=false;btn.textContent='＋ Добавить стримера';}
       });
-      adminHost.querySelectorAll('[data-live-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{\n        try{await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveToggle)}],values:{is_live:btn.dataset.liveNext==='true',is_featured:btn.dataset.liveNext==='true'?false:false}})});await loadMvpStreamerHub();}\n        catch(error){alert('Не удалось изменить LIVE-статус: '+niceError(error));}\n      }));\n      adminHost.querySelectorAll('[data-live-main]').forEach(btn=>btn.addEventListener('click',async()=>{
+      adminHost.querySelectorAll('[data-live-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{
+        try{await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveToggle)}],values:{is_live:btn.dataset.liveNext==='true',is_featured:btn.dataset.liveNext==='true'?false:false}})});await loadMvpStreamerHub();}
+        catch(error){alert('Не удалось изменить LIVE-статус: '+niceError(error));}
+      }));
+      adminHost.querySelectorAll('[data-live-main]').forEach(btn=>btn.addEventListener('click',async()=>{
         try{
           await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'is_featured',op:'eq',value:true}],values:{is_featured:false}})});
           await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveMain)}],values:{is_featured:true}})});
@@ -9698,7 +9722,8 @@ async function createTournamentFromForm(event){
     const {error:activateError}=await client.from('mvp_tournaments').update({is_active:true,status:'registration'}).eq('id',created.id);
     if(activateError)throw activateError;
     await loadTournamentIntoModal(true);
-  }catch(e){alert('Не удалось создать турнир: '+niceError(e)+'\nПроверь SQL-файл и право manage_matches.');submit.disabled=false;submit.textContent='Создать турнир';}
+  }catch(e){alert('Не удалось создать турнир: '+niceError(e)+'
+Проверь SQL-файл и право manage_matches.');submit.disabled=false;submit.textContent='Создать турнир';}
 }
 async function persistTournamentData(nextState){
   if(!activeTournament?.id)throw new Error('Активный турнир не найден.');
@@ -10245,7 +10270,8 @@ function socialChatMessageMarkup(message){
   return '<article class="social-chat-message '+(mine?'mine':'')+'" data-social-chat-message="'+esc(message.id)+'">'+
     socialAvatar(message.avatar_url,author,'small')+
     '<div class="social-chat-message-content"><div class="social-chat-message-head"><b><button type="button" class="social-chat-author" data-chat-profile="'+esc(message.username||'')+'" aria-label="Открыть профиль игрока '+esc(author)+'" title="Открыть профиль игрока">'+esc(author)+'</button></b><small>@'+esc(message.username||'player')+' · '+esc(socialDate(message.created_at))+'</small></div>'+
-    '<p>'+esc(message.body||'').replace(/\\r?\\n/g,'<br>')+'</p>'+
+    '<p>'+esc(message.body||'').replace(/\\r?\
+/g,'<br>')+'</p>'+
     '<div class="social-chat-message-actions">'+(mine?'<button type="button" data-chat-delete="'+esc(message.id)+'">Удалить</button>':'<button type="button" data-chat-report="'+esc(message.id)+'">Пожаловаться</button>')+'</div></div></article>';
 }
 async function loadSocialChat(host){
@@ -10332,7 +10358,8 @@ function socialPostCard(post){
     '<div class="social-post-head">'+socialAvatar(post.avatar_url,author)+
       '<div class="social-post-author"><a href="'+profileUrl+'" data-social-player="'+esc(post.username||'')+'">'+esc(author)+'</a>'+(post.is_verified?'<span class="social-verified-badge" title="Подтверждённый пользователь CSTT" aria-label="Подтверждённый пользователь">✓</span>':'')+'<small>@'+esc(post.username||'player')+' · '+esc(socialDate(post.created_at))+'</small></div>'+
       '<span class="social-post-type '+typeClass+'">'+typeLabel+'</span></div>'+
-    '<div class="social-post-body">'+esc(post.body||'').replace(/\r?\n/g,'<br>')+'</div>'+
+    '<div class="social-post-body">'+esc(post.body||'').replace(/\r?
+/g,'<br>')+'</div>'+
     (img?'<a class="social-post-image-link" href="'+esc(img)+'" target="_blank" rel="noopener noreferrer"><img class="social-post-image" src="'+esc(img)+'" alt="Изображение публикации" loading="lazy"></a>':'')+
     details+
     '<div class="social-post-actions">'+
@@ -10487,7 +10514,8 @@ async function handleSocialFeedClick(e){
     area.hidden=false;area.innerHTML='<div class="social-empty">Загружаем комментарии…</div>';
     try{
       const rows=await mvpApiGet('/api/social/posts/'+encodeURIComponent(comments.dataset.socialComments)+'/comments');
-      area.innerHTML='<div class="social-comment-list">'+(rows||[]).map(row=>'<div class="social-comment">'+socialAvatar(row.avatar_url,row.display_name,'small')+'<div><b>'+esc(row.display_name||row.username)+'</b><p>'+esc(row.body).replace(/\r?\n/g,'<br>')+'</p><small>'+esc(socialDate(row.created_at))+'</small></div></div>').join('')+'</div>'+
+      area.innerHTML='<div class="social-comment-list">'+(rows||[]).map(row=>'<div class="social-comment">'+socialAvatar(row.avatar_url,row.display_name,'small')+'<div><b>'+esc(row.display_name||row.username)+'</b><p>'+esc(row.body).replace(/\r?
+/g,'<br>')+'</p><small>'+esc(socialDate(row.created_at))+'</small></div></div>').join('')+'</div>'+
         (currentUser?'<form class="social-comment-form" data-social-comment-form="'+esc(comments.dataset.socialComments)+'"><input maxlength="1000" placeholder="Написать комментарий…" required><button class="btn primary" type="submit">Ответить</button></form>':'<button class="btn" type="button" data-social-login>Войти, чтобы комментировать</button>');
       area.querySelector('[data-social-login]')?.addEventListener('click',()=>authModal('login'));
       area.querySelector('form')?.addEventListener('submit',async ev=>{
@@ -10640,7 +10668,8 @@ async function openSocialProfilePostViewer(post,profile){
     '<section class="social-post-viewer-photo">'+(post.image_url?'<img src="'+esc(socialSafeUrl(post.image_url))+'" alt="Фото публикации">':'<div class="social-profile-viewer-text">'+esc(post.body||'')+'</div>')+'</section>'+
     '<aside class="social-post-viewer-sidebar">'+
       '<header class="social-post-viewer-author">'+socialAvatar(profile.avatar_url,profile.display_name,'small')+'<span><b>'+esc(profile.display_name||profile.username)+'</b><small>@'+esc(profile.username||'')+'</small></span></header>'+
-      '<div class="social-post-viewer-caption">'+esc(post.body||'').replace(/\r?\n/g,'<br>')+'</div>'+
+      '<div class="social-post-viewer-caption">'+esc(post.body||'').replace(/\r?
+/g,'<br>')+'</div>'+
       '<div class="social-post-viewer-engagement">'+
         '<button type="button" data-viewer-like class="'+(post.liked_by_me?'liked':'')+'" aria-label="Нравится"><span>♥</span><b data-viewer-like-count>'+Number(post.likes_count||0)+'</b></button>'+
         '<button type="button" data-viewer-comments-toggle aria-label="Комментарии"><span>▢</span><b data-viewer-comment-count>'+Number(post.comments_count||0)+'</b></button>'+
@@ -10655,7 +10684,8 @@ async function openSocialProfilePostViewer(post,profile){
   document.addEventListener('keydown',socialProfileViewerKeydown);
   const commentsHost=modal.querySelector('[data-viewer-comments]');
   const renderComments=rows=>{
-    commentsHost.innerHTML=rows.length?rows.map(comment=>'<article class="social-profile-viewer-comment">'+socialAvatar(comment.avatar_url,comment.display_name||comment.username)+'<div><b>'+esc(comment.display_name||comment.username)+'</b><p>'+esc(comment.body).replace(/\r?\n/g,'<br>')+'</p><small>'+esc(socialDate(comment.created_at))+'</small></div></article>').join(''):'<div class="social-empty">Комментариев пока нет.</div>';
+    commentsHost.innerHTML=rows.length?rows.map(comment=>'<article class="social-profile-viewer-comment">'+socialAvatar(comment.avatar_url,comment.display_name||comment.username)+'<div><b>'+esc(comment.display_name||comment.username)+'</b><p>'+esc(comment.body).replace(/\r?
+/g,'<br>')+'</p><small>'+esc(socialDate(comment.created_at))+'</small></div></article>').join(''):'<div class="social-empty">Комментариев пока нет.</div>';
     modal.querySelector('[data-viewer-comment-count]').textContent=String(rows.length);
   };
   const loadComments=async()=>{
@@ -10718,7 +10748,8 @@ async function openSocialPlayer(username){
       '<div class="social-ig-handle">@'+esc(p.username)+'</div>'+
       '<div class="social-ig-stats"><button type="button" data-social-posts><b>'+Number(stats.posts_count||posts.length)+'</b><span>публикации</span></button><button type="button" data-social-followers><b>'+Number(stats.followers_count||0)+'</b><span>подписчики</span></button><button type="button" data-social-following><b>'+Number(stats.following_count||0)+'</b><span>подписки</span></button></div>'+
       '<div class="social-ig-actions">'+(own?'<button type="button" class="btn primary" id="socialEditOwnProfile">Редактировать профиль</button><button type="button" class="btn" data-social-share>Поделиться профилем</button>':(currentUser?'<button type="button" class="btn primary" id="socialFollowButton">'+(stats.is_following?'Отписаться':'Подписаться')+'</button><button type="button" class="btn" id="socialMessageButton">Написать</button>':'<button class="btn primary" type="button" data-social-login>Войти, чтобы подписаться</button>'))+'</div></div></div>'+
-      '<div class="social-ig-bio"><b>'+esc(p.display_name)+'</b>'+(p.bio?'<p>'+esc(p.bio).replace(/\r?\n/g,'<br>')+'</p>':'<p class="muted">Игрок пока не добавил описание.</p>')+
+      '<div class="social-ig-bio"><b>'+esc(p.display_name)+'</b>'+(p.bio?'<p>'+esc(p.bio).replace(/\r?
+/g,'<br>')+'</p>':'<p class="muted">Игрок пока не добавил описание.</p>')+
       '<div class="social-ig-meta">'+(p.role?'<span>'+esc(p.role)+'</span>':'')+(p.region?'<span>'+esc(p.region)+'</span>':'')+(p.skill_level?'<span>'+esc(p.skill_level)+'</span>':'')+(p.looking_for_team?'<span class="social-open-lfg">ИЩЕТ КОМАНДУ</span>':'')+(p.favorite_team_name?'<span>'+esc(p.favorite_team_name)+'</span>':'')+(steam?'<a href="'+esc(steam)+'" target="_blank" rel="noopener noreferrer">Steam ↗</a>':'')+'</div></div>'+
       (own&&currentUser?.role==="admin"?'<section class="social-verify-admin"><div><b>Подтверждение пользователей</b><small>Выдавай или снимай галочку подтверждения CSTT.</small></div><div class="social-verify-search"><input id="socialVerifySearch" type="search" placeholder="Поиск по нику или имени"><button type="button" class="btn primary" id="socialVerifySearchBtn">Найти</button></div><div id="socialVerifyResults" class="social-verify-results"><small>Введи ник пользователя для поиска.</small></div></section>':'')+
       '<div class="social-ig-posts-head"><span class="social-ig-posts-icon">▦</span><b>ПУБЛИКАЦИИ</b></div>'+
@@ -11495,7 +11526,8 @@ function startNewsRail(){
 // -------------------- NEWS CENTER --------------------
 const NEWS_CATEGORY_LABELS={news:'НОВОСТЬ',announcement:'ОБЪЯВЛЕНИЕ',tournament:'ТУРНИР',update:'ОБНОВЛЕНИЕ'};
 let newsCenterFilter='all';
-function newsFormatBody(value){return esc(value||'').replace(/\r?\n/g,'<br>')}
+function newsFormatBody(value){return esc(value||'').replace(/\r?
+/g,'<br>')}
 function newsValidWebUrl(value){if(!value)return '';try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(_){return ''}}
 function newsEditorialCard(row){
   const image=newsValidWebUrl(row.image_url),label=NEWS_CATEGORY_LABELS[row.category]||'НОВОСТЬ';
