@@ -949,7 +949,7 @@ export default {
 
     if (url.pathname === "/api/streams") {
       try {
-        const rows = await sql`SELECT id, title, youtube_url, created_at FROM public.cs2_streams ORDER BY created_at DESC LIMIT 100`;
+        const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_active, sort_order, created_at FROM public.cs2_streams WHERE is_active = true ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Streams query failed", error);
