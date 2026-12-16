@@ -6202,6 +6202,17 @@ function trophyCatalogCardMarkup(t){
    await loadRows();
  }
 
+async function openTeamPointsAudit(){
+ if(!admin)return;
+ modal('<div class="page-head"><div><h2>История изменения очков команд</h2><div class="page-intro">Кто и когда изменил CSTT Points.</div></div><button class="btn" id="closePointsAudit">Закрыть</button></div><div id="teamPointsAuditRows" class="notice">Загружаем историю…</div>',true);
+ document.getElementById('closePointsAudit').onclick=closeModal;
+ const host=document.getElementById('teamPointsAuditRows');
+ const {data,error}=await client.from('mvp_team_points_audit').select('id,team_name,old_points,new_points,delta,actor_type,actor_username,source,created_at').order('created_at',{ascending:false}).limit(250);
+ if(error){host.innerHTML='Не удалось загрузить историю: '+esc(niceError(error));return;}
+ if(!data?.length){host.textContent='Изменений очков пока нет.';return;}
+ host.className='site-logo-admin';
+ host.innerHTML='<div style="overflow:auto"><table class="data-table" style="width:100%;border-collapse:collapse"><thead><tr><th>Дата</th><th>Команда</th><th>Было</th><th>Стало</th><th>Изменение</th><th>Кто изменил</th><th>Источник</th></tr></thead><tbody>'+data.map(row=>'<tr><td>'+esc(new Date(row.created_at).toLocaleString())+'</td><td><b>'+esc(row.team_name)+'</b></td><td>'+Number(row.old_points)+'</td><td>'+Number(row.new_points)+'</td><td style="font-weight:800;color:'+(row.delta>=0?'#16834a':'#c0392b')+'">'+(row.delta>0?'+':'')+Number(row.delta)+'</td><td>'+esc(row.actor_type==='system'?'system':row.actor_username||'staff')+'</td><td>'+esc(row.source||'teams_update')+'</td></tr>').join('')+'</tbody></table></div><div class="notice">Показаны последние '+data.length+' записей.</div>';
+}
 async function openSettingsCenter(){
  const current=getThemeMode();
  let trophyCatalogRows=[],trophyCatalogLoadError='';
@@ -6212,6 +6223,7 @@ async function openSettingsCenter(){
  const adminHub=staffAdmin?`<section id="adminToolHome" class="site-logo-admin admin-control-hub"><div class="roster-heading">ЦЕНТР УПРАВЛЕНИЯ</div><p class="page-intro">Основные инструменты администратора собраны здесь. Доступные действия зависят от твоих прав.</p><div class="admin-tools-grid">
  ${admin?'<button class="btn" id="adminHubUsers" type="button"><b>Пользователи и доступ</b><small>Аккаунты, роли и модераторы</small></button>':''}
  ${admin?'<button class="btn" id="adminHubVisitorHistory" type="button"><b>История посетителей</b><small>Гости и зарегистрированные</small></button>':''}
+ ${admin?'<button class="btn" id="adminHubPointsAudit" type="button"><b>История очков команд</b><small>Кто менял CSTT Points: system, администратор или модератор</small></button>':''}
  ${can('manage_bans')?'<button class="btn" id="adminHubBans" type="button"><b>Блокировки</b><small>Игроки, команды и email</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="verification" type="button"><b>Верификация CSTT</b><small>Синие галочки аккаунтов</small></button>':''}
  ${can('manage_site_settings')?'<button class="btn" data-admin-open="appearance" type="button"><b>Внешний вид и реклама</b><small>Логотип, фон и баннеры</small></button>':''}
@@ -6301,6 +6313,7 @@ if(staffAdmin){
  const syntheticPlayersButton=document.getElementById('openSyntheticPlayersPanel');if(syntheticPlayersButton)syntheticPlayersButton.onclick=openSyntheticPlayersPanel;
  const hubUsers=document.getElementById('adminHubUsers');if(hubUsers)hubUsers.onclick=()=>openSiteManagement(false);
   const hubVisitorHistory=document.getElementById('adminHubVisitorHistory');if(hubVisitorHistory)hubVisitorHistory.onclick=openVisitorHistoryPanel;
+ const hubPointsAudit=document.getElementById('adminHubPointsAudit');if(hubPointsAudit)hubPointsAudit.onclick=openTeamPointsAudit;
  const adminHubVerifyResults=document.getElementById('adminHubVerifyResults');
  const runAdminHubVerifySearch=async()=>{
    if(!admin||!adminHubVerifyResults)return;
