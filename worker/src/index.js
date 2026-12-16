@@ -543,7 +543,7 @@ export default {
           ) AS item
           WHERE EXISTS (
             SELECT 1
-            FROM regexp_split_to_table(COALESCE(item->>'players',''), '[,;|·•\\n\\r]+') AS member
+            FROM regexp_split_to_table(COALESCE(item->>'players',''), '[,;|·•' || chr(10) || chr(13) || ']+' ) AS member
             WHERE lower(trim(member)) = lower(${nickname})
           )
           ORDER BY a.snapshot_date DESC
