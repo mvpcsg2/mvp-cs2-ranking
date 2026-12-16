@@ -6754,15 +6754,17 @@ function setupTeamProfileTabs(team,archived){
   const panel=document.createElement("section");panel.className="team-profile-tab-panel";panel.dataset.teamPanel="teams";panel.hidden=true;
   if(oldCaption)panel.appendChild(oldCaption);if(oldRoster)panel.appendChild(oldRoster);
   const registered=root.querySelector(".registered-team-members");if(registered)panel.appendChild(registered);
-  if(archived){panel.innerHTML='<div id="teamHistoryPanel" class="team-history-panel"><div class="player-trophies-empty">Загружаем историю состава…</div></div>';}
+  const historyBlock=document.createElement("div");historyBlock.id="teamHistoryPanel";historyBlock.className="team-history-panel";historyBlock.innerHTML='<div class="player-trophies-empty">Загружаем историю состава…</div>';
+  if(archived){panel.innerHTML="";panel.appendChild(historyBlock);}
+  else{panel.appendChild(historyBlock);}
   tabs.insertAdjacentElement("afterend",info);info.insertAdjacentElement("afterend",panel);
   tabs.querySelectorAll("button[data-team-tab]").forEach(button=>button.addEventListener("click",()=>{
     const selected=button.dataset.teamTab;
     tabs.querySelectorAll("button[data-team-tab]").forEach(item=>item.classList.toggle("active",item===button));
     info.hidden=selected!=="info";panel.hidden=selected!=="teams";
-    if(selected==="teams"&&archived&&!panel.dataset.loaded)loadTeamRosterHistory(team,panel);
+    if(selected==="teams"&&!panel.dataset.loaded)loadTeamRosterHistory(team,panel);
   }));
-  if(archived)loadTeamRosterHistory(team,panel);
+  loadTeamRosterHistory(team,panel);
 }
 async function loadTeamRosterHistory(team,panel){
   const host=panel.querySelector("#teamHistoryPanel");if(!host)return;
