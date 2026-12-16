@@ -428,7 +428,8 @@ export default {
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,
                  is_closed, closed_at
           FROM public.teams
-          WHERE (${includeClosed}::boolean = true OR is_closed = false)
+          WHERE is_banned = false
+            AND (${includeClosed}::boolean = true OR is_closed = false)
           ORDER BY points DESC, id ASC
         `;
         return json({ ok: true, data: rows }, 200, cors);
