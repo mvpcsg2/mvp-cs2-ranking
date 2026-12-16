@@ -421,11 +421,8 @@ export default {
       try {
         const includeClosed = url.searchParams.get("include_closed") === "1";
         let canSeeClosed = false;
-        if (includeClosed) {
-          const viewer = await getSessionUser(sql, request);
-          canSeeClosed = Boolean(viewer && (viewer.role === "admin" || viewer.role === "moderator"));
-          if (!canSeeClosed) return json({ ok: false, error: "Доступ к закрытым командам есть только у администрации и модераторов." }, 403, cors);
-        }
+        // Closed teams are public historical profiles; write operations remain protected.
+        canSeeClosed = includeClosed;
         const rows = await sql`
           SELECT id, name, tag, points, players, reserve_players, logo, created_at,
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,
@@ -520,6 +517,34 @@ export default {
       } catch (error) {
         console.error("Editorial news query failed", error);
         return json({ ok: false, error: "Could not load editorial news" }, 503, cors);
+      }
+    }
+
+    if (url.pathname === "/api/team-history") {
+      const teamId = String(url.searchParams.get("team_id") || "");
+      if (!/^\d+$/.test(teamId)) return json({ ok: false, error: "Некорректная команда." }, 400, cors);
+      try {
+        const rows = await sql`
+          SELECT a.snapshot_date,
+                 item->>'name' AS name,
+                 item->>'tag' AS tag,
+                 item->>'players' AS players,
+                 item->'player_photos' AS player_photos,
+                 item->>'logo' AS logo,
+                 COALESCE((item->>'points')::numeric,0) AS points,
+                 COALESCE((item->>'tournament_wins')::integer,0) AS tournament_wins
+          FROM public.mvp_daily_archives a
+          CROSS JOIN LATERAL jsonb_array_elements(
+            CASE WHEN jsonb_typeof(a.snapshot->'teams')='array' THEN a.snapshot->'teams' ELSE '[]'::jsonb END
+          ) AS item
+          WHERE item->>'id' = ${teamId}
+          ORDER BY a.snapshot_date DESC
+          LIMIT 1500
+        `;
+        return json({ ok: true, data: rows }, 200, cors);
+      } catch (error) {
+        console.error("Team historical snapshots query failed", error);
+        return json({ ok: false, error: "Не удалось загрузить историю команды." }, 503, cors);
       }
     }
 
