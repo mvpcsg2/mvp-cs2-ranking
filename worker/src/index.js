@@ -524,6 +524,38 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/player-team-history") {
+      const nickname = String(url.searchParams.get("nickname") || "").trim();
+      if (!nickname || nickname.length > 80) return json({ ok: false, error: "Некорректный ник игрока." }, 400, cors);
+      try {
+        const rows = await sql`
+          SELECT a.snapshot_date,
+                 item->>'id' AS team_id,
+                 item->>'name' AS name,
+                 item->>'tag' AS tag,
+                 item->>'logo' AS logo,
+                 item->>'players' AS players,
+                 COALESCE((item->>'points')::numeric,0) AS points,
+                 COALESCE((item->>'tournament_wins')::integer,0) AS tournament_wins
+          FROM public.mvp_daily_archives a
+          CROSS JOIN LATERAL jsonb_array_elements(
+            CASE WHEN jsonb_typeof(a.snapshot->'teams')='array' THEN a.snapshot->'teams' ELSE '[]'::jsonb END
+          ) AS item
+          WHERE EXISTS (
+            SELECT 1
+            FROM regexp_split_to_table(COALESCE(item->>'players',''), '[,;|·•\\n\\r]+') AS member
+            WHERE lower(trim(member)) = lower(${nickname})
+          )
+          ORDER BY a.snapshot_date DESC
+          LIMIT 1500
+        `;
+        return json({ ok: true, data: rows }, 200, cors);
+      } catch (error) {
+        console.error("Player team archive query failed", error);
+        return json({ ok: false, error: "Не удалось загрузить историю команд игрока." }, 503, cors);
+      }
+    }
+
     if (url.pathname === "/api/team-history") {
       const teamId = String(url.searchParams.get("team_id") || "");
       if (!/^\d+$/.test(teamId)) return json({ ok: false, error: "Некорректная команда." }, 400, cors);
