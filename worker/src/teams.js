@@ -169,6 +169,38 @@ async function handleApi(request,env,cors,sql){
     `;
     return json({ok:true,roster},200,cors);
   }
+  if(path==="/api/teams/my-membership"&&method==="GET"){
+    const active=await currentUser(sql,request),teamId=String(url.searchParams.get("team_id")||"");
+    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    const rows=await sql`SELECT m.role,m.status FROM public.mvp_team_memberships m WHERE m.team_id=${teamId}::bigint AND m.user_id=${active.id}::uuid LIMIT 1`;
+    const captain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE team_id=${teamId}::bigint AND user_id=${active.id}::uuid LIMIT 1`;
+    return json({ok:true,is_member:rows[0]?.status==="active",role:rows[0]?.role||null,is_captain:captain.length>0},200,cors);
+  }
+  if(path==="/api/teams/leave"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||"");
+    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    const captain=await sql`SELECT 1 FROM public.mvp_team_captains WHERE team_id=${teamId}::bigint AND user_id=${active.id}::uuid LIMIT 1`;
+    if(captain.length)return fail("Капитан не может выйти из команды, пока не передаст капитанство или не закроет команду.",403,cors);
+    const rows=await sql`
+      WITH membership AS (
+        UPDATE public.mvp_team_memberships SET status='left'
+        WHERE team_id=${teamId}::bigint AND user_id=${active.id}::uuid AND status='active'
+        RETURNING team_id,user_id
+      ), detached AS (
+        UPDATE public.cs2_players cp SET team_id=NULL,is_reserve=false
+        FROM membership m WHERE cp.auth_user_id=m.user_id AND cp.team_id=m.team_id
+        RETURNING cp.nickname
+      ), cleaned AS (
+        UPDATE public.teams t SET
+          players=COALESCE((SELECT string_agg(btrim(x),' , ') FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\\n\\r·•|]+') x WHERE btrim(x)<>'' AND lower(btrim(x))<>lower(${active.username})), ''),
+          reserve_players=COALESCE((SELECT string_agg(btrim(x),' , ') FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;\\n\\r·•|]+') x WHERE btrim(x)<>'' AND lower(btrim(x))<>lower(${active.username})), '')
+        FROM membership m WHERE t.id=m.team_id RETURNING t.id
+      )
+      SELECT team_id FROM membership
+    `;
+    if(!rows.length)return fail("Ты не состоишь в этой команде.",404,cors);
+    return json({ok:true,left:true,team_id:teamId},200,cors);
+  }
   if(path==="/api/teams/close"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||"");
     if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
