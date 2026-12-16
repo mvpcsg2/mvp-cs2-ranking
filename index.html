@@ -7600,20 +7600,7 @@ async function editTeamMatch(team,match=null){
         statsPayload.push({match_id:newMatchId,team_id:row.team_id,player_id:playerRow.id,kills:row.kills,deaths:row.deaths,assists:row.assists,kd:row.kd,adr:row.adr,kast:row.kast,rating:row.rating,headshots:row.headshots,opening_kills:row.opening_kills,multi_kills:row.multi_kills});
       }
       const {error:statsInsertError}=await client.from('match_player_stats').insert(statsPayload);if(statsInsertError)throw statsInsertError;
-      // Award points only when a match is created; editing an existing match must not award points again.
-      if(!match && team_score!==opponent_score){
-        const winnerId=team_score>opponent_score?team.id:opponentTeam.id;
-        const loserId=team_score>opponent_score?opponentTeam.id:team.id;
-        const winner=teams.find(x=>String(x.id)===String(winnerId));
-        const loser=teams.find(x=>String(x.id)===String(loserId));
-        if(!winner||!loser)throw new Error('Не удалось определить команды для начисления очков.');
-        const [winnerUpdate,loserUpdate]=await Promise.all([
-          client.from('teams').update({points:Number(winner.points||0)+30}).eq('id',winnerId),
-          client.from('teams').update({points:Number(loser.points||0)+15}).eq('id',loserId)
-        ]);
-        if(winnerUpdate.error||loserUpdate.error)throw winnerUpdate.error||loserUpdate.error;
-      }
-      setStatus('Матч и статистика сохранены. Победителю начислено 30 очков, проигравшей команде — 15.','success');await loadTeams();await openTeamMatchHistory(team);
+      setStatus('Матч и статистика сохранены. Очки команд автоматически пересчитаны.','success');await loadTeams();await openTeamMatchHistory(team);
     }catch(err){alert('Не удалось сохранить бой и статистику: '+niceError(err))}
     finally{busy=false;const b=document.getElementById('saveMatchEdit');if(b){b.disabled=false;b.textContent='Сохранить бой и статистику'}}
   };
@@ -10077,7 +10064,7 @@ async function editGlobalMatch(match=null){
   const tournamentOptions=(tournamentRows||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
   const selectedTournamentId=String(match?.tournament_id||tournamentRows?.find(t=>String(t.name).toLowerCase()===String(match?.tournament_name||'').toLowerCase())?.id||'');
   const primary=String(match?.team_id||teams[0].id),secondary=String(match?.opponent_team_id||teams.find(t=>String(t.id)!==primary)?.id||teams[1].id);
-  modal(`<h2>${match?'Редактировать матч':'Создать матч'}</h2><div class="global-match-form"><div class="field"><label>Первая команда</label><select id="globalMatchTeam1">${options}</select></div><div class="field"><label>Вторая команда</label><select id="globalMatchTeam2">${options}</select></div><div class="field full"><label>Турнир (необязательно)</label><select id="globalMatchTournamentId"><option value="">Без турнира</option>${tournamentOptions}</select></div><div class="field"><label>Карта</label><input id="globalMatchMap" maxlength="50" value="${esc(match?.map_name||'')}" placeholder="Mirage"></div><div class="field"><label>Дата и время матча</label><input id="globalMatchTime" type="datetime-local" value="${localDateTimeValue(match?.played_at)}"></div><div class="field"><label>Статус</label><select id="globalMatchStatus"><option value="scheduled" ${match?.match_status==='scheduled'?'selected':''}>Запланирован</option><option value="completed" ${match?.match_status!=='scheduled'?'selected':''}>Завершён</option></select></div><div class="field"><label>Счёт первой команды</label><input id="globalMatchScore1" type="number" min="0" max="99" value="${Number(match?.team_score)||0}"></div><div class="field"><label>Счёт второй команды</label><input id="globalMatchScore2" type="number" min="0" max="99" value="${Number(match?.opponent_score)||0}"></div></div><div class="notice match-points-note">Когда статус матча установлен как «Завершён», победитель получит <b>+30 CSTT Points</b>, проигравший потеряет <b>15 CSTT Points</b>. При изменении результата очки пересчитаются автоматически.</div><div class="modalfoot"><button class="btn" id="cancelGlobalMatch">Отмена</button><button class="btn primary" id="saveGlobalMatch">Сохранить матч</button></div>`,true);
+  modal(`<h2>${match?'Редактировать матч':'Создать матч'}</h2><div class="global-match-form"><div class="field"><label>Первая команда</label><select id="globalMatchTeam1">${options}</select></div><div class="field"><label>Вторая команда</label><select id="globalMatchTeam2">${options}</select></div><div class="field full"><label>Турнир (необязательно)</label><select id="globalMatchTournamentId"><option value="">Без турнира</option>${tournamentOptions}</select></div><div class="field"><label>Карта</label><input id="globalMatchMap" maxlength="50" value="${esc(match?.map_name||'')}" placeholder="Mirage"></div><div class="field"><label>Дата и время матча</label><input id="globalMatchTime" type="datetime-local" value="${localDateTimeValue(match?.played_at)}"></div><div class="field"><label>Статус</label><select id="globalMatchStatus"><option value="scheduled" ${match?.match_status==='scheduled'?'selected':''}>Запланирован</option><option value="completed" ${match?.match_status!=='scheduled'?'selected':''}>Завершён</option></select></div><div class="field"><label>Счёт первой команды</label><input id="globalMatchScore1" type="number" min="0" max="99" value="${Number(match?.team_score)||0}"></div><div class="field"><label>Счёт второй команды</label><input id="globalMatchScore2" type="number" min="0" max="99" value="${Number(match?.opponent_score)||0}"></div></div><div class="notice match-points-note">Когда статус матча установлен как «Завершён», победитель получит <b>+30 CSTT Points</b>, проигравшая команда получит <b>+15 CSTT Points</b>. При изменении результата очки пересчитаются автоматически.</div><div class="modalfoot"><button class="btn" id="cancelGlobalMatch">Отмена</button><button class="btn primary" id="saveGlobalMatch">Сохранить матч</button></div>`,true);
   document.getElementById('globalMatchTeam1').value=primary;document.getElementById('globalMatchTeam2').value=secondary;
   document.getElementById('globalMatchTournamentId').value=selectedTournamentId;
   document.getElementById('cancelGlobalMatch').onclick=loadMatchesAndReopen;
@@ -10172,8 +10159,7 @@ function openAboutPage(){
       <h3>CSTT Points</h3>
       <ul>
         <li>Победа в матче: +30 очков.</li>
-        <li>Поражение: −15 очков.</li>
-        <li>Если перед начислением штрафа значение рейтинга не превышает ноль, применяется специальное начисление +15 очков.</li>
+        <li>Поражение: +15 очков.</li>
         <li>За победу в обычном турнире предусмотрена базовая награда; размер зависит от турнира.</li>
         <li>За победу в главном турнире предусмотрено до 500 очков.</li>
       </ul>
@@ -12784,8 +12770,8 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  'База игроков и команд':'Player and Team Database',
  'При регистрации стороннего турнира на платформе CSTT сведения об игроках и командах добавляются в общую базу данных CSTT.':'When a third-party tournament is registered on CSTT, player and team information is added to the shared CSTT database.',
  'Победа в матче: +30 очков.':'Match win: +30 points.',
- 'Поражение: −15 очков.':'Match loss: −15 points.',
- 'Если перед начислением штрафа значение рейтинга не превышает ноль, применяется специальное начисление +15 очков.':'If the rating is zero or below before a penalty is applied, a special award of +15 points is applied.',
+ 'Поражение: +15 очков.':'Match loss: +15 points.',
+ 
  'За победу в обычном турнире предусмотрена базовая награда; размер зависит от турнира.':'A base reward is awarded for winning a regular tournament; the amount depends on the tournament.',
  'За победу в главном турнире предусмотрено до 500 очков.':'Winning the main tournament can award up to 500 points.',
  'Определение MVP учитывает индивидуальную статистику игрока и рейтинговые очки CSTT.':'MVP selection takes into account each player\'s individual statistics and CSTT rating points.',
