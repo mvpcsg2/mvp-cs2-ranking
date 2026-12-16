@@ -171,7 +171,7 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/close"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||"");
-    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
     const rows=await sql`
       WITH closed AS (
         UPDATE public.teams t
@@ -196,7 +196,7 @@ async function handleApi(request,env,cors,sql){
   }
   if(path==="/api/teams/admin/restore"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||"");
-    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
     if(!canReview(active))return fail("Нет прав на восстановление команды.",403,cors);
     const rows=await sql`UPDATE public.teams SET is_closed=false,closed_at=NULL,closed_by=NULL WHERE id=${teamId}::bigint AND is_closed=true RETURNING id,name`;
     if(!rows.length)return fail("Закрытая команда не найдена.",404,cors);
