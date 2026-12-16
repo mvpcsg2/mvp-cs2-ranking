@@ -6699,7 +6699,7 @@ function openTeamProfile(t){
   loadTeamTournamentAwards(t);
   if(reserveRoster.length){const teamProfile=document.querySelector('.team-profile-view');const primaryList=teamProfile?.querySelector('.hltv-roster-list');if(primaryList){const caption=document.createElement('div');caption.className='hltv-roster-caption reserve-roster-caption';caption.textContent='РЕЗЕРВНЫЕ ИГРОКИ · '+reserveRoster.length;const list=document.createElement('div');list.className='hltv-roster-list reserve-roster-list';reserveRoster.forEach((player,n)=>{const meta=getRosterPlayerMeta(player),photo=meta.photo_url||'',row=document.createElement('div');row.className='hltv-roster-row reserve-roster-row';const number=document.createElement('span');number.className='hltv-roster-number';number.textContent=String(n+1).padStart(2,'0');const pic=document.createElement(photo?'img':'span');if(photo){pic.src=photo;pic.alt='Фото '+player;}else{pic.className='hltv-roster-placeholder';pic.textContent='CS';}const name=document.createElement('div');name.className='hltv-roster-player-name';name.innerHTML=countryFlagMarkup(meta.country_code,'roster-player-country-flag');const link=document.createElement('button');link.type='button';link.className='player-profile-link';link.dataset.playerProfileName=player;link.dataset.playerProfilePhoto=photo;link.textContent=player;const tag=document.createElement('small');tag.className='player-reserve-tag';tag.textContent='RESERVE';name.append(link,tag);name.insertAdjacentHTML('beforeend',playerRoleMarkup(meta.role));row.append(number,pic,name);list.appendChild(row);});primaryList.insertAdjacentElement('afterend',caption);caption.insertAdjacentElement('afterend',list);}}
   document.getElementById('openTeamMatchHistory').onclick=()=>openTeamMatchHistory(t);
-  document.getElementById('teamJoinFromProfile').onclick=()=>{if(!currentUser){authModal('login');return;}modal('<h2>Заявка в '+esc(t.name)+'</h2><div class="field"><label>Telegram (@username)</label><input id="teamProfileTelegram" placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}" required></div><div class="field"><label>Сообщение капитану</label><textarea id="teamProfileMessage" rows="4" minlength="10" maxlength="1200" placeholder="Расскажи о себе и почему хочешь вступить"></textarea></div><div class="modalfoot"><button class="btn" id="teamProfileCancel">Отмена</button><button class="btn primary" id="teamProfileSubmit">Отправить</button></div>');document.getElementById('teamProfileCancel').onclick=closeModal;document.getElementById('teamProfileSubmit').onclick=async()=>{const button=document.getElementById('teamProfileSubmit');button.disabled=true;try{await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:t.id,telegram:document.getElementById('teamProfileTelegram').value,message:document.getElementById('teamProfileMessage').value})});closeModal();alert('Заявка отправлена капитану.');}catch(error){alert(error.message);if(/Steam/i.test(error.message)){closeModal();openTeamHub();}else button.disabled=false;}};};
+  const joinButton=document.getElementById('teamJoinFromProfile');if(joinButton)joinButton.onclick=()=>{if(!currentUser){authModal('login');return;}modal('<h2>Заявка в '+esc(t.name)+'</h2><div class="field"><label>Telegram (@username)</label><input id="teamProfileTelegram" placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}" required></div><div class="field"><label>Сообщение капитану</label><textarea id="teamProfileMessage" rows="4" minlength="10" maxlength="1200" placeholder="Расскажи о себе и почему хочешь вступить"></textarea></div><div class="modalfoot"><button class="btn" id="teamProfileCancel">Отмена</button><button class="btn primary" id="teamProfileSubmit">Отправить</button></div>');document.getElementById('teamProfileCancel').onclick=closeModal;document.getElementById('teamProfileSubmit').onclick=async()=>{const button=document.getElementById('teamProfileSubmit');button.disabled=true;try{await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:t.id,telegram:document.getElementById('teamProfileTelegram').value,message:document.getElementById('teamProfileMessage').value})});closeModal();alert('Заявка отправлена капитану.');}catch(error){alert(error.message);if(/Steam/i.test(error.message)){closeModal();openTeamHub();}else button.disabled=false;}};};
   wirePlayerProfileLinks();
   if(!archived&&currentUser){
     mvpApiGet('/api/teams/my-membership?team_id='+encodeURIComponent(t.id)).then(membership=>{
@@ -11581,7 +11581,7 @@ function newsTeamChip(id,name,logo){
   return `<button type="button" class="news-team-chip news-clickable-badge" data-news-team-id="${esc(id||'')}" data-news-team-name="${esc(teamName)}" data-news-team-logo="${esc(image)}" title="Открыть профиль ${esc(teamName)}">${pic}<span>${esc(teamName)}</span></button>`;
 }
 function transferHeadline(row){
-  const fromId=row.from_team_snapshot_id||row.from_team_id||'',toId=row.to_team_snapshot_id||row.to_team_id||'';
+  const fromId=row.from_team_id||row.from_team_snapshot_id||'',toId=row.to_team_id||row.to_team_snapshot_id||'';
   const fromName=row.from_team_name||'NOTEAM',toName=row.to_team_name||'NOTEAM';
   const fromLogo=row.from_team_logo||'',toLogo=row.to_team_logo||'';
   const from=newsTeamChip(fromId,fromName,fromLogo),to=newsTeamChip(toId,toName,toLogo);
@@ -11606,21 +11606,37 @@ async function deleteTransferNews(id,host){
 }
 function banHeadline(row){
   if(row.event_type==='team_banned'){
-    const id=row.team_snapshot_id||row.team_id||'';
+    const id=row.team_id||row.team_snapshot_id||'';
     return `<strong>КОМАНДА ЗАБЛОКИРОВАНА</strong><div class="news-ban-visual">${newsTeamChip(id,row.team_name||'Команда',row.team_logo)}<span class="news-banned-label">BANNED</span></div>`;
   }
-  return `<strong>ИГРОК ЗАБЛОКИРОВАН</strong><div class="news-ban-visual">${newsPlayerChip(row)}${row.team_name?newsTeamChip(row.team_snapshot_id||row.team_id,row.team_name,row.team_logo):''}<span class="news-banned-label">BANNED</span></div>`;
+  return `<strong>ИГРОК ЗАБЛОКИРОВАН</strong><div class="news-ban-visual">${newsPlayerChip(row)}${row.team_name?newsTeamChip(row.team_id||row.team_snapshot_id,row.team_name,row.team_logo):''}<span class="news-banned-label">BANNED</span></div>`;
 }
 function wireNewsActions(host){
   if(!host)return;
   host.querySelectorAll('[data-delete-transfer]').forEach(btn=>{btn.onclick=()=>deleteTransferNews(btn.dataset.deleteTransfer,host);});
   host.querySelectorAll('[data-news-player]').forEach(btn=>{btn.onclick=()=>openPlayerProfile(btn.dataset.newsPlayer||'',btn.dataset.newsPhoto||'');});
-  host.querySelectorAll('[data-news-team-id]').forEach(btn=>{btn.onclick=()=>{
+  host.querySelectorAll('[data-news-team-id]').forEach(btn=>{btn.onclick=async()=>{
     const id=btn.dataset.newsTeamId||'',name=btn.dataset.newsTeamName||'Команда',logo=btn.dataset.newsTeamLogo||'';
-    const team=teams.find(t=>String(t.id)===String(id));
-    if(team){openTeamProfile(team);return;}
-    modal(`<div class="profile-hero"><div class="profile-logo">${logo?`<img src="${esc(logo)}" alt="Логотип ${esc(name)}">`:esc(name.slice(0,4).toUpperCase())}</div><div><div class="profile-team-name">${esc(name)}</div><div class="profile-team-tag">Архивная запись команды</div></div></div><div class="notice">Команда удалена из текущего рейтинга. Её логотип и история события сохранены в новостной ленте.</div><div class="profile-actions"><button class="btn" id="closeArchivedNewsTeam">Закрыть</button></div>`);
-    document.getElementById('closeArchivedNewsTeam').onclick=closeModal;
+    if(!id){alert('У этой записи нет идентификатора команды.');return;}
+    const current=teams.find(t=>String(t.id)===String(id));
+    if(current){openTeamProfile(current);return;}
+    const original=btn.innerHTML;btn.disabled=true;btn.setAttribute('aria-busy','true');
+    try{
+      let team=null;
+      try{team=await mvpApiGet('/api/teams/public-profile?team_id='+encodeURIComponent(id));}catch(error){}
+      if(!team){
+        try{
+          const archive=await mvpApiGet('/api/team-history?team_id='+encodeURIComponent(id));
+          const rows=Array.isArray(archive)?archive:(Array.isArray(archive?.data)?archive.data:[]);
+          const latest=rows[0];
+          if(latest)team={id:String(id),name:latest.name||name,tag:latest.tag||'',logo:latest.logo||logo,points:Number(latest.points)||0,players:[],reserve_players:[],player_photos:latest.player_photos||{},tournament_wins:Number(latest.tournament_wins)||0,created_at:rows[rows.length-1]?.snapshot_date||null,is_closed:true,closed_at:latest.snapshot_date};
+        }catch(error){}
+      }
+      if(!team)throw new Error('Профиль не найден ни в текущих командах, ни в архиве. Возможно, ID в старой новости не совпадает с ID команды.');
+      team={...team,id:String(team.id||id),name:team.name||name,logo:team.logo||logo,is_closed:Boolean(team.is_closed??true)};
+      openTeamProfile(team);
+    }catch(error){alert('Не удалось открыть профиль команды «'+name+'»: '+niceError(error));}
+    finally{btn.disabled=false;btn.removeAttribute('aria-busy');}
   };});
 }
 async function loadNewsRail(){
