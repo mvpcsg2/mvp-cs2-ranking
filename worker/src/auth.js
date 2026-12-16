@@ -121,7 +121,7 @@ export async function getSessionUser(sql, request) {
   if (!token) return null;
   const digest = await sha256(token);
   const rows = await sql`
-    SELECT u.id, u.email, u.username, u.role, u.permissions, u.is_banned, u.email_verified_at, u.steam_id64, u.faceit_nickname, u.faceit_elo, u.faceit_profile_url
+    SELECT u.id, u.email, u.username, u.username_changed_at, u.role, u.permissions, u.is_banned, u.email_verified_at, u.steam_id64, u.faceit_nickname, u.faceit_elo, u.faceit_profile_url
     FROM public.mvp_auth_sessions s
     JOIN public.mvp_auth_users u ON u.id = s.user_id
     WHERE s.token_hash = ${digest}
