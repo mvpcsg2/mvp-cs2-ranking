@@ -194,6 +194,9 @@ export async function handleAuthRequest(request, env, cors) {
       if (!/^[A-Za-z0-9][A-Za-z0-9_-]{1,23}$/.test(username)) {
         return json({ ok: false, error: "Имя должно содержать 2–24 английских буквы, цифры, _ или -. Первый символ — буква или цифра." }, 400, cors);
       }
+      if (username.toLowerCase() === String(activeUser.username || "").toLowerCase()) {
+        return json({ ok: false, error: "Это уже твоё имя пользователя." }, 400, cors);
+      }
       const rows = await sql`
         WITH username_lock AS MATERIALIZED (
           SELECT pg_advisory_xact_lock(hashtext(lower(${username})))
