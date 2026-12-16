@@ -421,8 +421,11 @@ export default {
       try {
         const includeClosed = url.searchParams.get("include_closed") === "1";
         let canSeeClosed = false;
-        // Closed teams are public historical profiles; write operations remain protected.
-        canSeeClosed = includeClosed;
+        if (includeClosed) {
+          const viewer = await getSessionUser(sql, request);
+          canSeeClosed = Boolean(viewer && (viewer.role === "admin" || viewer.role === "moderator"));
+          if (!canSeeClosed) return json({ ok: false, error: "Доступ к закрытым командам есть только у администрации и модераторов." }, 403, cors);
+        }
         const rows = await sql`
           SELECT id, name, tag, points, players, reserve_players, logo, created_at,
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,
