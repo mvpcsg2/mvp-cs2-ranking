@@ -158,6 +158,7 @@ function publicUser(user) {
     id: user.id,
     email: user.email,
     username: user.username,
+    username_changed_at: user.username_changed_at || null,
     role: user.role,
     permissions: user.permissions || {},
     email_verified: Boolean(user.email_verified_at),
@@ -212,10 +213,11 @@ export async function handleAuthRequest(request, env, cors) {
         ),
         updated_user AS (
           UPDATE public.mvp_auth_users u
-          SET username = ${username}, updated_at = now()
+          SET username = ${username}, username_changed_at = now(), updated_at = now()
           FROM availability a
           WHERE u.id = ${activeUser.id}::uuid AND a.allowed
-          RETURNING u.id, u.username, u.steam_id64
+            AND (u.username_changed_at IS NULL OR u.username_changed_at <= now() - interval '30 days')
+          RETURNING u.id, u.username, u.steam_id64, u.username_changed_at
         ),
         updated_social_profile AS (
           UPDATE public.mvp_social_profiles p
@@ -265,6 +267,10 @@ export async function handleAuthRequest(request, env, cors) {
         SELECT id, username FROM updated_user
       `;
       if (!rows.length) {
+        const cooldown = await sql`SELECT username_changed_at, username_changed_at + interval '30 days' AS username_change_available_at FROM public.mvp_auth_users WHERE id = ${activeUser.id}::uuid LIMIT 1`;
+        if (cooldown[0]?.username_change_available_at && new Date(cooldown[0].username_change_available_at).getTime() > Date.now()) {
+          return json({ ok: false, error: "Никнейм можно менять один раз в 30 дней.", username_change_available_at: cooldown[0].username_change_available_at }, 429, cors);
+        }
         const exists = await sql`
           SELECT 1 FROM public.mvp_auth_users
           WHERE lower(username) = lower(${username})
@@ -275,7 +281,7 @@ export async function handleAuthRequest(request, env, cors) {
         return json({ ok: false, error: "Не удалось изменить имя пользователя. Обнови страницу и попробуй снова." }, 409, cors);
       }
       const refreshed = await sql`
-        SELECT id, email, username, role, permissions, is_banned, email_verified_at,
+        SELECT id, email, username, username_changed_at, role, permissions, is_banned, email_verified_at,
           steam_id64, faceit_nickname, faceit_elo, faceit_profile_url
         FROM public.mvp_auth_users WHERE id = ${activeUser.id}::uuid LIMIT 1
       `;
