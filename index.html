@@ -7541,7 +7541,7 @@ async function editTeamMatch(team,match=null){
   const mapSeriesEditor=Array.from({length:3},(_,i)=>{const item=savedMaps[i]||{};return `<div class="match-map-edit-row"><b>Карта ${i+1}</b><input id="matchSeriesMap${i}" maxlength="40" placeholder="Mirage" value="${esc(item.map_name||(i===0?match?.map_name||'':''))}"><input id="matchSeriesScoreA${i}" type="number" min="0" max="99" placeholder="Счёт ${esc(team.name)}" value="${item.team_score??''}"><input id="matchSeriesScoreB${i}" type="number" min="0" max="99" placeholder="Счёт соперника" value="${item.opponent_score??''}"></div>`}).join('');
   modal(`<h2>${match?'Редактировать бой':'Добавить бой'} · статистика двух команд</h2>
     <div class="field"><label>Команда-соперник *</label><select id="matchOpponentTeam" required>${opponentOptions}</select></div><div class="field"><label>Турнир (необязательно)</label><select id="matchTournamentId"><option value="">Без турнира</option>${tournamentOptions}</select></div>
-    <div class="notice match-points-note">После сохранения завершённого боя победитель получит <b>+30 CSTT Points</b>, проигравшая команда потеряет <b>15 CSTT Points</b>. При ничьей очки не меняются.</div>
+    <div class="notice match-points-note">За завершённый бой победитель получает <b>+30 CSTT Points</b>, проигравшая команда получает <b>+15 CSTT Points</b>. При ничьей очки не начисляются.</div>
     <div class="match-score-inputs"><div class="field"><label>${esc(team.name)} — раунды</label><input id="matchOurScore" type="number" min="0" max="99" value="${match?.team_score??13}" required></div><div class="field"><label>Соперник — раунды</label><input id="matchOpponentScore" type="number" min="0" max="99" value="${match?.opponent_score??11}" required></div></div>
     <div class="formrow"><div class="field"><label>Карта (необязательно)</label><input id="matchMap" maxlength="50" value="${esc(match?.map_name||'')}" placeholder="Mirage"></div><div class="field"><label>Дата и время</label><input id="matchPlayedAt" type="datetime-local" value="${dateVal}"></div></div>
     <section class="match-series-editor"><h3>Карты серии · HLTV</h3><div class="formrow"><div class="field"><label>Формат</label><select id="matchBestOf"><option value="1" ${Number(match?.best_of||1)===1?"selected":""}>Best of 1</option><option value="3" ${Number(match?.best_of||1)===3?"selected":""}>Best of 3</option><option value="5" ${Number(match?.best_of||1)===5?"selected":""}>Best of 5</option></select></div><div class="field"><label>Veto / порядок выбора карт</label><textarea id="matchVetoData" rows="3" placeholder="Team A removed Ancient">${esc(Array.isArray(match?.veto_data)?match.veto_data.join("\n"):"")}</textarea></div></div><div class="match-map-edit-list">${mapSeriesEditor}</div><small>Пустые карты не сохраняются. Указывай только подтверждённые результаты.</small></section>
@@ -7600,7 +7600,20 @@ async function editTeamMatch(team,match=null){
         statsPayload.push({match_id:newMatchId,team_id:row.team_id,player_id:playerRow.id,kills:row.kills,deaths:row.deaths,assists:row.assists,kd:row.kd,adr:row.adr,kast:row.kast,rating:row.rating,headshots:row.headshots,opening_kills:row.opening_kills,multi_kills:row.multi_kills});
       }
       const {error:statsInsertError}=await client.from('match_player_stats').insert(statsPayload);if(statsInsertError)throw statsInsertError;
-      setStatus('Матч и статистика обеих команд сохранены. K/D рассчитан по убийствам и смертям.','success');await openTeamMatchHistory(team);
+      // Award points only when a match is created; editing an existing match must not award points again.
+      if(!match && team_score!==opponent_score){
+        const winnerId=team_score>opponent_score?team.id:opponentTeam.id;
+        const loserId=team_score>opponent_score?opponentTeam.id:team.id;
+        const winner=teams.find(x=>String(x.id)===String(winnerId));
+        const loser=teams.find(x=>String(x.id)===String(loserId));
+        if(!winner||!loser)throw new Error('Не удалось определить команды для начисления очков.');
+        const [winnerUpdate,loserUpdate]=await Promise.all([
+          client.from('teams').update({points:Number(winner.points||0)+30}).eq('id',winnerId),
+          client.from('teams').update({points:Number(loser.points||0)+15}).eq('id',loserId)
+        ]);
+        if(winnerUpdate.error||loserUpdate.error)throw winnerUpdate.error||loserUpdate.error;
+      }
+      setStatus('Матч и статистика сохранены. Победителю начислено 30 очков, проигравшей команде — 15.','success');await loadTeams();await openTeamMatchHistory(team);
     }catch(err){alert('Не удалось сохранить бой и статистику: '+niceError(err))}
     finally{busy=false;const b=document.getElementById('saveMatchEdit');if(b){b.disabled=false;b.textContent='Сохранить бой и статистику'}}
   };
