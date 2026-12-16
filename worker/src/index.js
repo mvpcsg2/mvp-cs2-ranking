@@ -400,6 +400,23 @@ export default {
       }
     }
 
+    if (url.pathname === "/api/teams/public-profile") {
+      try {
+        const teamId = String(url.searchParams.get("team_id") || "");
+        if (!/^\\d+$/.test(teamId)) return json({ ok: false, error: "Некорректная команда." }, 400, cors);
+        const rows = await sql`
+          SELECT id,name,tag,points,players,reserve_players,logo,created_at,player_photos,
+                 tournament_wins,profile_color,country_code,is_banned,ban_reason,is_closed,closed_at
+          FROM public.teams WHERE id=${teamId}::bigint AND is_banned=false LIMIT 1
+        `;
+        if (!rows.length) return json({ ok: false, error: "Команда не найдена." }, 404, cors);
+        return json({ ok: true, data: rows[0] }, 200, cors);
+      } catch (error) {
+        console.error("Public team profile query failed", error);
+        return json({ ok: false, error: "Could not load team profile" }, 503, cors);
+      }
+    }
+
     if (url.pathname === "/api/teams") {
       try {
         const includeClosed = url.searchParams.get("include_closed") === "1";
