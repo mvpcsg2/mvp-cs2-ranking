@@ -403,7 +403,7 @@ export default {
     if (url.pathname === "/api/teams/public-profile") {
       try {
         const teamId = String(url.searchParams.get("team_id") || "");
-        if (!/^\\d+$/.test(teamId)) return json({ ok: false, error: "Некорректная команда." }, 400, cors);
+        if (!/^\d+$/.test(teamId)) return json({ ok: false, error: "Некорректная команда." }, 400, cors);
         const rows = await sql`
           SELECT id,name,tag,points,players,reserve_players,logo,created_at,player_photos,
                  tournament_wins,profile_color,country_code,is_banned,ban_reason,is_closed,closed_at
