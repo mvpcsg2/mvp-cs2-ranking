@@ -169,13 +169,46 @@ async function handleApi(request,env,cors,sql){
     `;
     return json({ok:true,roster},200,cors);
   }
+  if(path==="/api/teams/close"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||"");
+    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    const rows=await sql`
+      WITH closed AS (
+        UPDATE public.teams t
+        SET is_closed=true,closed_at=now(),closed_by=${active.id}::uuid,
+            players='',reserve_players='',player_photos='[]'::jsonb
+        WHERE t.id=${teamId}::bigint AND t.is_closed=false
+          AND EXISTS(SELECT 1 FROM public.mvp_team_captains c WHERE c.team_id=t.id AND c.user_id=${active.id}::uuid)
+        RETURNING t.id
+      ), removed_members AS (
+        UPDATE public.mvp_team_memberships m SET status='removed'
+        FROM closed c WHERE m.team_id=c.id AND m.status='active' RETURNING m.user_id
+      ), detached_players AS (
+        UPDATE public.cs2_players cp SET team_id=NULL,is_reserve=false
+        FROM closed c WHERE cp.team_id=c.id RETURNING cp.id
+      ), released_captain AS (
+        DELETE FROM public.mvp_team_captains c USING closed x WHERE c.team_id=x.id RETURNING c.user_id
+      )
+      SELECT id FROM closed
+    `;
+    if(!rows.length)return fail("Команда не найдена, уже закрыта или у тебя нет прав капитана.",403,cors);
+    return json({ok:true,closed:true,team_id:teamId},200,cors);
+  }
+  if(path==="/api/teams/admin/restore"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||"");
+    if(!/^\\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    if(!canReview(active))return fail("Нет прав на восстановление команды.",403,cors);
+    const rows=await sql`UPDATE public.teams SET is_closed=false,closed_at=NULL,closed_by=NULL WHERE id=${teamId}::bigint AND is_closed=true RETURNING id,name`;
+    if(!rows.length)return fail("Закрытая команда не найдена.",404,cors);
+    return json({ok:true,team:rows[0]},200,cors);
+  }
   if(path==="/api/teams/overview"&&method==="GET"){
     const active=await currentUser(sql,request);
     const [mine,member,applications,creation]=await Promise.all([
       sql`SELECT r.id,r.name,r.tag,r.logo_url,r.status,r.moderator_note,r.created_at FROM public.mvp_team_creation_requests r WHERE r.user_id=${active.id}::uuid ORDER BY r.created_at DESC LIMIT 10`,
-      sql`SELECT m.team_id,m.role,m.avatar_url,t.name,t.tag,t.logo,t.id FROM public.mvp_team_memberships m JOIN public.teams t ON t.id=m.team_id WHERE m.user_id=${active.id}::uuid AND m.status='active' LIMIT 1`,
+      sql`SELECT m.team_id,m.role,m.avatar_url,t.name,t.tag,t.logo,t.id FROM public.mvp_team_memberships m JOIN public.teams t ON t.id=m.team_id WHERE m.user_id=${active.id}::uuid AND m.status='active' AND t.is_closed=false LIMIT 1`,
       sql`SELECT a.id,a.team_id,a.message,a.status,a.created_at,t.name team_name FROM public.mvp_team_join_applications a JOIN public.teams t ON t.id=a.team_id WHERE a.user_id=${active.id}::uuid ORDER BY a.created_at DESC LIMIT 20`,
-      sql`SELECT id,name,tag,logo,points,profile_color,country_code,created_at,is_banned FROM public.teams WHERE is_banned=false ORDER BY points DESC NULLS LAST LIMIT 300`
+      sql`SELECT id,name,tag,logo,points,profile_color,country_code,created_at,is_banned FROM public.teams WHERE is_banned=false AND is_closed=false ORDER BY points DESC NULLS LAST LIMIT 300`
     ]);
     const captain=member[0]&&await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
     let teamApplications=[],roster=[];
