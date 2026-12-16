@@ -7040,24 +7040,31 @@ async function loadPlayerCareerTeams(nickname,player,panel){
     const byTeam=new Map();
     for(const row of rows){
       const id=String(row.team_id||'');if(!id)continue;
-      let item=byTeam.get(id);
-      if(!item){item={id,name:row.name||'Команда',tag:row.tag||'',logo:row.logo||'',first:row.snapshot_date,last:row.snapshot_date,points:Number(row.points)||0,wins:Number(row.tournament_wins)||0};byTeam.set(id,item);}
+      const name=String(row.name||'Команда').trim();
+      // Team IDs can be reused after a team is renamed/recreated; keep each historical identity separate.
+      const key=id+'::'+name.toLocaleLowerCase('ru-RU');
+      let item=byTeam.get(key);
+      if(!item){item={id,name,tag:row.tag||'',logo:row.logo||'',first:row.snapshot_date,last:row.snapshot_date,points:Number(row.points)||0,wins:Number(row.tournament_wins)||0};byTeam.set(key,item);}
       if(String(row.snapshot_date)<String(item.first))item.first=row.snapshot_date;
       if(String(row.snapshot_date)>String(item.last)){item.last=row.snapshot_date;item.name=row.name||item.name;item.tag=row.tag||item.tag;item.logo=row.logo||item.logo;item.points=Number(row.points)||0;item.wins=Number(row.tournament_wins)||0;}
     }
     const currentId=player?.team_id!=null?String(player.team_id):'';
     const current=teams.find(team=>String(team.id)===currentId);
-    if(current&&!byTeam.has(currentId))byTeam.set(currentId,{id:currentId,name:current.name,tag:current.tag||'',logo:current.logo||'',first:current.created_at||null,last:new Date().toISOString().slice(0,10),points:Number(current.points)||0,wins:Number(current.tournament_wins)||0,current:true});
+    if(current&&!Array.from(byTeam.values()).some(item=>item.id===currentId&&item.name.toLocaleLowerCase('ru-RU')===String(current.name||'').trim().toLocaleLowerCase('ru-RU')))byTeam.set(currentId+'::'+String(current.name||'').trim().toLocaleLowerCase('ru-RU'),{id:currentId,name:current.name,tag:current.tag||'',logo:current.logo||'',first:current.created_at||null,last:new Date().toISOString().slice(0,10),points:Number(current.points)||0,wins:Number(current.tournament_wins)||0,current:true});
     const career=[...byTeam.values()].sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
     panel.dataset.loaded='1';
     if(!career.length){host.innerHTML='<div class="player-trophies-empty">В архиве сайта пока нет сохранённой истории команд этого игрока.</div>';return;}
     const totalDays=item=>{if(!item.first||!item.last)return '—';const start=new Date(item.first+'T00:00:00Z'),end=new Date(item.last+'T00:00:00Z');return Math.max(1,Math.round((end-start)/86400000)+1).toLocaleString('ru-RU')+' дн.';};
-    host.innerHTML='<div class="player-career-summary"><div><strong>'+career.length+'</strong><span>КОМАНД</span></div><div><strong>'+totalDays(career[0])+'</strong><span>В ПОСЛЕДНЕЙ КОМАНДЕ ПО АРХИВУ</span></div><div><strong>'+career.reduce((sum,item)=>sum+item.wins,0)+'</strong><span>ПОБЕД ПО ПОСЛЕДНИМ СНИМКАМ</span></div></div><h3 class="player-career-heading">КОМАНДЫ И ИСТОРИЯ СОСТАВА</h3><div class="player-career-team-list">'+career.map(item=>'<button type="button" class="player-career-team-card" data-career-team-id="'+esc(item.id)+'"><span class="player-career-team-logo">'+(item.logo?'<img src="'+esc(item.logo)+'" alt="">':'<b>'+esc(item.tag||item.name.slice(0,3))+'</b>')+'</span><span class="player-career-team-main"><strong>'+esc(item.name)+'</strong><small>'+(item.first?new Date(item.first+'T12:00:00Z').toLocaleDateString('ru-RU'):'—')+' — '+(item.last?new Date(item.last+'T12:00:00Z').toLocaleDateString('ru-RU'):'—')+'</small><small>'+totalDays(item)+' · '+Number(item.wins||0)+' побед · '+Number(item.points||0).toLocaleString('ru-RU')+' CSTT points</small></span><span class="player-career-team-arrow">›</span></button>').join('')+'</div>';
+    host.innerHTML='<div class="player-career-summary"><div><strong>'+career.length+'</strong><span>КОМАНД</span></div><div><strong>'+totalDays(career[0])+'</strong><span>В ПОСЛЕДНЕЙ КОМАНДЕ ПО АРХИВУ</span></div><div><strong>'+career.reduce((sum,item)=>sum+item.wins,0)+'</strong><span>ПОБЕД ПО ПОСЛЕДНИМ СНИМКАМ</span></div></div><h3 class="player-career-heading">КОМАНДЫ И ИСТОРИЯ СОСТАВА</h3><div class="player-career-team-list">'+career.map(item=>'<button type="button" class="player-career-team-card" data-career-team-id="'+esc(item.id)+'" data-career-team-name="'+esc(item.name)+'" data-career-team-tag="'+esc(item.tag||'')+'" data-career-team-logo="'+esc(item.logo||'')+'" data-career-team-points="'+Number(item.points||0)+'" data-career-team-wins="'+Number(item.wins||0)+'"><span class="player-career-team-logo">'+(item.logo?'<img src="'+esc(item.logo)+'" alt="">':'<b>'+esc(item.tag||item.name.slice(0,3))+'</b>')+'</span><span class="player-career-team-main"><strong>'+esc(item.name)+'</strong><small>'+(item.first?new Date(item.first+'T12:00:00Z').toLocaleDateString('ru-RU'):'—')+' — '+(item.last?new Date(item.last+'T12:00:00Z').toLocaleDateString('ru-RU'):'—')+'</small><small>'+totalDays(item)+' · '+Number(item.wins||0)+' побед · '+Number(item.points||0).toLocaleString('ru-RU')+' CSTT points</small></span><span class="player-career-team-arrow">›</span></button>').join('')+'</div>';
     host.querySelectorAll('[data-career-team-id]').forEach(button=>button.addEventListener('click',async()=>{
       const id=button.dataset.careerTeamId;
-      let team=teams.find(item=>String(item.id)===id)||null;
-      if(!team){try{const result=await mvpApiGet('/api/teams/public-profile?team_id='+encodeURIComponent(id));team=result?.data||null;}catch(error){alert('Не удалось открыть профиль команды: '+niceError(error));return;}}
-      if(team)openTeamProfile(team);else alert('Профиль команды недоступен.');
+      const historicalName=button.dataset.careerTeamName||'Команда';
+      let team=teams.find(item=>String(item.id)===id&&String(item.name||'').trim().toLocaleLowerCase('ru-RU')===historicalName.trim().toLocaleLowerCase('ru-RU'))||null;
+      if(!team){
+        // Open the archived incarnation, not the current team that may now reuse the same numeric ID.
+        team={id,name:historicalName,tag:button.dataset.careerTeamTag||'',logo:button.dataset.careerTeamLogo||'',points:Number(button.dataset.careerTeamPoints)||0,tournament_wins:Number(button.dataset.careerTeamWins)||0,players:'',reserve_players:'',player_photos:[],is_closed:true};
+      }
+      openTeamProfile(team);
     }));
   }catch(error){panel.dataset.loaded='1';host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю команд: '+esc(niceError(error))+'</div>';}
 }
