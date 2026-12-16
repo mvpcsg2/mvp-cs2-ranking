@@ -405,6 +405,7 @@
 }
 
 
+.team-profile-archived-banner{padding:13px 16px;margin:0 0 12px;border:1px solid #d7b96a;border-radius:8px;background:#fff6dc;color:#72520a;font-weight:900;letter-spacing:.08em;text-align:center}
 /* Team awards use the same compact horizontal trophy rail as player profiles. */
 .team-profile-awards{margin:0 0 10px;min-width:0}
 .team-profile-awards-strip{grid-column:auto!important;margin:0!important;border-radius:6px!important}
@@ -6641,8 +6642,8 @@ function toggleTeam(id){
 function openTeamProfile(t){
   if(!t)return;
   setMainNavActive('ranking',teamRoutePath(t));
-  const rank=[...teams].sort((a,b)=>Number(b.points)-Number(a.points)||Number(a.id)-Number(b.id)).findIndex(x=>String(x.id)===String(t.id))+1;
-  const roster=getRoster(t),reserveRoster=getReserveRoster(t),playerPhotos=getPlayerPhotos(t),wins=Math.max(0,Number(t.tournament_wins)||0);
+  const rank=t.is_closed?0:[...teams].sort((a,b)=>Number(b.points)-Number(a.points)||Number(a.id)-Number(b.id)).findIndex(x=>String(x.id)===String(t.id))+1;
+  const archived=Boolean(t.is_closed),roster=archived?[]:getRoster(t),reserveRoster=archived?[]:getReserveRoster(t),playerPhotos=archived?[]:getPlayerPhotos(t),wins=Math.max(0,Number(t.tournament_wins)||0);
   const faceitPlayers=roster.map(name=>getRosterPlayerMeta(name));
   const averageFaceitElo=faceitPlayers.length?Math.round(faceitPlayers.reduce((sum,p)=>sum+getEffectiveFaceitElo(p),0)/faceitPlayers.length):0;
   const teamFaceitLevel=faceitLevelFromElo(averageFaceitElo);
@@ -6661,7 +6662,7 @@ function openTeamProfile(t){
     </div>`;
   }).join('');
   showMainWorkspace(`<section class="team-profile-view">
-    <div class="hltv-profile-rosterbar">${playerCards||'<div class="hltv-empty-roster">Состав команды пока не указан</div>'}</div>
+    ${archived?'<div class="team-profile-archived-banner">АРХИВНАЯ КОМАНДА · СОСТАВ РАСПУЩЕН</div>':'<div class="hltv-profile-rosterbar">'+(playerCards||'<div class="hltv-empty-roster">Состав команды пока не указан</div>')+'</div>'}
     <div class="hltv-team-overview">
       <div class="hltv-team-identity">
         <div class="hltv-team-logo">${t.logo?`<img src="${esc(t.logo)}" alt="Логотип ${esc(t.name)}">`:esc(t.tag||t.name.slice(0,4).toUpperCase())}</div>
@@ -6670,27 +6671,27 @@ function openTeamProfile(t){
       <div class="hltv-team-social" aria-label="Профиль команды"><span class="hltv-team-label">TEAM PROFILE</span></div>
     </div>
     <div class="hltv-team-ranking">
-      <div><span>МЕСТО В РЕЙТИНГЕ</span><strong>#${rank}</strong></div>
+      <div><span>${archived?'СТАТУС':'МЕСТО В РЕЙТИНГЕ'}</span><strong>${archived?'Архив':'#'+rank}</strong></div>
       <div><span>CSTT POINTS</span><strong>${Number(t.points).toLocaleString('ru-RU')}</strong></div>
       <div><span>ИГРОКОВ</span><strong>${roster.length}</strong></div>
     </div>
-    <div style="display:flex;justify-content:flex-end;margin:12px 0"><button class="btn primary" id="teamJoinFromProfile" type="button">Подать заявку в команду</button></div>
+    ${archived?'':'<div style="display:flex;justify-content:flex-end;margin:12px 0"><button class="btn primary" id="teamJoinFromProfile" type="button">Подать заявку в команду</button></div>'}
     <div class="hltv-team-facts">
       <div class="hltv-team-fact"><span class="hltv-fact-icon">🏆</span><span>Победы в турнирах</span><strong>${wins}</strong></div>
-      <div class="hltv-team-fact"><span class="hltv-fact-icon">👥</span><span>Состав команды</span><strong>${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</strong></div>
+      <div class="hltv-team-fact"><span class="hltv-fact-icon">👥</span><span>Состав команды</span><strong>${archived?'Распущен':roster.length+' '+(roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков')}</strong></div>
     </div>
     <section class="team-profile-awards" aria-label="Награды команды">
       <div id="teamTournamentAwards" class="player-hltv-awards-strip player-hltv-awards-strip-full team-profile-awards-strip" data-team-id="${esc(t.id)}"><div class="player-trophies"><div class="player-trophies-empty">Загружаем награды команды…</div></div></div>
     </section>
-    <div class="hltv-profile-tabs"><span class="active">Обзор</span><span>Состав</span><button id="openTeamMatchHistory" type="button">История боёв</button></div>
-    <div class="hltv-roster-caption">СОСТАВ КОМАНДЫ <span>Нажми на игрока, чтобы открыть профиль</span></div>
-    <div class="hltv-roster-list">${Array.from({length:5},(_,n)=>{
+    <div class="hltv-profile-tabs"><span class="active">Обзор</span>${archived?'':'<span>Состав</span>'}<button id="openTeamMatchHistory" type="button">История боёв</button></div>
+    ${archived?'':'<div class="hltv-roster-caption">СОСТАВ КОМАНДЫ <span>Нажми на игрока, чтобы открыть профиль</span></div>'}
+    ${archived?'':'<div class="hltv-roster-list">'+Array.from({length:5},(_,n)=>{
       const player=roster[n];
       if(!player)return `<div class="hltv-roster-row hltv-roster-row-empty"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><span class="hltv-roster-placeholder hltv-roster-empty-avatar"><img src="${DEFAULT_PLAYER_AVATAR}" alt=""><b>?</b></span><div class="hltv-roster-player-name"><span class="hltv-empty-player-name">?</span></div></div>`;
       const meta=getRosterPlayerMeta(player,playerPhotos[n]);
       const photo=meta.photo_url||playerPhotos[n]||'';
       return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"><div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button>${playerRoleMarkup(meta.role)}</div></div>`;
-    }).join('')}</div>
+    }).join('')+'</div>'}
   </section>`,true,'team-profile-workspace');
   if(teamFaceitLevel){const social=document.querySelector('.hltv-team-social');if(social){const badge=document.createElement('div');badge.className='hltv-team-faceit-rank';badge.innerHTML=faceitBadgeMarkup(teamFaceitLevel)+'<span>AVG '+averageFaceitElo.toLocaleString('ru-RU')+' ELO</span>';social.appendChild(badge);}}
   loadTeamSocialsAndEditor(t);
@@ -6699,7 +6700,28 @@ function openTeamProfile(t){
   document.getElementById('openTeamMatchHistory').onclick=()=>openTeamMatchHistory(t);
   document.getElementById('teamJoinFromProfile').onclick=()=>{if(!currentUser){authModal('login');return;}modal('<h2>Заявка в '+esc(t.name)+'</h2><div class="field"><label>Telegram (@username)</label><input id="teamProfileTelegram" placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}" required></div><div class="field"><label>Сообщение капитану</label><textarea id="teamProfileMessage" rows="4" minlength="10" maxlength="1200" placeholder="Расскажи о себе и почему хочешь вступить"></textarea></div><div class="modalfoot"><button class="btn" id="teamProfileCancel">Отмена</button><button class="btn primary" id="teamProfileSubmit">Отправить</button></div>');document.getElementById('teamProfileCancel').onclick=closeModal;document.getElementById('teamProfileSubmit').onclick=async()=>{const button=document.getElementById('teamProfileSubmit');button.disabled=true;try{await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:t.id,telegram:document.getElementById('teamProfileTelegram').value,message:document.getElementById('teamProfileMessage').value})});closeModal();alert('Заявка отправлена капитану.');}catch(error){alert(error.message);if(/Steam/i.test(error.message)){closeModal();openTeamHub();}else button.disabled=false;}};};
   wirePlayerProfileLinks();
-  mvpApiRequest('/api/teams/public-roster?team_id='+encodeURIComponent(t.id),{method:'GET'}).then(result=>{
+  if(!archived&&currentUser){
+    mvpApiGet('/api/teams/my-membership?team_id='+encodeURIComponent(t.id)).then(membership=>{
+      if(!membership?.is_member||membership.is_captain)return;
+      const host=document.querySelector('#mainWorkspacePanel .hltv-team-overview');
+      if(!host||host.querySelector('#leaveTeamFromProfile'))return;
+      const button=document.createElement('button');button.type='button';button.id='leaveTeamFromProfile';button.className='btn';button.style.cssText='margin:10px 0;color:#b42318';
+      button.textContent='Выйти из команды';
+      button.onclick=async()=>{
+        if(!confirm('Выйти из команды «'+t.name+'»? Ты будешь исключён из состава, но сможешь подать заявку снова.'))return;
+        button.disabled=true;button.textContent='Выходим…';
+        try{
+          await mvpApiRequest('/api/teams/leave',{method:'POST',body:JSON.stringify({team_id:t.id})});
+          alert('Ты вышел из команды.');
+          await loadTeams();
+          const refreshed=teams.find(item=>String(item.id)===String(t.id))||t;
+          openTeamProfile(refreshed);
+        }catch(error){alert(niceError(error));button.disabled=false;button.textContent='Выйти из команды';}
+      };
+      host.appendChild(button);
+    }).catch(error=>console.warn('Не удалось проверить членство в команде:',error));
+  }
+  if(!archived)mvpApiRequest('/api/teams/public-roster?team_id='+encodeURIComponent(t.id),{method:'GET'}).then(result=>{
     const members=result.roster||[];
     const list=document.querySelector('#mainWorkspacePanel .hltv-roster-list');if(!list)return;
     const uniqueNames=new Set([...roster,...members.map(member=>member.player_nickname||member.username||'')].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
@@ -8312,7 +8334,11 @@ async function renderAppRoute(){
         if(Array.isArray(latestTeams))teams=latestTeams;
         team=teams.find(row=>String(row.id)===String(route.teamId));
       }
-      if(!team)throw new Error('Команда из этой ссылки не найдена в общем рейтинге CSTT.');
+      if(!team){
+        const archived=await mvpApiGet('/api/teams/public-profile?team_id='+encodeURIComponent(route.teamId));
+        team=archived?.data||null;
+      }
+      if(!team)throw new Error('Команда из этой ссылки не найдена в CSTT.');
       setMainNavActive('ranking');
       if(route.type==='team-matches')await openTeamMatchHistory(team);
       else openTeamProfile(team);
