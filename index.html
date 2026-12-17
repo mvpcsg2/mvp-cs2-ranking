@@ -5912,6 +5912,8 @@ function applyDesignMode(mode){
   document.querySelectorAll('[data-design-choice]').forEach(b=>b.classList.toggle('active',b.dataset.designChoice===design));
 }
 let currentHolidayThemeEnabled=false;
+let currentEsportsThemeEnabled=false;
+function applyEsportsTheme(enabled){currentEsportsThemeEnabled=enabled===true;document.documentElement.classList.toggle('mvp-esports-2',currentEsportsThemeEnabled);}
 let currentSiteLogoUrl='/assets/cstt-logo.svg', currentSiteBackgroundUrl='', currentPlayerPortraitBackgroundUrl='', currentSideAdLeftUrl='', currentSideAdRightUrl='', currentSideAdLeftTarget='', currentSideAdRightTarget='', currentTopAdUrl='', currentTopAdTarget='', currentSideAdsEnabled=true, currentTopAdEnabled=true;
 function renderSiteBrand(){
   const host=document.getElementById('siteBrandLogo');
@@ -5966,10 +5968,12 @@ async function loadSiteBrand(){
     currentTopAdTarget=String(rows.find(x=>x.setting_key==='site_ad_top_target')?.setting_value||'').trim();
     currentSideAdsEnabled=String(rows.find(x=>x.setting_key==='site_ad_sides_enabled')?.setting_value??'true')!=='false';
     currentTopAdEnabled=String(rows.find(x=>x.setting_key==='site_ad_top_enabled')?.setting_value??'true')!=='false';
+    applyEsportsTheme(String(rows.find(x=>x.setting_key==='site_esports_theme_enabled')?.setting_value??'false')==='true');
     currentHolidayThemeEnabled=String(rows.find(x=>x.setting_key==='site_holiday_theme_enabled')?.setting_value??'false')==='true';
     try{currentHomeConfig={...DEFAULT_HOME_CONFIG,...JSON.parse(String(rows.find(x=>x.setting_key==='homepage_config')?.setting_value||'{}'))};}catch(_){currentHomeConfig={...DEFAULT_HOME_CONFIG};}
     renderSiteBrand();applySiteBackground(currentSiteBackgroundUrl);applyPlayerPortraitBackground(currentPlayerPortraitBackgroundUrl);applySideAds();applyTopAd();applyHolidayTheme(currentHolidayThemeEnabled);
   }catch(error){
+    applyEsportsTheme(false);
     console.warn('Настройки бренда Neon API пока не загружены.',error);
     renderSiteBrand();applySiteBackground('');applyPlayerPortraitBackground('');applySideAds();applyHolidayTheme(false);
   }
@@ -6240,6 +6244,7 @@ async function openSettingsCenter(){
  const syntheticPlayersAdmin=admin?'<section class="site-logo-admin"><div class="roster-heading">ИСКУССТВЕННЫЕ ПРОФИЛИ ИГРОКОВ</div><p class="page-intro">Список профилей без привязанного зарегистрированного Steam-аккаунта открывается в отдельной прокручиваемой панели.</p><button class="btn primary" id="openSyntheticPlayersPanel" type="button">Открыть список искусственных профилей</button></section>':'';
  const seasonAdmin=admin&&!isSeasonReadOnly()?`<section class="season-admin-card"><div class="roster-heading">АРХИВ И ГОДОВОЙ ВАЙП</div><p>Активный сезон: <b>${activeSeasonYear}</b>. Перед запуском ${activeSeasonYear+1} сайт сохранит архив ${activeSeasonYear}, затем обнулит очки и турнирные победы, архивирует матчи, статистику K/D, награды и турнирную сетку. Составы команд и профили игроков останутся.</p><div class="notice">Архив будет доступен всем посетителям в левой панели. Прошлые сезоны доступны только для просмотра.</div>${seasonFeatureReady?`<button class="btn danger" id="wipeAndAdvanceSeason" type="button">Сохранить ${activeSeasonYear} и начать ${activeSeasonYear+1}</button>`:`<div class="notice">Для годовых архивов сначала выполни SQL-файл mvp_year_archive_migration.sql в Neon.</div>`}</section>`:'';
  const siteAdmin=can('manage_site_settings')?`
+ <div class="site-logo-admin"><div class="roster-heading">MVP ESPORTS 2.0</div><p>Глобальная киберспортивная тема. При выключении возвращается классический дизайн.</p><label class="field"><span><input id="esportsThemeEnabled" type="checkbox" ${currentEsportsThemeEnabled?'checked':''}> Включить Esports 2.0</span></label><button class="btn primary" id="saveEsportsTheme" type="button">Сохранить оформление</button></div>
  <div class="site-logo-admin">
    <div class="roster-heading">ЛОГОТИП САЙТА</div>
    <div class="site-logo-admin-preview" id="siteLogoAdminPreview">${currentSiteLogoUrl?`<img src="${esc(currentSiteLogoUrl)}" alt="Текущий логотип">`:'<span class="site-brand-monogram">CSTT</span>'}</div>
@@ -6347,6 +6352,9 @@ if(staffAdmin){
      const selected=event.currentTarget.value;
      if(window.mvpSetLanguage)window.mvpSetLanguage(selected);
    });
+ }
+ if(can('manage_site_settings')&&document.getElementById('saveEsportsTheme')){
+ document.getElementById('saveEsportsTheme').onclick=async()=>{const b=document.getElementById('saveEsportsTheme');b.disabled=true;try{const enabled=document.getElementById('esportsThemeEnabled').checked;const {error}=await client.from('mvp_site_settings').upsert({setting_key:'site_esports_theme_enabled',setting_value:enabled?'true':'false',updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});if(error)throw error;applyEsportsTheme(enabled);alert('Оформление сохранено.');}catch(e){alert(niceError(e));}finally{b.disabled=false;}};
  }
  if(can('manage_site_settings')&&document.getElementById('saveHolidayTheme')){
  document.getElementById('saveHolidayTheme').onclick=async()=>{const b=document.getElementById('saveHolidayTheme');b.disabled=true;try{const enabled=document.getElementById('holidayThemeEnabled').checked;const {error}=await client.from('mvp_site_settings').upsert({setting_key:'site_holiday_theme_enabled',setting_value:enabled?'true':'false',updated_at:new Date().toISOString(),updated_by:currentUser?.id||null},{onConflict:'setting_key'});if(error)throw error;applyHolidayTheme(enabled);alert(enabled?'Новогоднее оформление включено для всех посетителей.':'Новогоднее оформление выключено для всех посетителей.');}catch(e){alert('Не удалось сохранить новогоднее оформление: '+niceError(e));}finally{b.disabled=false;}};
@@ -22493,4 +22501,26 @@ body[data-theme="night"] .cstt-hltv-match-event{
   display:none!important;
   background:none!important;
 }
+</style>
+
+<style id="mvp-esports-2-theme">
+html.mvp-esports-2 body[data-theme]{--orange:#ff9b36;--ink:#edf2f8;--muted:#a6b0bf;--line:#303846;--bg:#151a23;--soft:#1c2330;color:var(--ink);background-color:#0d1118!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+html.mvp-esports-2 body[data-theme] :is(.panel,.team-card,.roster-expanded,.roster-player,.match-card,.global-match-card,.tourney-panel,.tourney-event-card,.tourney-operator-card,.tourney-list-card,.tourney-match,.news-hub-card,.news-rail-section,.season-rail-section,.team-hub-card,.player-profile-stat,.player-match-rail-card,.player-career-team-card,.social-side-card,.social-player-card,.social-team-card,.social-chat-panel,.hltv-match-block,.hltv-match-aside-card,.hltv-map-card,.hltv-info-card,.cstt-metric-card,.site-logo-admin,.modal,.community-menu-list,.cstt-hltv-rank-row,.hltv-player-card,.team-create-panel,.moderation-card,.season-admin-card){background-color:#171e29!important;border-color:#303846!important;color:#edf2f8!important;border-radius:8px;box-shadow:0 3px 14px #0002}
+html.mvp-esports-2 body[data-theme] :is(.top,.main-nav,.tablehead,.cstt-player-table-head,.match-card-head,.global-match-head,.news-rail-head,.season-rail-head){background-color:#101620!important;border-color:#303846!important;color:#c5cfdd!important}
+html.mvp-esports-2 body[data-theme] .top{box-shadow:0 2px 0 #ff9b36,0 8px 24px #0004}
+html.mvp-esports-2 body[data-theme] :is(.heading h1,.brand,.player-profile-name,.roster-heading){font-weight:850;letter-spacing:.025em}
+html.mvp-esports-2 body[data-theme] :is(.heading h1,.player-profile-name){color:#f4f7fc!important}
+html.mvp-esports-2 body[data-theme] :is(.roster-heading,.rank,.points,.cstt-hltv-rank-row .rank){color:#ffb05b!important;font-variant-numeric:tabular-nums}
+html.mvp-esports-2 body[data-theme] :is(.sub,.crumb,.notice,.foot,.players,.points small,.field label,.news-rail-meta){color:#a6b0bf!important}
+html.mvp-esports-2 body[data-theme] :is(.btn,.tiny,.community-menu-trigger,.social-btn,.community-menu-list button){background-color:#222b39!important;color:#edf2f8!important;border-color:#39465a!important;border-radius:6px}
+html.mvp-esports-2 body[data-theme] :is(.btn.primary,.primary.btn){background:linear-gradient(110deg,#ffb15a,#f28a28)!important;color:#161b22!important;border-color:#ffb15a!important;font-weight:800}
+html.mvp-esports-2 body[data-theme] .btn.danger{background-color:#7c2634!important;color:#fff!important;border-color:#b74755!important}
+html.mvp-esports-2 body[data-theme] :is(.btn,.tiny):not(:disabled):hover{border-color:#ff9b36!important}
+html.mvp-esports-2 body[data-theme] :is(.team-main,.team,.cstt-hltv-rank-row){border-color:#303846!important}
+html.mvp-esports-2 body[data-theme] :is(.team-main:hover,.team-main[aria-expanded="true"]){background-color:#242e3d!important}
+html.mvp-esports-2 body[data-theme] :is(.field input:not([type=checkbox]):not([type=radio]),.field textarea,.field select){background-color:#101620!important;color:#edf2f8!important;border-color:#39465a!important}
+html.mvp-esports-2 body[data-theme] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #ffb05b!important;outline-offset:2px}
+html.mvp-esports-2 body[data-theme] :is(.tourney-hero,.news-hub-hero,.cstt-home-hero){border-color:#495365!important;box-shadow:inset 0 3px 0 #ff9b36,0 8px 24px #0003}
+html.mvp-esports-2 body[data-theme] :is(.logo,.roster-player-photo){border-color:#39465a!important}
+@media(prefers-reduced-motion:no-preference){html.mvp-esports-2 body[data-theme] :is(.btn,.team-main,.tourney-event-card){transition:background-color .15s,border-color .15s,box-shadow .15s}}
 </style>
