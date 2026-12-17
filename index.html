@@ -9151,10 +9151,40 @@ async function saveTournamentOrganizer(event){
  }catch(e){alert('Не удалось сохранить компанию: '+niceError(e));btn.disabled=false;btn.textContent=id?'Сохранить компанию':'Создать компанию';}
 }
 function bindTournamentOrganizerForm(host){const f=host.querySelector('#tourneyOrganizerForm');if(f)f.addEventListener('submit',saveTournamentOrganizer);const c=host.querySelector('#cancelOrganizerEdit');if(c)c.onclick=()=>{host.querySelector('#tourneyOrganizerEditor').innerHTML='';};const n=host.querySelector('#tourneyOrganizerName'),sl=host.querySelector('#tourneyOrganizerSlug');if(n&&sl&&!sl.value)n.addEventListener('input',()=>{sl.value=tournamentCompanySlug(n.value);});}
+function csttEventsCenterMarkup(){
+ return '<section class="cstt-events-center"><div class="cstt-events-heading"><div><div class="cstt-events-kicker">CSTT / EVENTS</div><h2>Все турниры</h2><p>Расписание, сетки и результаты в одном месте.</p></div><strong id="csttEventsCount" aria-live="polite"></strong></div><div class="cstt-events-filters"><label>Статус<select id="csttEventsStatus"><option value="active">Текущие и предстоящие</option><option value="live">Идут сейчас</option><option value="upcoming">Предстоящие</option><option value="completed">Завершённые</option><option value="all">Все турниры</option></select></label><label>Организатор<select id="csttEventsOrganizer"><option value="">Все организаторы</option></select></label><label>Поиск<input id="csttEventsSearch" type="search" placeholder="Название турнира"></label></div><div id="csttEventsRows" aria-live="polite">Загружаем соревнования…</div></section>';
+}
+async function loadCsttEventsCenter(host,organizers){
+ const list=host.querySelector('#csttEventsRows'),status=host.querySelector('#csttEventsStatus'),org=host.querySelector('#csttEventsOrganizer'),search=host.querySelector('#csttEventsSearch'),count=host.querySelector('#csttEventsCount');if(!list||!status||!org||!search||!count)return;
+ const byId=new Map(organizers.map(o=>[String(o.id),o]));
+ org.innerHTML='<option value="">Все организаторы</option>'+organizers.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.name)+'</option>').join('');
+ try{
+  const result=await mvpApiGet('/api/tournaments');if(!list.isConnected)return;
+  const rows=(Array.isArray(result)?result:[]).filter(t=>byId.has(String(t.organizer_id)));
+  const state=t=>t.event_status==='completed'?'completed':t.event_status==='live'?'live':'upcoming',date=t=>String(t.start_date||'9999-12-31'),rank={live:0,upcoming:1,completed:2};
+  function render(){
+   const q=search.value.trim().toLocaleLowerCase(),selected=status.value;
+   const filtered=rows.filter(t=>(selected==='all'||(selected==='active'?state(t)!=='completed':state(t)===selected))&&(!org.value||String(t.organizer_id)===org.value)&&(!q||String(t.name||'').toLocaleLowerCase().includes(q)||String(byId.get(String(t.organizer_id))?.name||'').toLocaleLowerCase().includes(q))).sort((a,b)=>rank[state(a)]-rank[state(b)]||(state(a)==='completed'?date(b).localeCompare(date(a)):date(a).localeCompare(date(b))));
+   count.textContent=filtered.length+' / '+rows.length;
+   let html='',last='';
+   for(const t of filtered){
+    const o=byId.get(String(t.organizer_id)),st=state(t),month=t.start_date?String(t.start_date).slice(0,7):'';
+    const group=st==='live'?'Идут сейчас':st==='completed'?'Завершённые':month?new Date(month+'-01T12:00:00Z').toLocaleDateString('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'}):'Даты уточняются';
+    if(group!==last){html+='<h3 class="cstt-events-group">'+esc(group)+'</h3>';last=group;}
+    html+='<div class="cstt-event-row"><div class="cstt-event-logo">'+organizerLogoMarkup(o,'small')+'</div><div class="cstt-event-name"><button type="button" class="cstt-event-link" data-cstt-event="'+esc(t.id)+'" data-cstt-org="'+esc(o.id)+'">'+esc(t.name)+'</button><button type="button" class="cstt-event-org" data-cstt-organizer="'+esc(o.id)+'">'+esc(o.name)+'</button></div><div class="cstt-event-date">'+esc(tournamentDateRange(t))+'</div><div class="cstt-event-facts"><strong>'+esc(tournamentPrize(t))+'</strong><small>'+esc(t.team_count==null?'—':t.team_count)+' команд</small></div><div class="cstt-event-state"><span class="tourney-status-pill '+esc(tournamentStatusClass(st))+'"><i></i>'+esc(tournamentStatusLabel(st))+'</span></div><button type="button" class="btn cstt-event-open" data-cstt-event="'+esc(t.id)+'" data-cstt-org="'+esc(o.id)+'" aria-label="Открыть '+esc(t.name)+'">→</button></div>';
+   }
+   list.innerHTML=html||'<div class="cstt-events-empty">Нет турниров по выбранным параметрам.</div>';
+   list.querySelectorAll('[data-cstt-event]').forEach(b=>b.onclick=()=>{const o=byId.get(b.dataset.csttOrg);if(!o)return;activeTournamentOrganizer=o;openTournamentBracket(b.dataset.csttEvent);});
+   list.querySelectorAll('[data-cstt-organizer]').forEach(b=>b.onclick=()=>openTournamentOrganizerPage(b.dataset.csttOrganizer));
+  }
+  status.onchange=org.onchange=search.oninput=render;render();
+ }catch(e){if(list.isConnected)list.textContent='Не удалось загрузить список турниров: '+niceError(e);}
+}
 async function loadTournamentOrganizersPage(){
  const host=document.getElementById('tournamentContent');if(!host)return;host.innerHTML='<div class="tourney-loading">Загружаем турнирные компании…</div>';
- try{const rows=await mvpApiGet('/api/tournament-organizers')||[];tournamentOrganizers=rows;
- host.innerHTML=`<div class="tourney-directory-head"><div><div class="tourney-kicker">CSTT · TOURNAMENT NETWORK</div><h2>Турнирные компании</h2><p>Выбери организатора, чтобы посмотреть его турниры, сетки и результаты.</p></div>${admin?'<button class="btn primary" id="newTournamentOrganizer">＋ Создать компанию</button>':''}</div><div id="tourneyOrganizerEditor"></div>${rows.length?`<div class="tourney-operator-grid">${rows.map(org=>`<article class="tourney-operator-card"><div class="tourney-operator-top">${organizerLogoMarkup(org)}<span class="tourney-operator-arrow">↗</span></div><div class="tourney-operator-code">${esc(org.slug.toUpperCase())} · TOURNAMENT ORGANIZER</div><h3>${esc(org.name)}</h3><p>${esc(org.description||'Организатор турниров Counter-Strike.')}</p><div class="tourney-operator-actions"><button class="btn primary" type="button" data-open-organizer="${esc(org.id)}">Открыть турниры →</button>${(admin||org.is_owner)?`<button class="btn tourney-icon-btn" type="button" data-edit-organizer="${esc(org.id)}">⚙</button>`:''}</div></article>`).join('')}</div>`:'<div class="tourney-empty"><b>Пока нет турнирных компаний.</b><br>Добавь первую компанию.</div>'}<div class="tourney-directory-foot"><span>POWERED BY <b>CSTT</b></span><span>COUNTER-STRIKE ESPORTS</span></div>`;
+ try{const rows=await mvpApiGet('/api/tournament-organizers')||[];tournamentOrganizers=rows;if(!host.isConnected)return;
+ host.innerHTML=`${csttEventsCenterMarkup()}<details class="cstt-organizers-directory" ${admin||rows.some(o=>o.is_owner)?'open':''}><summary>Организаторы турниров · ${rows.length}</summary><div class="tourney-directory-head"><div><div class="tourney-kicker">CSTT · TOURNAMENT NETWORK</div><h2>Турнирные компании</h2><p>Выбери организатора, чтобы посмотреть его турниры, сетки и результаты.</p></div>${admin?'<button class="btn primary" id="newTournamentOrganizer">＋ Создать компанию</button>':''}</div><div id="tourneyOrganizerEditor"></div>${rows.length?`<div class="tourney-operator-grid">${rows.map(org=>`<article class="tourney-operator-card"><div class="tourney-operator-top">${organizerLogoMarkup(org)}<span class="tourney-operator-arrow">↗</span></div><div class="tourney-operator-code">${esc(org.slug.toUpperCase())} · TOURNAMENT ORGANIZER</div><h3>${esc(org.name)}</h3><p>${esc(org.description||'Организатор турниров Counter-Strike.')}</p><div class="tourney-operator-actions"><button class="btn primary" type="button" data-open-organizer="${esc(org.id)}">Открыть турниры →</button>${(admin||org.is_owner)?`<button class="btn tourney-icon-btn" type="button" data-edit-organizer="${esc(org.id)}">⚙</button>`:''}</div></article>`).join('')}</div>`:'<div class="tourney-empty"><b>Пока нет турнирных компаний.</b><br>Добавь первую компанию.</div>'}</details><div class="tourney-directory-foot"><span>POWERED BY <b>CSTT</b></span><span>COUNTER-STRIKE ESPORTS</span></div>`;
+ loadCsttEventsCenter(host,rows);
  const add=host.querySelector('#newTournamentOrganizer');if(add)add.onclick=()=>{const ed=host.querySelector('#tourneyOrganizerEditor');ed.innerHTML=tournamentOrganizerFormMarkup();bindTournamentOrganizerForm(host);};
  host.querySelectorAll('[data-open-organizer]').forEach(b=>b.onclick=()=>openTournamentOrganizerPage(b.dataset.openOrganizer));
  host.querySelectorAll('[data-edit-organizer]').forEach(b=>b.onclick=()=>{const org=rows.find(x=>String(x.id)===String(b.dataset.editOrganizer)),ed=host.querySelector('#tourneyOrganizerEditor');ed.innerHTML=tournamentOrganizerFormMarkup(org);bindTournamentOrganizerForm(host);});
@@ -9729,7 +9759,7 @@ async function loadTournamentIntoModal(force=false){
 
 async function openTournamentCenter(){
  cleanupLiveCenter();cleanupTournamentCenter();activeTournamentOrganizer=null;selectedTournamentId=null;setMainNavActive('tournament');
- showMainWorkspace(`<div class="page-head tourney-page-toolbar"><div><div class="tourney-kicker">CSTT · TOURNAMENT NETWORK</div><h2>Турнирная платформа</h2><div class="page-intro">Выбери компанию-организатора, чтобы открыть её соревнования.</div></div><button class="btn" id="closeTournamentCenter">Закрыть</button></div><div id="tournamentContent">Загружаем компании…</div>`,true,'tourney-modal');document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};await loadTournamentOrganizersPage();
+ showMainWorkspace(`<div class="page-head tourney-page-toolbar"><div><div class="tourney-kicker">CSTT · TOURNAMENT NETWORK</div><h2>Турнирная платформа</h2><div class="page-intro">Расписание, сетки и результаты в одном месте.</div></div><button class="btn" id="closeTournamentCenter">Закрыть</button></div><div id="tournamentContent">Загружаем компании…</div>`,true,'tourney-modal');document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};await loadTournamentOrganizersPage();
 }
 
 function bindTournamentControls(host){
@@ -13176,6 +13206,8 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  // Extended interface coverage for dynamically rendered sections.
  const extraTranslations={"en":{"Состав пока не указан.":"Roster not provided yet.","Состав не указан":"Roster not provided","Команда не указана":"No team specified","Все трансферы":"All transfers","Матчей пока нет.":"No matches yet.","История боёв пока пуста.":"Match history is empty.","Пока нет сообщений":"No messages yet","Пока нет зарегистрированных пользователей.":"No registered users yet.","Блокировок пока нет.":"No bans yet.","Трансферных новостей пока нет.":"No transfer news yet.","Добавить команду":"Add team","Добавить бой":"Add match","Создать матч":"Create match","Создать турнир":"Create tournament","Редактировать матч":"Edit match","Редактировать команду":"Edit team","Заблокировать":"Ban","Разблокировать":"Unban","Имя пользователя":"Username","Ник игрока":"Player nickname","Причина блокировки":"Ban reason","Ответ пользователю":"Reply to user","Чат с администратором":"Chat with administrator","Предыдущий день":"Previous day","Следующий день":"Next day","Верхняя":"Upper bracket","Нижняя":"Lower bracket","полуфинал":"semifinal","четвертьфинал":"quarterfinal","Гранд-финал":"Grand final","Чемпион определён":"Champion determined","Профиль игрока":"Player profile","Профиль":"Profile","Управление доступом":"Access management","Управление командами и очками":"Manage teams and points","Управление профилями игроков":"Manage player profiles","Управление трансляциями":"Manage streams","Выдать кубок":"Award trophy","Убрать награду":"Remove award","Забыли пароль?":"Forgot password?","Вход в аккаунт":"Log in","Регистрация":"Register","Состав команды. Прокручивайте по горизонтали":"Team roster. Scroll horizontally","Матч создан":"Match created","Матч завершён":"Match completed","Завершён":"Completed","Запланирован":"Scheduled","ОЖИДАЕТ РЕЗУЛЬТАТА":"AWAITING RESULT","ОЖИДАЕТ СТАРТА":"AWAITING START","Сохранить бой и статистику":"Save match and statistics","Пока нет добавленных трансляций. Загляни позже!":"No streams have been added yet. Check back later!","Пока нет запланированных или завершённых матчей.":"No scheduled or completed matches yet.","Пока нет трансляций.":"No streams yet.","Общая база подключена. Команды появятся после их переноса администратором.":"The shared database is connected. Teams will appear once an administrator imports them.","Игрок":"Player","Соперник":"Opponent","Матч":"Match","Сохраняю…":"Saving…","Сохраняем…":"Saving…","Отправляем…":"Sending…","Завершён":"Completed","Гранд-финал":"Grand Final","Подозрение на использование читов":"Suspected cheating","МАТЕРИАЛ CSTT":"CSTT FEATURE","Главные события и новости Counter-Strike":"Counter-Strike highlights and news","Открыть новостной центр →":"Open the News Hub →","Раунд":"Round","Дата не указана":"Date not specified","Игрок не указан":"No player specified","Не удалось получить ссылку на логотип.":"Could not retrieve the logo URL.","Лого":"Logo","Не указан":"Not specified","Не указана":"Not specified","Укажи название турнира.":"Enter a tournament name.","Не удалось удалить команду:":"Could not delete the team:","Не удалось изменить блокировку:":"Could not update the ban:","Не удалось загрузить игроков:":"Could not load players:","Не удалось загрузить список турниров:":"Could not load the tournament list:","Причина блокировки игрока:":"Ban reason:","Вице-капитан":"Vice-captain","Тренер":"Coach","Steam не привязан":"Steam account not linked","Новых заявок нет.":"No new applications.","Отправить заявку":"Submit application","Выбрать":"Select","Европа":"Europe","Азия":"Asia","Выбери PNG, JPG или WebP.":"Choose a PNG, JPG, or WebP file.","Не удалось сохранить страну команды.":"Could not save the team's country.","Сначала введи корректный email.":"Enter a valid email address first.","Партнёр CSTT":"CSTT Partner","Место для партнёра":"Partner placement","Матч CSTT":"CSTT Match","Левое рекламное место":"Left ad placement","Правое рекламное место":"Right ad placement","Предпросмотр рекламы":"Ad preview","Предпросмотр изображения CSTT MEDIA":"CSTT MEDIA image preview","Не удалось загрузить изображение.":"Could not load the image.","Ошибка загрузки:":"Upload error:","Верхняя · раунд":"Upper Bracket · Round","Верхняя сетка · раунд":"Upper Bracket · Round","Нижняя сетка · раунд 1":"Lower Bracket · Round 1","Нижняя сетка · раунд 2":"Lower Bracket · Round 2","Нижняя сетка · раунд 3":"Lower Bracket · Round 3","Нижняя сетка · раунд 4":"Lower Bracket · Round 4","Команд пока нет.":"No teams yet.","Старый кубок":"Previous trophy","Укажи корректную HTTPS-ссылку на faceit.com.":"Enter a valid HTTPS URL from faceit.com.","＋ Создать турнир":"＋ Create tournament","Подтвердить места и автоматически выдать кубки":"Confirm placements and award trophies automatically","Для Swiss выбери 8, 16 или 32 команды.":"For a Swiss-format tournament, choose 8, 16, or 32 teams.","Выбери BO1, BO3 или BO5.":"Choose BO1, BO3, or BO5.","Одна команда не может занимать два места в сетке.":"A team cannot occupy two slots in the bracket.","＋ Добавить эфир":"＋ Add stream","ФОТО":"PHOTO","ИГРОК / КОМАНДА":"PLAYER / TEAM","победила":"won","Любая роль":"Any role","Любой регион":"Any region","Причина жалобы: spam, harassment, inappropriate, misinformation или other":"Report reason: spam, harassment, inappropriate content, misinformation, or other","Игрок CS2":"CS2 Player","Команда не указана":"No team specified","Пока нет сообщений":"No messages yet","Чат с администратором":"Admin chat","Пока нет зарегистрированных пользователей.":"No registered users yet.","Блокировок пока нет.":"No bans yet.","Трансферных новостей пока нет.":"No transfer news yet.","Добавить бой":"Add match","Вход в аккаунт":"Log in","Регистрация":"Register","Состав команды. Прокручивайте по горизонтали":"Team roster. Scroll horizontally.","ОЖИДАЕТ РЕЗУЛЬТАТА":"AWAITING RESULT","ОЖИДАЕТ СТАРТА":"AWAITING START","Пока нет трансляций.":"No streams yet.","Пока нет добавленных трансляций. Загляни позже!":"No streams have been added yet. Check back later!","Пока нет запланированных или завершённых матчей.":"No scheduled or completed matches yet.","Матч создан":"Match created","Матч завершён":"Match completed","Чемпион определён":"Champion confirmed","Состав пока не указан.":"Roster not provided yet.","Состав не указан":"Roster not provided","История боёв пока пуста.":"Match history is empty.","Все трансферы":"All transfers","Трансферов за этот год пока нет.":"No transfers this year yet.","Управление командами и очками":"Manage teams and points","Управление профилями игроков":"Manage player profiles","Управление трансляциями":"Manage streams","Управление доступом":"Access management","Причина блокировки":"Ban reason","Ответ пользователю":"Reply to user","Предыдущий день":"Previous day","Следующий день":"Next day","Текущий день":"Today","Верхняя":"Upper Bracket","Нижняя":"Lower Bracket","полуфинал":"Semi-final","четвертьфинал":"Quarter-final","Убрать награду":"Remove award","Сохранить бой и статистику":"Save match and statistics"},"uk":{"Состав пока не указан.":"Склад поки не вказано.","Состав не указан":"Склад не вказано","Команда не указана":"Команду не вказано","Все трансферы":"Усі трансфери","Матчей пока нет.":"Матчів поки немає.","История боёв пока пуста.":"Історія матчів поки порожня.","Пока нет сообщений":"Повідомлень поки немає","Пока нет зарегистрированных пользователей.":"Зареєстрованих користувачів поки немає.","Блокировок пока нет.":"Блокувань поки немає.","Трансферных новостей пока нет.":"Новин про трансфери поки немає.","Добавить команду":"Додати команду","Добавить бой":"Додати матч","Создать матч":"Створити матч","Создать турнир":"Створити турнір","Редактировать матч":"Редагувати матч","Редактировать команду":"Редагувати команду","Заблокировать":"Заблокувати","Разблокировать":"Розблокувати","Имя пользователя":"Ім’я користувача","Ник игрока":"Нік гравця","Причина блокировки":"Причина блокування","Ответ пользователю":"Відповідь користувачу","Чат с администратором":"Чат з адміністратором","Предыдущий день":"Попередній день","Следующий день":"Наступний день","Верхняя":"Верхня сітка","Нижняя":"Нижня сітка","полуфинал":"півфінал","четвертьфинал":"чвертьфінал","Гранд-финал":"Гранд-фінал","Чемпион определён":"Чемпіона визначено","Профиль игрока":"Профіль гравця","Профиль":"Профіль","Управление доступом":"Керування доступом","Управление командами и очками":"Керування командами та балами","Управление профилями игроков":"Керування профілями гравців","Управление трансляциями":"Керування трансляціями","Выдать кубок":"Видати кубок","Убрать награду":"Прибрати нагороду","Забыли пароль?":"Забули пароль?","Вход в аккаунт":"Вхід до акаунта","Регистрация":"Реєстрація","Состав команды. Прокручивайте по горизонтали":"Склад команди. Гортайте горизонтально","Матч создан":"Матч створено","Матч завершён":"Матч завершено","Завершён":"Завершено","Запланирован":"Заплановано","ОЖИДАЕТ РЕЗУЛЬТАТА":"ОЧІКУЄ РЕЗУЛЬТАТУ","ОЖИДАЕТ СТАРТА":"ОЧІКУЄ ПОЧАТКУ","Сохранить бой и статистику":"Зберегти матч і статистику","Пока нет добавленных трансляций. Загляни позже!":"Трансляцій поки немає. Завітай пізніше!","Пока нет запланированных или завершённых матчей.":"Запланованих або завершених матчів поки немає.","Пока нет трансляций.":"Трансляцій поки немає.","Общая база подключена. Команды появятся после их переноса администратором.":"Спільну базу даних підключено. Команди з’являться після перенесення адміністратором."},"de":{"Состав пока не указан.":"Aufstellung noch nicht angegeben.","Состав не указан":"Aufstellung nicht angegeben","Команда не указана":"Kein Team angegeben","Все трансферы":"Alle Transfers","Матчей пока нет.":"Noch keine Spiele.","История боёв пока пуста.":"Der Spielverlauf ist noch leer.","Пока нет сообщений":"Noch keine Nachrichten","Пока нет зарегистрированных пользователей.":"Noch keine registrierten Benutzer.","Блокировок пока нет.":"Noch keine Sperren.","Трансферных новостей пока нет.":"Noch keine Transfermeldungen.","Добавить команду":"Team hinzufügen","Добавить бой":"Match hinzufügen","Создать матч":"Match erstellen","Создать турнир":"Turnier erstellen","Редактировать матч":"Match bearbeiten","Редактировать команду":"Team bearbeiten","Заблокировать":"Sperren","Разблокировать":"Entsperren","Имя пользователя":"Benutzername","Ник игрока":"Spielername","Причина блокировки":"Sperrgrund","Ответ пользователю":"Antwort an Benutzer","Чат с администратором":"Chat mit Administrator","Предыдущий день":"Vorheriger Tag","Следующий день":"Nächster Tag","Верхняя":"Obere","Нижняя":"Untere","полуфинал":"Halbfinale","четвертьфинал":"Viertelfinale","Гранд-финал":"Großes Finale","Чемпион определён":"Champion steht fest","Профиль игрока":"Spielerprofil","Профиль":"Profil","Управление доступом":"Zugriffsverwaltung","Управление командами и очками":"Teams und Punkte verwalten","Управление профилями игроков":"Spielerprofile verwalten","Управление трансляциями":"Streams verwalten","Выдать кубок":"Pokal verleihen","Убрать награду":"Auszeichnung entfernen","Забыли пароль?":"Passwort vergessen?","Вход в аккаунт":"Anmelden","Регистрация":"Registrieren","Состав команды. Прокручивайте по горизонтали":"Teamaufstellung. Horizontal scrollen","Матч создан":"Match erstellt","Матч завершён":"Match abgeschlossen","Завершён":"Abgeschlossen","Запланирован":"Geplant","ОЖИДАЕТ РЕЗУЛЬТАТА":"ERGEBNIS AUSSTEHEND","ОЖИДАЕТ СТАРТА":"START AUSSTEHEND","Сохранить бой и статистику":"Match und Statistiken speichern","Пока нет добавленных трансляций. Загляни позже!":"Noch keine Streams hinzugefügt. Schau später wieder vorbei!","Пока нет запланированных или завершённых матчей.":"Noch keine geplanten oder abgeschlossenen Spiele.","Пока нет трансляций.":"Noch keine Streams.","Общая база подключена. Команды появятся после их переноса администратором.":"Gemeinsame Datenbank verbunden. Teams erscheinen, sobald ein Administrator sie migriert hat."}};
  Object.keys(extraTranslations).forEach(code=>Object.assign(dictionaries[code],extraTranslations[code]));
+ const csttCenterTranslations={"en":{"Все турниры":"All tournaments","Расписание, сетки и результаты в одном месте.":"Schedule, brackets and results in one place.","Текущие и предстоящие":"Ongoing and upcoming","Идут сейчас":"Ongoing","Предстоящие":"Upcoming","Завершённые":"Completed","Организатор":"Organizer","Все организаторы":"All organizers","Название турнира":"Tournament name","Даты уточняются":"Dates TBA","Нет турниров по выбранным параметрам.":"No tournaments match these filters.","Организаторы турниров":"Tournament organizers","СЕЙЧАС ИГРАЕТ":"NOW PLAYING","Выбери трек":"Choose a track","Найти трек":"Find a track","Все плейлисты":"All playlists","Случайно":"Shuffle","Повтор":"Repeat","Далее →":"Next →","Нет подходящих треков.":"No matching tracks.","Без исполнителя":"Unknown artist","Пока нет загруженных треков.":"No uploaded tracks yet."},"uk":{"Все турниры":"Усі турніри","Расписание, сетки и результаты в одном месте.":"Розклад, сітки та результати в одному місці.","Текущие и предстоящие":"Поточні та майбутні","Идут сейчас":"Тривають зараз","Предстоящие":"Майбутні","Завершённые":"Завершені","Организатор":"Організатор","Все организаторы":"Усі організатори","Название турнира":"Назва турніру","Даты уточняются":"Дати уточнюються","Нет турниров по выбранным параметрам.":"Немає турнірів за вибраними параметрами.","Организаторы турниров":"Організатори турнірів","СЕЙЧАС ИГРАЕТ":"ЗАРАЗ ГРАЄ","Выбери трек":"Обери трек","Найти трек":"Знайти трек","Все плейлисты":"Усі плейлисти","Случайно":"Випадково","Повтор":"Повтор","Далее →":"Далі →","Нет подходящих треков.":"Немає відповідних треків.","Без исполнителя":"Невідомий виконавець","Пока нет загруженных треков.":"Ще немає завантажених треків."},"de":{"Все турниры":"Alle Turniere","Расписание, сетки и результаты в одном месте.":"Spielplan, Turnierbäume und Ergebnisse an einem Ort.","Текущие и предстоящие":"Laufend und bevorstehend","Идут сейчас":"Laufend","Предстоящие":"Bevorstehend","Завершённые":"Abgeschlossen","Организатор":"Veranstalter","Все организаторы":"Alle Veranstalter","Название турнира":"Turniername","Даты уточняются":"Termine offen","Нет турниров по выбранным параметрам.":"Keine Turniere entsprechen diesen Filtern.","Организаторы турниров":"Turnierveranstalter","СЕЙЧАС ИГРАЕТ":"LÄUFT GERADE","Выбери трек":"Titel auswählen","Найти трек":"Titel suchen","Все плейлисты":"Alle Playlists","Случайно":"Zufällig","Повтор":"Wiederholen","Далее →":"Weiter →","Нет подходящих треков.":"Keine passenden Titel.","Без исполнителя":"Unbekannter Künstler","Пока нет загруженных треков.":"Noch keine hochgeladenen Titel."}};
+ Object.keys(csttCenterTranslations).forEach(code=>Object.assign(dictionaries[code],csttCenterTranslations[code]));
 
  let lang='en';
  const LANGUAGES=['en','ru','uk','de'];
@@ -18218,191 +18250,48 @@ body[data-theme="night"] .top-player-row:hover {
 
 
 <style id="cstt-music-player-styles">
-#csttMusicFab{position:fixed;z-index:1200;left:18px;right:auto;bottom:18px;border:1px solid rgba(89,190,224,.55);border-radius:999px;background:linear-gradient(135deg,#12344a,#17617a);color:#fff;padding:12px 17px;font:800 13px/1.1 inherit;box-shadow:0 8px 26px rgba(0,0,0,.28);cursor:pointer}
-#csttMusicPanel{position:fixed;z-index:1201;left:18px;right:auto;bottom:78px;width:min(360px,calc(100vw - 28px));max-height:min(70vh,620px);overflow:auto;background:#17232e;color:#eef5fa;border:1px solid #3c5264;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.42);padding:15px;display:none}
+#csttMusicFab{position:fixed;z-index:1200;left:16px;bottom:16px;border:1px solid #52545c;border-radius:6px;background:#171a20;color:#fff;min-height:44px;padding:10px 15px;display:flex;align-items:center;gap:8px;font:700 13px system-ui;cursor:pointer;box-shadow:0 6px 24px #0005}
+#csttMusicFab[aria-expanded=true]{border-color:#f5a544}
+#csttMusicPanel{display:none;position:fixed;z-index:1201;left:16px;bottom:70px;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 92px);overflow:auto;background:#15171d;color:#eef1f6;border:1px solid #3b3e47;border-radius:10px;box-shadow:0 16px 55px #0009;padding:14px;font:13px/1.4 system-ui,sans-serif}
 #csttMusicPanel.open{display:block}
 #csttMusicPanel button,#csttMusicAdmin button{cursor:pointer}
-.cstt-music-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.cstt-music-head strong{font-size:15px}
-.cstt-music-close{border:0;background:transparent;color:#dce7ef;font-size:22px}
-#csttMusicPlaylist{width:100%;padding:9px;border-radius:8px;background:#243545;color:#fff;border:1px solid #526879;margin-bottom:10px}
-#csttMusicTrackList{display:grid;gap:6px;max-height:230px;overflow:auto}
-.cstt-music-track{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px;border:1px solid transparent;border-radius:8px;background:#202f3c;color:#eaf2f8}
-.cstt-music-track.active{border-color:#4bb7d5;background:#29495a}
-.cstt-music-track span{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cstt-music-track small{display:block;color:#aab9c5;font-size:11px;margin-top:3px}
-#csttMusicAudio{width:100%;margin-top:12px;height:38px}
-#csttMusicStatus{font-size:12px;color:#aebdca;margin:8px 0}
-#csttMusicAdmin{position:fixed;z-index:1400;inset:0;background:rgba(4,10,16,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.cstt-music-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cstt-music-head strong{font-size:15px;color:#f5f6fa}
+.cstt-music-close{border:1px solid #424550;background:#252831;color:#fff;border-radius:5px;width:32px;height:32px;font-size:20px;line-height:1}
+.cstt-music-now{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;padding:12px;background:#22252d;border:1px solid #383b45;border-radius:6px;margin-bottom:12px}
+.cstt-music-art{display:grid;place-items:center;width:46px;height:46px;background:#f5a544;color:#17191e;border-radius:4px;font-size:24px;font-weight:800}
+.cstt-music-now small,.cstt-music-track small,.cstt-music-admin-row small{display:block;color:#aab1bf;font-size:11px;overflow-wrap:anywhere}
+#csttMusicNowTitle{display:block;color:#f3f5fa;font-size:14px;overflow-wrap:anywhere}
+#csttMusicAudio{display:block;width:100%;height:38px;margin:10px 0}
+.cstt-music-controls{display:flex;gap:6px;margin-bottom:12px}
+.cstt-music-controls button{flex:1;background:#242730;border:1px solid #41444f;border-radius:5px;color:#eef1f6;padding:8px 4px;font:700 12px system-ui}
+.cstt-music-controls button[aria-pressed=true]{color:#ffb95d;border-color:#a66a34}
+.cstt-music-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+#csttMusicPlaylist,#csttMusicSearch{min-width:0;width:100%;margin:0;padding:8px;background:#20232b;color:#f1f3f7;border:1px solid #414550;border-radius:5px;font:12px system-ui}
+#csttMusicTrackList{display:grid;gap:2px;max-height:230px;overflow:auto;scrollbar-width:thin}
+#csttMusicPanel .cstt-music-track{display:grid;grid-template-columns:25px minmax(0,1fr);gap:7px;align-items:center;text-align:left;width:100%;padding:8px 6px;border:1px solid transparent;border-bottom-color:#30323a;background:transparent;color:#eef1f6;border-radius:4px;font:600 12px system-ui;overflow-wrap:anywhere}
+#csttMusicPanel .cstt-music-track.active{border-color:#95632d;background:#31271f;color:#ffbc71}
+#csttMusicPanel .cstt-music-track:hover{background:#292c35}
+#csttMusicStatus{font-size:11px;color:#aab1bf;margin:8px 0 0}
+#csttMusicPanel :focus-visible,#csttMusicFab:focus-visible{outline:2px solid #ffb95d;outline-offset:2px}
+#csttMusicAdmin{position:fixed;z-index:1400;inset:0;background:#080a10bb;display:none;align-items:center;justify-content:center;padding:16px;color:#eef1f6}
 #csttMusicAdmin.open{display:flex}
-.cstt-music-admin-card{width:min(720px,100%);max-height:90vh;overflow:auto;background:#17232e;color:#eef5fa;border:1px solid #526879;border-radius:14px;padding:18px;box-shadow:0 18px 60px #0008}
-.cstt-music-admin-card input{box-sizing:border-box;width:100%;padding:10px;border-radius:7px;border:1px solid #53697a;background:#223241;color:#fff;margin:5px 0 12px}
+.cstt-music-admin-card{width:min(640px,100%);max-height:90dvh;overflow:auto;background:#171a20;border:1px solid #3b3e47;border-radius:9px;padding:18px}
 .cstt-music-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cstt-music-admin-list{display:grid;gap:7px;margin-top:14px}
-.cstt-music-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px;border:1px solid #354a5b;border-radius:8px}
-.cstt-music-admin-row small{display:block;color:#aebdca}
-.cstt-music-danger{background:#713d42!important;color:white!important}
-.cstt-music-primary{background:#14718b!important;color:white!important}
-@media(max-width:600px){#csttMusicFab{left:12px;right:auto;bottom:12px;padding:11px 14px}#csttMusicPanel{left:10px;right:auto;bottom:66px;width:calc(100vw - 20px)}.cstt-music-admin-grid{grid-template-columns:1fr}}
-
-/* Premium music player refresh */
-#csttMusicFab{
-  left:18px!important;right:auto!important;bottom:18px!important;z-index:1200!important;
-  display:flex;align-items:center;gap:10px;padding:12px 19px!important;
-  border:1px solid rgba(126,231,255,.55)!important;border-radius:999px!important;
-  color:#f4fbff!important;font:800 13px/1 Arial,sans-serif!important;letter-spacing:.2px;
-  background:linear-gradient(115deg,#101d36 0%,#174b70 52%,#087e91 100%)!important;
-  box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 22px rgba(27,190,218,.22),inset 0 1px 0 #ffffff35!important;
-  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
-}
-#csttMusicFab:before{content:"♫";display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-size:16px;background:linear-gradient(135deg,#62e7ee,#8ca8ff);color:#10233a;box-shadow:0 0 15px #57dce977}
-#csttMusicFab:hover{transform:translateY(-3px)!important;filter:brightness(1.13);box-shadow:0 12px 34px #0008,0 0 28px #20c9dc55!important}
-#csttMusicPanel{
-  left:18px!important;right:auto!important;bottom:78px!important;width:min(410px,calc(100vw - 28px))!important;
-  max-height:min(76vh,690px)!important;padding:18px!important;overflow:auto;
-  color:#f1f7ff!important;border:1px solid #6cc9e04a!important;border-radius:22px!important;
-  background:radial-gradient(ellipse at 12% 0%,#245c78 0%,transparent 42%),radial-gradient(ellipse at 100% 100%,#26346b 0%,transparent 46%),linear-gradient(145deg,#101a2b 0%,#111f31 55%,#15172b 100%)!important;
-  box-shadow:0 24px 80px #000b,0 0 36px #28c5e51c,inset 0 1px 0 #ffffff20!important;
-  backdrop-filter:blur(22px) saturate(145%);
-}
-#csttMusicPanel.open{display:block;animation:csttMusicPanelIn .24s cubic-bezier(.2,.8,.2,1) both}
-@keyframes csttMusicPanelIn{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
-#csttMusicPanel .cstt-music-head{position:relative;margin:-2px -2px 16px;padding:0 0 13px;border-bottom:1px solid #ffffff17}
-#csttMusicPanel .cstt-music-head strong{font-size:16px;font-weight:850;letter-spacing:.1px}
-#csttMusicPanel .cstt-music-close{width:32px;height:32px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#eaf7ff;font-size:21px;line-height:1;transition:background .15s ease,transform .15s ease}
-#csttMusicPanel .cstt-music-close:hover{background:#ffffff20;transform:rotate(90deg)}
-#csttMusicPlaylist{appearance:none;width:100%;margin:0 0 12px;padding:11px 38px 11px 13px;border:1px solid #8ad9ed35;border-radius:11px;color:#eaf8ff;font:700 12px Arial,sans-serif;background:#ffffff0c;outline:none}
-#csttMusicPlaylist:focus{border-color:#59d5e8;box-shadow:0 0 0 3px #59d5e822}
-#csttMusicTrackList{display:grid;gap:7px;max-height:270px;padding:2px 3px 4px 0;overflow:auto;scrollbar-width:thin;scrollbar-color:#47718b transparent}
-.cstt-music-track{
-  position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px!important;
-  text-align:left;border:1px solid #ffffff0d!important;border-radius:13px!important;
-  color:#eaf5ff!important;background:linear-gradient(110deg,#ffffff0b,#ffffff05)!important;
-  transition:background .18s ease,border-color .18s ease,transform .18s ease!important
-}
-.cstt-music-track:before{content:"♫";display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;color:#a9f3f5;font-size:19px;background:linear-gradient(145deg,#285d76,#333b70);box-shadow:inset 0 1px 0 #ffffff26}
-.cstt-music-track:hover{transform:translateX(2px);background:#ffffff14!important;border-color:#ffffff20!important}
-.cstt-music-track.active{border-color:#5ce0e7a6!important;background:linear-gradient(100deg,#1d6476a8,#3c4b83a6)!important;box-shadow:inset 0 0 0 1px #5ce0e722,0 5px 18px #0003}
-.cstt-music-track.active:before{content:"♫";color:#102b3c;background:linear-gradient(135deg,#76f0dc,#80caff);box-shadow:0 0 17px #68e6dd66}
-.cstt-music-track span{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:750}
-.cstt-music-track small{display:block;color:#a8bed0;font-size:11px;font-weight:500;margin-top:4px}
-#csttMusicAudio{display:block;width:100%;height:44px;margin-top:14px;accent-color:#58dbe3;filter:drop-shadow(0 5px 12px #0004)}
-#csttMusicStatus{min-height:16px;font-size:11px;line-height:1.45;color:#9eb8ca;margin:11px 2px 0}
-#csttMusicAdmin{background:rgba(3,8,18,.78)!important;backdrop-filter:blur(12px)}
-.cstt-music-admin-card{
-  width:min(760px,100%)!important;max-height:90vh;padding:24px!important;border:1px solid #65cbe044!important;border-radius:22px!important;
-  color:#eff8ff!important;background:radial-gradient(ellipse at 0 0,#24526b 0%,transparent 42%),linear-gradient(145deg,#111e30,#15182b)!important;
-  box-shadow:0 28px 90px #000b,inset 0 1px 0 #ffffff20!important
-}
-.cstt-music-admin-card .cstt-music-head{padding-bottom:14px;border-bottom:1px solid #ffffff18}
-.cstt-music-admin-card input{padding:12px!important;border:1px solid #7396ac55!important;border-radius:10px!important;background:#ffffff0d!important;color:#f4fbff!important}
-.cstt-music-admin-card input:focus{outline:none;border-color:#58dbe3!important;box-shadow:0 0 0 3px #58dbe322}
-.cstt-music-admin-card label{display:block;color:#b9d1e2;font-size:12px;font-weight:750}
-.cstt-music-admin-row{border:1px solid #ffffff17!important;border-radius:12px!important;background:#ffffff08}
-.cstt-music-primary{border:0!important;border-radius:10px!important;padding:11px 16px!important;background:linear-gradient(110deg,#247d9d,#20a9a8)!important;box-shadow:0 6px 18px #168ca544}
-.cstt-music-danger{border:1px solid #ff9a9a33!important;border-radius:9px!important}
-@media(max-width:600px){
- #csttMusicFab{left:12px!important;right:auto!important;bottom:12px!important;padding:10px 15px!important}
- #csttMusicPanel{left:10px!important;right:auto!important;bottom:66px!important;width:calc(100vw - 20px)!important;max-height:72vh!important;padding:15px!important;border-radius:18px!important}
- .cstt-music-admin-grid{grid-template-columns:1fr}
- .cstt-music-admin-card{padding:17px!important;border-radius:17px!important}
-}
-@media(prefers-reduced-motion:reduce){#csttMusicPanel.open{animation:none}#csttMusicFab,.cstt-music-track{transition:none!important}}
-
-
-/* Music player: round dock button + richer radio-style player surface */
-#csttMusicFab{
-  width:64px!important;height:64px!important;min-width:64px!important;
-  padding:0!important;display:grid!important;place-items:center!important;
-  gap:0!important;border-radius:50%!important;font-size:0!important;
-  color:transparent!important;overflow:visible!important;
-  background:radial-gradient(circle at 34% 26%,#3b527a 0%,#20213f 46%,#101322 100%)!important;
-  border:1px solid rgba(198,166,255,.72)!important;
-  box-shadow:0 10px 32px #0009,0 0 0 5px #a77cff12,0 0 28px #a77cff55,inset 0 1px 0 #ffffff35!important;
-}
-#csttMusicFab:before{
-  content:"♫"!important;display:grid!important;place-items:center!important;
-  width:42px!important;height:42px!important;border-radius:50%!important;
-  font-size:25px!important;font-weight:900!important;color:#fff!important;
-  background:linear-gradient(145deg,#c8a8ff,#8050d5 68%,#5b3aa7)!important;
-  box-shadow:0 4px 16px #9d6cff88,inset 0 1px 0 #ffffff80!important;
-}
-#csttMusicFab:after{
-  content:"";position:absolute;inset:-6px;border:1px solid #c39bff55;
-  border-radius:50%;pointer-events:none;animation:csttMusicPulse 3s ease-in-out infinite;
-}
-@keyframes csttMusicPulse{0%,100%{transform:scale(.96);opacity:.45}50%{transform:scale(1.08);opacity:.9}}
-#csttMusicFab:hover{transform:translateY(-3px) scale(1.04)!important}
-#csttMusicPanel{
-  width:min(430px,calc(100vw - 28px))!important;
-  max-height:min(82vh,760px)!important;
-  padding:20px!important;
-  border-color:#c49bff55!important;border-radius:25px!important;
-  background:
-    radial-gradient(ellipse at 12% 0%,#392653 0%,transparent 42%),
-    radial-gradient(ellipse at 100% 80%,#28214e 0%,transparent 44%),
-    linear-gradient(155deg,#171322 0%,#100f1b 58%,#171326 100%)!important;
-  box-shadow:0 26px 90px #000d,0 0 42px #9d68ff20,inset 0 1px 0 #ffffff24!important;
-}
-#csttMusicPanel:before{
-  content:"ALTV RADIO     •     COMMUNITY SOUNDTRACK\\A WINTER PLAYLIST     /     NOW PLAYING";
-  white-space:pre-wrap;display:flex;align-items:flex-end;
-  min-height:104px;margin:0 0 17px;padding:16px 116px 15px 15px;
-  border:1px solid #d5b5ff38;border-radius:17px;
-  color:#e7d5ff;font:850 11px/1.8 Arial,sans-serif;letter-spacing:1.15px;
-  background:
-    radial-gradient(circle at 82% 50%,transparent 0 24px,#b68cff 25px 26px,transparent 27px 31px,#a77cff44 32px 33px,transparent 34px 38px,#ffffff18 39px 40px,transparent 41px),
-    radial-gradient(circle at 82% 50%,#b78bff 0 4px,#231a35 5px 22px,#100e19 23px 24px,transparent 25px),
-    linear-gradient(115deg,#352044,#211a36 55%,#181629)!important;
-  box-shadow:inset 0 1px 0 #ffffff18,0 8px 24px #0004;
-}
-#csttMusicPanel .cstt-music-head{margin-bottom:13px!important;padding-bottom:12px!important}
-#csttMusicPanel .cstt-music-head:before{
-  content:"♫  CSTT / SOUNDTRACK";display:block;margin-bottom:5px;
-  color:#c6a5ff;font-size:10px;font-weight:900;letter-spacing:1.8px;
-}
-#csttMusicPanel .cstt-music-head strong{font-size:21px!important;letter-spacing:-.4px!important}
-#csttMusicPlaylist{
-  min-height:44px!important;margin-bottom:13px!important;
-  border-radius:12px!important;border-color:#c49bff45!important;
-  background-color:#ffffff0b!important;color:#f4eaff!important;
-}
-#csttMusicTrackList{max-height:300px!important;gap:8px!important}
-.cstt-music-track{
-  min-height:62px!important;border-radius:14px!important;
-  background:linear-gradient(110deg,#ffffff0c,#ffffff05)!important;
-  border-color:#ffffff13!important;
-}
-.cstt-music-track:before{
-  flex-basis:42px!important;height:42px!important;border-radius:50%!important;
-  color:#eadbff!important;background:
-    radial-gradient(circle,#241a36 0 4px,#a983e8 5px 6px,#332344 7px 13px,#171321 14px 16px,#8d70ba 17px 18px,#20182c 19px)!important;
-  box-shadow:0 0 14px #b58aff30!important;
-}
-.cstt-music-track.active{
-  border-color:#bd91ff!important;
-  background:linear-gradient(100deg,#754ba34d,#4b3b7066)!important;
-  box-shadow:inset 0 0 0 1px #bd91ff22,0 6px 20px #0005!important;
-}
-.cstt-music-track.active:before{color:#fff!important;box-shadow:0 0 18px #bb8cff66!important}
-#csttMusicAudio{
-  height:48px!important;margin-top:16px!important;
-  accent-color:#b991ff!important;filter:drop-shadow(0 5px 13px #0006)!important;
-}
-#csttMusicStatus{color:#c0b3d2!important;margin-top:12px!important}
-@media(max-width:600px){
-  #csttMusicFab{left:12px!important;bottom:12px!important;width:62px!important;height:62px!important;min-width:62px!important;padding:0!important}
-  #csttMusicPanel{left:10px!important;bottom:84px!important;width:calc(100vw - 20px)!important;max-height:calc(100dvh - 108px)!important;padding:15px!important}
-  #csttMusicPanel:before{min-height:92px;padding-right:100px;font-size:9px}
-}
-@media(prefers-reduced-motion:reduce){#csttMusicFab:after{animation:none!important}}
+.cstt-music-admin-card label{display:block;margin:8px 0;color:#e3e6ee;font-size:12px}
+.cstt-music-admin-card input:not([type=checkbox]){display:block;width:100%;margin-top:5px;padding:8px;background:#22252d;border:1px solid #424550;color:#fff;border-radius:5px}
+.cstt-music-admin-list{display:grid;gap:6px;margin-top:8px}
+.cstt-music-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px;border:1px solid #353842;border-radius:5px}
+.cstt-music-primary{background:#f5a544!important;color:#14161b!important}
+.cstt-music-danger{background:#632a31!important;color:#fff!important}
+@media(max-width:600px){#csttMusicFab{left:10px;bottom:10px}#csttMusicPanel{left:10px;bottom:64px;width:calc(100vw - 20px)}.cstt-music-admin-grid{grid-template-columns:1fr}}
 </style>
 <script id="cstt-music-player">
 (function(){
   'use strict';
   const API=(function(){const h=location.hostname.toLowerCase();return h.endsWith('.mvp-cs2-ranking.pages.dev')&&h!=='mvp-cs2-ranking.pages.dev'?'https://feature-admin-single-tournament-leader-mvp-cs2-api.mvpcsgo2.workers.dev':'https://mvp-cs2-api.mvpcsgo2.workers.dev';})();
   const TOKEN_KEY='mvp_neon_access_token_v1';
-  let tracks=[],visibleTracks=[],current=-1,playlist='Все плейлисты',adminUser=false;
+  let tracks=[],visibleTracks=[],currentId=null,playlist='Все плейлисты',adminUser=false,repeat=false,shuffle=false,searchText='',loadingTracks=null;
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   async function api(path,options){
@@ -18416,19 +18305,27 @@ body[data-theme="night"] .top-player-row:hover {
   let musicEnabled=true;
   function ensurePlayerUi(){
     if($('csttMusicFab'))return;
-    const fab=document.createElement('button');fab.id='csttMusicFab';fab.type='button';fab.textContent='♫ Музыка';fab.setAttribute('aria-label','Открыть музыкальный плеер');document.body.appendChild(fab);
+    const fab=document.createElement('button');fab.id='csttMusicFab';fab.type='button';fab.textContent='♫ CSTT Audio';fab.setAttribute('aria-label','Открыть музыкальный плеер');fab.setAttribute('aria-expanded','false');fab.setAttribute('aria-controls','csttMusicPanel');document.body.appendChild(fab);
     const panel=document.createElement('section');panel.id='csttMusicPanel';panel.setAttribute('aria-label','Музыкальный плеер');
-    panel.innerHTML='<div class="cstt-music-head"><strong>♫ Музыкальная библиотека</strong><button class="cstt-music-close" id="csttMusicClose" aria-label="Закрыть">×</button></div><select id="csttMusicPlaylist"><option>Все плейлисты</option></select><div id="csttMusicTrackList"></div><div id="csttMusicStatus">Загружаем музыку…</div><audio id="csttMusicAudio" controls preload="none"></audio>';
+    panel.innerHTML='<div class="cstt-music-head"><strong>CSTT / AUDIO</strong><button type="button" class="cstt-music-close" id="csttMusicClose" aria-label="Закрыть">×</button></div><div class="cstt-music-now"><div class="cstt-music-art" aria-hidden="true">♫</div><div><small>СЕЙЧАС ИГРАЕТ</small><strong id="csttMusicNowTitle">Выбери трек</strong><small id="csttMusicNowArtist"></small></div></div><audio id="csttMusicAudio" controls preload="none"></audio><div class="cstt-music-controls"><button type="button" id="csttMusicPrev" aria-label="Предыдущий трек">← Назад</button><button type="button" id="csttMusicNext" aria-label="Следующий трек">Далее →</button><button type="button" id="csttMusicShuffle" aria-pressed="false">Случайно</button><button type="button" id="csttMusicRepeat" aria-pressed="false">Повтор</button></div><div class="cstt-music-filters"><select id="csttMusicPlaylist" aria-label="Плейлист"><option>Все плейлисты</option></select><input id="csttMusicSearch" type="search" placeholder="Найти трек" aria-label="Поиск музыки"></div><div id="csttMusicTrackList"></div><div id="csttMusicStatus" aria-live="polite">Загружаем музыку…</div>';
     document.body.appendChild(panel);
-    fab.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))loadTracks();});
-    $('csttMusicClose').addEventListener('click',()=>panel.classList.remove('open'));
+    const setOpen=open=>{panel.classList.toggle('open',open);fab.setAttribute('aria-expanded',String(open));if(open)loadTracks();};
+    fab.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
+    $('csttMusicClose').addEventListener('click',()=>{setOpen(false);fab.focus();});
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);fab.focus();}});
     $('csttMusicPlaylist').addEventListener('change',e=>{playlist=e.target.value;renderTracks();});
-    $('csttMusicAudio').addEventListener('ended',()=>playIndex(current+1,true));
+    $('csttMusicSearch').addEventListener('input',e=>{searchText=e.target.value.trim().toLocaleLowerCase();renderTracks();});
+    $('csttMusicPrev').onclick=()=>stepTrack(-1);
+    $('csttMusicNext').onclick=()=>stepTrack(1);
+    $('csttMusicShuffle').onclick=e=>{shuffle=!shuffle;e.currentTarget.setAttribute('aria-pressed',String(shuffle));};
+    $('csttMusicRepeat').onclick=e=>{repeat=!repeat;e.currentTarget.setAttribute('aria-pressed',String(repeat));$('csttMusicAudio').loop=repeat;};
+    $('csttMusicAudio').addEventListener('ended',()=>stepTrack(1));
+    $('csttMusicAudio').addEventListener('error',()=>{const st=$('csttMusicStatus');if(st)st.textContent='Не удалось воспроизвести трек. Выбери другой.';});
   }
   function applyMusicVisibility(){
     if(musicEnabled){ensurePlayerUi();return;}
     const audio=$('csttMusicAudio');if(audio){audio.pause();audio.removeAttribute('src');}
-    $('csttMusicFab')?.remove();$('csttMusicPanel')?.remove();
+    $('csttMusicFab')?.remove();$('csttMusicPanel')?.remove();currentId=null;playlist='Все плейлисты';searchText='';repeat=false;shuffle=false;
   }
   async function refreshMusicSetting(){
     const result=await api('/api/music/settings');
@@ -18465,9 +18362,9 @@ body[data-theme="night"] .top-player-row:hover {
     if(musicEnabled)ensurePlayerUi();
   }
   async function loadTracks(){
+    if(loadingTracks)return loadingTracks;
     const status=$('csttMusicStatus');if(status)status.textContent='Загружаем музыку…';
-    try{const result=await api('/api/music/tracks');tracks=Array.isArray(result.data)?result.data:[];renderPlaylistOptions();renderTracks();if(status)status.textContent=tracks.length?'Выбери плейлист и нажми на трек.':'Пока нет загруженных треков.';}
-    catch(error){if(status)status.textContent=error.message;}
+    loadingTracks=(async()=>{try{const result=await api('/api/music/tracks');tracks=Array.isArray(result.data)?result.data:[];renderPlaylistOptions();renderTracks();const st=$('csttMusicStatus');if(st)st.textContent=tracks.length?tracks.length+' треков в библиотеке':'Пока нет загруженных треков.';}catch(error){if(status)status.textContent=error.message;}finally{loadingTracks=null;}})();return loadingTracks;
   }
   function renderPlaylistOptions(){
     const select=$('csttMusicPlaylist');if(!select)return;
@@ -18478,18 +18375,23 @@ body[data-theme="night"] .top-player-row:hover {
   }
   function renderTracks(){
     const host=$('csttMusicTrackList');if(!host)return;
-    visibleTracks=tracks.filter(t=>playlist==='Все плейлисты'||(t.playlist_name||'Общее')===playlist);
-    host.innerHTML=visibleTracks.length?visibleTracks.map((t,i)=>'<button class="cstt-music-track '+(tracks.indexOf(t)===current?'active':'')+'" data-music-index="'+i+'"><span>♫</span><span>'+esc(t.title)+'<small>'+esc(t.artist||'Без исполнителя')+' · '+esc(t.playlist_name||'Общее')+'</small></span></button>').join(''):'<div style="font-size:12px;color:#aebdca;padding:10px">В этом плейлисте пока нет треков.</div>';
-    host.querySelectorAll('[data-music-index]').forEach(btn=>btn.addEventListener('click',()=>playIndex(Number(btn.dataset.musicIndex),false)));
+    visibleTracks=tracks.filter(t=>(playlist==='Все плейлисты'||(t.playlist_name||'Общее')===playlist)&&(!searchText||[t.title,t.artist,t.playlist_name].some(v=>String(v||'').toLocaleLowerCase().includes(searchText))));
+    host.innerHTML=visibleTracks.length?visibleTracks.map((t,i)=>'<button type="button" class="cstt-music-track '+(String(t.id)===currentId?'active':'')+'" data-music-index="'+i+'"'+(String(t.id)===currentId?' aria-current="true"':'')+'><span>'+(String(t.id)===currentId?'▶':String(i+1).padStart(2,'0'))+'</span><span>'+esc(t.title)+'<small>'+esc(t.artist||'Без исполнителя')+' · '+esc(t.playlist_name||'Общее')+'</small></span></button>').join(''):'<div style="font-size:12px;color:#aab1bf;padding:10px">Нет подходящих треков.</div>';
+    host.querySelectorAll('[data-music-index]').forEach(btn=>btn.addEventListener('click',()=>playTrack(visibleTracks[Number(btn.dataset.musicIndex)])));
   }
-  function playIndex(index,wrap){
-    if(!visibleTracks.length)return;
-    if(index>=visibleTracks.length){if(!wrap)return;index=0;}
-    if(index<0)index=wrap?visibleTracks.length-1:0;
-    const track=visibleTracks[index];current=tracks.indexOf(track);
-    const audio=$('csttMusicAudio');audio.src=track.audio_url;audio.play().then(()=>{}).catch(()=>{const s=$('csttMusicStatus');if(s)s.textContent='Нажми Play в аудиоплеере, чтобы начать воспроизведение.';});
-    renderTracks();
-    const status=$('csttMusicStatus');if(status)status.textContent='Сейчас играет: '+track.title+(track.artist?' — '+track.artist:'');
+  function stepTrack(direction){
+    const queue=tracks.filter(t=>playlist==='Все плейлисты'||(t.playlist_name||'Общее')===playlist);if(!queue.length)return;
+    const i=queue.findIndex(t=>String(t.id)===currentId);
+    let next=i<0?(direction<0?queue.length-1:0):(i+direction+queue.length)%queue.length;
+    if(shuffle&&queue.length>1&&direction>0){const choices=queue.filter(t=>String(t.id)!==currentId);return playTrack(choices[Math.floor(Math.random()*choices.length)]);}
+    playTrack(queue[next]);
+  }
+  function playTrack(track){
+    const audio=$('csttMusicAudio');if(!track||!audio)return;
+    currentId=String(track.id);audio.src=track.audio_url;audio.loop=repeat;
+    $('csttMusicNowTitle').textContent=track.title||'Без названия';$('csttMusicNowArtist').textContent=track.artist||'Без исполнителя';renderTracks();
+    const status=$('csttMusicStatus');if(status)status.textContent='Сейчас играет: '+(track.title||'Без названия');
+    audio.play().catch(()=>{if(status)status.textContent='Нажми Play, чтобы начать воспроизведение.';});
   }
   async function session(){
     const result=await api('/api/auth/session');return result.user||null;
@@ -22523,4 +22425,28 @@ html.mvp-esports-2 body[data-theme] :is(button,a,input,select,textarea):focus-vi
 html.mvp-esports-2 body[data-theme] :is(.tourney-hero,.news-hub-hero,.cstt-home-hero){border-color:#495365!important;box-shadow:inset 0 3px 0 #ff9b36,0 8px 24px #0003}
 html.mvp-esports-2 body[data-theme] :is(.logo,.roster-player-photo){border-color:#39465a!important}
 @media(prefers-reduced-motion:no-preference){html.mvp-esports-2 body[data-theme] :is(.btn,.team-main,.tourney-event-card){transition:background-color .15s,border-color .15s,box-shadow .15s}}
+</style>
+<style id="cstt-events-center-styles">
+#tournamentContent .cstt-events-center{margin:0 0 16px;padding:14px;border:1px solid var(--line,#444);border-radius:8px;background:var(--bg,#20242b);color:var(--ink,#fff)}
+#tournamentContent .cstt-events-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#tournamentContent .cstt-events-heading h2{margin:2px 0!important;font-size:24px!important;color:var(--ink,#fff)!important}
+#tournamentContent .cstt-events-heading p{margin:3px 0;color:var(--muted,#aaa);font-size:12px}
+#tournamentContent .cstt-events-kicker{font-size:10px;letter-spacing:1.2px;font-weight:800;color:var(--muted,#aaa)}
+#csttEventsCount{font-size:13px;font-weight:800;white-space:nowrap}
+#tournamentContent .cstt-events-filters{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin-bottom:12px}
+#tournamentContent .cstt-events-filters label{display:grid;gap:3px;font-size:11px;color:var(--muted,#aaa);min-width:0}
+#tournamentContent .cstt-events-filters :is(input,select){width:100%;min-width:0;padding:8px;border:1px solid var(--line,#444);border-radius:4px;background:var(--soft,#252b33);color:var(--ink,#fff);font:inherit}
+#tournamentContent .cstt-events-group{font-size:12px!important;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px!important;padding:7px 8px;background:var(--soft,#252b33);color:var(--ink,#fff)!important}
+#tournamentContent .cstt-event-row{display:grid;grid-template-columns:36px minmax(0,1.5fr) minmax(0,1fr) minmax(70px,.7fr) auto 34px;gap:9px;align-items:center;border-bottom:1px solid var(--line,#444);padding:8px 3px;color:var(--ink,#fff);font-size:12px}
+#tournamentContent .cstt-event-logo :is(img,.tourney-operator-placeholder){width:32px!important;height:32px!important;object-fit:contain;font-size:10px}
+#tournamentContent .cstt-event-name{min-width:0}
+#tournamentContent .cstt-event-link,#tournamentContent .cstt-event-org{display:block;text-align:left;max-width:100%;overflow-wrap:anywhere;border:0;padding:0;background:transparent;color:var(--ink,#fff);font-size:13px;font-weight:700;cursor:pointer}
+#tournamentContent .cstt-event-org{font-size:11px;font-weight:500;color:var(--muted,#aaa)}
+#tournamentContent .cstt-event-link:hover,#tournamentContent .cstt-event-org:hover{text-decoration:underline}
+#tournamentContent .cstt-event-facts small{display:block;font-size:10px;color:var(--muted,#aaa)}
+#tournamentContent .cstt-event-open{padding:5px!important;min-width:30px}
+#tournamentContent .cstt-events-empty{padding:18px;color:var(--muted,#aaa)}
+#tournamentContent .cstt-organizers-directory{border:1px solid var(--line,#444);border-radius:6px;padding:10px}
+#tournamentContent .cstt-organizers-directory summary{font-weight:800;cursor:pointer;padding:7px 2px;color:var(--ink,#fff)}
+@media(max-width:650px){#tournamentContent .cstt-events-center{padding:8px}#tournamentContent .cstt-events-filters{grid-template-columns:1fr 1fr}#tournamentContent .cstt-events-filters label:last-child{grid-column:1/-1}#tournamentContent .cstt-event-row{grid-template-columns:30px minmax(0,1fr) auto 30px;gap:6px}#tournamentContent .cstt-event-date{grid-column:2;grid-row:2;font-size:10px}#tournamentContent .cstt-event-facts{grid-column:3;grid-row:2;font-size:10px}#tournamentContent .cstt-event-state{grid-column:3;grid-row:1}#tournamentContent .cstt-event-open{grid-column:4;grid-row:1/3}}
 </style>
