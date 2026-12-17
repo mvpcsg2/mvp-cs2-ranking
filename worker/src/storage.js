@@ -6,11 +6,6 @@ const fail=(error,status=400,cors={})=>json({ok:false,error},status,cors);
 const MAX_BYTES=8*1024*1024;
 const MUSIC_MAX_BYTES=30*1024*1024;
 const TYPES=new Set(["image/png","image/jpeg","image/webp","image/gif"]);
-const AUDIO_TYPES=new Map([
-  ["audio/mpeg","mp3"],["audio/mp4","m4a"],["audio/ogg","ogg"],
-  ["audio/wav","wav"],["audio/x-wav","wav"],["audio/aac","aac"],
-  ["audio/webm","webm"],["audio/flac","flac"]
-]);
 
 function decodeAssetPath(path){
   try{
@@ -53,13 +48,36 @@ function musicUrl(request,key){
   const origin=new URL(request.url).origin;
   return origin+"/assets/"+key.split("/").map(encodeURIComponent).join("/");
 }
-function audioExtension(file,type){
-  const ext=AUDIO_TYPES.get(type);
-  if(!ext)return "";
-  const name=String(file?.name||"").toLowerCase();
-  const actual=name.includes(".")?name.split(".").pop():"";
-  const accepted={mp3:["mp3"],m4a:["m4a","mp4"],ogg:["ogg","oga"],wav:["wav"],aac:["aac"],webm:["webm"],flac:["flac"]};
-  return (accepted[ext]||[]).includes(actual)?ext:ext;
+// Browsers and operating systems report several MIME aliases for the same audio file.
+const AUDIO_FORMATS={
+  mp3:{ext:"mp3",mime:"audio/mpeg",aliases:["audio/mp3","audio/x-mp3","audio/mpeg3","audio/x-mpeg-3"]},
+  m4a:{ext:"m4a",mime:"audio/mp4",aliases:["audio/x-m4a","audio/m4a","audio/x-mp4","video/mp4","application/mp4"]},
+  ogg:{ext:"ogg",mime:"audio/ogg",aliases:["application/ogg","audio/x-ogg"]},
+  oga:{ext:"ogg",mime:"audio/ogg",aliases:["application/ogg","audio/x-ogg"]},
+  wav:{ext:"wav",mime:"audio/wav",aliases:["audio/x-wav","audio/wave","audio/vnd.wave"]},
+  aac:{ext:"aac",mime:"audio/aac",aliases:["audio/x-aac","audio/aacp"]},
+  webm:{ext:"webm",mime:"audio/webm",aliases:["video/webm"]},
+  flac:{ext:"flac",mime:"audio/flac",aliases:["audio/x-flac"]}
+};
+async function detectAudio(file){
+  const suffix=String(file.name||"").toLowerCase().split(".").pop();
+  const format=Object.hasOwn(AUDIO_FORMATS,suffix)?AUDIO_FORMATS[suffix]:null;
+  if(!format)return null;
+  const type=String(file.type||"").split(";")[0].trim().toLowerCase();
+  if(type&&type!=="application/octet-stream"&&type!==format.mime&&!format.aliases.includes(type))return null;
+  const h=new Uint8Array(await file.slice(0,64).arrayBuffer());
+  const at=(offset,word)=>Array.from(word).every((c,i)=>h[offset+i]===c.charCodeAt(0));
+  const frame=h[0]===255&&(h[1]&224)===224;
+  const valid={
+    mp3:at(0,"ID3")||frame,
+    m4a:at(4,"ftyp"),
+    ogg:at(0,"OggS"),
+    wav:at(0,"RIFF")&&at(8,"WAVE"),
+    aac:at(0,"ADIF")||at(0,"ID3")||(h[0]===255&&(h[1]&246)===240),
+    webm:h[0]===26&&h[1]===69&&h[2]===223&&h[3]===163,
+    flac:at(0,"fLaC")||at(0,"ID3")
+  };
+  return valid[format.ext]?format:null;
 }
 
 export async function handleStorageRequest(request,env,cors){
@@ -105,10 +123,10 @@ export async function handleStorageRequest(request,env,cors){
       const playlist=String(form.get("playlist")||"Общее").trim().slice(0,80)||"Общее";
       if(!file||typeof file.arrayBuffer!=="function")return fail("Выбери аудиофайл.",400,cors);
       if(!title)return fail("Укажи название трека.",400,cors);
-      const type=String(file.type||"").toLowerCase();
-      const ext=audioExtension(file,type);
-      if(!ext)return fail("Формат не поддерживается. Используй MP3, M4A, OGG, WAV, AAC, WEBM или FLAC.",415,cors);
       if(file.size===0||file.size>MUSIC_MAX_BYTES)return fail("Файл пустой или превышает 30 МБ.",413,cors);
+      const format=await detectAudio(file);
+      if(!format)return fail("Формат не поддерживается или файл повреждён. Используй MP3, M4A, OGG, WAV, AAC, WEBM или FLAC.",415,cors);
+      const {ext,mime:type}=format;
       const key="music/"+crypto.randomUUID()+"."+ext;
       await env.MVP_ASSETS.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:type,cacheControl:"public, max-age=31536000, immutable"}});
       try{
