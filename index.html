@@ -18248,191 +18248,48 @@ body[data-theme="night"] .top-player-row:hover {
 
 
 <style id="cstt-music-player-styles">
-#csttMusicFab{position:fixed;z-index:1200;left:18px;right:auto;bottom:18px;border:1px solid rgba(89,190,224,.55);border-radius:999px;background:linear-gradient(135deg,#12344a,#17617a);color:#fff;padding:12px 17px;font:800 13px/1.1 inherit;box-shadow:0 8px 26px rgba(0,0,0,.28);cursor:pointer}
-#csttMusicPanel{position:fixed;z-index:1201;left:18px;right:auto;bottom:78px;width:min(360px,calc(100vw - 28px));max-height:min(70vh,620px);overflow:auto;background:#17232e;color:#eef5fa;border:1px solid #3c5264;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.42);padding:15px;display:none}
+#csttMusicFab{position:fixed;z-index:1200;left:16px;bottom:16px;border:1px solid #52545c;border-radius:6px;background:#171a20;color:#fff;min-height:44px;padding:10px 15px;display:flex;align-items:center;gap:8px;font:700 13px system-ui;cursor:pointer;box-shadow:0 6px 24px #0005}
+#csttMusicFab[aria-expanded=true]{border-color:#f5a544}
+#csttMusicPanel{display:none;position:fixed;z-index:1201;left:16px;bottom:70px;width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 92px);overflow:auto;background:#15171d;color:#eef1f6;border:1px solid #3b3e47;border-radius:10px;box-shadow:0 16px 55px #0009;padding:14px;font:13px/1.4 system-ui,sans-serif}
 #csttMusicPanel.open{display:block}
 #csttMusicPanel button,#csttMusicAdmin button{cursor:pointer}
-.cstt-music-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.cstt-music-head strong{font-size:15px}
-.cstt-music-close{border:0;background:transparent;color:#dce7ef;font-size:22px}
-#csttMusicPlaylist{width:100%;padding:9px;border-radius:8px;background:#243545;color:#fff;border:1px solid #526879;margin-bottom:10px}
-#csttMusicTrackList{display:grid;gap:6px;max-height:230px;overflow:auto}
-.cstt-music-track{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:9px;border:1px solid transparent;border-radius:8px;background:#202f3c;color:#eaf2f8}
-.cstt-music-track.active{border-color:#4bb7d5;background:#29495a}
-.cstt-music-track span{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cstt-music-track small{display:block;color:#aab9c5;font-size:11px;margin-top:3px}
-#csttMusicAudio{width:100%;margin-top:12px;height:38px}
-#csttMusicStatus{font-size:12px;color:#aebdca;margin:8px 0}
-#csttMusicAdmin{position:fixed;z-index:1400;inset:0;background:rgba(4,10,16,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.cstt-music-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.cstt-music-head strong{font-size:15px;color:#f5f6fa}
+.cstt-music-close{border:1px solid #424550;background:#252831;color:#fff;border-radius:5px;width:32px;height:32px;font-size:20px;line-height:1}
+.cstt-music-now{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;padding:12px;background:#22252d;border:1px solid #383b45;border-radius:6px;margin-bottom:12px}
+.cstt-music-art{display:grid;place-items:center;width:46px;height:46px;background:#f5a544;color:#17191e;border-radius:4px;font-size:24px;font-weight:800}
+.cstt-music-now small,.cstt-music-track small,.cstt-music-admin-row small{display:block;color:#aab1bf;font-size:11px;overflow-wrap:anywhere}
+#csttMusicNowTitle{display:block;color:#f3f5fa;font-size:14px;overflow-wrap:anywhere}
+#csttMusicAudio{display:block;width:100%;height:38px;margin:10px 0}
+.cstt-music-controls{display:flex;gap:6px;margin-bottom:12px}
+.cstt-music-controls button{flex:1;background:#242730;border:1px solid #41444f;border-radius:5px;color:#eef1f6;padding:8px 4px;font:700 12px system-ui}
+.cstt-music-controls button[aria-pressed=true]{color:#ffb95d;border-color:#a66a34}
+.cstt-music-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+#csttMusicPlaylist,#csttMusicSearch{min-width:0;width:100%;margin:0;padding:8px;background:#20232b;color:#f1f3f7;border:1px solid #414550;border-radius:5px;font:12px system-ui}
+#csttMusicTrackList{display:grid;gap:2px;max-height:230px;overflow:auto;scrollbar-width:thin}
+#csttMusicPanel .cstt-music-track{display:grid;grid-template-columns:25px minmax(0,1fr);gap:7px;align-items:center;text-align:left;width:100%;padding:8px 6px;border:1px solid transparent;border-bottom-color:#30323a;background:transparent;color:#eef1f6;border-radius:4px;font:600 12px system-ui;overflow-wrap:anywhere}
+#csttMusicPanel .cstt-music-track.active{border-color:#95632d;background:#31271f;color:#ffbc71}
+#csttMusicPanel .cstt-music-track:hover{background:#292c35}
+#csttMusicStatus{font-size:11px;color:#aab1bf;margin:8px 0 0}
+#csttMusicPanel :focus-visible,#csttMusicFab:focus-visible{outline:2px solid #ffb95d;outline-offset:2px}
+#csttMusicAdmin{position:fixed;z-index:1400;inset:0;background:#080a10bb;display:none;align-items:center;justify-content:center;padding:16px;color:#eef1f6}
 #csttMusicAdmin.open{display:flex}
-.cstt-music-admin-card{width:min(720px,100%);max-height:90vh;overflow:auto;background:#17232e;color:#eef5fa;border:1px solid #526879;border-radius:14px;padding:18px;box-shadow:0 18px 60px #0008}
-.cstt-music-admin-card input{box-sizing:border-box;width:100%;padding:10px;border-radius:7px;border:1px solid #53697a;background:#223241;color:#fff;margin:5px 0 12px}
+.cstt-music-admin-card{width:min(640px,100%);max-height:90dvh;overflow:auto;background:#171a20;border:1px solid #3b3e47;border-radius:9px;padding:18px}
 .cstt-music-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cstt-music-admin-list{display:grid;gap:7px;margin-top:14px}
-.cstt-music-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px;border:1px solid #354a5b;border-radius:8px}
-.cstt-music-admin-row small{display:block;color:#aebdca}
-.cstt-music-danger{background:#713d42!important;color:white!important}
-.cstt-music-primary{background:#14718b!important;color:white!important}
-@media(max-width:600px){#csttMusicFab{left:12px;right:auto;bottom:12px;padding:11px 14px}#csttMusicPanel{left:10px;right:auto;bottom:66px;width:calc(100vw - 20px)}.cstt-music-admin-grid{grid-template-columns:1fr}}
-
-/* Premium music player refresh */
-#csttMusicFab{
-  left:18px!important;right:auto!important;bottom:18px!important;z-index:1200!important;
-  display:flex;align-items:center;gap:10px;padding:12px 19px!important;
-  border:1px solid rgba(126,231,255,.55)!important;border-radius:999px!important;
-  color:#f4fbff!important;font:800 13px/1 Arial,sans-serif!important;letter-spacing:.2px;
-  background:linear-gradient(115deg,#101d36 0%,#174b70 52%,#087e91 100%)!important;
-  box-shadow:0 8px 28px rgba(0,0,0,.38),0 0 22px rgba(27,190,218,.22),inset 0 1px 0 #ffffff35!important;
-  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease!important;
-}
-#csttMusicFab:before{content:"♫";display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-size:16px;background:linear-gradient(135deg,#62e7ee,#8ca8ff);color:#10233a;box-shadow:0 0 15px #57dce977}
-#csttMusicFab:hover{transform:translateY(-3px)!important;filter:brightness(1.13);box-shadow:0 12px 34px #0008,0 0 28px #20c9dc55!important}
-#csttMusicPanel{
-  left:18px!important;right:auto!important;bottom:78px!important;width:min(410px,calc(100vw - 28px))!important;
-  max-height:min(76vh,690px)!important;padding:18px!important;overflow:auto;
-  color:#f1f7ff!important;border:1px solid #6cc9e04a!important;border-radius:22px!important;
-  background:radial-gradient(ellipse at 12% 0%,#245c78 0%,transparent 42%),radial-gradient(ellipse at 100% 100%,#26346b 0%,transparent 46%),linear-gradient(145deg,#101a2b 0%,#111f31 55%,#15172b 100%)!important;
-  box-shadow:0 24px 80px #000b,0 0 36px #28c5e51c,inset 0 1px 0 #ffffff20!important;
-  backdrop-filter:blur(22px) saturate(145%);
-}
-#csttMusicPanel.open{display:block;animation:csttMusicPanelIn .24s cubic-bezier(.2,.8,.2,1) both}
-@keyframes csttMusicPanelIn{from{opacity:0;transform:translateY(12px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
-#csttMusicPanel .cstt-music-head{position:relative;margin:-2px -2px 16px;padding:0 0 13px;border-bottom:1px solid #ffffff17}
-#csttMusicPanel .cstt-music-head strong{font-size:16px;font-weight:850;letter-spacing:.1px}
-#csttMusicPanel .cstt-music-close{width:32px;height:32px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#eaf7ff;font-size:21px;line-height:1;transition:background .15s ease,transform .15s ease}
-#csttMusicPanel .cstt-music-close:hover{background:#ffffff20;transform:rotate(90deg)}
-#csttMusicPlaylist{appearance:none;width:100%;margin:0 0 12px;padding:11px 38px 11px 13px;border:1px solid #8ad9ed35;border-radius:11px;color:#eaf8ff;font:700 12px Arial,sans-serif;background:#ffffff0c;outline:none}
-#csttMusicPlaylist:focus{border-color:#59d5e8;box-shadow:0 0 0 3px #59d5e822}
-#csttMusicTrackList{display:grid;gap:7px;max-height:270px;padding:2px 3px 4px 0;overflow:auto;scrollbar-width:thin;scrollbar-color:#47718b transparent}
-.cstt-music-track{
-  position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 12px!important;
-  text-align:left;border:1px solid #ffffff0d!important;border-radius:13px!important;
-  color:#eaf5ff!important;background:linear-gradient(110deg,#ffffff0b,#ffffff05)!important;
-  transition:background .18s ease,border-color .18s ease,transform .18s ease!important
-}
-.cstt-music-track:before{content:"♫";display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:10px;color:#a9f3f5;font-size:19px;background:linear-gradient(145deg,#285d76,#333b70);box-shadow:inset 0 1px 0 #ffffff26}
-.cstt-music-track:hover{transform:translateX(2px);background:#ffffff14!important;border-color:#ffffff20!important}
-.cstt-music-track.active{border-color:#5ce0e7a6!important;background:linear-gradient(100deg,#1d6476a8,#3c4b83a6)!important;box-shadow:inset 0 0 0 1px #5ce0e722,0 5px 18px #0003}
-.cstt-music-track.active:before{content:"♫";color:#102b3c;background:linear-gradient(135deg,#76f0dc,#80caff);box-shadow:0 0 17px #68e6dd66}
-.cstt-music-track span{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:750}
-.cstt-music-track small{display:block;color:#a8bed0;font-size:11px;font-weight:500;margin-top:4px}
-#csttMusicAudio{display:block;width:100%;height:44px;margin-top:14px;accent-color:#58dbe3;filter:drop-shadow(0 5px 12px #0004)}
-#csttMusicStatus{min-height:16px;font-size:11px;line-height:1.45;color:#9eb8ca;margin:11px 2px 0}
-#csttMusicAdmin{background:rgba(3,8,18,.78)!important;backdrop-filter:blur(12px)}
-.cstt-music-admin-card{
-  width:min(760px,100%)!important;max-height:90vh;padding:24px!important;border:1px solid #65cbe044!important;border-radius:22px!important;
-  color:#eff8ff!important;background:radial-gradient(ellipse at 0 0,#24526b 0%,transparent 42%),linear-gradient(145deg,#111e30,#15182b)!important;
-  box-shadow:0 28px 90px #000b,inset 0 1px 0 #ffffff20!important
-}
-.cstt-music-admin-card .cstt-music-head{padding-bottom:14px;border-bottom:1px solid #ffffff18}
-.cstt-music-admin-card input{padding:12px!important;border:1px solid #7396ac55!important;border-radius:10px!important;background:#ffffff0d!important;color:#f4fbff!important}
-.cstt-music-admin-card input:focus{outline:none;border-color:#58dbe3!important;box-shadow:0 0 0 3px #58dbe322}
-.cstt-music-admin-card label{display:block;color:#b9d1e2;font-size:12px;font-weight:750}
-.cstt-music-admin-row{border:1px solid #ffffff17!important;border-radius:12px!important;background:#ffffff08}
-.cstt-music-primary{border:0!important;border-radius:10px!important;padding:11px 16px!important;background:linear-gradient(110deg,#247d9d,#20a9a8)!important;box-shadow:0 6px 18px #168ca544}
-.cstt-music-danger{border:1px solid #ff9a9a33!important;border-radius:9px!important}
-@media(max-width:600px){
- #csttMusicFab{left:12px!important;right:auto!important;bottom:12px!important;padding:10px 15px!important}
- #csttMusicPanel{left:10px!important;right:auto!important;bottom:66px!important;width:calc(100vw - 20px)!important;max-height:72vh!important;padding:15px!important;border-radius:18px!important}
- .cstt-music-admin-grid{grid-template-columns:1fr}
- .cstt-music-admin-card{padding:17px!important;border-radius:17px!important}
-}
-@media(prefers-reduced-motion:reduce){#csttMusicPanel.open{animation:none}#csttMusicFab,.cstt-music-track{transition:none!important}}
-
-
-/* Music player: round dock button + richer radio-style player surface */
-#csttMusicFab{
-  width:64px!important;height:64px!important;min-width:64px!important;
-  padding:0!important;display:grid!important;place-items:center!important;
-  gap:0!important;border-radius:50%!important;font-size:0!important;
-  color:transparent!important;overflow:visible!important;
-  background:radial-gradient(circle at 34% 26%,#3b527a 0%,#20213f 46%,#101322 100%)!important;
-  border:1px solid rgba(198,166,255,.72)!important;
-  box-shadow:0 10px 32px #0009,0 0 0 5px #a77cff12,0 0 28px #a77cff55,inset 0 1px 0 #ffffff35!important;
-}
-#csttMusicFab:before{
-  content:"♫"!important;display:grid!important;place-items:center!important;
-  width:42px!important;height:42px!important;border-radius:50%!important;
-  font-size:25px!important;font-weight:900!important;color:#fff!important;
-  background:linear-gradient(145deg,#c8a8ff,#8050d5 68%,#5b3aa7)!important;
-  box-shadow:0 4px 16px #9d6cff88,inset 0 1px 0 #ffffff80!important;
-}
-#csttMusicFab:after{
-  content:"";position:absolute;inset:-6px;border:1px solid #c39bff55;
-  border-radius:50%;pointer-events:none;animation:csttMusicPulse 3s ease-in-out infinite;
-}
-@keyframes csttMusicPulse{0%,100%{transform:scale(.96);opacity:.45}50%{transform:scale(1.08);opacity:.9}}
-#csttMusicFab:hover{transform:translateY(-3px) scale(1.04)!important}
-#csttMusicPanel{
-  width:min(430px,calc(100vw - 28px))!important;
-  max-height:min(82vh,760px)!important;
-  padding:20px!important;
-  border-color:#c49bff55!important;border-radius:25px!important;
-  background:
-    radial-gradient(ellipse at 12% 0%,#392653 0%,transparent 42%),
-    radial-gradient(ellipse at 100% 80%,#28214e 0%,transparent 44%),
-    linear-gradient(155deg,#171322 0%,#100f1b 58%,#171326 100%)!important;
-  box-shadow:0 26px 90px #000d,0 0 42px #9d68ff20,inset 0 1px 0 #ffffff24!important;
-}
-#csttMusicPanel:before{
-  content:"ALTV RADIO     •     COMMUNITY SOUNDTRACK\\A WINTER PLAYLIST     /     NOW PLAYING";
-  white-space:pre-wrap;display:flex;align-items:flex-end;
-  min-height:104px;margin:0 0 17px;padding:16px 116px 15px 15px;
-  border:1px solid #d5b5ff38;border-radius:17px;
-  color:#e7d5ff;font:850 11px/1.8 Arial,sans-serif;letter-spacing:1.15px;
-  background:
-    radial-gradient(circle at 82% 50%,transparent 0 24px,#b68cff 25px 26px,transparent 27px 31px,#a77cff44 32px 33px,transparent 34px 38px,#ffffff18 39px 40px,transparent 41px),
-    radial-gradient(circle at 82% 50%,#b78bff 0 4px,#231a35 5px 22px,#100e19 23px 24px,transparent 25px),
-    linear-gradient(115deg,#352044,#211a36 55%,#181629)!important;
-  box-shadow:inset 0 1px 0 #ffffff18,0 8px 24px #0004;
-}
-#csttMusicPanel .cstt-music-head{margin-bottom:13px!important;padding-bottom:12px!important}
-#csttMusicPanel .cstt-music-head:before{
-  content:"♫  CSTT / SOUNDTRACK";display:block;margin-bottom:5px;
-  color:#c6a5ff;font-size:10px;font-weight:900;letter-spacing:1.8px;
-}
-#csttMusicPanel .cstt-music-head strong{font-size:21px!important;letter-spacing:-.4px!important}
-#csttMusicPlaylist{
-  min-height:44px!important;margin-bottom:13px!important;
-  border-radius:12px!important;border-color:#c49bff45!important;
-  background-color:#ffffff0b!important;color:#f4eaff!important;
-}
-#csttMusicTrackList{max-height:300px!important;gap:8px!important}
-.cstt-music-track{
-  min-height:62px!important;border-radius:14px!important;
-  background:linear-gradient(110deg,#ffffff0c,#ffffff05)!important;
-  border-color:#ffffff13!important;
-}
-.cstt-music-track:before{
-  flex-basis:42px!important;height:42px!important;border-radius:50%!important;
-  color:#eadbff!important;background:
-    radial-gradient(circle,#241a36 0 4px,#a983e8 5px 6px,#332344 7px 13px,#171321 14px 16px,#8d70ba 17px 18px,#20182c 19px)!important;
-  box-shadow:0 0 14px #b58aff30!important;
-}
-.cstt-music-track.active{
-  border-color:#bd91ff!important;
-  background:linear-gradient(100deg,#754ba34d,#4b3b7066)!important;
-  box-shadow:inset 0 0 0 1px #bd91ff22,0 6px 20px #0005!important;
-}
-.cstt-music-track.active:before{color:#fff!important;box-shadow:0 0 18px #bb8cff66!important}
-#csttMusicAudio{
-  height:48px!important;margin-top:16px!important;
-  accent-color:#b991ff!important;filter:drop-shadow(0 5px 13px #0006)!important;
-}
-#csttMusicStatus{color:#c0b3d2!important;margin-top:12px!important}
-@media(max-width:600px){
-  #csttMusicFab{left:12px!important;bottom:12px!important;width:62px!important;height:62px!important;min-width:62px!important;padding:0!important}
-  #csttMusicPanel{left:10px!important;bottom:84px!important;width:calc(100vw - 20px)!important;max-height:calc(100dvh - 108px)!important;padding:15px!important}
-  #csttMusicPanel:before{min-height:92px;padding-right:100px;font-size:9px}
-}
-@media(prefers-reduced-motion:reduce){#csttMusicFab:after{animation:none!important}}
+.cstt-music-admin-card label{display:block;margin:8px 0;color:#e3e6ee;font-size:12px}
+.cstt-music-admin-card input:not([type=checkbox]){display:block;width:100%;margin-top:5px;padding:8px;background:#22252d;border:1px solid #424550;color:#fff;border-radius:5px}
+.cstt-music-admin-list{display:grid;gap:6px;margin-top:8px}
+.cstt-music-admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px;border:1px solid #353842;border-radius:5px}
+.cstt-music-primary{background:#f5a544!important;color:#14161b!important}
+.cstt-music-danger{background:#632a31!important;color:#fff!important}
+@media(max-width:600px){#csttMusicFab{left:10px;bottom:10px}#csttMusicPanel{left:10px;bottom:64px;width:calc(100vw - 20px)}.cstt-music-admin-grid{grid-template-columns:1fr}}
 </style>
 <script id="cstt-music-player">
 (function(){
   'use strict';
   const API=(function(){const h=location.hostname.toLowerCase();return h.endsWith('.mvp-cs2-ranking.pages.dev')&&h!=='mvp-cs2-ranking.pages.dev'?'https://feature-admin-single-tournament-leader-mvp-cs2-api.mvpcsgo2.workers.dev':'https://mvp-cs2-api.mvpcsgo2.workers.dev';})();
   const TOKEN_KEY='mvp_neon_access_token_v1';
-  let tracks=[],visibleTracks=[],current=-1,playlist='Все плейлисты',adminUser=false;
+  let tracks=[],visibleTracks=[],currentId=null,playlist='Все плейлисты',adminUser=false,repeat=false,shuffle=false,searchText='',loadingTracks=null;
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   async function api(path,options){
@@ -18446,19 +18303,27 @@ body[data-theme="night"] .top-player-row:hover {
   let musicEnabled=true;
   function ensurePlayerUi(){
     if($('csttMusicFab'))return;
-    const fab=document.createElement('button');fab.id='csttMusicFab';fab.type='button';fab.textContent='♫ Музыка';fab.setAttribute('aria-label','Открыть музыкальный плеер');document.body.appendChild(fab);
+    const fab=document.createElement('button');fab.id='csttMusicFab';fab.type='button';fab.textContent='♫ CSTT Audio';fab.setAttribute('aria-label','Открыть музыкальный плеер');fab.setAttribute('aria-expanded','false');fab.setAttribute('aria-controls','csttMusicPanel');document.body.appendChild(fab);
     const panel=document.createElement('section');panel.id='csttMusicPanel';panel.setAttribute('aria-label','Музыкальный плеер');
-    panel.innerHTML='<div class="cstt-music-head"><strong>♫ Музыкальная библиотека</strong><button class="cstt-music-close" id="csttMusicClose" aria-label="Закрыть">×</button></div><select id="csttMusicPlaylist"><option>Все плейлисты</option></select><div id="csttMusicTrackList"></div><div id="csttMusicStatus">Загружаем музыку…</div><audio id="csttMusicAudio" controls preload="none"></audio>';
+    panel.innerHTML='<div class="cstt-music-head"><strong>CSTT / AUDIO</strong><button type="button" class="cstt-music-close" id="csttMusicClose" aria-label="Закрыть">×</button></div><div class="cstt-music-now"><div class="cstt-music-art" aria-hidden="true">♫</div><div><small>СЕЙЧАС ИГРАЕТ</small><strong id="csttMusicNowTitle">Выбери трек</strong><small id="csttMusicNowArtist"></small></div></div><audio id="csttMusicAudio" controls preload="none"></audio><div class="cstt-music-controls"><button type="button" id="csttMusicPrev" aria-label="Предыдущий трек">← Назад</button><button type="button" id="csttMusicNext" aria-label="Следующий трек">Далее →</button><button type="button" id="csttMusicShuffle" aria-pressed="false">Случайно</button><button type="button" id="csttMusicRepeat" aria-pressed="false">Повтор</button></div><div class="cstt-music-filters"><select id="csttMusicPlaylist" aria-label="Плейлист"><option>Все плейлисты</option></select><input id="csttMusicSearch" type="search" placeholder="Найти трек" aria-label="Поиск музыки"></div><div id="csttMusicTrackList"></div><div id="csttMusicStatus" aria-live="polite">Загружаем музыку…</div>';
     document.body.appendChild(panel);
-    fab.addEventListener('click',()=>{panel.classList.toggle('open');if(panel.classList.contains('open'))loadTracks();});
-    $('csttMusicClose').addEventListener('click',()=>panel.classList.remove('open'));
+    const setOpen=open=>{panel.classList.toggle('open',open);fab.setAttribute('aria-expanded',String(open));if(open)loadTracks();};
+    fab.addEventListener('click',()=>setOpen(!panel.classList.contains('open')));
+    $('csttMusicClose').addEventListener('click',()=>{setOpen(false);fab.focus();});
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);fab.focus();}});
     $('csttMusicPlaylist').addEventListener('change',e=>{playlist=e.target.value;renderTracks();});
-    $('csttMusicAudio').addEventListener('ended',()=>playIndex(current+1,true));
+    $('csttMusicSearch').addEventListener('input',e=>{searchText=e.target.value.trim().toLocaleLowerCase();renderTracks();});
+    $('csttMusicPrev').onclick=()=>stepTrack(-1);
+    $('csttMusicNext').onclick=()=>stepTrack(1);
+    $('csttMusicShuffle').onclick=e=>{shuffle=!shuffle;e.currentTarget.setAttribute('aria-pressed',String(shuffle));};
+    $('csttMusicRepeat').onclick=e=>{repeat=!repeat;e.currentTarget.setAttribute('aria-pressed',String(repeat));$('csttMusicAudio').loop=repeat;};
+    $('csttMusicAudio').addEventListener('ended',()=>stepTrack(1));
+    $('csttMusicAudio').addEventListener('error',()=>{const st=$('csttMusicStatus');if(st)st.textContent='Не удалось воспроизвести трек. Выбери другой.';});
   }
   function applyMusicVisibility(){
     if(musicEnabled){ensurePlayerUi();return;}
     const audio=$('csttMusicAudio');if(audio){audio.pause();audio.removeAttribute('src');}
-    $('csttMusicFab')?.remove();$('csttMusicPanel')?.remove();
+    $('csttMusicFab')?.remove();$('csttMusicPanel')?.remove();currentId=null;playlist='Все плейлисты';searchText='';repeat=false;shuffle=false;
   }
   async function refreshMusicSetting(){
     const result=await api('/api/music/settings');
@@ -18495,9 +18360,9 @@ body[data-theme="night"] .top-player-row:hover {
     if(musicEnabled)ensurePlayerUi();
   }
   async function loadTracks(){
+    if(loadingTracks)return loadingTracks;
     const status=$('csttMusicStatus');if(status)status.textContent='Загружаем музыку…';
-    try{const result=await api('/api/music/tracks');tracks=Array.isArray(result.data)?result.data:[];renderPlaylistOptions();renderTracks();if(status)status.textContent=tracks.length?'Выбери плейлист и нажми на трек.':'Пока нет загруженных треков.';}
-    catch(error){if(status)status.textContent=error.message;}
+    loadingTracks=(async()=>{try{const result=await api('/api/music/tracks');tracks=Array.isArray(result.data)?result.data:[];renderPlaylistOptions();renderTracks();const st=$('csttMusicStatus');if(st)st.textContent=tracks.length?tracks.length+' треков в библиотеке':'Пока нет загруженных треков.';}catch(error){if(status)status.textContent=error.message;}finally{loadingTracks=null;}})();return loadingTracks;
   }
   function renderPlaylistOptions(){
     const select=$('csttMusicPlaylist');if(!select)return;
@@ -18508,18 +18373,23 @@ body[data-theme="night"] .top-player-row:hover {
   }
   function renderTracks(){
     const host=$('csttMusicTrackList');if(!host)return;
-    visibleTracks=tracks.filter(t=>playlist==='Все плейлисты'||(t.playlist_name||'Общее')===playlist);
-    host.innerHTML=visibleTracks.length?visibleTracks.map((t,i)=>'<button class="cstt-music-track '+(tracks.indexOf(t)===current?'active':'')+'" data-music-index="'+i+'"><span>♫</span><span>'+esc(t.title)+'<small>'+esc(t.artist||'Без исполнителя')+' · '+esc(t.playlist_name||'Общее')+'</small></span></button>').join(''):'<div style="font-size:12px;color:#aebdca;padding:10px">В этом плейлисте пока нет треков.</div>';
-    host.querySelectorAll('[data-music-index]').forEach(btn=>btn.addEventListener('click',()=>playIndex(Number(btn.dataset.musicIndex),false)));
+    visibleTracks=tracks.filter(t=>(playlist==='Все плейлисты'||(t.playlist_name||'Общее')===playlist)&&(!searchText||[t.title,t.artist,t.playlist_name].some(v=>String(v||'').toLocaleLowerCase().includes(searchText))));
+    host.innerHTML=visibleTracks.length?visibleTracks.map((t,i)=>'<button type="button" class="cstt-music-track '+(String(t.id)===currentId?'active':'')+'" data-music-index="'+i+'"'+(String(t.id)===currentId?' aria-current="true"':'')+'><span>'+(String(t.id)===currentId?'▶':String(i+1).padStart(2,'0'))+'</span><span>'+esc(t.title)+'<small>'+esc(t.artist||'Без исполнителя')+' · '+esc(t.playlist_name||'Общее')+'</small></span></button>').join(''):'<div style="font-size:12px;color:#aab1bf;padding:10px">Нет подходящих треков.</div>';
+    host.querySelectorAll('[data-music-index]').forEach(btn=>btn.addEventListener('click',()=>playTrack(visibleTracks[Number(btn.dataset.musicIndex)])));
   }
-  function playIndex(index,wrap){
-    if(!visibleTracks.length)return;
-    if(index>=visibleTracks.length){if(!wrap)return;index=0;}
-    if(index<0)index=wrap?visibleTracks.length-1:0;
-    const track=visibleTracks[index];current=tracks.indexOf(track);
-    const audio=$('csttMusicAudio');audio.src=track.audio_url;audio.play().then(()=>{}).catch(()=>{const s=$('csttMusicStatus');if(s)s.textContent='Нажми Play в аудиоплеере, чтобы начать воспроизведение.';});
-    renderTracks();
-    const status=$('csttMusicStatus');if(status)status.textContent='Сейчас играет: '+track.title+(track.artist?' — '+track.artist:'');
+  function stepTrack(direction){
+    const queue=tracks.filter(t=>playlist==='Все плейлисты'||(t.playlist_name||'Общее')===playlist);if(!queue.length)return;
+    const i=queue.findIndex(t=>String(t.id)===currentId);
+    let next=i<0?(direction<0?queue.length-1:0):(i+direction+queue.length)%queue.length;
+    if(shuffle&&queue.length>1&&direction>0){const choices=queue.filter(t=>String(t.id)!==currentId);return playTrack(choices[Math.floor(Math.random()*choices.length)]);}
+    playTrack(queue[next]);
+  }
+  function playTrack(track){
+    const audio=$('csttMusicAudio');if(!track||!audio)return;
+    currentId=String(track.id);audio.src=track.audio_url;audio.loop=repeat;
+    $('csttMusicNowTitle').textContent=track.title||'Без названия';$('csttMusicNowArtist').textContent=track.artist||'Без исполнителя';renderTracks();
+    const status=$('csttMusicStatus');if(status)status.textContent='Сейчас играет: '+(track.title||'Без названия');
+    audio.play().catch(()=>{if(status)status.textContent='Нажми Play, чтобы начать воспроизведение.';});
   }
   async function session(){
     const result=await api('/api/auth/session');return result.user||null;
