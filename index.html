@@ -4254,25 +4254,9 @@ html body[data-theme="dark"] #mainWorkspacePanel.player-profile-modal .player-ma
 </style>
 
 <style id="cstt-tournament-center-solid-white-text">
-/* Tournament directory: make every label and description solid white.
-   Keep the blue/purple panel backgrounds; remove only gradient/gray text treatments. */
-.modal.tourney-modal #tournamentContent :is(
-  h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,li,a,
-  .page-intro,.tourney-kicker,.tourney-operator-code,.tourney-directory-foot,
-  .tourney-operator-card,.tourney-operator-card *,
-  .tourney-directory-head,.tourney-directory-head *,
-  .page-head,.page-head *
-){
-  color:#fff!important;
-  -webkit-text-fill-color:#fff!important;
-  text-decoration-color:#fff!important;
-}
-.modal.tourney-modal #tournamentContent :is(
-  h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,li,a
-){
-  background-clip:initial!important;
-  -webkit-background-clip:initial!important;
-  text-shadow:none!important;
+/* Text follows the selected palette instead of forcing white on both modes. */
+.modal.tourney-modal #tournamentContent :is(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,li,a,.page-intro,.tourney-kicker,.tourney-operator-code,.tourney-directory-foot,.tourney-operator-card,.tourney-directory-head,.page-head){
+ -webkit-text-fill-color:currentColor!important;text-decoration-color:currentColor!important;text-shadow:none!important;
 }
 </style>
 
@@ -22524,4 +22508,13 @@ html body[data-theme][data-design] #csttMusicPanel .cstt-music-track:hover{backg
 html body[data-theme][data-design] #csttMusicAdmin .cstt-music-admin-card input:not([type=checkbox]){background:var(--cstt-card)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
 html body[data-theme][data-design] #csttMusicAdmin :is(#csttMusicSettingStatus,#csttMusicUploadStatus){color:var(--cstt-secondary)!important}
 html body[data-theme][data-design] :is(.cstt-events-center,#csttMusicPanel,#modalRoot) :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--cstt-link)!important;outline-offset:2px}
+</style>
+<style id="cstt-theme-text-fill-and-form-fix">
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) #tournamentContent :is(h1,h2,h3,h4,h5,h6,p,span,small,strong,b,em,i,label,li,a,button,input,select,option,textarea,summary){-webkit-text-fill-color:currentColor!important;text-decoration-color:currentColor!important;text-shadow:none!important}
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) #tournamentContent :is(.tourney-status-pill,.tourney-status-pill *){-webkit-text-fill-color:currentColor!important}
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) #tournamentContent .tourney-status-pill i{background:currentColor!important}
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) #tournamentContent .tourney-status-pill span{color:inherit!important}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters :is(input,select,option){color:var(--cstt-fg)!important;-webkit-text-fill-color:currentColor!important}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters input::placeholder{color:var(--cstt-secondary)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent :is(.cstt-event-state,.cstt-event-facts,.cstt-events-heading){-webkit-text-fill-color:currentColor!important}
 </style>
