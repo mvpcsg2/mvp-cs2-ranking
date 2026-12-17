@@ -22527,3 +22527,43 @@ html body[data-theme="day"][data-design][data-custom-background="true"] .ranking
 }
 html body[data-theme="day"][data-design][data-custom-background="true"]{background-image:var(--mvp-site-bg-image)!important}
 </style>
+
+<style id="cstt-tournament-gradient-restore">
+/* Restore the historical CSTT navy / violet / teal tournament surfaces only. */
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal){
+ --cstt-panel:#152944;--cstt-card:#192f4b;--cstt-raised:#25395a;--cstt-hover:#27455f;--cstt-border:#49617f;--cstt-fg:#edf4ff;--cstt-secondary:#c1d2e8;--cstt-link:#a9d2ff;
+ --ink:#edf4ff!important;--muted:#c1d2e8!important;--line:#49617f!important;--bg:#152944!important;--soft:#25395a!important;color-scheme:dark;
+ background:linear-gradient(125deg,#142c4b 0%,#252b55 52%,#0d4b50 100%)!important;
+}
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) :is(.page-head,#tournamentContent,.tourney-directory-head,.tourney-section,.tourney-list-card,.tourney-operator-card,.tourney-event-card,.tourney-editor-form,.tourney-create-event,.tourney-adminbar,.tourney-empty,.tourney-match,.tourney-match-admin,.tourney-create,.tourney-lower-seeds,.tourney-directory-foot,.tourney-champion){
+ background:linear-gradient(125deg,#142c4b 0%,#252b55 52%,#0d4b50 100%)!important;color:#edf4ff!important;border-color:#49617f!important;
+}
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) :is(.tourney-hero,.tourney-events-banner,.tourney-section-head,.tourney-round-title){
+ background:linear-gradient(120deg,#081b36,#123a70 67%,#1b579d)!important;color:#edf4ff!important;border-color:#49617f!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent :is(.cstt-events-center,.cstt-organizers-directory){
+ background:linear-gradient(125deg,#142c4b,#252b55 52%,#0d4b50)!important;border-color:#49617f!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-event-row{
+ background:linear-gradient(110deg,#142c4b,#202e49 60%,#123b43)!important;border-color:#49617f!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-event-row:hover{
+ background:linear-gradient(110deg,#22476d,#303c63 60%,#19565a)!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-group{
+ background:linear-gradient(110deg,#22466c,#343963 60%,#1b575a)!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters :is(input,select),
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #organizerOwnersPanel #newTournamentLeaderEmail{
+ background:linear-gradient(120deg,#0b1b30,#172541)!important;color:#f3f7ff!important;border-color:#49617f!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #organizerOwnersPanel>.tourney-editor-form{
+ background:linear-gradient(135deg,#142b46,#1a3552)!important;color:#edf4ff!important;border-color:#49617f!important;
+}
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) :is(.btn:not(.danger):not(.tourney-danger-btn),.cstt-event-open){
+ background:linear-gradient(115deg,#18385a,#27294f 58%,#145052)!important;color:#fff!important;border-color:#58749b!important;
+}
+html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) :is(.btn:not(.danger):not(.tourney-danger-btn),.cstt-event-open):hover{
+ background:linear-gradient(115deg,#24517d,#3b4074 58%,#1c6568)!important;
+}
+</style>
