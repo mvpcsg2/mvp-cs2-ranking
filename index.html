@@ -6243,7 +6243,7 @@ async function openSettingsCenter(){
    <div class="field"><label for="siteBackgroundUrlInput">Ссылка на изображение фона</label><input id="siteBackgroundUrlInput" type="url" placeholder="https://..." value="${esc(currentSiteBackgroundUrl)}"></div>
    <div class="field"><label for="siteBackgroundFileInput">Или загрузить фон с компьютера</label><input id="siteBackgroundFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
    <div class="site-logo-admin-actions"><button class="btn" id="saveSiteBackgroundUrlBtn" type="button">Сохранить ссылку</button><button class="btn primary" id="uploadSiteBackgroundBtn" type="button">Загрузить фон</button><button class="btn" id="removeSiteBackgroundBtn" type="button">Убрать фон</button></div>
-   <div class="notice">Выбери PNG, JPG, WebP или GIF до 8 МБ и нажми «Загрузить фон». Фон виден всем посетителям. В дневном режиме широкие подложки прозрачны, а карточки полупрозрачны для читаемости.</div>
+   <div class="notice">Выбери PNG, JPG, WebP или GIF до 8 МБ и нажми «Загрузить фон». Фон виден всем посетителям. В дневном режиме общий фон за панелями прозрачный, а сами панели сохраняют оформление.</div>
  </div>
  <div class="site-logo-admin site-background-admin">
    <div class="roster-heading">ФОН ФОТОГРАФИЙ ИГРОКОВ</div>
@@ -22521,19 +22521,9 @@ html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournament
 </style>
 
 <style id="cstt-custom-background-clear-layout">
-/* Only when custom artwork is present: remove broad opaque backplates, preserve controls. */
+/* Preserve all content panels and controls; remove only the shared layout backplate. */
+html body[data-theme="day"][data-design][data-custom-background="true"] .ranking-with-news{
+ background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;
+}
 html body[data-theme="day"][data-design][data-custom-background="true"]{background-image:var(--mvp-site-bg-image)!important}
-html body[data-theme="day"][data-design][data-custom-background="true"] :is(.wrap,.ranking-with-news,.ranking-with-news>.panel,.main-workspace,#rankingPanel,#mainWorkspacePanel,#mainWorkspacePanel.tourney-modal,.site-brand-bar,.site-footer){
- background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;
-}
-html body[data-theme="day"][data-design][data-custom-background="true"] #mainWorkspacePanel.tourney-modal :is(#tournamentContent,.page-head,.tourney-directory-head,.tourney-section,.tourney-events-banner){
- background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;
-}
-html body[data-theme="day"][data-design][data-custom-background="true"] :is(.news-rail-section,.season-rail-section,.team-card,.team-main,.tablehead,.roster-expanded,.roster-player,.top-player-row,.news-rail-head,.season-rail-head,header.top){
- background:rgba(255,255,255,.78)!important;backdrop-filter:none!important;
-}
-html body[data-theme="day"][data-design][data-custom-background="true"] #mainWorkspacePanel.tourney-modal :is(.cstt-events-center,.cstt-event-row,.cstt-events-group,.cstt-organizers-directory,.tourney-event-card,.tourney-operator-card,.tourney-list-card,.tourney-match,.tourney-hero,.tourney-champion,.tourney-section-head,.tourney-directory-foot){
- background:rgba(255,255,255,.78)!important;backdrop-filter:none!important;
-}
-html body[data-theme="day"][data-design][data-custom-background="true"] :is(.heading h1,.heading .sub,.page-head h2,.page-intro,.tourney-directory-head h2,.tourney-directory-head p,.site-brand-name,.site-brand-caption,.site-brand-tagline){text-shadow:0 0 3px #fff,0 0 8px #fff!important}
 </style>
