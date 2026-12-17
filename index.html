@@ -22438,8 +22438,8 @@ html.mvp-esports-2 body[data-theme] :is(.logo,.roster-player-photo){border-color
 <style id="cstt-unified-day-night-palette">
 /* Explicit palette roles, independent of the selected visual design. */
 html body[data-theme="day"][data-design]{
- --cstt-page:#edf1f5;--cstt-panel:#ffffff;--cstt-card:#f7f9fc;--cstt-raised:#e7edf4;--cstt-hover:#e5edf7;--cstt-border:#c9d3df;--cstt-fg:#172638;--cstt-secondary:#495c70;--cstt-link:#164b91;--cstt-primary:#174b87;--cstt-primary-ink:#ffffff;--cstt-selected:#fff0d3;--cstt-selected-ink:#744000;--cstt-selected-border:#c78d34;--cstt-good-bg:#e1f3e8;--cstt-good:#12603b;--cstt-good-border:#91c8aa;--cstt-bad-bg:#fce7e8;--cstt-bad:#a42132;--cstt-bad-border:#e3a0a8;--cstt-info-bg:#e1edfc;--cstt-info:#214e8a;--cstt-info-border:#a6c1e3;
- color-scheme:light;--mvp-bg-overlay:rgba(245,248,252,.86)!important;
+ --cstt-page:#eef1f5;--cstt-panel:#ffffff;--cstt-card:#f7f9fc;--cstt-raised:#e7edf4;--cstt-hover:#e5edf7;--cstt-border:#c9d3df;--cstt-fg:#172638;--cstt-secondary:#495c70;--cstt-link:#164b91;--cstt-primary:#174b87;--cstt-primary-ink:#ffffff;--cstt-selected:#fff0d3;--cstt-selected-ink:#744000;--cstt-selected-border:#c78d34;--cstt-good-bg:#e1f3e8;--cstt-good:#12603b;--cstt-good-border:#91c8aa;--cstt-bad-bg:#fce7e8;--cstt-bad:#a42132;--cstt-bad-border:#e3a0a8;--cstt-info-bg:#e1edfc;--cstt-info:#214e8a;--cstt-info-border:#a6c1e3;
+ color-scheme:light;--mvp-bg-overlay:rgba(242,245,249,.43)!important;
 }
 html body[data-theme="night"][data-design]{
  --cstt-page:#10151d;--cstt-panel:#19222d;--cstt-card:#202c39;--cstt-raised:#293746;--cstt-hover:#304052;--cstt-border:#405064;--cstt-fg:#f0f4f9;--cstt-secondary:#b6c3d3;--cstt-link:#9ec9ff;--cstt-primary:#9ac8fc;--cstt-primary-ink:#10243b;--cstt-selected:#49381e;--cstt-selected-ink:#ffdb91;--cstt-selected-border:#9e783d;--cstt-good-bg:#183c30;--cstt-good:#83e4ab;--cstt-good-border:#376b53;--cstt-bad-bg:#482b35;--cstt-bad:#ffadb5;--cstt-bad-border:#87525e;--cstt-info-bg:#223b58;--cstt-info:#b0d1ff;--cstt-info-border:#4c6c93;
@@ -22456,9 +22456,9 @@ html body[data-theme][data-design] :is(header.top,.site-brand-bar,.ranking-with-
 html body[data-theme][data-design] .site-brand-name,html body[data-theme][data-design] .heading h1{color:var(--cstt-fg)!important}
 html body[data-theme][data-design] :is(.site-brand-caption,.site-brand-tagline,.heading .sub,#adminState,.online-presence){color:var(--cstt-secondary)!important;opacity:1}
 html body[data-theme][data-design] header.top .main-nav{background:transparent!important}
-html body[data-theme][data-design] header.top .nav-btn{background:var(--cstt-card)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
-html body[data-theme][data-design] header.top .nav-btn:hover{background:var(--cstt-hover)!important}
-html body[data-theme][data-design] header.top .nav-btn:is(.active,[aria-current="page"]){background:var(--cstt-selected)!important;color:var(--cstt-selected-ink)!important;border-color:var(--cstt-selected-border)!important;box-shadow:inset 0 -2px var(--cstt-selected-border)!important}
+html body[data-theme="night"][data-design] header.top .nav-btn{background:var(--cstt-card)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
+html body[data-theme="night"][data-design] header.top .nav-btn:hover{background:var(--cstt-hover)!important}
+html body[data-theme="night"][data-design] header.top .nav-btn:is(.active,[aria-current="page"]){background:var(--cstt-selected)!important;color:var(--cstt-selected-ink)!important;border-color:var(--cstt-selected-border)!important;box-shadow:inset 0 -2px var(--cstt-selected-border)!important}
 html body[data-theme][data-design] #dbStatus{background:var(--cstt-card)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
 html body[data-theme][data-design] :is(.news-rail-section,.season-rail-section,.team-card,.team-main,.roster-expanded,.roster-player,.top-player-row){background:var(--cstt-card)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
 html body[data-theme][data-design] .team-main:is(:hover,[aria-expanded="true"]){background:var(--cstt-hover)!important}
@@ -22471,8 +22471,8 @@ html body[data-theme][data-design] .rank-movement.down{background:var(--cstt-bad
 html body[data-theme][data-design] .rank-movement.same{background:var(--cstt-raised)!important;color:var(--cstt-secondary)!important;border-color:var(--cstt-border)!important}
 html body[data-theme][data-design] :is(.season-year-button,.daily-date-arrow){background:var(--cstt-card)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
 html body[data-theme][data-design] .season-year-button.active{background:var(--cstt-selected)!important;color:var(--cstt-selected-ink)!important;border-color:var(--cstt-selected-border)!important}
-html body[data-theme][data-design] :is(#rankingPanel,#modalRoot) .btn:not(.primary):not(.danger):not(.tourney-danger-btn){background:var(--cstt-raised)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important;text-shadow:none!important}
-html body[data-theme][data-design] :is(#rankingPanel,#modalRoot) .btn.primary{background:var(--cstt-primary)!important;color:var(--cstt-primary-ink)!important;border-color:var(--cstt-primary)!important;text-shadow:none!important}
+html body[data-theme="night"][data-design] :is(#rankingPanel,#modalRoot) .btn:not(.primary):not(.danger):not(.tourney-danger-btn){background:var(--cstt-raised)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important;text-shadow:none!important}
+html body[data-theme="night"][data-design] :is(#rankingPanel,#modalRoot) .btn.primary{background:var(--cstt-primary)!important;color:var(--cstt-primary-ink)!important;border-color:var(--cstt-primary)!important;text-shadow:none!important}
 html body[data-theme][data-design] :is(#rankingPanel,#modalRoot) .btn:disabled{opacity:.62!important}
 html body[data-theme][data-design] :is(#rankingPanel,#modalRoot) :is(.field input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),.field textarea,.field select){background:var(--cstt-panel)!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
 html body[data-theme][data-design] :is(#rankingPanel,#modalRoot) :is(input,textarea)::placeholder{color:var(--cstt-secondary)!important;opacity:1!important}
