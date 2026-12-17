@@ -6243,7 +6243,7 @@ async function openSettingsCenter(){
    <div class="field"><label for="siteBackgroundUrlInput">Ссылка на изображение фона</label><input id="siteBackgroundUrlInput" type="url" placeholder="https://..." value="${esc(currentSiteBackgroundUrl)}"></div>
    <div class="field"><label for="siteBackgroundFileInput">Или загрузить фон с компьютера</label><input id="siteBackgroundFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
    <div class="site-logo-admin-actions"><button class="btn" id="saveSiteBackgroundUrlBtn" type="button">Сохранить ссылку</button><button class="btn primary" id="uploadSiteBackgroundBtn" type="button">Загрузить фон</button><button class="btn" id="removeSiteBackgroundBtn" type="button">Убрать фон</button></div>
-   <div class="notice">Фон появится за панелями сайта. Для удобной читаемости NIGHT автоматически затемняет изображение, DAY слегка осветляет его. Если убрать фон, останется базовый цвет темы.</div>
+   <div class="notice">Выбери PNG, JPG, WebP или GIF до 8 МБ и нажми «Загрузить фон». Фон виден всем посетителям. В дневном режиме широкие подложки прозрачны, а карточки полупрозрачны для читаемости.</div>
  </div>
  <div class="site-logo-admin site-background-admin">
    <div class="roster-heading">ФОН ФОТОГРАФИЙ ИГРОКОВ</div>
@@ -6439,7 +6439,8 @@ if(staffAdmin){
    const bgFileInput=document.getElementById('siteBackgroundFileInput');
    if(bgUrlInput&&bgPreview)bgUrlInput.addEventListener('input',()=>{const val=bgUrlInput.value.trim();bgPreview.style.backgroundImage=val?`linear-gradient(rgba(8,12,18,.35),rgba(8,12,18,.35)),url("${val.replace(/\"/g,'%22')}")`:'none'});
    document.getElementById('saveSiteBackgroundUrlBtn').onclick=async()=>{const b=document.getElementById('saveSiteBackgroundUrlBtn');b.disabled=true;try{await saveSiteBackgroundUrl(bgUrlInput.value);alert('Фон сайта сохранён.')}catch(e){alert('Не удалось сохранить фон: '+niceError(e))}finally{b.disabled=false}};
-   document.getElementById('uploadSiteBackgroundBtn').onclick=async()=>{const b=document.getElementById('uploadSiteBackgroundBtn');b.disabled=true;try{await uploadSiteBackground(bgFileInput.files?.[0]);alert('Фон загружен и опубликован.')}catch(e){alert('Не удалось загрузить фон: '+niceError(e))}finally{b.disabled=false}};
+   if(bgFileInput&&bgPreview)bgFileInput.addEventListener('change',()=>{const file=bgFileInput.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{if(bgFileInput.files?.[0]===file)bgPreview.style.backgroundImage='url("'+reader.result+'")';};reader.readAsDataURL(file);});
+   document.getElementById('uploadSiteBackgroundBtn').onclick=async()=>{const b=document.getElementById('uploadSiteBackgroundBtn');b.disabled=true;try{const url=await uploadSiteBackground(bgFileInput.files?.[0]);bgUrlInput.value=url;bgPreview.style.backgroundImage='url("'+url.replace(/"/g,'%22')+'")';bgFileInput.value='';alert('Фон загружен и опубликован.')}catch(e){alert('Не удалось загрузить фон: '+niceError(e))}finally{b.disabled=false}};
    document.getElementById('removeSiteBackgroundBtn').onclick=async()=>{if(!confirm('Убрать фоновое изображение сайта?'))return;try{await saveSiteBackgroundUrl('');bgUrlInput.value='';bgPreview.style.backgroundImage='none';alert('Фон убран.')}catch(e){alert('Не удалось убрать фон: '+niceError(e))}};
    for(const side of ['left','right']){const cap=side==='left'?'Left':'Right',urlInput=document.getElementById('sideAd'+cap+'Url'),targetInput=document.getElementById('sideAd'+cap+'Target'),fileInput=document.getElementById('sideAd'+cap+'File'),preview=document.getElementById('sideAd'+cap+'Preview');
      if(urlInput&&preview)urlInput.addEventListener('input',()=>{const val=urlInput.value.trim();preview.innerHTML=val?'<img src="'+esc(val)+'" alt="Предпросмотр рекламы">':'<span>Нет рекламы</span>'});
@@ -22517,4 +22518,22 @@ html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalR
 html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters :is(input,select,option){color:var(--cstt-fg)!important;-webkit-text-fill-color:currentColor!important}
 html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters input::placeholder{color:var(--cstt-secondary)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important}
 html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent :is(.cstt-event-state,.cstt-event-facts,.cstt-events-heading){-webkit-text-fill-color:currentColor!important}
+</style>
+
+<style id="cstt-custom-background-clear-layout">
+/* Only when custom artwork is present: remove broad opaque backplates, preserve controls. */
+html body[data-theme="day"][data-design][data-custom-background="true"]{background-image:var(--mvp-site-bg-image)!important}
+html body[data-theme="day"][data-design][data-custom-background="true"] :is(.wrap,.ranking-with-news,.ranking-with-news>.panel,.main-workspace,#rankingPanel,#mainWorkspacePanel,#mainWorkspacePanel.tourney-modal,.site-brand-bar,.site-footer){
+ background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;
+}
+html body[data-theme="day"][data-design][data-custom-background="true"] #mainWorkspacePanel.tourney-modal :is(#tournamentContent,.page-head,.tourney-directory-head,.tourney-section,.tourney-events-banner){
+ background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;
+}
+html body[data-theme="day"][data-design][data-custom-background="true"] :is(.news-rail-section,.season-rail-section,.team-card,.team-main,.tablehead,.roster-expanded,.roster-player,.top-player-row,.news-rail-head,.season-rail-head,header.top){
+ background:rgba(255,255,255,.78)!important;backdrop-filter:none!important;
+}
+html body[data-theme="day"][data-design][data-custom-background="true"] #mainWorkspacePanel.tourney-modal :is(.cstt-events-center,.cstt-event-row,.cstt-events-group,.cstt-organizers-directory,.tourney-event-card,.tourney-operator-card,.tourney-list-card,.tourney-match,.tourney-hero,.tourney-champion,.tourney-section-head,.tourney-directory-foot){
+ background:rgba(255,255,255,.78)!important;backdrop-filter:none!important;
+}
+html body[data-theme="day"][data-design][data-custom-background="true"] :is(.heading h1,.heading .sub,.page-head h2,.page-intro,.tourney-directory-head h2,.tourney-directory-head p,.site-brand-name,.site-brand-caption,.site-brand-tagline){text-shadow:0 0 3px #fff,0 0 8px #fff!important}
 </style>
