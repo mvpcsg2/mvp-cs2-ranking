@@ -40,7 +40,7 @@ function getCors(request, env) {
   return (allowedOrigins.has(origin) || isProjectPreview)
     ? {
         "access-control-allow-origin": origin,
-        "access-control-allow-methods": "GET, POST, OPTIONS",
+        "access-control-allow-methods": new URL(request.url).pathname.startsWith("/api/music/tracks/") ? "GET, POST, DELETE, OPTIONS" : "GET, POST, OPTIONS",
         "access-control-allow-headers": "content-type, authorization",
         "vary": "Origin",
       }
