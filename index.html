@@ -5551,7 +5551,7 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
       <div class="site-brand-logo" id="siteBrandLogo" aria-label="Логотип CSTT"><span class="site-brand-monogram">CSTT</span></div>
       <div class="site-brand-copy"><div class="site-brand-name">CSTT</div><div class="site-brand-tagline">COUNTER-STRIKE TOP TEAM</div></div>
     </div>
-    <div class="site-brand-caption">COUNTER-STRIKE ESPORTS COMMUNITY</div>
+    <div class="site-brand-caption">DESIGN PREVIEW · READ ONLY</div>
   </div>
 </div>
 <div class="crumb" id="rankingCrumb">COUNTER-STRIKE 2 · TEAM RANKING</div><div class="heading" id="rankingHeading"><div><h1>Рейтинг команд</h1><div class="sub">Собственный рейтинг киберспортивных команд</div></div><a class="ranking-heading-ad" id="rankingTopAd" href="#" target="_blank" rel="noopener noreferrer" aria-label="Рекламная панель CSTT"><img alt="Реклама CSTT" hidden><span class="ranking-heading-ad-copy">ЗДЕСЬ МОГЛА БЫТЬ РАЗМЕЩЕНА</span><strong>ВАША РЕКЛАМА</strong><small>CSTT ESPORTS</small></a><div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap"><button class="btn hidden" id="adminPanelBtn" type="button">⚙ Панель админа</button><button class="btn hidden" id="adminUiToggle" type="button">Скрыть админку</button><button class="btn primary hidden" id="addBtn">＋ Добавить команду</button></div></div>
@@ -5581,6 +5581,8 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
 <script>
 if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorized domain'); }
 const LOCAL_STORE = 'mvp_cs2_ranking_v3';
+// Demo branch only: public, read-only preview. Never merge into main.
+const ESPORTS_READONLY_DEMO=location.hostname.endsWith('.mvp-cs2-ranking.pages.dev');
 // Production uses the canonical Worker. Each preview uses its matching Worker preview.
 const MVP_API_URL = (() => {
   const host = window.location.hostname.toLowerCase();
@@ -5599,12 +5601,13 @@ function saveCurrentAccount(token,user){if(!token||!user)return;const rows=getSa
 
 
 async function mvpApiRequest(path, options={}){
+  if(ESPORTS_READONLY_DEMO&&String(options.method||'GET').toUpperCase()!=='GET')throw new Error('Демонстрационная версия: только просмотр.');
   const headers = new Headers(options.headers || {});
   headers.set('accept','application/json');
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  const token = ESPORTS_READONLY_DEMO?null:localStorage.getItem(AUTH_TOKEN_KEY);
   if(token)headers.set('authorization','Bearer '+token);
   if(options.body && !(options.body instanceof Blob) && !(options.body instanceof ArrayBuffer) && !(options.body instanceof FormData))headers.set('content-type','application/json');
-  const response = await fetch(MVP_API_URL+path,{...options,headers});
+  const response = await fetch((ESPORTS_READONLY_DEMO?'https://mvp-cs2-api.mvpcsgo2.workers.dev':MVP_API_URL)+path,{...options,headers});
   const type=response.headers.get('content-type')||'';
   const payload=type.includes('application/json')?await response.json():{ok:response.ok,data:await response.text()};
   if(!response.ok||payload?.ok===false)throw new Error(payload?.error||'Ошибка сервера ('+response.status+').');
@@ -5913,7 +5916,7 @@ function applyDesignMode(mode){
 }
 let currentHolidayThemeEnabled=false;
 let currentEsportsThemeEnabled=false;
-function applyEsportsTheme(enabled){currentEsportsThemeEnabled=enabled===true;document.documentElement.classList.toggle('mvp-esports-2',currentEsportsThemeEnabled);}
+function applyEsportsTheme(enabled){currentEsportsThemeEnabled=ESPORTS_READONLY_DEMO||enabled===true;document.documentElement.classList.toggle('mvp-esports-2',currentEsportsThemeEnabled);}
 let currentSiteLogoUrl='/assets/cstt-logo.svg', currentSiteBackgroundUrl='', currentPlayerPortraitBackgroundUrl='', currentSideAdLeftUrl='', currentSideAdRightUrl='', currentSideAdLeftTarget='', currentSideAdRightTarget='', currentTopAdUrl='', currentTopAdTarget='', currentSideAdsEnabled=true, currentTopAdEnabled=true;
 function renderSiteBrand(){
   const host=document.getElementById('siteBrandLogo');
