@@ -23532,3 +23532,60 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .cstt-hltv-
 .cstt-career-control .cstt-career-end{margin-top:7px;max-width:100%;white-space:normal;background:#973d40!important;border:1px solid #b65b5e!important;color:#fff!important;font-weight:750}
 @media(max-width:600px){.cstt-career-control{padding:9px}.cstt-career-control .cstt-career-end{width:100%}.cstt-career-badge{font-size:9px}}
 </style>
+
+<style id="cstt-desktop-player-portrait-fill">
+/* Desktop: let the portrait fill its existing grid column without altering
+   the profile information, overlays, navigation or mobile layout. */
+@media screen and (min-width:981px){
+  html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv > .player-profile-portrait{
+    position:relative!important;
+    display:block!important;
+    align-self:start!important;
+    justify-self:stretch!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+  }
+  html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv > .player-profile-portrait > .player-profile-photo{
+    position:relative!important;
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:4/5!important;
+    align-self:start!important;
+    margin:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+    overflow:hidden!important;
+  }
+  html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-photo > .player-main-avatar{
+    position:absolute!important;
+    inset:0!important;
+    display:block!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    padding:0!important;
+    margin:0!important;
+    object-fit:contain!important;
+    object-position:center bottom!important;
+  }
+  html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-photo > :is(.player-country-marker,.player-team-marker){
+    min-height:0!important;
+    min-width:0!important;
+  }
+}
+</style>
