@@ -23589,3 +23589,26 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .cstt-hltv-
   }
 }
 </style>
+
+<style id="cstt-player-achievement-rating-refinement">
+@media(min-width:701px){
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split.has-mvp{
+ grid-template-columns:minmax(0,1fr) max-content!important;column-gap:6px!important;
+}
+html body #mainWorkspacePanel.player-profile-modal .player-achievements-split.has-mvp .player-achievements-champion{
+ justify-self:end!important;justify-content:flex-end!important;
+}
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary{
+ padding-top:0!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-summary-head{
+ width:calc(100% + 28px)!important;max-width:none!important;margin:0 -14px!important;
+ padding:5px 14px!important;box-sizing:border-box!important;border-radius:9px 9px 0 0!important;
+}
+@media(max-width:700px){
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.player-profile-modal .player-profile-panels-row > .player-rating-summary .player-rating-summary-head{
+ width:calc(100% + 20px)!important;margin:0 -10px!important;padding:5px 10px!important;
+}
+}
+</style>
