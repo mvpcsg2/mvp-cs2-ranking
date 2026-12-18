@@ -22752,3 +22752,136 @@ html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .p
 html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace #resultsRefresh{background:var(--cstt-primary,#174b87)!important;color:var(--cstt-primary-ink,#fff)!important;-webkit-text-fill-color:currentColor!important;border-color:var(--cstt-primary,#174b87)!important}
 html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-results-pager .btn{background:var(--cstt-card,var(--soft))!important;color:var(--cstt-fg,var(--ink))!important;-webkit-text-fill-color:currentColor!important;border-color:var(--cstt-border,var(--line))!important}
 </style>
+
+<style id="cstt-mobile-audit-20261218">
+/* CSTT phone layout: no palette, desktop or application behavior changes. */
+@media screen and (max-width:760px){
+  html body header.top{
+    box-sizing:border-box!important;display:flex!important;flex-flow:row wrap!important;
+    width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+    padding:6px 8px!important;gap:5px!important;align-items:center!important;overflow:visible!important;
+    position:relative!important;
+  }
+  html body header.top>.online-presence{
+    position:relative!important;order:0!important;flex:0 0 auto!important;inset:auto!important;
+    transform:none!important;width:auto!important;margin:0!important;font-size:10px!important;
+  }
+  html body header.top>.topright{
+    order:1!important;flex:1 1 155px!important;min-width:0!important;max-width:100%!important;
+    flex-flow:row wrap!important;justify-content:flex-end!important;margin:0!important;gap:5px!important;
+  }
+  html body header.top>.topright .social-links{flex-wrap:wrap!important;gap:4px!important}
+  html body header.top .social-btn{height:27px!important;width:27px!important}
+  html body header.top #loginBtn{font-size:11px!important;min-height:30px!important;padding:5px 8px!important}
+  html body header.top #adminState{font-size:10px!important;max-width:100%;overflow-wrap:anywhere;white-space:normal!important}
+  html body header.top>.main-nav{
+    order:2!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    display:flex!important;flex-flow:row nowrap!important;justify-content:flex-start!important;gap:4px!important;
+    margin:0!important;padding:3px 0 5px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    scrollbar-width:thin!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y;
+  }
+  html body header.top>.main-nav .nav-btn{
+    font-size:12px!important;flex:0 0 auto!important;white-space:nowrap!important;
+    min-height:36px!important;line-height:1.15!important;padding:8px 10px!important;
+  }
+  html body header.top #onlineUsersPanel{max-width:calc(100vw - 24px)!important}
+  html body .wrap{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:6px auto 12px!important;padding:0 8px 75px!important}
+  html body .wrap>.site-brand-bar{margin:0 0 8px!important;max-width:100%!important}
+  html body .site-brand-inner{min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;gap:5px!important}
+  html body .ranking-with-news{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  html body .ranking-with-news>:is(.panel,.mvp-season-rail,.mvp-news-rail),html body #mainWorkspace{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+  html body #mainWorkspacePanel{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+  html body #mainWorkspacePanel:not(.social-modal) .page-head{flex-wrap:wrap!important;gap:9px!important;min-width:0!important}
+  html body #mainWorkspacePanel .page-head>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  html body #mainWorkspacePanel .page-head h2{overflow-wrap:anywhere}
+  html body :is(#mainWorkspacePanel,#rankingPanelContent,#teamHubContent,#modalRoot) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select){max-width:100%;min-width:0;box-sizing:border-box}
+  html body :is(#mainWorkspacePanel,#teamHubContent,#modalRoot) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),textarea,select){font-size:16px!important}
+  html body :is(#mainWorkspacePanel,#teamHubContent,#modalRoot) .notice{max-width:100%;min-width:0;overflow-wrap:anywhere}
+  html body #modalRoot .modal{max-width:calc(100vw - 16px)!important;min-width:0!important;box-sizing:border-box!important}
+  html body #modalRoot .modalfoot{flex-wrap:wrap!important;gap:6px!important}
+  html body #mainWorkspace.cstt-home-overlay #mainWorkspacePanel .cstt-hltv-grid{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"center" "right" "left";gap:12px!important;
+  }
+  .cstt-hltv-center{grid-area:center}.cstt-hltv-left{grid-area:left}.cstt-hltv-right{grid-area:right}
+  html body #mainWorkspacePanel .cstt-hltv-event{height:clamp(170px,52vw,260px)!important}
+  html body #mainWorkspacePanel .cstt-hltv-event h1{font-size:clamp(20px,5.5vw,28px)!important}
+  html body #mainWorkspacePanel .cstt-hltv-event p{font-size:12px!important}
+  html body #mainWorkspacePanel :is(.cstt-hltv-side-box h3,.cstt-hltv-player,.cstt-hltv-rank-row,.cstt-hltv-more,.cstt-hltv-side-link,.cstt-hltv-events a,.cstt-hltv-activity a,.cstt-hltv-featured-copy b,.cstt-hltv-news-copy b,.cstt-hltv-simple-news){font-size:12px!important;overflow-wrap:anywhere}
+  html body #mainWorkspacePanel .cstt-hltv-side-box h3{padding:9px!important}
+  html body #mainWorkspacePanel .cstt-hltv-rank-row{grid-template-columns:24px minmax(0,1fr)!important;gap:7px!important}
+  html body #mainWorkspacePanel .cstt-hltv-news{padding:9px!important;gap:8px!important}
+  html body #mainWorkspacePanel .cstt-hltv-news-thumb{width:48px!important;min-width:48px!important}
+  html body #mainWorkspacePanel .cstt-hltv-news-copy :is(small,em){font-size:10px!important}
+  html body #mainWorkspacePanel .cstt-hltv-tabs a{font-size:11px!important;min-height:35px;display:grid;place-items:center;overflow-wrap:anywhere}
+  html body #mainWorkspacePanel .cstt-hltv-footer{flex-wrap:wrap}
+  html body #rankingPanelContent :is(.tablehead,#teams,.team-card,.team-main){min-width:0!important;max-width:100%!important}
+  html body #rankingPanelContent .tablehead,html body #teams>.team-card>.team-main{
+    grid-template-columns:32px minmax(0,1fr) 64px!important;gap:5px!important;padding:6px!important;
+  }
+  html body #teams>.team-card>.team-main:has(.actions:not([hidden]):not(.hidden)){grid-template-columns:32px minmax(0,1fr) 95px!important}
+  html body #teams .team-main .team-name-points{flex-wrap:wrap!important;justify-content:flex-start!important;gap:3px 7px!important}
+  html body #teams .team-main .name{font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere!important;min-width:0!important}
+  html body #teams .team-main .players{font-size:10px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  html body #teams .team-main .points strong{font-size:11px!important}
+  html body #teams .team-main .points small{font-size:8px!important}
+  html body #teams .team-main .team-right-tools,html body #teams .team-main .actions{flex-wrap:wrap!important;justify-content:flex-end!important;min-width:0!important}
+  html body #teams .team-main .actions .tiny{width:26px!important;height:28px!important;min-width:26px!important}
+  html body #teams .roster-grid.roster-horizontal-scroll{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  html body #teams .roster-grid.roster-horizontal-scroll .roster-player-name{font-size:11px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  html body #teams .roster-grid.roster-horizontal-scroll .roster-player-photo{max-width:100px!important}
+  html body .cstt-player-directory{max-width:100%!important;min-width:0!important;overflow-x:auto!important;overscroll-behavior-x:contain}
+  html body #mainWorkspacePanel.cstt-results-workspace .cstt-result-row{
+    grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 31px!important;gap:5px!important;padding:8px 6px!important;
+  }
+  html body #mainWorkspacePanel.cstt-results-workspace .cstt-result-event{grid-row:2;grid-column:1/4;padding-top:5px;border-top:1px solid var(--line)}
+  html body #mainWorkspacePanel.cstt-results-workspace .cstt-result-bo{grid-column:4;grid-row:1/3}
+  html body #mainWorkspacePanel.cstt-results-workspace :is(.cstt-result-team>span:not(.cstt-result-initial),.cstt-result-event>span){white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.25;overflow:visible!important}
+  html body #mainWorkspacePanel.cstt-results-workspace .cstt-result-team{gap:4px!important}
+  html body #mainWorkspacePanel.cstt-results-workspace .cstt-result-logo,html body #mainWorkspacePanel.cstt-results-workspace .cstt-result-initial{width:20px!important;height:20px!important;flex-basis:20px!important}
+  html body #mainWorkspacePanel.cstt-results-workspace .cstt-results-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:9px!important}
+  .cstt-results-filters label:first-child{grid-column:1/-1}
+  .cstt-results-pager{flex-wrap:wrap}
+  html body #teamHubContent .cstt-compact-list{max-width:100%;max-height:min(55vh,440px);padding-right:3px}
+  html body #teamHubContent [data-cstt-roster-list] .notice{grid-template-columns:minmax(0,1fr)!important}
+  html body #teamHubContent [data-cstt-roster-list] .notice>div{min-width:0;flex-wrap:wrap!important;justify-content:flex-start!important}
+  html body #teamHubContent .cstt-request-item .btn{white-space:normal!important;max-width:100%}
+  html body #mainWorkspacePanel.tourney-modal{padding:10px!important}
+  html body #tournamentContent .cstt-events-center{padding:8px!important}
+  html body #tournamentContent :is(.tourney-section,.cstt-events-center,.cstt-events-filters){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+  html body #tournamentContent .tourney-rounds{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain}
+  html body #mainWorkspace:not(.hidden):has(> #mainWorkspacePanel.social-modal){
+    width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:visible!important;padding:0!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspacePanel.social-modal,html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+    width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+    box-sizing:border-box!important;overflow:visible!important;margin:0!important;padding:10px 8px!important;
+  }
+  html body #mainWorkspacePanel.social-modal>.cstt-social-phone-shell{
+    display:flex!important;flex-direction:column!important;aspect-ratio:auto!important;
+  }
+  html body #mainWorkspacePanel.social-modal :is(.social-main,.social-feed-layout,.social-feed-primary,.social-feed-list,.social-post,.social-composer,.social-people-wrap,.social-chat-panel,.social-directory-results,.social-profile-editor,.social-public-profile){
+    min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspacePanel.social-modal :is(.social-main,.social-feed-layout,.social-feed-primary,.social-feed-list){
+    height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+  }
+  html body #mainWorkspacePanel.social-modal .social-feed-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  html body #mainWorkspacePanel.social-modal .social-feed-primary{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;gap:10px!important}
+  html body #mainWorkspacePanel.social-modal .social-people-strip{max-width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain}
+  html body #mainWorkspacePanel.social-modal :is(.social-post-head,.social-post-actions,.social-feed-toolbar,.social-composer-bottom,.social-compose-bottom-row){flex-wrap:wrap!important;min-width:0!important}
+  html body #mainWorkspacePanel.social-modal .social-post-body{white-space:pre-wrap;overflow-wrap:anywhere!important;word-break:normal!important;font-size:14px!important;line-height:1.5!important}
+  html body #mainWorkspacePanel.social-modal .social-post-author{min-width:0!important;overflow-wrap:anywhere}
+  html body #mainWorkspacePanel.social-modal .social-feed-toolbar select{min-width:0!important;max-width:100%!important}
+  html body #mainWorkspacePanel.social-modal .social-side-rail{position:static!important;min-width:0!important;max-width:100%!important}
+  html body #mainWorkspacePanel.social-modal .social-chat-messages{max-height:55vh!important;overflow-y:auto!important}
+  html body #mainWorkspacePanel.social-modal #socialGlobalDock{position:sticky!important;left:auto!important;right:auto!important;bottom:0!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:10px 0 0!important;box-sizing:border-box!important}
+  html body #mainWorkspacePanel.social-modal #socialGlobalDock button{min-width:0!important;max-width:100%!important;flex:1 1 0!important;padding:4px 2px!important}
+}
+@media screen and (max-width:360px){
+  html body #teams .roster-grid.roster-horizontal-scroll{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #mainWorkspacePanel.cstt-results-workspace .cstt-result-row{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) 25px!important;gap:4px!important}
+  html body #tournamentContent .cstt-events-filters{grid-template-columns:minmax(0,1fr)!important}
+}
+
+</style>
