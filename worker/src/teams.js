@@ -94,6 +94,27 @@ async function steamCallback(request,env,cors,sql){
 }
 async function handleApi(request,env,cors,sql){
   const url=new URL(request.url),path=url.pathname,method=request.method;
+
+  if(path==="/api/teams/career"&&method==="GET"){
+    const active=await currentUser(sql,request);
+    const rows=await sql`SELECT id,nickname,retired_at,team_id FROM public.cs2_players WHERE auth_user_id=${active.id}::uuid AND is_banned=false ORDER BY (retired_at IS NULL) DESC,id LIMIT 1`;
+    const captains=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
+    const player=rows[0];
+    return json({ok:true,career_status:player?(player.retired_at?"retired":"player"):"user",player_id:player?.id??null,retired_at:player?.retired_at??null,is_captain:captains.length>0},200,cors);
+  }
+  if(path==="/api/teams/retire"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request);
+    if(p.confirm!==true)return fail("Подтверди завершение карьеры.",400,cors);
+    const captains=await sql`SELECT 1 FROM public.mvp_team_captains WHERE user_id=${active.id}::uuid LIMIT 1`;
+    if(captains.length)return fail("Сначала передай капитанство или закрой команду.",409,cors);
+    const rows=await sql.query("WITH target AS MATERIALIZED (\n SELECT p.id,p.nickname,p.team_id,p.auth_user_id\n FROM public.cs2_players p\n WHERE p.auth_user_id=$1::uuid AND p.retired_at IS NULL AND p.is_banned=false\n   AND NOT EXISTS(SELECT 1 FROM public.mvp_team_captains c WHERE c.user_id=$1::uuid)\n FOR UPDATE OF p\n), members AS MATERIALIZED (\n SELECT m.team_id FROM public.mvp_team_memberships m\n WHERE m.user_id=$1::uuid AND m.status='active' AND EXISTS(SELECT 1 FROM target)\n), affected AS MATERIALIZED (\n SELECT team_id FROM target WHERE team_id IS NOT NULL UNION SELECT team_id FROM members\n), retired AS (\n UPDATE public.cs2_players p SET retired_at=now(),team_id=NULL,is_reserve=false\n FROM target t WHERE p.id=t.id RETURNING p.id,p.nickname,p.retired_at\n), membership AS (\n UPDATE public.mvp_team_memberships m SET status='left',is_reserve=false\n WHERE m.user_id=$1::uuid AND m.status='active' AND EXISTS(SELECT 1 FROM retired)\n RETURNING m.team_id\n), roster AS (\n UPDATE public.teams t SET\n players=COALESCE((SELECT string_agg(btrim(x.name),', ' ORDER BY x.ord)\n   FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS x(name,ord)\n   WHERE btrim(x.name)<>'' AND NOT EXISTS(SELECT 1 FROM target p WHERE lower(btrim(x.name))=lower(btrim(p.nickname)))), ''),\n player_photos=COALESCE((SELECT jsonb_agg(COALESCE(t.player_photos->((x.ord-1)::int),'\"\"'::jsonb) ORDER BY x.ord)\n   FROM regexp_split_to_table(coalesce(t.players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS x(name,ord)\n   WHERE btrim(x.name)<>'' AND NOT EXISTS(SELECT 1 FROM target p WHERE lower(btrim(x.name))=lower(btrim(p.nickname)))), '[]'::jsonb),\n reserve_players=COALESCE((SELECT string_agg(btrim(x.name),', ' ORDER BY x.ord)\n   FROM regexp_split_to_table(coalesce(t.reserve_players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS x(name,ord)\n   WHERE btrim(x.name)<>'' AND NOT EXISTS(SELECT 1 FROM target p WHERE lower(btrim(x.name))=lower(btrim(p.nickname)))), '')\n FROM affected a WHERE t.id=a.team_id AND EXISTS(SELECT 1 FROM retired)\n RETURNING t.id\n), pending_joins AS (\n UPDATE public.mvp_team_join_applications SET status='rejected',reviewed_at=now()\n WHERE user_id=$1::uuid AND status='pending' AND EXISTS(SELECT 1 FROM retired)\n RETURNING id\n), pending_creations AS (\n UPDATE public.mvp_team_creation_requests SET status='rejected',reviewed_at=now(),moderator_note='Career retired'\n WHERE user_id=$1::uuid AND status='pending' AND EXISTS(SELECT 1 FROM retired)\n RETURNING id\n), social AS (\n UPDATE public.mvp_social_profiles SET looking_for_team=false,updated_at=now()\n WHERE user_id=$1::uuid AND EXISTS(SELECT 1 FROM retired) RETURNING user_id\n)\nSELECT id,nickname,retired_at FROM retired",[active.id]);
+    if(!rows.length){
+      const already=await sql`SELECT id,retired_at FROM public.cs2_players WHERE auth_user_id=${active.id}::uuid AND retired_at IS NOT NULL AND is_banned=false LIMIT 1`;
+      if(already.length)return json({ok:true,career_status:"retired",retired_at:already[0].retired_at},200,cors);
+      return fail("Активный профиль игрока не найден.",409,cors);
+    }
+    return json({ok:true,career_status:"retired",retired_at:rows[0].retired_at},200,cors);
+  }
   if(path==="/api/teams/country"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request);
     const teamId=String(p.team_id||"");

@@ -55,7 +55,8 @@ async function profileRow(sql,whereClause,params){
     SELECT u.id::text AS user_id,u.username,
       COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,
       p.avatar_url,p.bio,p.region,p.role,p.skill_level,p.favorite_team_name,
-      p.steam_profile_url,p.looking_for_team,p.is_verified,p.is_public,p.created_at,p.updated_at
+      p.steam_profile_url,p.looking_for_team,p.is_verified,p.is_public,p.created_at,p.updated_at,
+      CASE WHEN EXISTS(SELECT 1 FROM public.cs2_players career WHERE career.auth_user_id=u.id AND career.retired_at IS NULL AND career.is_banned=false) THEN 'player' WHEN EXISTS(SELECT 1 FROM public.cs2_players career WHERE career.auth_user_id=u.id AND career.retired_at IS NOT NULL AND career.is_banned=false) THEN 'retired' ELSE 'user' END AS career_status
     FROM public.mvp_auth_users u
     LEFT JOIN public.mvp_social_profiles p ON p.user_id=u.id
     WHERE ${whereClause}
@@ -71,7 +72,7 @@ function publicProfile(row){
     avatar_url:row.avatar_url||"",bio:row.bio||"",region:row.region||"",
     role:row.role||"",skill_level:row.skill_level||"",
     favorite_team_name:row.favorite_team_name||"",steam_profile_url:row.steam_profile_url||"",
-    looking_for_team:Boolean(row.looking_for_team),is_verified:Boolean(row.is_verified),created_at:row.created_at,updated_at:row.updated_at
+    looking_for_team:Boolean(row.looking_for_team),is_verified:Boolean(row.is_verified),career_status:row.career_status||'user',created_at:row.created_at,updated_at:row.updated_at
   };
 }
 
@@ -235,7 +236,8 @@ export async function handleSocialRequest(request,env,cors){
         SELECT u.id::text AS user_id,u.username,
           COALESCE(NULLIF(p.display_name,''),u.username) AS display_name,
           p.avatar_url,p.bio,p.region,p.role,p.skill_level,p.favorite_team_name,
-          p.steam_profile_url,p.looking_for_team,p.is_verified,p.updated_at
+          p.steam_profile_url,p.looking_for_team,p.is_verified,p.updated_at,
+          CASE WHEN EXISTS(SELECT 1 FROM public.cs2_players career WHERE career.auth_user_id=u.id AND career.retired_at IS NULL AND career.is_banned=false) THEN 'player' WHEN EXISTS(SELECT 1 FROM public.cs2_players career WHERE career.auth_user_id=u.id AND career.retired_at IS NOT NULL AND career.is_banned=false) THEN 'retired' ELSE 'user' END AS career_status
         FROM public.mvp_social_profiles p
         JOIN public.mvp_auth_users u ON u.id=p.user_id
         WHERE p.is_public=true

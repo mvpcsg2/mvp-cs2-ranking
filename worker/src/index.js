@@ -450,7 +450,8 @@ export default {
                  faceit_profile_url, faceit_elo, faceit_skill_level,
                  faceit_last_synced_at, country_code,
                  real_name, age, contract_status, top20_history,
-                 profile_prize_money, x_url, twitch_url, instagram_url, hltv_url
+                 profile_prize_money, x_url, twitch_url, instagram_url, hltv_url, retired_at,
+                 (retired_at IS NOT NULL) AS is_retired
           FROM public.cs2_players
           ORDER BY nickname ASC
           LIMIT 2000
