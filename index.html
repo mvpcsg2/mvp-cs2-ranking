@@ -23258,4 +23258,19 @@ html.mvp-esports-2 body[data-theme][data-design] label:has(>span>#esportsThemeEn
  html.mvp-esports-2 body[data-theme][data-design] header.top{border-bottom:1px solid var(--cstt-border)!important}
  html.mvp-esports-2 body[data-theme][data-design] .wrap{max-width:100%!important}
 }
+
+/* Compact season navigation: keep the actual page content above the fold at laptop widths. */
+html.mvp-esports-2 body[data-theme][data-design] .season-rail-section{min-height:0!important;height:auto!important}
+html.mvp-esports-2 body[data-theme][data-design] .season-rail-note{margin-top:0!important}
+html.mvp-esports-2 body[data-theme][data-design] .season-rail-head{letter-spacing:.08em!important}
+@media(min-width:1120px){
+ html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card{margin-bottom:8px!important;border-radius:9px!important;overflow:hidden!important}
+ html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main{min-height:58px!important;padding-top:8px!important;padding-bottom:8px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .name{font-size:15px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .players{font-size:11px!important}
+}
+@media(min-width:1120px) and (max-width:1450px){
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-rail-list{flex-direction:row!important;overflow:visible!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-rail-section{min-height:0!important;height:auto!important}
+}
 </style>
