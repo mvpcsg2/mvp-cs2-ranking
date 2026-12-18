@@ -11944,14 +11944,14 @@ function newsAutomaticCard(row){
 }
 function newsPageCard(item){return item.kind==='editorial'?newsEditorialCard(item.row):newsAutomaticCard(item.row)}
 async function openNewsCenter(filter='all'){
+  if(filter==='transfer')filter='all';
   newsCenterFilter=filter;setMainNavActive('news',filter==='all'?'/news':'/news/'+encodeURIComponent(filter));
   const canPublish=can('manage_news');
   showMainWorkspace(`<div class="news-hub">
-    <div class="news-hub-hero"><div><div class="crumb" style="color:#d9b967">CSTT · MEDIA</div><h2>Новости</h2><p>Трансферы, блокировки, объявления и события киберспортивного сообщества.</p></div>${canPublish?'<button class="btn primary" id="createEditorialNews">＋ Опубликовать новость</button>':''}</div>
+    <div class="news-hub-hero"><div><div class="crumb" style="color:#d9b967">CSTT · MEDIA</div><h2>Новости</h2><p>Блокировки, объявления и события киберспортивного сообщества.</p></div>${canPublish?'<button class="btn primary" id="createEditorialNews">＋ Опубликовать новость</button>':''}</div>
     <div class="news-hub-toolbar"><div class="news-hub-tabs">
       <button class="news-hub-tab ${filter==='all'?'active':''}" data-news-filter="all" type="button">Все</button>
       <button class="news-hub-tab ${filter==='editorial'?'active':''}" data-news-filter="editorial" type="button">Новости сайта</button>
-      <button class="news-hub-tab ${filter==='transfer'?'active':''}" data-news-filter="transfer" type="button">Трансферы</button>
       <button class="news-hub-tab ${filter==='ban'?'active':''}" data-news-filter="ban" type="button">Блокировки</button>
     </div><button class="btn" id="closeNewsCenter" type="button">Закрыть</button></div>
     <div id="newsHubContent"><div class="news-hub-empty">Загружаем публикации…</div></div>
@@ -11980,7 +11980,7 @@ async function loadNewsHubItems(filter=newsCenterFilter){
   let items=[...articles.map(row=>({kind:'editorial',row,date:new Date(row.created_at).getTime()||0})),...events.map(row=>({kind:'automatic',row,date:new Date(row.created_at).getTime()||0}))];
   items=items.filter(item=>{
     if(filter==='editorial')return item.kind==='editorial';
-    if(filter==='transfer')return item.kind==='automatic'&&transferTypes.includes(item.row.event_type);
+    if(item.kind==='automatic'&&transferTypes.includes(item.row.event_type))return false;
     if(filter==='ban')return item.kind==='automatic'&&['player_banned','team_banned'].includes(item.row.event_type);
     return true;
   }).sort((a,b)=>b.date-a.date);
