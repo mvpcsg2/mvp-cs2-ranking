@@ -22885,3 +22885,155 @@ html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .c
 }
 
 </style>
+
+<style id="cstt-mobile-profile-roster-fix-20261218">
+/* Phone-only correction: five-player row and contained player profile. */
+@media screen and (max-width:760px){
+  html body #teams>.team-card>.roster-expanded>.roster-grid.roster-horizontal-scroll{
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    grid-auto-flow:row!important;grid-auto-columns:auto!important;gap:3px!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;
+    align-items:start!important;padding:2px 0!important;
+  }
+  html body #teams>.team-card>.roster-expanded>.roster-grid>.roster-player{
+    width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;padding:0!important;gap:2px!important;
+  }
+  html body #teams>.team-card>.roster-expanded>.roster-grid .roster-player-photo{
+    width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+  }
+  html body #teams>.team-card>.roster-expanded>.roster-grid .roster-player-name-line{
+    display:flex!important;flex-wrap:wrap!important;gap:2px!important;top:0!important;min-height:18px!important;align-content:center!important;justify-content:center!important;
+    width:100%!important;max-width:100%!important;white-space:normal!important;
+  }
+  html body #teams>.team-card>.roster-expanded>.roster-grid .roster-player-name{
+    font-size:clamp(7px,2.4vw,10px)!important;line-height:1.2!important;text-align:center!important;
+    width:auto!important;max-width:100%!important;min-width:0!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;
+  }
+  html body #teams>.team-card>.roster-expanded>.roster-grid .roster-player-country-flag{
+    width:12px!important;min-width:12px!important;height:9px!important;flex:0 0 12px!important;
+  }
+  html body #teams>.team-card>.roster-expanded>.roster-grid .country-flag-emoji{font-size:10px!important;line-height:10px!important}
+  html body #teams>.team-card>.roster-expanded>.roster-grid .roster-swipe-hint{display:none!important}
+  html body .ranking-with-news:has(#mainWorkspacePanel.player-profile-modal){grid-template-columns:minmax(0,1fr)!important}
+  html body #rankingPanel:has(#mainWorkspacePanel.player-profile-modal),
+  html body #mainWorkspace:has(>#mainWorkspacePanel.player-profile-modal){
+    min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal{
+    position:relative!important;inset:auto!important;transform:none!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    padding:6px!important;margin:0!important;box-sizing:border-box!important;overflow:visible!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal :is(.player-profile-content-grid,.player-profile-main-column,.player-career-panel,.player-profile-panels-row,.player-career-tabs,.player-hltv-awards-strip-full,.cstt-player-stats-tab-panel,.modalfoot){
+    width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-content-grid{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;grid-auto-rows:auto!important;gap:8px!important;overflow:visible!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-main-column{
+    display:block!important;grid-column:1!important;grid-row:auto!important;overflow:visible!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv{
+    display:grid!important;grid-template-columns:clamp(82px,26vw,114px) minmax(0,1fr)!important;
+    grid-template-rows:auto!important;grid-auto-rows:min-content!important;grid-auto-flow:row!important;align-items:start!important;
+    gap:4px 8px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    padding:7px!important;margin:0 0 8px!important;box-sizing:border-box!important;overflow:visible!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv>.player-profile-portrait{
+    grid-column:1!important;grid-row:1/span 4!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    align-self:start!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo{
+    width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+    aspect-ratio:3/4!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo>.player-main-avatar{
+    width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo>.player-hltv-stats-tab{
+    width:100%!important;max-width:100%!important;min-width:0!important;min-height:25px!important;font-size:10px!important;padding:4px 2px!important;
+  }
+  /* Identity and first three detail rows remain next to portrait; everything
+     below them (including administrator-only sections) uses the full card. */
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv>.player-profile-info{display:contents!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info>*{
+    grid-column:1/-1!important;grid-row:auto!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow-wrap:anywhere;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info>:nth-child(-n+4){grid-column:2!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-profile-name{font-size:16px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-hltv-detail-row{
+    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;
+    gap:3px!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:28px!important;padding:4px 0!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-hltv-detail-row>:is(span,strong){
+    font-size:11px!important;line-height:1.25!important;max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;white-space:normal!important;padding:0!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-hltv-detail-row>strong{flex-wrap:wrap!important;justify-content:flex-end!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-profile-teamline{gap:3px!important;flex-wrap:wrap!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-profile-teamline img{width:15px!important;height:15px!important;min-width:0!important;flex:0 0 15px!important;object-fit:contain!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-profile-teamline span{white-space:normal!important;overflow-wrap:anywhere!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-hltv-achievements-row-compact{display:block!important;min-height:0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-info .player-achievements-split{flex-direction:row!important;flex-wrap:wrap!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal :is(.player-prize-money,.player-prize-total,.player-prize-records,.player-prize-record,.player-prize-record-info,.player-profile-admin-actions,.player-admin-editor){
+    min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-record{gap:5px!important;padding:7px!important;flex-wrap:wrap!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-record-info{flex:1 1 105px!important;width:auto!important;overflow-wrap:anywhere!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-record>b{flex:0 0 auto!important;font-size:12px!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-remove{flex:0 0 28px!important;width:28px!important;min-width:28px!important;height:28px!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-total{padding:9px!important;flex-direction:column!important;align-items:stretch!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-total .btn{width:100%!important;white-space:normal!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal :is(.player-hltv-admin-grid,.player-links-editor){grid-template-columns:minmax(0,1fr)!important;width:100%!important;min-width:0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-role-edit-row{flex-wrap:wrap!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-career-tabs{gap:6px!important;padding:6px!important;margin-bottom:8px!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-career-tabs button{min-height:34px!important;flex:1 1 0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:9px!important;margin-top:8px!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>:is(.player-rating-summary,.player-match-rail){
+    grid-column:1!important;width:100%!important;max-width:100%!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary{
+    grid-row:1!important;padding:10px 10px 0!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-rating-summary-head{
+    min-width:0!important;max-width:100%!important;gap:5px!important;flex-wrap:wrap!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-rating-metrics{flex:0 0 auto!important;width:100%!important;min-width:0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-rating-metric{flex:0 0 auto!important;padding:13px 0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-rating-metric-line{gap:5px!important;min-width:0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-rating-metric-line>strong{min-width:0!important;overflow-wrap:anywhere!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-rating-metric-line>span{flex:0 0 auto!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-rating-summary-footer{
+    width:calc(100% + 20px)!important;max-width:none!important;margin:0 -10px!important;white-space:normal!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-match-rail{grid-row:2!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-rail-list{
+    width:100%!important;min-width:0!important;max-width:100%!important;max-height:400px!important;overflow-y:auto!important;overflow-x:hidden!important;
+    grid-template-columns:minmax(0,1fr)!important;box-sizing:border-box!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-rail-card{
+    width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:8px 9px 8px 6px!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-rail-top{
+    display:grid!important;grid-template-columns:minmax(0,1fr) 17px minmax(0,1fr) auto!important;gap:3px!important;align-items:center!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-opponent{gap:3px!important;min-width:0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-opponent strong{
+    font-size:11px!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important;min-width:0!important;
+  }
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-opponent img{width:16px!important;height:16px!important;flex:0 0 16px!important;min-width:0!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-score{font-size:14px!important;white-space:nowrap!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-rail-card .player-match-event{white-space:normal!important;overflow-wrap:anywhere!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-match-bottom{gap:4px!important;flex-wrap:wrap!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .cstt-player-stats-tab-panel:not([hidden]){grid-column:1!important;grid-row:auto!important;padding:8px!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .cstt-player-analytics{grid-template-columns:minmax(0,1fr)!important;min-width:0!important;max-width:100%!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal :is(.cstt-metric-grid,.cstt-stat-totals){grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important;max-width:100%!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .cstt-stat-totals small{white-space:normal!important;overflow-wrap:anywhere!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .modalfoot{display:flex!important;justify-content:flex-end!important;padding:8px 0!important;margin-top:10px!important}
+  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal #closePlayerProfile{max-width:100%!important;white-space:normal!important}
+}
+
+</style>
