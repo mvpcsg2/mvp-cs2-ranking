@@ -12579,6 +12579,7 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  // because several older dialogs are authored directly in English.
  const modalTranslations={
  en:{
+ "Формат":"Format",
  "Завершённые матчи CSTT":"Completed CSTT matches",
  "Поиск по нику или команде":"Search by player or team",
  "Поиск игрока":"Search player",
@@ -13256,6 +13257,7 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  'To message the administrator, log in or register.':'Чтобы написать сообщение администратору, войди в аккаунт или зарегистрируйся.',
  },
  uk:{
+ "Формат":"Формат",
  "Завершённые матчи CSTT":"Завершені матчі CSTT",
  "Поиск по нику или команде":"Пошук за ніком або командою",
  "Поиск игрока":"Пошук гравця",
@@ -13290,6 +13292,7 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  'To message the administrator, log in or register.':'Щоб написати адміністратору, увійди в обліковий запис або зареєструйся.',
  },
  de:{
+ "Формат":"Format",
  "Завершённые матчи CSTT":"Abgeschlossene CSTT-Spiele",
  "Поиск по нику или команде":"Spieler oder Team suchen",
  "Поиск игрока":"Spieler suchen",
@@ -22730,4 +22733,17 @@ html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalR
 .cstt-result-event,.cstt-result-bo{color:var(--muted)}.cstt-result-bo{text-align:right;font-size:11px;font-weight:700}
 .cstt-results-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px;color:var(--ink)}
 @media(max-width:600px){.cstt-result-row{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr) 35px;gap:5px;padding:8px}.cstt-result-event{grid-row:2;grid-column:1/4;padding-top:5px;border-top:1px solid var(--line)}.cstt-result-bo{grid-column:4;grid-row:1/3}.cstt-result-logo,.cstt-result-initial{width:20px;height:20px;flex-basis:20px}.cstt-results-filters{grid-template-columns:1fr 1fr}.cstt-results-filters label:first-child{grid-column:1/-1}.cstt-compact-list [data-member-action]{white-space:normal}}
+
+/* Follow CSTT's active day/night and design palette, without changing site backgrounds. */
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace{background:var(--cstt-panel,var(--bg))!important;color:var(--cstt-fg,var(--ink))!important;border-color:var(--cstt-border,var(--line))!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace :is(.cstt-results-filters,.cstt-result-row,.cstt-result-initial){background:var(--cstt-card,var(--soft))!important;color:var(--cstt-fg,var(--ink))!important;border-color:var(--cstt-border,var(--line))!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace :is(.cstt-result-day h3,.cstt-result-score){background:var(--cstt-raised,var(--soft))!important;color:var(--cstt-fg,var(--ink))!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-row:is(:hover,:focus-visible){background:var(--cstt-hover,var(--soft))!important;border-color:var(--cstt-primary,var(--line))!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace :is(.cstt-result-team,.cstt-result-team>span){color:var(--cstt-fg,var(--ink))!important;-webkit-text-fill-color:currentColor!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace :is(.cstt-result-event,.cstt-result-event>span,.cstt-result-bo,.cstt-result-score i,.cstt-results-filters label){color:var(--cstt-secondary,var(--muted))!important;-webkit-text-fill-color:currentColor!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score>b.is-win{color:var(--cstt-good,#167345)!important;-webkit-text-fill-color:var(--cstt-good,#167345)!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score>b.is-loss{color:var(--cstt-bad,#b42332)!important;-webkit-text-fill-color:var(--cstt-bad,#b42332)!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-results-filters :is(input,select),html body[data-theme][data-design] #teamHubContent .cstt-compact-search{background:var(--cstt-panel,var(--bg))!important;color:var(--cstt-fg,var(--ink))!important;border-color:var(--cstt-border,var(--line))!important;-webkit-text-fill-color:currentColor!important}
+html body[data-theme][data-design] #teamHubContent .cstt-request-item{background:var(--cstt-card,var(--soft))!important;color:var(--cstt-fg,var(--ink))!important;border-color:var(--cstt-border,var(--line))!important}
+html body[data-theme][data-design] #teamHubContent .cstt-request-item summary{color:var(--cstt-fg,var(--ink))!important;-webkit-text-fill-color:currentColor!important}
 </style>
