@@ -5521,6 +5521,7 @@ body .cstt-hltv-newslist.cstt-home-news-panel .cstt-home-news-list>a.cstt-home-n
     <button class="nav-btn" type="button" data-main-nav="live">LIVE</button>
     <button class="nav-btn" type="button" data-main-nav="tournament">Турнир</button>
     <button class="nav-btn" type="button" data-main-nav="matches">Матчи</button>
+    <button class="nav-btn" type="button" data-main-nav="results">Results</button>
     <button class="nav-btn" type="button" data-main-nav="streams">Трансляции</button>
     <button class="nav-btn" type="button" data-main-nav="players">Топ игроков</button>
     <button class="nav-btn" type="button" data-main-nav="news">Новости</button>
@@ -7824,6 +7825,36 @@ async function loadTeams(){
   if(teams.length)clearStatus();
   else if(!admin)clearStatus();
 }
+function setupTeamHubCompactLists(host){
+  host.querySelectorAll('[data-cstt-request-list],[data-cstt-roster-list]').forEach(container=>{
+    const requests=container.hasAttribute('data-cstt-request-list');
+    const cards=Array.from(container.querySelectorAll(requests?':scope > article':':scope > .notice'));
+    if(!cards.length)return;
+    const search=document.createElement('input');
+    search.type='search';search.placeholder=requests?'Поиск по нику или команде':'Поиск игрока';
+    search.setAttribute('aria-label',search.placeholder);search.className='cstt-compact-search';
+    const list=document.createElement('div');list.className='cstt-compact-list';
+    const empty=document.createElement('p');empty.className='sub';empty.textContent='Ничего не найдено.';empty.hidden=true;
+    const entries=cards.map(card=>{
+      const name=card.querySelector('b')?.textContent?.trim()||'Игрок';
+      let item=card;
+      if(requests){
+        item=document.createElement('details');item.className='cstt-request-item';
+        const title=document.createElement('summary');title.textContent=name;
+        item.append(title,card);
+      }
+      list.append(item);
+      return {item,query:name.toLocaleLowerCase()};
+    });
+    container.append(search,list,empty);
+    search.addEventListener('input',()=>{
+      const q=search.value.trim().toLocaleLowerCase();let count=0;
+      entries.forEach(({item,query})=>{item.hidden=!query.includes(q);if(!item.hidden)count++;});
+      empty.hidden=count!==0;
+    });
+  });
+}
+
 async function openTeamHub(){
   if(!currentUser){authModal('register');return;}
   navigateAppRoute('/team-hub');
@@ -7877,10 +7908,11 @@ async function openTeamHub(){
       if(admin||userPermissions.manage_team_applications){
         try{
           const review=await mvpApiRequest('/api/teams/admin/join-applications',{method:'GET'});
-          joinModerationPanel='<section class="panel" style="padding:15px;margin:12px 0"><h3>Заявки на вступление в команды</h3>'+((review.applications||[]).map(q=>'<article class="notice" style="margin:8px 0;padding:12px"><b>'+esc(q.username)+' → '+esc(q.team_name)+' ['+esc(q.team_tag||'')+']</b><div>Steam: '+esc(q.steam_id64||'не привязан')+' · '+esc(q.email)+'</div><div>Telegram: '+esc(q.telegram||'не указан')+'</div><p style="white-space:pre-wrap">'+esc(q.message||'')+'</p><button class="btn primary" data-team-join-moderate="accept" data-join-application-id="'+esc(q.id)+'">Принять в команду</button> <button class="btn" data-team-join-moderate="reject" data-join-application-id="'+esc(q.id)+'">Отклонить</button></article>').join('')||'<p class="sub">Ожидающих заявок нет.</p>')+'</section>';
+          joinModerationPanel='<section class="panel cstt-join-section" style="padding:15px;margin:12px 0"><details><summary>Заявки на вступление в команды <span class="cstt-join-count">'+(review.applications||[]).length+'</span></summary><div data-cstt-request-list>'+((review.applications||[]).map(q=>'<article class="notice" style="margin:8px 0;padding:12px"><b>'+esc(q.username)+' → '+esc(q.team_name)+' ['+esc(q.team_tag||'')+']</b><div>Steam: '+esc(q.steam_id64||'не привязан')+' · '+esc(q.email)+'</div><div>Telegram: '+esc(q.telegram||'не указан')+'</div><p style="white-space:pre-wrap">'+esc(q.message||'')+'</p><button class="btn primary" data-team-join-moderate="accept" data-join-application-id="'+esc(q.id)+'">Принять в команду</button> <button class="btn" data-team-join-moderate="reject" data-join-application-id="'+esc(q.id)+'">Отклонить</button></article>').join('')||'<p class="sub">Ожидающих заявок нет.</p>')+'</div></details></section>';
         }catch(error){joinModerationPanel='<div class="notice">Не удалось загрузить заявки на вступление: '+esc(error.message)+'</div>';}
       }
-      host.innerHTML='<section class="panel" style="padding:12px 14px;margin-bottom:10px"><details><summary style="cursor:pointer;font-weight:700">Игровые профили · '+(data.steam_id64?'Steam привязан':'Steam не привязан')+'</summary><div style="padding-top:8px"><p>'+steam+'</p><p>'+faceit+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(!data.steam_id64?'<button class="btn primary" id="linkSteamBtn">Привязать Steam</button>':'')+'<form id="faceitLinkForm" style="display:flex;gap:7px;flex-wrap:wrap"><input id="faceitNicknameInput" maxlength="40" placeholder="Ник FACEIT" value="'+esc(data.faceit_nickname||'')+'"><button class="btn" type="submit">Сохранить FACEIT</button></form></div></div></details></section>'+membership+createForm+(data.membership?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Состав команды · '+mainRosterCount+'/5 · резерв: '+reserveRosterCount+'</summary><div style="padding-top:8px">'+roster+'</div></details></section>'+(data.is_captain?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Заявки на вступление · '+(data.team_applications||[]).length+'</summary><div style="padding-top:8px">'+(apps||'<p class="sub">Новых заявок нет.</p>')+'</div></details></section>':''):teamListSection)+'<details style="margin:10px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px"><summary style="cursor:pointer;font-weight:700">Мои заявки и история</summary><div style="padding-top:8px"><b>Создание команды</b>'+myRequests+'<b>Вступление в команду</b>'+myApplications+'</div></details>'+adminPanel+joinModerationPanel;
+      host.innerHTML='<section class="panel" style="padding:12px 14px;margin-bottom:10px"><details><summary style="cursor:pointer;font-weight:700">Игровые профили · '+(data.steam_id64?'Steam привязан':'Steam не привязан')+'</summary><div style="padding-top:8px"><p>'+steam+'</p><p>'+faceit+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(!data.steam_id64?'<button class="btn primary" id="linkSteamBtn">Привязать Steam</button>':'')+'<form id="faceitLinkForm" style="display:flex;gap:7px;flex-wrap:wrap"><input id="faceitNicknameInput" maxlength="40" placeholder="Ник FACEIT" value="'+esc(data.faceit_nickname||'')+'"><button class="btn" type="submit">Сохранить FACEIT</button></form></div></div></details></section>'+membership+createForm+(data.membership?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Состав команды · '+mainRosterCount+'/5 · резерв: '+reserveRosterCount+'</summary><div data-cstt-roster-list style="padding-top:8px">'+roster+'</div></details></section>'+(data.is_captain?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Заявки на вступление · '+(data.team_applications||[]).length+'</summary><div data-cstt-request-list style="padding-top:8px">'+(apps||'<p class="sub">Новых заявок нет.</p>')+'</div></details></section>':''):teamListSection)+'<details style="margin:10px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px"><summary style="cursor:pointer;font-weight:700">Мои заявки и история</summary><div style="padding-top:8px"><b>Создание команды</b>'+myRequests+'<b>Вступление в команду</b>'+myApplications+'</div></details>'+adminPanel+joinModerationPanel;
+      setupTeamHubCompactLists(host);
       document.getElementById('teamHubManageBtn')?.addEventListener('click',openCaptainPanel);
       document.getElementById('teamHubCloseBtn')?.addEventListener('click',async()=>{
         if(!confirm('Закрыть команду «'+data.membership.name+'»? Все игроки будут исключены из состава. Команда и история матчей останутся в базе, но исчезнут из публичного рейтинга.'))return;
@@ -8123,7 +8155,7 @@ function closeMainWorkspace(){
 let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
-  home:'/',ranking:'/ranking',matches:'/matches',live:'/live',tournament:'/tournaments',
+  home:'/',ranking:'/ranking',matches:'/matches',results:'/results',live:'/live',tournament:'/tournaments',
   streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
 };
 function routeDecodePart(value){
@@ -8163,6 +8195,7 @@ function parseAppRoute(){
   }
   if(parts[0]==='matches'&&parts[1])return {type:'match-detail',matchId:parts[1]};
   if(parts[0]==='matches')return {type:'matches'};
+  if(parts[0]==='results'&&parts.length===1)return {type:'results'};
   if(parts[0]==='live')return {type:'live'};
   if(parts[0]==='tournaments'){
     if(parts[1]==='applications')return {type:'tournament-applications'};
@@ -8297,7 +8330,7 @@ async function openCsttHome(){
  '</aside>'+
  '<main class="cstt-hltv-center">'+
  '<a class="cstt-hltv-promo" href="/live"><span><small>CSTT · LIVE</small><b>СМОТРИ МАТЧИ И ТРАНСЛЯЦИИ</b></span><strong>LIVE</strong></a>'+
- '<section class="cstt-hltv-major"><a class="cstt-hltv-event cstt-hltv-match-event" href="'+(nextMatch&&/^\d+$/.test(String(nextMatch.id||''))?'/matches/'+encodeURIComponent(String(nextMatch.id)):'/matches')+'">'+upcomingMatchHtml+'</a><nav class="cstt-hltv-tabs"><a href="/tournaments">Обзор</a><a href="/matches">Матчи</a><a href="/news">Результаты</a><a href="/tournaments">Турниры</a></nav></section>'+
+ '<section class="cstt-hltv-major"><a class="cstt-hltv-event cstt-hltv-match-event" href="'+(nextMatch&&/^\d+$/.test(String(nextMatch.id||''))?'/matches/'+encodeURIComponent(String(nextMatch.id)):'/matches')+'">'+upcomingMatchHtml+'</a><nav class="cstt-hltv-tabs"><a href="/tournaments">Обзор</a><a href="/matches">Матчи</a><a href="/results">Результаты</a><a href="/tournaments">Турниры</a></nav></section>'+
  '<a class="cstt-hltv-featured'+(c.featured_image?' has-image':'')+'" href="'+esc((String(c.featured_url||'/news').trim().startsWith('/')||/^https:\/\//i.test(String(c.featured_url||'')))?String(c.featured_url||'/news').trim():'/news')+'"><span class="cstt-hltv-featured-image">'+(c.featured_image?'<img src="'+esc(c.featured_image)+'" alt="'+esc(c.featured_title||'CSTT MEDIA')+'" loading="lazy">':'CSTT MEDIA')+'</span><span class="cstt-hltv-featured-copy"><small>'+esc(c.featured_kicker||'МАТЕРИАЛ CSTT')+'</small><b>'+esc(c.featured_title||'Главные события и новости Counter-Strike')+'</b><em>'+esc(c.featured_description||'Открыть новостной центр →')+'</em></span></a>'+
  '<div class="cstt-hltv-newsbar"><span class="cstt-hltv-live-dot"></span><b>LIVE: НОВОСТИ CSTT</b><a href="/news">Все новости →</a></div>'+
  '<section class="cstt-hltv-newslist cstt-home-news-panel"><h2>Новости сайта</h2><div class="cstt-home-news-list">'+newsHtml+'</div></section>'+
@@ -8306,7 +8339,7 @@ async function openCsttHome(){
  '<section class="cstt-hltv-side-box cstt-hltv-near-matches"><h3>БЛИЖАЙШИЕ МАТЧИ <a href="/matches">Все</a></h3><div class="cstt-hltv-match-list">'+homeMatchesPanel+'</div><a class="cstt-hltv-side-link" href="/matches">Все матчи →</a></section>'+
  '<section class="cstt-hltv-side-box"><h3>ПОСЛЕДНЯЯ АКТИВНОСТЬ</h3><div class="cstt-hltv-activity"><a href="/transfers">Трансферы команд</a><a href="/news">Новости CSTT</a><a href="/social">Обсуждения</a><a href="/tournaments">Турнирные события</a></div></section>'+
  '<section class="cstt-hltv-side-box cstt-hltv-right-ad"><h3>ПАРТНЁР CSTT</h3><div class="cstt-hltv-tall-ad">'+rightImage+'</div></section>'+
- '<section class="cstt-hltv-side-box"><h3>РЕЗУЛЬТАТЫ</h3><div class="cstt-hltv-placeholder-row"><b>Результаты матчей</b><small>Данные будут подключены позже</small></div><a class="cstt-hltv-side-link" href="/matches">Все результаты →</a></section>'+
+ '<section class="cstt-hltv-side-box"><h3>РЕЗУЛЬТАТЫ</h3><div class="cstt-hltv-placeholder-row"><b>Результаты матчей</b><small>Завершённые матчи по датам</small></div><a class="cstt-hltv-side-link" href="/results">Все результаты →</a></section>'+
  '</aside>'+
  '</div><footer class="cstt-hltv-footer"><span>© CSTT · Counter-Strike Top Team</span><a href="/about">О проекте</a><a href="/ranking">Рейтинг</a></footer></div></div>';
  showMainWorkspace(html,true,'cstt-home-workspace');setMainNavActive('home','/');
@@ -8442,6 +8475,7 @@ async function renderAppRoute(){
     if(route.type==='players'){await openTopPlayersCenter();return;}
     if(route.type==='match-detail'){await openMatchDetail(route.matchId);return;}
     if(route.type==='matches'){await openMatchesCenter();return;}
+    if(route.type==='results'){await openResultsCenter();return;}
     if(route.type==='live'){await openLiveCenter();return;}
     if(route.type==='tournaments'){await openTournamentCenter();return;}
     if(route.type==='tournament-applications'){await openTournamentApplications();return;}
@@ -10130,7 +10164,7 @@ async function openTopPlayersCenter(){
   }
 }
 
-async function openMatchDetail(matchId){
+async function openMatchDetail(matchId,from='matches'){
   if(!matchId)return;
   const normalizedMatchId=String(matchId).trim();
   if(!/^\d+$/.test(normalizedMatchId))return;
@@ -10205,7 +10239,8 @@ async function openMatchDetail(matchId){
       '<section class="hltv-match-section" id="matchStats"><div class="hltv-section-heading"><div><span class="hltv-section-kicker">PLAYER STATISTICS</span><h3>Статистика игроков</h3></div><span class="hltv-section-meta">K / D / A · K/D · ADR · KAST · RATING</span></div>'+(scheduled?'<div class="hltv-empty-stats">Подробная статистика появится после завершения матча.</div>':teamTable(match.team_id,homeName,'home')+teamTable(match.opponent_team_id,awayName,'away'))+'</section>'+
       '<div class="hltv-match-footer"><span>Данные CSTT · Neon. Показатели, которых нет в протоколе, не рассчитываются и не подменяются.</span><div class="hltv-match-actions">'+(can('manage_matches')?'<button class="btn" type="button" id="hltvEditMatchDetails">Редактировать матч</button>':'')+'<button class="btn" type="button" id="hltvBackToMatches">К списку матчей</button></div></div></div>'+
       '<div class="hltv-match-bottom-summary">'+protocolHtml+'</div></div>';
-    document.getElementById('hltvBackToMatches').onclick=()=>openMatchesCenter();
+    document.getElementById('hltvBackToMatches').onclick=()=>from==='results'?openResultsCenter():openMatchesCenter();
+    if(from==='results')document.getElementById('hltvBackToMatches').textContent='К результатам';
     const editDetails=document.getElementById('hltvEditMatchDetails');if(editDetails&&can('manage_matches'))editDetails.onclick=()=>{const owner=teams.find(row=>String(row.id)===String(match.team_id));if(owner)editTeamMatch(owner,match);};
     wirePlayerProfileLinks();
   }catch(error){
@@ -10213,6 +10248,62 @@ async function openMatchDetail(matchId){
     if(panel)panel.innerHTML='<div class="page-head"><div><h2>Не удалось открыть матч</h2><div class="page-intro">'+esc(niceError(error))+'</div></div></div>';
   }
 }
+async function openResultsCenter(){
+  setMainNavActive('results');
+  showMainWorkspace('<div class="page-head"><div><h2>Results</h2><div class="page-intro">Завершённые матчи CSTT</div></div><button class="btn" id="resultsRefresh" type="button">Обновить</button></div><div class="cstt-results-filters"><label>Поиск<input id="resultsSearch" type="search" placeholder="Команда или турнир"></label><label>Период<select id="resultsPeriod"><option value="all">За всё время</option><option value="30">Последние 30 дней</option><option value="90">Последние 3 месяца</option><option value="365">Последний год</option></select></label><label>Формат<select id="resultsFormat"><option value="all">Все форматы</option><option value="1">BO1</option><option value="3">BO3</option><option value="5">BO5</option></select></label></div><div id="resultsList" aria-live="polite"><div class="stream-empty">Загружаем результаты…</div></div><div class="cstt-results-pager" id="resultsPager" hidden><button type="button" class="btn" id="resultsPrev">←</button><span id="resultsCount"></span><button type="button" class="btn" id="resultsNext">→</button></div>',true,'cstt-results-workspace');
+  const host=document.getElementById('resultsList');
+  if(!host)return;
+  document.getElementById('resultsRefresh').onclick=openResultsCenter;
+  const search=document.getElementById('resultsSearch'),period=document.getElementById('resultsPeriod'),format=document.getElementById('resultsFormat');
+  const pager=document.getElementById('resultsPager'),prev=document.getElementById('resultsPrev'),next=document.getElementById('resultsNext'),count=document.getElementById('resultsCount');
+  try{
+    const historical=isViewingHistoricalData();
+    const [data,events,organizers]=await Promise.all([
+      historical?Promise.resolve(snapshotRows('team_matches')):isFutureSeason()?Promise.resolve([]):mvpApiGet('/api/team-matches'),
+      mvpApiGet('/api/tournaments').catch(()=>[]),
+      mvpApiGet('/api/tournament-organizers').catch(()=>[])
+    ]);
+    if(!host.isConnected)return;
+    if(!Array.isArray(data))throw new Error('Некорректный ответ сервера');
+    const teamMap=new Map((teams||[]).map(t=>[String(t.id),t]));
+    const eventMap=new Map((Array.isArray(events)?events:[]).map(t=>[String(t.id),t]));
+    const orgMap=new Map((Array.isArray(organizers)?organizers:[]).map(o=>[String(o.id),o]));
+    const eventNames=new Map((Array.isArray(events)?events:[]).map(t=>[String(t.name||'').trim().toLocaleLowerCase(),t]));
+    const rows=data.filter(m=>String(m.match_status||'').toLowerCase()==='completed'&&m.team_score!=null&&m.opponent_score!=null&&Number.isFinite(Number(m.team_score))&&Number.isFinite(Number(m.opponent_score))).map(m=>{
+      const home=teamMap.get(String(m.team_id)),away=teamMap.get(String(m.opponent_team_id));
+      const event=eventMap.get(String(m.tournament_id))||eventNames.get(String(m.tournament_name||'').trim().toLocaleLowerCase());
+      const org=event?orgMap.get(String(event.organizer_id)):null;
+      return {m,home,away,homeName:home?.name||m.team_name||'Команда',awayName:away?.name||m.opponent_name||'Соперник',eventName:m.tournament_name||event?.name||'Матч CSTT',eventLogo:safeTournamentLogo(event?.logo_url||org?.logo_url),bo:Number(m.best_of)||0,date:m.played_at?new Date(m.played_at):null};
+    }).sort((a,b)=>(b.date?.getTime()||0)-(a.date?.getTime()||0));
+    const logo=(team,name)=>{const src=safeTournamentLogo(team?.logo);return src?'<img class="cstt-result-logo" src="'+esc(src)+'" alt="" loading="lazy">':'<span class="cstt-result-initial">'+esc(String(team?.tag||name).slice(0,2).toUpperCase())+'</span>';};
+    const locale=()=>({ru:'ru-RU',en:'en-GB',de:'de-DE',uk:'uk-UA'}[window.mvpGetLanguage?.()]||'ru-RU');
+    const pageSize=50;let page=0;
+    function render(){
+      const q=search.value.trim().toLocaleLowerCase(),days=Number(period.value);
+      const cutoff=Number.isFinite(days)&&days>0?Date.now()-days*86400000:0;
+      const filtered=rows.filter(r=>(!q||[r.homeName,r.awayName,r.home?.tag,r.away?.tag,r.eventName].some(x=>String(x||'').toLocaleLowerCase().includes(q)))&&(!cutoff||(r.date&&r.date.getTime()>=cutoff))&&(format.value==='all'||r.bo===Number(format.value)));
+      const maxPage=Math.max(0,Math.ceil(filtered.length/pageSize)-1);page=Math.min(page,maxPage);
+      const start=page*pageSize,visible=filtered.slice(start,start+pageSize);
+      let day=null,html='';
+      visible.forEach(r=>{
+        const date=r.date&&Number.isFinite(r.date.getTime())?r.date.toLocaleDateString(locale(),{day:'numeric',month:'long',year:'numeric'}):'Дата не указана';
+        if(date!==day){if(day!==null)html+='</section>';day=date;html+='<section class="cstt-result-day"><h3>'+esc(date)+'</h3>';}
+        const a=Number(r.m.team_score),b=Number(r.m.opponent_score),cls=(x,y)=>x>y?'is-win':x<y?'is-loss':'';
+        const eventLogo=r.eventLogo?'<img class="cstt-result-event-logo" src="'+esc(r.eventLogo)+'" alt="" loading="lazy">':'';
+        html+='<button type="button" class="cstt-result-row" data-result-match="'+esc(r.m.id)+'" aria-label="'+esc(r.homeName+' '+a+' : '+b+' '+r.awayName+' · '+r.eventName)+'"><span class="cstt-result-team home '+cls(a,b)+'"><span>'+esc(r.homeName)+'</span>'+logo(r.home,r.homeName)+'</span><span class="cstt-result-score"><b class="'+cls(a,b)+'">'+a+'</b><i>:</i><b class="'+cls(b,a)+'">'+b+'</b></span><span class="cstt-result-team away '+cls(b,a)+'">'+logo(r.away,r.awayName)+'<span>'+esc(r.awayName)+'</span></span><span class="cstt-result-event" title="'+esc(r.eventName)+'">'+eventLogo+'<span>'+esc(r.eventName)+'</span></span><span class="cstt-result-bo">'+(r.bo?'BO'+r.bo:'—')+'</span></button>';
+      });
+      if(day!==null)html+='</section>';
+      host.innerHTML=html||'<div class="stream-empty">Завершённых матчей не найдено.</div>';
+      pager.hidden=!filtered.length;prev.disabled=page===0;next.disabled=page>=maxPage;count.textContent=filtered.length?(start+1)+'–'+(start+visible.length)+' / '+filtered.length:'0';
+      host.querySelectorAll('[data-result-match]').forEach(b=>b.onclick=()=>openMatchDetail(b.dataset.resultMatch,'results'));
+    }
+    search.oninput=period.onchange=format.onchange=()=>{page=0;render();};
+    prev.onclick=()=>{page--;render();host.scrollIntoView({block:'start'});};
+    next.onclick=()=>{page++;render();host.scrollIntoView({block:'start'});};
+    render();
+  }catch(error){if(host.isConnected)host.innerHTML='<div class="stream-empty">Не удалось загрузить результаты: '+esc(niceError(error))+'</div>';}
+}
+
 async function openMatchesCenter(){
   cleanupLiveCenter();
   setMainNavActive('matches');
@@ -11025,6 +11116,7 @@ document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('
   if(page==='home'){navigateAppRoute('/');renderAppRoute();}
   else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
   else if(page==='matches')openMatchesCenter();
+  else if(page==='results')openResultsCenter();
   else if(page==='live')openLiveCenter();
   else if(page==='tournament')openTournamentCenter();
   else if(page==='streams')openStreamsCenter();
@@ -12487,6 +12579,21 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  // because several older dialogs are authored directly in English.
  const modalTranslations={
  en:{
+ "Завершённые матчи CSTT":"Completed CSTT matches",
+ "Поиск по нику или команде":"Search by player or team",
+ "Поиск игрока":"Search player",
+ "Ничего не найдено.":"No matches found.",
+ "Команда или турнир":"Team or tournament",
+ "Период":"Time period",
+ "За всё время":"All time",
+ "Последние 30 дней":"Last 30 days",
+ "Последние 3 месяца":"Last 3 months",
+ "Последний год":"Last year",
+ "Все форматы":"All formats",
+ "Загружаем результаты…":"Loading results…",
+ "Завершённых матчей не найдено.":"No completed matches found.",
+ "К результатам":"Back to results",
+ "Завершённые матчи по датам":"Completed matches by date",
  'Все':'All','News сайта':'Site news','Трансферы':'Transfers','Блокировки':'Bans','Close':'Close',
  'News':'News','Top players':'Top players','Streams CS2':'CS2 Streams','Matches MVP CS2':'MVP CS2 Matches',
  'Tournamentная сетка MVP CS2':'MVP CS2 Tournament Bracket','Help':'Help','Log in':'Log in','Register':'Register',
@@ -13149,6 +13256,21 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  'To message the administrator, log in or register.':'Чтобы написать сообщение администратору, войди в аккаунт или зарегистрируйся.',
  },
  uk:{
+ "Завершённые матчи CSTT":"Завершені матчі CSTT",
+ "Поиск по нику или команде":"Пошук за ніком або командою",
+ "Поиск игрока":"Пошук гравця",
+ "Ничего не найдено.":"Нічого не знайдено.",
+ "Команда или турнир":"Команда або турнір",
+ "Период":"Період",
+ "За всё время":"За весь час",
+ "Последние 30 дней":"Останні 30 днів",
+ "Последние 3 месяца":"Останні 3 місяці",
+ "Последний год":"Останній рік",
+ "Все форматы":"Усі формати",
+ "Загружаем результаты…":"Завантажуємо результати…",
+ "Завершённых матчей не найдено.":"Завершених матчів не знайдено.",
+ "К результатам":"До результатів",
+ "Завершённые матчи по датам":"Завершені матчі за датами",
  'All':'Усі','Site news':'Новини сайту','News сайта':'Новини сайту','Transfers':'Трансфери','Bans':'Блокування','Close':'Закрити',
  'News':'Новини','Top players':'Топ гравців','Streams CS2':'Трансляції CS2','Matches MVP CS2':'Матчі MVP CS2',
  'MVP CS2 Tournament Bracket':'Турнірна сітка MVP CS2','Tournamentная сетка MVP CS2':'Турнірна сітка MVP CS2',
@@ -13168,6 +13290,21 @@ body[data-theme="night"] .tourney-modal .tourney-section{background:#1c2836!impo
  'To message the administrator, log in or register.':'Щоб написати адміністратору, увійди в обліковий запис або зареєструйся.',
  },
  de:{
+ "Завершённые матчи CSTT":"Abgeschlossene CSTT-Spiele",
+ "Поиск по нику или команде":"Spieler oder Team suchen",
+ "Поиск игрока":"Spieler suchen",
+ "Ничего не найдено.":"Keine Treffer.",
+ "Команда или турнир":"Team oder Turnier",
+ "Период":"Zeitraum",
+ "За всё время":"Gesamter Zeitraum",
+ "Последние 30 дней":"Letzte 30 Tage",
+ "Последние 3 месяца":"Letzte 3 Monate",
+ "Последний год":"Letztes Jahr",
+ "Все форматы":"Alle Formate",
+ "Загружаем результаты…":"Ergebnisse werden geladen…",
+ "Завершённых матчей не найдено.":"Keine abgeschlossenen Spiele gefunden.",
+ "К результатам":"Zurück zu den Ergebnissen",
+ "Завершённые матчи по датам":"Abgeschlossene Spiele nach Datum",
  'All':'Alle','Site news':'Website-News','News сайта':'Website-News','Transfers':'Transfers','Bans':'Sperren','Close':'Schließen',
  'News':'Nachrichten','Top players':'Top-Spieler','Streams CS2':'CS2-Streams','Matches MVP CS2':'MVP-CS2-Spiele',
  'MVP CS2 Tournament Bracket':'MVP-CS2-Turnierbaum','Tournamentная сетка MVP CS2':'MVP-CS2-Turnierbaum',
@@ -22566,4 +22703,31 @@ html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalR
 html body[data-theme][data-design] :is(#mainWorkspacePanel.tourney-modal,#modalRoot .modal.tourney-modal) :is(.btn:not(.danger):not(.tourney-danger-btn),.cstt-event-open):hover{
  background:linear-gradient(115deg,#24517d,#3b4074 58%,#1c6568)!important;
 }
+</style>
+
+<style id="cstt-compact-requests-results">
+.cstt-join-section summary,.cstt-request-item summary{cursor:pointer;font-weight:700;overflow-wrap:anywhere}
+.cstt-join-section>details>summary{padding:5px 0}.cstt-join-count{margin-left:6px;color:var(--muted);font-size:12px}
+.cstt-compact-search,.cstt-results-filters input,.cstt-results-filters select{display:block;width:100%;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+.cstt-compact-search{margin:10px 0}.cstt-compact-list{max-height:min(52vh,440px);overflow:auto;overscroll-behavior:contain;padding-right:4px;display:grid;gap:6px}
+.cstt-request-item{border:1px solid var(--line);border-radius:7px;background:var(--soft);padding:9px 10px;min-width:0}
+.cstt-request-item>.notice{margin:7px 0 0!important;overflow-wrap:anywhere}
+.cstt-compact-list [hidden],.cstt-results-pager[hidden]{display:none!important}
+.cstt-results-workspace{color:var(--ink);background:var(--bg)}
+.cstt-results-filters{display:grid;grid-template-columns:2fr 1.15fr 1fr;gap:10px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);margin:0 0 16px}
+.cstt-results-filters label{font-size:12px;font-weight:700;min-width:0;color:var(--muted)}
+.cstt-results-filters :is(input,select){margin-top:5px}
+.cstt-result-day{margin:0 0 20px;display:grid;gap:5px}
+.cstt-result-day h3{margin:0 0 4px;padding:8px 10px;border-left:3px solid var(--cstt-primary,#174b87);background:var(--soft);border-radius:4px;color:var(--ink);font-size:15px}
+.cstt-result-row{display:grid;grid-template-columns:minmax(0,1.1fr) 64px minmax(0,1.1fr) minmax(0,1.3fr) 45px;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--bg);font:inherit;font-size:12px;text-align:left;width:100%;cursor:pointer;min-height:44px}
+.cstt-result-row:hover,.cstt-result-row:focus-visible{background:var(--cstt-hover,var(--soft));border-color:var(--cstt-primary,#174b87)}
+.cstt-result-team,.cstt-result-event{display:flex;align-items:center;gap:6px;min-width:0}.cstt-result-team.home{justify-content:flex-end;text-align:right}
+.cstt-result-team>span:not(.cstt-result-initial),.cstt-result-event>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cstt-result-team.is-win{font-weight:800}.cstt-result-logo,.cstt-result-event-logo,.cstt-result-initial{width:24px;height:24px;flex:0 0 24px;object-fit:contain}
+.cstt-result-initial{display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);border-radius:5px;font-size:9px;font-weight:800}
+.cstt-result-score{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-variant-numeric:tabular-nums;padding:5px 2px;background:var(--soft);border-radius:5px}
+.cstt-result-score i{font-style:normal;color:var(--muted)}.cstt-result-score .is-win{color:var(--cstt-good,#167345)}.cstt-result-score .is-loss{color:var(--cstt-bad,#b42332)}
+.cstt-result-event,.cstt-result-bo{color:var(--muted)}.cstt-result-bo{text-align:right;font-size:11px;font-weight:700}
+.cstt-results-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px;color:var(--ink)}
+@media(max-width:600px){.cstt-result-row{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr) 35px;gap:5px;padding:8px}.cstt-result-event{grid-row:2;grid-column:1/4;padding-top:5px;border-top:1px solid var(--line)}.cstt-result-bo{grid-column:4;grid-row:1/3}.cstt-result-logo,.cstt-result-initial{width:20px;height:20px;flex-basis:20px}.cstt-results-filters{grid-template-columns:1fr 1fr}.cstt-results-filters label:first-child{grid-column:1/-1}.cstt-compact-list [data-member-action]{white-space:normal}}
 </style>
