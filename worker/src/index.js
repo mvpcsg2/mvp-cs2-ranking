@@ -1014,7 +1014,7 @@ export default {
 
     if (url.pathname === "/api/matches") {
       try {
-        const rows = await sql`SELECT id, team_id, opponent_team_id, team_name, opponent_name, team_score, opponent_score, map_name, played_at, match_status, tournament_name FROM public.team_matches ORDER BY played_at ASC LIMIT 500`;
+        const rows = await sql`SELECT id, team_id, opponent_team_id, team_name, opponent_name, team_score, opponent_score, map_name, played_at, match_status, tournament_name, ranking_team_delta, ranking_opponent_delta FROM public.team_matches ORDER BY played_at ASC LIMIT 500`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Matches query failed", error);
