@@ -1,3 +1,4 @@
+import { handlePracticeRequest } from "./practice-match.js";
 import { handleLobby } from "./match-lobby.js";
 import { handleMatchVeto } from "./match-veto.js";
 import { handleServerAgent } from "./server-agent.js";
@@ -223,6 +224,8 @@ export default {
     if (supportResponse) return supportResponse;
     const teamsResponse = await handleTeamsRequest(request, env, cors);
     if (teamsResponse) return teamsResponse;
+    const practiceResponse = await handlePracticeRequest(request, env, cors);
+    if (practiceResponse) return practiceResponse;
     const myhudResponse = await handleMyhudRequest(request, env, cors);
     if (myhudResponse) return myhudResponse;
     const authResponse = await handleAuthRequest(request, env, cors);

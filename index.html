@@ -20985,7 +20985,7 @@ async function openMatchesCenter(){
   document.getElementById('closeMatches').onclick=()=>{closeMainWorkspace()};
   if(can('manage_matches')&&document.getElementById('createGlobalMatch'))document.getElementById('createGlobalMatch').onclick=()=>editGlobalMatch(null);
   document.getElementById('createBracketMatch')?.addEventListener('click',()=>openBracketMatchManager());
-  if(admin&&!isSeasonReadOnly()){const bar=document.querySelector('.matches-admin-tools');if(bar){const b=document.createElement('button');b.className='btn';b.textContent='Server Manager';b.onclick=openCsttServerManager;bar.appendChild(b);}}
+  if(admin&&!isSeasonReadOnly()){const bar=document.querySelector('.matches-admin-tools');if(bar){const b=document.createElement('button');b.className='btn';b.textContent='Server Manager';b.onclick=openCsttServerManager;bar.appendChild(b);const p=document.createElement('button');p.className='btn';p.textContent='Practice Match';p.onclick=openPracticeMatch;bar.appendChild(p);}}
   await loadGlobalMatches();
 }
 async function loadGlobalMatches(){
@@ -21010,6 +21010,35 @@ async function loadGlobalMatches(){
 }
 function localDateTimeValue(value){const d=value?new Date(value):new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 
+
+async function openPracticeMatch(){
+ if(!admin||isSeasonReadOnly())return;
+ modal(`<h2>CSTT · Practice Match</h2><div class="notice">${clt('Тренировка без ожидания игроков. Не участвует в рейтинге, K/D или турнирной сетке.','Practice without waiting for players. Does not count toward rankings, K/D or brackets.')}</div><div id="csttPracticePanel" aria-live="polite">${clt('Загрузка…','Loading…')}</div><div class="modalfoot"><button class="btn" id="csttPracticeRefresh">${clt('Обновить','Refresh')}</button><button class="btn" id="csttPracticeClose">${clt('Закрыть','Close')}</button></div>`,true);
+ const panel=document.getElementById('csttPracticePanel');
+ let timer,busy=false,draft={team:'Practice Team',opponent:'Training',bo:1,series:['de_mirage']};
+ const t=clt;
+ const request=async p=>(await mvpApiRequest('/api/practice-match',{method:'POST',body:JSON.stringify(p)})).data;
+ const label=m=>clmap(m);
+ function render(data){
+ const p=data.practice,h=data.heartbeat,active=p?.status==='scheduled',free=h?.online&&h.state==='idle'&&!h.match_id;
+ const connected= h?.online?t('Менеджер онлайн','Manager online'):t('Менеджер офлайн','Manager offline');
+ const status=active?(p.server_state==='ready'?t('Сервер готов','Server ready'):p.server_state==='error'?t('Ошибка сервера','Server error'):p.server_state==='running'||p.server_state==='starting'?t('Сервер запускается','Server starting'):p.expired?t('Время ожидания истекло','Launch request expired'):t('Ожидание запуска','Waiting for launch')):p?.status==='completed'?t('Тренировка завершена','Practice finished'):t('Новая тренировка','New practice');
+ panel.innerHTML=`<section class="practice-header"><div><strong>${esc(status)}</strong><small>${esc(connected)} · ${esc(h?.state||'—')}</small></div><span class="practice-tag">PRACTICE</span></section>`+(active?`<div class="practice-active"><strong>${esc(p.team_name)} <span>VS</span> ${esc(p.opponent_name)}</strong><small>BO${esc(p.best_of)} · #${esc(p.id)}</small><div class="practice-maps">${p.series.map((m,i)=>`<div class="practice-map" data-map-art="${clMapArt(m)}"><small>MAP ${i+1}</small><b>${esc(label(m))}</b></div>`).join('')}</div><p>${t('Запускается локальным Server Manager. Подключись к своему локальному серверу после появления статуса «Сервер готов».','The local Server Manager starts the server. Join your local server when it is ready.')}</p><button class="btn danger" id="practiceStop">${t('Завершить тренировку','End practice')}</button></div>`:`<div class="global-match-form practice-form"><div class="field"><label>${t('Твоя команда','Your team')}</label><input id="practiceTeam" maxlength="60" value="${esc(draft.team)}"></div><div class="field"><label>${t('Соперник (можно без игроков)','Opponent (players optional)')}</label><input id="practiceOpponent" maxlength="60" value="${esc(draft.opponent)}"></div><div class="field full"><label>${t('Формат','Format')}</label><select id="practiceBo">${[1,3,5].map(b=>`<option value="${b}" ${draft.bo===b?'selected':''}>BO${b}</option>`).join('')}</select></div><div class="field full"><label>${t('Карты в порядке игры','Map order')}</label><div id="practiceSlots" class="practice-slots"></div></div></div><button class="btn primary" id="practiceStart" ${free?'':'disabled'}>${t('Запустить прак матч','Start practice match')}</button>${free?'':`<p class="notice">${t('Подключи свободный CSTT Server Manager, чтобы запустить тренировку.','Connect an idle CSTT Server Manager to start practice.')}</p>`}`);
+ panel.insertAdjacentHTML('beforeend','<div id="practiceError" role="status"></div>');
+ const error=e=>{const el=panel.querySelector('#practiceError');if(el)el.textContent=niceError(e)};
+ if(active){panel.querySelector('#practiceStop').onclick=async()=>{if(busy||!confirm(t('Завершить тренировку? Локальный менеджер остановит сервер через 5 минут или его можно остановить вручную.','End practice? The manager will stop the server in five minutes; you can also stop it manually.')))return;busy=true;try{render(await request({action:'stop',id:p.id}));}catch(e){error(e)}finally{busy=false}};return;}
+ const bo=panel.querySelector('#practiceBo'),team=panel.querySelector('#practiceTeam'),opponent=panel.querySelector('#practiceOpponent'),slots=panel.querySelector('#practiceSlots');
+ team.oninput=()=>draft.team=team.value;opponent.oninput=()=>draft.opponent=opponent.value;
+ const pool=data.pool||[];
+ const fill=()=>{const next=draft.series.slice(0,draft.bo);while(next.length<draft.bo)next.push(pool.find(m=>!next.includes(m))||pool[next.length]);draft.series=next;slots.innerHTML=draft.series.map((m,i)=>`<label class="practice-map" data-map-art="${clMapArt(m)}"><small>MAP ${i+1}</small><select data-practice-map="${i}">${pool.map(x=>`<option value="${esc(x)}" ${x===m?'selected':''}>${esc(label(x))}</option>`).join('')}</select></label>`).join('');slots.querySelectorAll('select').forEach(el=>el.onchange=()=>{draft.series[Number(el.dataset.practiceMap)]=el.value;el.closest('.practice-map').dataset.mapArt=clMapArt(el.value)});};
+ bo.onchange=()=>{draft.bo=Number(bo.value);fill()};fill();
+ panel.querySelector('#practiceStart').onclick=async()=>{if(busy)return;if(new Set(draft.series).size!==draft.bo){error(new Error(t('Выбери разные карты.','Choose distinct maps.')));return}busy=true;const btn=panel.querySelector('#practiceStart');btn.disabled=true;try{render(await request({action:'start',best_of:draft.bo,series:draft.series,team_name:draft.team,opponent_name:draft.opponent}));}catch(e){error(e);btn.disabled=false}finally{busy=false}};
+ }
+ async function refresh(){if(!panel.isConnected){clearInterval(timer);return}if(busy)return;busy=true;try{render(await mvpApiGet('/api/practice-match'));}catch(e){panel.textContent=niceError(e)}finally{busy=false}}
+ document.getElementById('csttPracticeClose').onclick=()=>{clearInterval(timer);document.getElementById('modalRoot').innerHTML=''};
+ document.getElementById('csttPracticeRefresh').onclick=refresh;
+ await refresh();timer=setInterval(()=>{if(!panel.contains(document.activeElement)||!panel.isConnected)refresh()},8000);
+}
 
 async function openCsttServerManager(){
  if(!admin||isSeasonReadOnly())return;
@@ -24366,4 +24395,11 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttLobbyRoot{--cl-bg:#e8eff5;-
 #csttLobbyRoot .cl-observer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid var(--cl-line);background:var(--cl-card);border-radius:8px}
 .cl-observer-icon{color:var(--cl-green);font-size:19px}.cl-observer div{flex:1;min-width:0;display:grid;gap:4px}.cl-observer strong{font-size:12px}.cl-observer small{font-size:11px}.cl-observer button{width:100%}
 @media(max-width:620px){#csttLobbyRoot .cl-banner[data-map-art]{min-height:125px}#csttLobbyRoot .cl-map-slot{min-height:65px}}
+</style>
+
+<style id="cstt-practice-lobby-style">
+#csttLobbyRoot{background:linear-gradient(rgba(0,0,0,.50),rgba(0,0,0,.50)),url('/assets/lobby-maps/lobby-background.webp') center center / cover no-repeat fixed!important;background-color:#101723!important}
+#csttLobbyRoot .cl-top{color:#f4f8fc;text-shadow:0 1px 5px #000b}
+#csttLobbyRoot .cl-brand span,#csttLobbyRoot .cl-format{color:#dee7ef}
+.practice-header{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#22394d,#253147);border:1px solid #53697e;border-radius:12px;padding:14px;color:#fff;margin:12px 0}.practice-header div{display:grid;gap:6px}.practice-header small{color:#ccdae6}.practice-tag{font-size:11px;letter-spacing:.08em;font-weight:800;color:#e8c99a;border:1px solid #a68b66;border-radius:7px;padding:6px 9px}.practice-active{display:grid;gap:12px}.practice-active>strong{font-size:19px}.practice-active>strong span{font-size:13px;opacity:.7}.practice-maps,.practice-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.practice-map{background:linear-gradient(0deg,#101825ee,#10182570),var(--cl-map-image) center / cover;border:1px solid #52677e;border-radius:9px;min-height:84px;display:grid;align-content:end;gap:5px;padding:9px;color:#fff!important}.practice-map small{font-size:10px;font-weight:800;color:#e2ecf5!important}.practice-map select{width:100%;min-width:0;background:#192635!important;color:#fff!important;border-color:#536b81!important}.practice-form{margin:12px 0}#practiceError{margin-top:8px;color:#e37d78}#practiceStart,#practiceStop{width:100%}
 </style>
