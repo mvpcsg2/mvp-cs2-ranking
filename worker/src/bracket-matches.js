@@ -349,7 +349,7 @@ export async function deleteLinkedBracketMatch(sql,match,tournament){
  ), removed AS (
   DELETE FROM public.team_matches m USING target WHERE m.id=target.id RETURNING m.*
  ), cleaned AS (
-  DELETE FROM public.mvp_site_settings s USING removed WHERE s.setting_key IN ('cstt_server_match_v1:'||removed.id::text,'cstt_match_veto_v1:'||removed.id::text) RETURNING s.setting_key
+  DELETE FROM public.mvp_site_settings s USING removed WHERE s.setting_key IN ('cstt_server_match_v1:'||removed.id::text,'cstt_match_veto_v1:'||removed.id::text,'cstt_match_lobby_v1:'||removed.id::text) RETURNING s.setting_key
  ), updated AS (
   UPDATE public.mvp_tournaments t SET bracket_data=${JSON.stringify(next)}::jsonb,updated_at=now() FROM locked,removed WHERE t.id=locked.id RETURNING t.id
  )
