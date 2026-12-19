@@ -15684,6 +15684,10 @@ html body #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{--
 @media(max-width:850px){.cstt-live-stage{grid-template-columns:minmax(0,1fr)}.cstt-live-sidebar{min-height:0}.cstt-live-sidebar #mvpLiveGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important;max-height:180px}}
 @media(max-width:640px){.cstt-live-tables{grid-template-columns:minmax(0,1fr)}html body #rankingPanel #mainWorkspace #mainWorkspacePanel:is(.cstt-live-workspace,.cstt-streams-workspace){padding:4px!important}html body #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{padding:8px!important}.cstt-live-team-table th,.cstt-live-team-table td{padding:5px 2px}}
 </style>
+
+<style>
+.myhud-import{padding:16px;min-width:0}.myhud-import-header,.myhud-import-action,.myhud-import-map>header,.myhud-import-team-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.myhud-import-header{margin-bottom:20px}.myhud-import-header h2,.myhud-import h3{margin:0}.myhud-import-header p{margin:5px 0;opacity:.75}.myhud-import-body{display:grid;grid-template-columns:minmax(230px, .75fr) minmax(0,1.8fr);gap:16px}.myhud-import-list,.myhud-import-detail{min-width:0}.myhud-import-list h3{display:flex;justify-content:space-between;margin:10px 0}.myhud-queue{display:grid;gap:8px;margin-bottom:20px}.myhud-queue-card{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:11px;cursor:pointer}.myhud-queue-card:has(input:checked){border-color:#26b9ad;box-shadow:inset 3px 0 #26b9ad}.myhud-queue-card>div{flex:1;min-width:0}.myhud-import small{display:block;opacity:.72;font-size:11px;margin-top:3px;overflow-wrap:anywhere}.myhud-queue-status{font-size:10px;color:#ce9b45}.myhud-import-map{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:13px 0;padding:12px}.myhud-import-map>header{border-bottom:1px solid var(--line);padding-bottom:10px}.myhud-import-map>header>b{font-size:24px}.myhud-import-team{margin:14px 0}.myhud-side{border-left:3px solid #e8ab57;padding:6px 9px}.myhud-side.ct{border-color:#62a8ed}.myhud-import select{min-width:0;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:inherit}.myhud-import-table{overflow:auto;margin-top:8px}.myhud-import table{width:100%;border-collapse:collapse;font-size:12px}.myhud-import th,.myhud-import td{padding:7px 5px;text-align:left;border-bottom:1px solid var(--line)}.myhud-import th{font-size:11px;opacity:.7}.myhud-import td:first-child{min-width:100px}.myhud-import td:last-child{min-width:135px}.myhud-import td select{width:100%}.myhud-import-footer{display:grid;gap:10px}.myhud-import #myhudImportStatus{font-weight:700;overflow-wrap:anywhere}@media(max-width:950px){.myhud-import-body{grid-template-columns:1fr}.myhud-import{padding:8px}}
+</style>
 </head><body data-theme="night" data-design="classic"><script>
 try{
  const esports=document.documentElement.classList.contains('mvp-esports-2');
@@ -15700,6 +15704,7 @@ try{
     <button class="nav-btn" type="button" data-main-nav="home">Главная</button>
     <button class="nav-btn active" type="button" data-main-nav="ranking" aria-current="page">Рейтинг</button>
     <button class="nav-btn" type="button" data-main-nav="live">LIVE</button>
+    <button class="nav-btn hidden" type="button" id="myhudImportNav" data-main-nav="myhud">MyHUD Matches</button>
     <button class="nav-btn" type="button" data-main-nav="tournament">Турнир</button>
     <button class="nav-btn" type="button" data-main-nav="matches">Матчи</button>
     <button class="nav-btn" type="button" data-main-nav="results">Results</button>
@@ -16389,6 +16394,52 @@ async function openTeamPointsAudit(){
  host.className='site-logo-admin';
  host.innerHTML='<div style="overflow:auto"><table class="data-table" style="width:100%;border-collapse:collapse"><thead><tr><th>Дата</th><th>Команда</th><th>Было</th><th>Стало</th><th>Изменение</th><th>Кто изменил</th><th>Источник</th></tr></thead><tbody>'+data.map(row=>'<tr><td>'+esc(new Date(row.created_at).toLocaleString())+'</td><td><b>'+esc(row.team_name)+'</b></td><td>'+Number(row.old_points)+'</td><td>'+Number(row.new_points)+'</td><td style="font-weight:800;color:'+(row.delta>=0?'#16834a':'#c0392b')+'">'+(row.delta>0?'+':'')+Number(row.delta)+'</td><td>'+esc(row.actor_type==='system'?'system':row.actor_username||'staff')+'</td><td>'+esc(row.source||'teams_update')+'</td></tr>').join('')+'</tbody></table></div><div class="notice">Показаны последние '+data.length+' записей.</div>';
 }
+
+async function openMyhudImports(){
+  closeModal();
+  if(!admin){setStatus('Доступно только администратору CSTT.','error');return;}
+  setMainNavActive('myhud');
+  const panel=showMainWorkspace('<section class="myhud-import"><header class="myhud-import-header"><div><h2>MyHUD · Матчи</h2><p>Заявки от приложения, составы и официальные результаты CSTT</p></div><button class="btn" id="myhudImportRefresh" type="button">Обновить</button></header><div id="myhudImportContent" class="notice">Загрузка матчей…</div></section>',true,'myhud-import-workspace');
+  const host=panel?.querySelector('#myhudImportContent');if(!host)return;
+  panel.querySelector('#myhudImportRefresh').onclick=openMyhudImports;
+  try{
+    const {submissions=[],teams:matchTeams=[],players=[],automatic={}}=await mvpApiGet('/api/myhud/imports');
+    if(!host.isConnected||!admin)return;
+    const pending=r=>r.status==='pending'||(r.status==='approved'&&!r.payload?.import);
+    const list=submissions.filter(pending),history=submissions.filter(r=>!pending(r));
+    const label=r=>(r.payload?.teams||[]).map(t=>t.name+' '+t.score).join(' : ');
+    const date=r=>new Date(r.payload?.endedAt||r.created_at).toLocaleString();
+    const card=r=>'<label class="myhud-queue-card"><input type="checkbox" value="'+esc(r.id)+'" data-myhud-select><div><strong>'+esc(label(r))+'</strong><small>'+esc(r.payload?.map||'—')+' · '+esc(r.payload?.bestOf||'BO1')+' · '+esc(date(r))+'</small></div><span class="myhud-queue-status">Ожидает</span></label>';
+    host.className='myhud-import-body';
+    host.innerHTML='<div class="myhud-import-list"><h3>На проверке <span>'+list.length+'</span></h3><div class="myhud-queue">'+(list.length?list.map(card).join(''):'<div class="notice">Нет новых матчей. Они появятся после завершения карты в MyHUD.</div>')+'</div><h3>История</h3><div class="myhud-queue">'+(history.length?history.map(r=>'<div class="myhud-queue-card"><div><strong>'+esc(label(r))+'</strong><small>'+esc(r.payload?.map||'—')+' · '+esc(date(r))+'</small></div>'+(r.payload?.import?.matchId?'<a class="btn" href="/matches/'+esc(r.payload.import.matchId)+'">Открыть #'+esc(r.payload.import.matchId)+'</a>':'<small>Отклонено</small>')+'</div>').join(''):'<div class="notice">История пуста</div>')+'</div></div><div class="myhud-import-detail" id="myhudImportDetail"><div class="notice">Выбери карту слева. Для BO3/BO5 выбери все карты одной серии.</div></div>';
+    const detail=host.querySelector('#myhudImportDetail'), memory=new Map();
+    const teamOptions=(t)=>{const matches=matchTeams.filter(x=>x.name.trim().toLowerCase()===String(t.name||'').trim().toLowerCase());return '<option value="">Выбери команду CSTT</option>'+matchTeams.map(x=>'<option value="'+esc(x.id)+'" '+(matches.length===1&&String(matches[0].id)===String(x.id)?'selected':'')+'>'+esc(x.name)+'</option>').join('');};
+    const playerOptions=p=>'<option value="">Выбери игрока</option>'+players.map(x=>{const team=matchTeams.find(t=>String(t.id)===String(x.team_id));return '<option value="'+esc(x.id)+'" '+(String(automatic[p.steamId]||'')===String(x.id)?'selected':'')+'>'+esc(x.nickname+(team?' · '+team.name:''))+'</option>';}).join('');
+    function renderSelection(){
+      detail.querySelectorAll('select[data-save-key]').forEach(x=>memory.set(x.dataset.saveKey,x.value));
+      const ids=[...host.querySelectorAll('[data-myhud-select]:checked')].map(e=>e.value);
+      const selected=list.filter(r=>ids.includes(r.id)).sort((a,b)=>new Date(a.payload?.endedAt||a.created_at)-new Date(b.payload?.endedAt||b.created_at));
+      if(!selected.length){detail.innerHTML='<div class="notice">Выбери карту или несколько карт одной серии.</div>';return;}
+      const rawBO=Number(String(selected[0].payload?.bestOf||'').match(/[135]/)?.[0]||1);
+      const selectedBO=selected.length>1?(rawBO>1?rawBO:selected.length>3?5:3):(rawBO>1?rawBO:1);
+      detail.innerHTML='<div class="myhud-import-action"><div><h3>Проверка результата</h3><small>'+selected.length+' карт(ы) · сверка SteamID</small></div><select id="myhudImportBO" aria-label="Формат матча">'+[1,3,5].map(b=>'<option value="'+b+'" '+(b===selectedBO?'selected':'')+'>BO'+b+'</option>').join('')+'</select></div>'+selected.map(r=>'<section class="myhud-import-map" data-myhud-map="'+esc(r.id)+'"><header><div><strong>'+esc(r.payload?.map||'Карта')+'</strong><small>'+esc(date(r))+'</small></div><b>'+esc((r.payload?.teams||[]).map(t=>t.score).join(' : '))+'</b></header>'+(r.payload?.teams||[]).map((t,ti)=>'<div class="myhud-import-team"><div class="myhud-import-team-head"><strong class="myhud-side '+(t.side==='CT'?'ct':'t')+'">'+esc((t.side||'')+' · '+t.name)+'</strong><select data-team-index="'+ti+'" data-save-key="'+esc(r.id+':t:'+ti)+'">'+teamOptions(t)+'</select></div><div class="myhud-import-table"><table><thead><tr><th>Игрок на сервере</th><th>K</th><th>D</th><th>A</th><th>Профиль CSTT</th></tr></thead><tbody>'+(t.players||[]).map((p,pi)=>'<tr><td><strong>'+esc(p.name)+'</strong><small>'+esc(p.steamId||'SteamID не получен')+'</small></td><td>'+esc(p.kills)+'</td><td>'+esc(p.deaths)+'</td><td>'+esc(p.assists)+'</td><td><select data-player-team="'+ti+'" data-player-index="'+pi+'" data-save-key="'+esc(r.id+':p:'+ti+':'+pi)+'">'+playerOptions(p)+'</select><small class="myhud-link-state">'+(automatic[p.steamId]?'✓ SteamID совпадает':'Нужно сопоставить')+'</small></td></tr>').join('')+'</tbody></table></div></div>').join('')+(r.status==='pending'?'<button type="button" class="btn" data-myhud-reject="'+esc(r.id)+'">Отклонить карту</button>':'')+'</section>').join('')+'<div class="myhud-import-footer"><div class="notice">Публикация создаёт официальный результат, статистику игроков и применяет текущие правила CSTT Points один раз за матч. SteamID запоминается для следующих импортов, без изменения входа в аккаунт.</div><button class="btn primary" id="myhudPublish" type="button">Подтвердить и опубликовать</button><div id="myhudImportStatus" role="status"></div></div>';
+      detail.querySelectorAll('select[data-save-key]').forEach(x=>{if(memory.has(x.dataset.saveKey))x.value=memory.get(x.dataset.saveKey);});
+      detail.querySelectorAll('[data-myhud-reject]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Отклонить эту заявку MyHUD?'))return;btn.disabled=true;try{await mvpApiRequest('/api/myhud/review',{method:'POST',body:JSON.stringify({id:btn.dataset.myhudReject,status:'rejected'})});await openMyhudImports();}catch(e){btn.disabled=false;detail.querySelector('#myhudImportStatus').textContent=niceError(e);}});
+      const submit=detail.querySelector('#myhudPublish'),status=detail.querySelector('#myhudImportStatus');
+      submit.onclick=async()=>{
+        const maps=[...detail.querySelectorAll('[data-myhud-map]')].map(el=>({id:el.dataset.myhudMap,teams:[0,1].map(t=>el.querySelector('[data-team-index="'+t+'"]')?.value||''),players:[0,1].map(t=>[...el.querySelectorAll('[data-player-team="'+t+'"]')].map(p=>p.value))}));
+        if(maps.some(m=>m.teams.some(x=>!x)||m.players.some(p=>!p.length||p.some(x=>!x)))){status.textContent='Выбери все команды и игроков.';return;}
+        const bestOf=Number(detail.querySelector('#myhudImportBO').value);
+        if(!confirm('Опубликовать официальный матч BO'+bestOf+' с выбранными игроками?'))return;
+        submit.disabled=true;status.textContent='Сохраняем матч и статистику…';
+        try{const result=await mvpApiRequest('/api/myhud/import',{method:'POST',body:JSON.stringify({bestOf,maps})});status.textContent='Матч #'+result.data.matchId+' опубликован.';const link=document.createElement('a');link.href='/matches/'+result.data.matchId;link.className='btn';link.textContent='Открыть результат';status.append(' ',link);host.querySelectorAll('[data-myhud-select]').forEach(x=>x.disabled=true);detail.querySelectorAll('select,button').forEach(x=>x.disabled=true);}
+        catch(e){status.textContent=niceError(e);submit.disabled=false;}
+      };
+    }
+    host.querySelectorAll('[data-myhud-select]').forEach(e=>e.onchange=renderSelection);
+  }catch(e){if(host.isConnected)host.textContent=niceError(e);}
+}
+
 async function openSettingsCenter(){
  const current=getThemeMode();
  let trophyCatalogRows=[],trophyCatalogLoadError='';
@@ -16399,6 +16450,7 @@ async function openSettingsCenter(){
  const adminHub=staffAdmin?`<section id="adminToolHome" class="site-logo-admin admin-control-hub"><div class="roster-heading">ЦЕНТР УПРАВЛЕНИЯ</div><p class="page-intro">Основные инструменты администратора собраны здесь. Доступные действия зависят от твоих прав.</p><div class="admin-tools-grid">
  ${admin?'<button class="btn" id="adminHubUsers" type="button"><b>Пользователи и доступ</b><small>Аккаунты, роли и модераторы</small></button>':''}
  ${admin?'<button class="btn" id="adminHubVisitorHistory" type="button"><b>История посетителей</b><small>Гости и зарегистрированные</small></button>':''}
+ ${admin?'<button class="btn" id="adminHubMyhud" type="button"><b>MyHUD · Матчи</b><small>Импорт статистики и сопоставление SteamID</small></button>':''}
  ${admin?'<button class="btn" id="adminHubPointsAudit" type="button"><b>История очков команд</b><small>Кто менял CSTT Points: system, администратор или модератор</small></button>':''}
  ${can('manage_bans')?'<button class="btn" id="adminHubBans" type="button"><b>Блокировки</b><small>Игроки, команды и email</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="verification" type="button"><b>Верификация CSTT</b><small>Синие галочки аккаунтов</small></button>':''}
@@ -16490,6 +16542,7 @@ if(staffAdmin){
  const syntheticPlayersButton=document.getElementById('openSyntheticPlayersPanel');if(syntheticPlayersButton)syntheticPlayersButton.onclick=openSyntheticPlayersPanel;
  const hubUsers=document.getElementById('adminHubUsers');if(hubUsers)hubUsers.onclick=()=>openSiteManagement(false);
   const hubVisitorHistory=document.getElementById('adminHubVisitorHistory');if(hubVisitorHistory)hubVisitorHistory.onclick=openVisitorHistoryPanel;
+ const hubMyhud=document.getElementById('adminHubMyhud');if(hubMyhud)hubMyhud.onclick=openMyhudImports;
  const hubPointsAudit=document.getElementById('adminHubPointsAudit');if(hubPointsAudit)hubPointsAudit.onclick=openTeamPointsAudit;
  const adminHubVerifyResults=document.getElementById('adminHubVerifyResults');
  const runAdminHubVerifySearch=async()=>{
@@ -16735,6 +16788,7 @@ function render(){
   const readOnlySeason=isSeasonReadOnly();
   document.body.classList.toggle('admin-ui-hidden',admin&&!adminUiEnabled);
   const adminPanelBtn=document.getElementById('adminPanelBtn');if(adminPanelBtn)adminPanelBtn.classList.toggle('hidden',!(admin||moderator));
+  document.getElementById('myhudImportNav')?.classList.toggle('hidden',!admin);
   const adminUiToggle=document.getElementById('adminUiToggle');if(adminUiToggle){adminUiToggle.classList.toggle('hidden',!admin);adminUiToggle.textContent=adminUiEnabled?'Скрыть админку':'Включить админку';adminUiToggle.setAttribute('aria-pressed',String(adminUiEnabled));}
   document.getElementById('adminBar').classList.toggle('hidden',!(admin||moderator)||readOnlySeason|| (admin&&!adminUiEnabled));
   document.getElementById('addBtn').classList.add('hidden');
@@ -18376,7 +18430,7 @@ function closeMainWorkspace(){
 let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
-  home:'/',ranking:'/ranking',matches:'/matches',results:'/results',live:'/live',tournament:'/tournaments',
+  home:'/',ranking:'/ranking',matches:'/matches',results:'/results',live:'/live',myhud:'/myhud-imports',tournament:'/tournaments',
   streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
 };
 function routeDecodePart(value){
@@ -18419,6 +18473,7 @@ function parseAppRoute(){
   if(parts[0]==='matches')return {type:'matches'};
   if(parts[0]==='results'&&parts.length===1)return {type:'results'};
   if(parts[0]==='live')return {type:'live'};
+  if(parts[0]==='myhud-imports')return {type:'myhud'};
   if(parts[0]==='tournaments'){
     if(parts[1]==='applications')return {type:'tournament-applications'};
     if(parts[1]==='organizers'&&parts[2]&&parts[3]==='events'&&parts[4])
@@ -18676,6 +18731,7 @@ async function renderAppRoute(){
   appRouterApplying=true;
   try{
     if(route.type==='team-hub'){await openTeamHub();return;}
+    if(route.type==='myhud'){await openMyhudImports();return;}
     if(route.type==='home'){await openCsttHome();return;}
     if(route.type==='ranking'){
       closeModal();closeMainWorkspace();
@@ -21570,6 +21626,7 @@ document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('
   else if(page==='matches')openMatchesCenter();
   else if(page==='results')openResultsCenter();
   else if(page==='live')openLiveCenter();
+  else if(page==='myhud')openMyhudImports();
   else if(page==='tournament')openTournamentCenter();
   else if(page==='streams')openStreamsCenter();
   else if(page==='players')toggleCsttPlayerMenu(btn);
