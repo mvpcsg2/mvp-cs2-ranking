@@ -24134,7 +24134,8 @@ startHelpUnreadPolling();
 @media screen and (min-width:981px){
   html.mvp-esports-2 body[data-theme][data-design] main.wrap{
     width:calc(100% - var(--cstt-esports-nav) - 48px)!important;
-    max-width:none!important;min-width:0!important;
+    max-width:1700px!important;min-width:0!important;
+    margin-left:max(calc(var(--cstt-esports-nav) + 32px),calc((100% + var(--cstt-esports-nav) - 1700px)/2))!important;
   }
   html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news{width:100%!important;max-width:none!important;box-sizing:border-box!important}
   html.mvp-esports-2 body[data-theme][data-design] #rankingPanel:has(>#mainWorkspace:not(.hidden)){
