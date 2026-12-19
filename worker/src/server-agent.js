@@ -81,6 +81,7 @@ export async function handleServerAgent(request,env,cors){
     JOIN public.mvp_site_settings s ON s.setting_key=${PREFIX}||m.id::text AND s.setting_value='enabled'
     LEFT JOIN public.mvp_tournament_organizers o ON o.id=t.organizer_id
     LEFT JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text
+    JOIN public.mvp_site_settings lobby ON lobby.setting_key='cstt_match_lobby_v1:'||m.id::text AND lobby.setting_value::jsonb->>'started'='true'
     WHERE m.match_status='scheduled' AND m.played_at BETWEEN now()-interval '2 hours' AND now()+interval '15 minutes'
     AND EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=m.id::text)
     AND v.setting_value::jsonb->>'status'='complete'
