@@ -83,7 +83,7 @@ export async function handleServerAgent(request,env,cors){
     LEFT JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text
     WHERE m.match_status='scheduled' AND m.played_at BETWEEN now()-interval '2 hours' AND now()+interval '15 minutes'
     AND EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=m.id::text)
-    AND (v.setting_value IS NULL OR v.setting_value::jsonb->>'status'='complete')
+    AND v.setting_value::jsonb->>'status'='complete'
     ORDER BY m.played_at LIMIT 1`;
    if(found.length){const {veto_value,...match}=found[0];const veto=parse(veto_value);const series=veto?.series||[selectedMap(match.map_name)];next={...match,map:series[0],series,veto_configured:!!veto};}
   }
