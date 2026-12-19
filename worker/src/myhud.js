@@ -1,3 +1,4 @@
+import { saveBracketMatch } from "./bracket-matches.js";
 import { getSql } from "./db.js";
 import { getSessionUser } from './auth.js';
 
@@ -93,6 +94,23 @@ async function importMatch(sql,user,body) {
   const duplicate=await sql`SELECT id FROM public.team_matches WHERE match_status='completed' AND ((team_id=${home}::bigint AND opponent_team_id=${away}::bigint AND team_score=${finalA} AND opponent_score=${finalB}) OR (team_id=${away}::bigint AND opponent_team_id=${home}::bigint AND team_score=${finalB} AND opponent_score=${finalA})) AND abs(extract(epoch FROM (played_at-${playedAt}::timestamptz)))<43200 AND (best_of=${bo} AND (${bo}>1 OR lower(replace(map_name,'de_',''))=lower(replace(${mapName},'de_','')))) LIMIT 1`;
   if(duplicate.length)return fail('В официальных результатах уже есть похожий матч #'+duplicate[0].id+'. Проверь его; повторный импорт заблокирован.');
   const statRows=[...stats.values()].map(({adrSum,adrRounds,adrMissing,...s})=>({...s,kd:Math.round((s.deaths?s.kills/s.deaths:s.kills)*100)/100,adr:!adrMissing&&adrRounds?Math.round(adrSum/adrRounds*10)/10:null}));
+  const linkedIds=new Set(ordered.map(x=>String(x.row.payload.csttMatchId||'')));
+  if(linkedIds.size>1)return fail('Нельзя объединять разные матчи CSTT.');
+  const linkedId=[...linkedIds][0];
+  if(linkedId){
+    const found=await sql`SELECT m.*,v.setting_value,t.bracket_data FROM public.team_matches m LEFT JOIN public.mvp_tournaments t ON t.id=m.tournament_id JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text WHERE m.id=${linkedId}::bigint AND m.match_status='scheduled'`;
+    const target=found[0],v=target&&JSON.parse(target.setting_value);
+    if(!target||v?.status!=='complete'||Number(target.best_of)!==bo||!([String(target.team_id),String(target.opponent_team_id)].includes(home)&&[String(target.team_id),String(target.opponent_team_id)].includes(away)))return fail('Команды или формат не совпадают с назначенным матчем CSTT.');
+    if(mapSeries.some((x,i)=>String(x.map_name).toLowerCase().replace(/^de_/,'')!==v.series[i]?.replace(/^de_/,'')))return fail('Карты должны соответствовать утверждённому порядку CSTT.');
+    if(String(target.team_id)!==home){for(const x of mapSeries){[x.team_score,x.opponent_score]=[x.opponent_score,x.team_score];}}
+    const key=Object.keys(target.bracket_data?.match_links||{}).find(k=>String(target.bracket_data.match_links[k].match_id)===linkedId);
+    if(key){
+      const a=String(target.team_id)===home?homeWins:awayWins,b=String(target.team_id)===home?awayWins:homeWins;
+      const saved=await saveBracketMatch(sql,user,{p_tournament_id:target.tournament_id,p_key:key,p_team_a_id:String(target.team_id),p_team_b_id:String(target.opponent_team_id),p_status:'completed',p_score_a:a,p_score_b:b,p_played_at:target.played_at,p_map:mapName},()=>true,{ids,statRows,metadata,mapSeries});
+      return {ok:true,data:{matchId:saved.match_id}};
+    }
+    return fail('Связанный матч не входит в сетку. Заверши его через Match Manager; дублирование запрещено.');
+  }
   // A single SQL statement is atomic, including the site's ranking trigger and all player statistics.
   const result=await sql`WITH locked AS MATERIALIZED (
     SELECT id FROM public.mvp_myhud_result_submissions WHERE id IN (SELECT value::uuid FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb)) AND (status='pending' OR (status='approved' AND NOT(payload ? 'import'))) ORDER BY id FOR UPDATE
@@ -155,6 +173,13 @@ export async function handleMyhudRequest(request,env,cors) {
     if(path==='/api/myhud/results' && request.method==='POST') {
       const raw=await request.text();if(raw.length>12000)return reply({ok:false,error:'Payload too large'},413,cors);
       const body=JSON.parse(raw);const data=normalize(body);
+      if(body.csttMatchId){
+        const id=validId(body.csttMatchId);if(!id)return reply({ok:false,error:'Неверный ID CSTT'},400,cors);
+        const found=await sql`SELECT m.id,m.best_of,v.setting_value FROM public.team_matches m JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text WHERE m.id=${id}::bigint AND m.match_status='scheduled'`;
+        const veto=found[0]&&JSON.parse(found[0].setting_value),map=String(data.map).toLowerCase().replace(/^de_/,'');
+        if(!veto||veto.status!=='complete'||!veto.series.some(x=>x.replace(/^de_/,'')===map))return reply({ok:false,error:'Карта не входит в утверждённую серию CSTT'},409,cors);
+        data.csttMatchId=id;data.bestOf='BO'+found[0].best_of;
+      }
       const ended=Date.parse(body.endedAt||'');if(Number.isFinite(ended)&&ended<=Date.now()+300000&&ended>0)data.endedAt=new Date(ended).toISOString();
       if(!['gameover','over','ended'].includes(clean(body.mapPhase,20).toLowerCase()))return reply({ok:false,error:'Карта ещё не завершена'},400,cors);
       const key=clean(body.clientMatchId,128);

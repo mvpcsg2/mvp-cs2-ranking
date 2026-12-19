@@ -16431,7 +16431,7 @@ async function openMyhudImports(){
     const list=submissions.filter(pending),history=submissions.filter(r=>!pending(r));
     const label=r=>(r.payload?.teams||[]).map(t=>t.name+' '+t.score).join(' : ');
     const date=r=>new Date(r.payload?.endedAt||r.created_at).toLocaleString();
-    const card=r=>'<label class="myhud-queue-card"><input type="checkbox" value="'+esc(r.id)+'" data-myhud-select><div><strong>'+esc(label(r))+'</strong><small>'+esc(r.payload?.map||'—')+' · '+esc(r.payload?.bestOf||'BO1')+' · '+esc(date(r))+'</small></div><span class="myhud-queue-status">Ожидает</span></label>';
+    const card=r=>'<label class="myhud-queue-card"><input type="checkbox" value="'+esc(r.id)+'" data-myhud-select><div><strong>'+esc(label(r))+'</strong><small>'+esc(r.payload?.map||'—')+' · '+esc(r.payload?.bestOf||'BO1')+(r.payload?.csttMatchId?' · CSTT #'+esc(r.payload.csttMatchId):'')+' · '+esc(date(r))+'</small></div><span class="myhud-queue-status">Ожидает</span></label>';
     host.className='myhud-import-body';
     host.innerHTML='<div class="myhud-import-list"><h3>На проверке <span>'+list.length+'</span></h3><div class="myhud-queue">'+(list.length?list.map(card).join(''):'<div class="notice">Нет новых матчей. Они появятся после завершения карты в MyHUD.</div>')+'</div><h3>История</h3><div class="myhud-queue">'+(history.length?history.map(r=>'<div class="myhud-queue-card"><div><strong>'+esc(label(r))+'</strong><small>'+esc(r.payload?.map||'—')+' · '+esc(date(r))+'</small></div>'+(r.payload?.import?.matchId?'<a class="btn" href="/matches/'+esc(r.payload.import.matchId)+'">Открыть #'+esc(r.payload.import.matchId)+'</a>':'<small>Отклонено</small>')+'</div>').join(''):'<div class="notice">История пуста</div>')+'</div></div><div class="myhud-import-detail" id="myhudImportDetail"><div class="notice">Выбери карту слева. Для BO3/BO5 выбери все карты одной серии.</div></div>';
     const detail=host.querySelector('#myhudImportDetail'), memory=new Map();
@@ -20732,6 +20732,38 @@ async function openTopPlayersCenter(){
   }
 }
 
+async function mountCsttVeto(host,id){
+ if(!host)return;
+ const path='/api/match-veto?match_id='+encodeURIComponent(id);
+ const en=document.documentElement.lang==='en'||localStorage.getItem('mvp_language')==='en';
+ const t=(ru,eng)=>en?eng:ru;
+ const label=m=>String(m||'').replace(/^de_/,'').replace(/^./,s=>s.toUpperCase());
+ let data,busy=false,signature='',pool=[],mode='captains';
+ const post=async p=>{if(busy)return;busy=true;try{const r=await mvpApiRequest(path,{method:'POST',body:JSON.stringify(p)});data=r.data;render();}catch(e){const status=host.querySelector('[role=status]');if(status)status.textContent=niceError(e);}finally{busy=false;}};
+ function render(){
+ if(!host.isConnected||!data)return;
+ const {match,state,admin,sides,turn}=data,canMove=match.editable&&turn&&sides.includes(turn.side);
+ signature=JSON.stringify(data);
+ host.innerHTML='<div class="cstt-veto-head"><h3>Map veto · BO'+match.bo+'</h3><button type="button" class="btn" data-veto-refresh>'+t('Обновить','Refresh')+'</button></div><p>'+esc(match.teams.join(' — '))+'</p>';
+ const box=document.createElement('div');host.append(box);
+ if(state){
+ box.innerHTML='<p><b>'+esc(state.status==='complete'?t('Карты утверждены','Maps confirmed'):t('Ход: ','Turn: ')+match.teams[turn.side]+' · '+turn.action.toUpperCase())+'</b></p><div class="cstt-veto-map-grid">'+state.pool.map(m=>{const h=state.history.find(x=>x.map===m),chosen=state.series.includes(m),status=h?h.action.toUpperCase()+' · '+match.teams[h.side]:chosen?t('Выбрана','Selected'):t('Доступна','Available');return '<div class="cstt-veto-map '+(h?.action==='ban'?'is-ban':chosen?'is-pick':'')+'"><strong>'+esc(label(m))+'</strong><small>'+esc(status)+'</small>'+(canMove&&!h&&!chosen?'<button class="btn" data-veto-map="'+esc(m)+'">'+turn.action.toUpperCase()+'</button>':'')+'</div>';}).join('')+'</div><div class="cstt-veto-series">'+state.series.map((m,i)=>'<span>'+Number(i+1)+'. '+esc(label(m))+'</span>').join('')+'</div><details class="cstt-veto-log"><summary>'+t('История выбора','Veto history')+'</summary><ol>'+state.history.map(h=>'<li>'+esc(match.teams[h.side]+' · '+h.action.toUpperCase()+' · '+label(h.map))+'</li>').join('')+'</ol></details>';
+ box.querySelectorAll('[data-veto-map]').forEach(btn=>btn.onclick=()=>post({action:'move',map:btn.dataset.vetoMap}));
+ }else if(admin&&match.editable){
+ pool=data.pool.slice(0,7);mode='captains';
+ box.innerHTML='<p>'+t('Настройка выбора карт. Формат берётся из матча.','Configure map selection. Format comes from the match.')+'</p><div class="cstt-veto-controls"><label>'+t('Режим','Mode')+' <select data-veto-mode><option value="captains">Captain Pick / Ban</option><option value="manual">'+t('Выбрать вручную','Manual selection')+'</option></select></label></div><div class="cstt-veto-map-grid">'+data.pool.map(m=>'<label class="cstt-veto-map"><input type="checkbox" value="'+esc(m)+'" '+(pool.includes(m)?'checked':'')+'> '+esc(label(m))+'</label>').join('')+'</div><div data-veto-slots class="cstt-veto-controls"></div><button class="btn primary" data-veto-save>'+t('Подтвердить настройку','Confirm settings')+'</button>';
+ const slots=()=>{pool=[...box.querySelectorAll('input:checked')].map(e=>e.value);mode=box.querySelector('[data-veto-mode]').value;box.querySelector('[data-veto-slots]').innerHTML=mode==='manual'?Array.from({length:match.bo},(_,i)=>'<label>Map '+(i+1)+' <select data-veto-slot>'+pool.map((m,j)=>'<option value="'+esc(m)+'" '+(i===j?'selected':'')+'>'+esc(label(m))+'</option>').join('')+'</select></label>').join(''):'';};
+ box.querySelectorAll('input,select[data-veto-mode]').forEach(e=>e.onchange=slots);slots();
+ box.querySelector('[data-veto-save]').onclick=()=>post({action:'configure',mode,pool,series:[...box.querySelectorAll('[data-veto-slot]')].map(e=>e.value)});
+ }else box.textContent=t('Ожидание настройки администратором.','Waiting for administrator setup.');
+ const status=document.createElement('p');status.setAttribute('role','status');host.append(status);
+ host.querySelector('[data-veto-refresh]').onclick=()=>refresh(true);
+ }
+ async function refresh(force=false){if(!host.isConnected||busy)return;try{const next=await mvpApiGet(path);if(force||JSON.stringify(next)!==signature){data=next;render();}}catch(e){if(!data)host.textContent=t('Не удалось загрузить выбор карт.','Unable to load map veto.');}}
+ await refresh(true);
+ const timer=setInterval(()=>{if(!host.isConnected){clearInterval(timer);return;}refresh();},8000);
+}
+
 async function openMatchDetail(matchId,from='matches'){
   if(!matchId)return;
   const normalizedMatchId=String(matchId).trim();
@@ -20801,12 +20833,14 @@ async function openMatchDetail(matchId,from='matches'){
       '<nav class="hltv-match-anchor-nav" aria-label="Разделы матча"><a href="#matchOverview">Обзор</a><a href="#matchMaps">Карты</a><a href="#matchVeto">Veto</a><a href="#matchLineups">Составы</a><a href="#matchStats">Статистика</a></nav>'+
       '<div class="hltv-match-top-grid"><section class="hltv-match-section hltv-overview-card" id="matchOverview"><div class="hltv-section-heading"><div><span class="hltv-section-kicker">MATCH OVERVIEW</span><h3>Обзор матча</h3></div><span class="hltv-section-meta">BO'+Number(match.best_of||1)+'</span></div><div class="hltv-overview-tiles"><div><small>КАРТА</small><b>'+esc(mapName||'Серия карт')+'</b></div><div><small>ТУРНИР</small><b>'+esc(match.tournament_name||'Не указан')+'</b></div><div><small>ФОРМАТ</small><b>Best of '+Number(match.best_of||1)+'</b></div><div><small>ДАТА</small><b>'+esc(date)+'</b></div></div><div class="hltv-team-total-row"><div><span>'+esc(homeName)+'</span><b>'+homeSummary.kills+' <i>K</i> · '+homeSummary.deaths+' <i>D</i> · '+homeSummary.assists+' <i>A</i></b></div><div><span>'+esc(awayName)+'</span><b>'+awaySummary.kills+' <i>K</i> · '+awaySummary.deaths+' <i>D</i> · '+awaySummary.assists+' <i>A</i></b></div></div></section><div class="hltv-match-info-stack">'+infoHtml+vetoHtml+'</div></div>'+
       '<div class="hltv-match-content">'+
+      ('<section id="csttMatchVeto" class="cstt-veto-panel" aria-live="polite">Map veto…</section>')+
       mapSeriesHtml+
       '<section class="hltv-match-section" id="matchLineups"><div class="hltv-section-heading"><div><span class="hltv-section-kicker">TEAM LINEUPS</span><h3>Составы команд</h3></div><span class="hltv-section-meta">5 VS 5</span></div><div class="hltv-lineup-grid">'+lineup(match.team_id,homeName,'home')+lineup(match.opponent_team_id,awayName,'away')+'</div></section>'+
       (bestPlayer&&!scheduled?'<section class="hltv-mvp-card"><div class="hltv-mvp-identity">'+(bestPlayerPhoto?'<img src="'+esc(bestPlayerPhoto)+'" alt="">':'<span class="hltv-mvp-avatar">'+esc(bestPlayerNick.slice(0,2).toUpperCase())+'</span>')+'<div><span class="hltv-section-kicker">'+(hasOfficialRatings?'TOP RATING':'TOP FRAGGER · НЕ ОФИЦИАЛЬНЫЙ MVP')+'</span><h3>'+esc(bestPlayerNick)+'</h3><p>'+esc(hasOfficialRatings?'Лучший рейтинг матча':'Лидер по количеству убийств')+'</p></div></div><div class="hltv-mvp-numbers"><div><small>KILLS</small><b>'+bestPlayer.kills+'</b></div><div><small>DEATHS</small><b>'+bestPlayer.deaths+'</b></div><div><small>ASSISTS</small><b>'+bestPlayer.assists+'</b></div>'+(hasOfficialRatings?'<div><small>RATING</small><b>'+Number(bestPlayer.rating).toFixed(2)+'</b></div>':'')+'</div></section>':'')+
       '<section class="hltv-match-section" id="matchStats"><div class="hltv-section-heading"><div><span class="hltv-section-kicker">PLAYER STATISTICS</span><h3>Статистика игроков</h3></div><span class="hltv-section-meta">K / D / A · K/D · ADR · KAST · RATING</span></div>'+(scheduled?'<div class="hltv-empty-stats">Подробная статистика появится после завершения матча.</div>':teamTable(match.team_id,homeName,'home')+teamTable(match.opponent_team_id,awayName,'away'))+'</section>'+
       '<div class="hltv-match-footer"><span>Данные CSTT · Neon. Показатели, которых нет в протоколе, не рассчитываются и не подменяются.</span><div class="hltv-match-actions">'+(can('manage_matches')?'<button class="btn" type="button" id="hltvEditMatchDetails">Редактировать матч</button>':'')+'<button class="btn" type="button" id="hltvBackToMatches">К списку матчей</button></div></div></div>'+
       '<div class="hltv-match-bottom-summary">'+protocolHtml+'</div></div>';
+    if(!isViewingHistoricalData())mountCsttVeto(document.getElementById('csttMatchVeto'),normalizedMatchId);else document.getElementById('csttMatchVeto')?.remove();
     document.getElementById('hltvBackToMatches').onclick=()=>from==='results'?openResultsCenter():openMatchesCenter();
     if(from==='results')document.getElementById('hltvBackToMatches').textContent='К результатам';
     const editDetails=document.getElementById('hltvEditMatchDetails');if(editDetails&&can('manage_matches'))editDetails.onclick=()=>{const owner=teams.find(row=>String(row.id)===String(match.team_id));if(owner)editTeamMatch(owner,match);};
@@ -24214,4 +24248,8 @@ html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team
 html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-file-name{color:#b9c8d9!important}
 html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-eyebrow{color:#e8bc78!important}
 html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-footer{border-color:#46586c!important}
+</style>
+<style id="cstt-veto-style">
+.cstt-veto-panel{padding:16px;margin:12px 0;border:1px solid var(--cstt-border,var(--line,#71859b));border-radius:12px;background:var(--cstt-card,var(--soft,transparent));color:inherit;min-width:0}
+.cstt-veto-head,.cstt-veto-series,.cstt-veto-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cstt-veto-head{justify-content:space-between}.cstt-veto-head h3{margin:0}.cstt-veto-panel p{margin:9px 0}.cstt-veto-map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}.cstt-veto-map{border:1px solid #71859b;border-radius:9px;padding:12px 8px;display:grid;gap:8px;min-width:0;background:rgba(127,157,184,.08)}.cstt-veto-map.is-ban{opacity:.55;border-color:#c76a74}.cstt-veto-map.is-pick{border-color:#64beaa;background:rgba(67,154,133,.13)}.cstt-veto-map strong{overflow-wrap:anywhere}.cstt-veto-panel label{display:flex;gap:5px;align-items:center;font-size:12px}.cstt-veto-panel select{max-width:100%;min-width:0}.cstt-veto-series>span{border:1px solid #65ad9a;padding:6px 10px;border-radius:6px}.cstt-veto-log{font-size:12px;line-height:1.6}.cstt-veto-panel [role=status]{min-height:1em}.cstt-veto-panel button:disabled{opacity:.6;cursor:default}
 </style>

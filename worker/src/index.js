@@ -1,3 +1,4 @@
+import { handleMatchVeto } from "./match-veto.js";
 import { handleServerAgent } from "./server-agent.js";
 import { handleFaceitRequest } from "./faceit.js";
 import { handleTeamsRequest } from "./teams.js";
@@ -227,6 +228,8 @@ export default {
     if (authResponse) return authResponse;
     const socialResponse = await handleSocialRequest(request, env, cors);
     if (socialResponse) return socialResponse;
+    const vetoResponse = await handleMatchVeto(request, env, cors);
+    if(vetoResponse)return vetoResponse;
     const serverAgentResponse = await handleServerAgent(request, env, cors);
     if (serverAgentResponse) return serverAgentResponse;
     const dataResponse = await handleDataRequest(request, env, cors);

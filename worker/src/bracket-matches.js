@@ -253,7 +253,7 @@ export function verifyLinkedBracket(previous,next){
   if(link.status==='scheduled'&&g.winner)throw new Error('Заверши связанный матч через Match Manager.');
  }
 }
-export async function saveBracketMatch(sql,user,p,hasPermission){
+export async function saveBracketMatch(sql,user,p,hasPermission,importData=null){
  if(!user)throw new Error('Требуется вход.');
  const tid=String(p.p_tournament_id||''),key=String(p.p_key||'');
  if(!/^[a-f0-9-]{36}$/i.test(tid)||!/^\w{1,32}$/.test(key))throw new Error('Некорректный матч.');
@@ -295,17 +295,21 @@ export async function saveBracketMatch(sql,user,p,hasPermission){
   if(!found||String(found.team_id)!==a||String(found.opponent_team_id)!==b||(!old&&found.match_status!=='scheduled'))throw new Error('Можно привязать только подходящий запланированный матч в порядке команд сетки.');
  }else if(current.some(m=>!linkedIds.has(String(m.id))))throw new Error('Для этой пары уже есть отдельный матч. Выбери его из списка, чтобы не начислять очки дважды.');
  // Both records are committed together; the tournament row lock and snapshot check serialize concurrent saves.
+ const imported=importData||{ids:[],statRows:[],metadata:{},mapSeries:[]};
  const result=await sql`
- WITH locked AS MATERIALIZED (
-  SELECT id FROM public.mvp_tournaments WHERE id=${tid}::uuid AND bracket_data=${JSON.stringify(state)}::jsonb AND best_of=${t.best_of} AND team_count=${t.team_count} FOR UPDATE
+ WITH submissions AS MATERIALIZED (SELECT id FROM public.mvp_myhud_result_submissions WHERE id IN (SELECT value::uuid FROM jsonb_array_elements_text(${JSON.stringify(imported.ids)}::jsonb)) AND status='pending' ORDER BY id FOR UPDATE), locked AS MATERIALIZED (
+  SELECT id FROM public.mvp_tournaments WHERE id=${tid}::uuid AND bracket_data=${JSON.stringify(state)}::jsonb AND best_of=${t.best_of} AND team_count=${t.team_count} AND (SELECT count(*) FROM submissions)=${imported.ids.length} FOR UPDATE
  ), inserted AS (
   INSERT INTO public.team_matches(team_id,opponent_team_id,team_name,opponent_name,team_score,opponent_score,map_name,played_at,match_status,tournament_id,tournament_name,best_of,created_by)
   SELECT ${a}::bigint,${b}::bigint,${String(g.a.name||'')},${String(g.b.name||'')},${scoreA},${scoreB},${map},${date.toISOString()}::timestamptz,${status},id,${t.name},${bo},${user.id}::uuid FROM locked WHERE ${existingId||null}::bigint IS NULL
   RETURNING id
  ), changed AS (
-  UPDATE public.team_matches m SET team_score=${scoreA},opponent_score=${scoreB},map_name=${map},played_at=${date.toISOString()}::timestamptz,match_status=${status},best_of=${bo},tournament_name=${t.name}
-  FROM locked WHERE m.id=${existingId||null}::bigint AND m.tournament_id=locked.id AND m.team_id=${a}::bigint AND m.opponent_team_id=${b}::bigint AND (${Boolean(old)} OR m.match_status='scheduled') RETURNING m.id
- ), saved AS (SELECT id FROM inserted UNION ALL SELECT id FROM changed)
+  UPDATE public.team_matches m SET team_score=${scoreA},opponent_score=${scoreB},map_name=${map},played_at=${date.toISOString()}::timestamptz,match_status=${status},best_of=${bo},tournament_name=${t.name},map_series=CASE WHEN ${!!importData} THEN ${JSON.stringify(imported.mapSeries)}::jsonb ELSE m.map_series END
+  FROM locked WHERE m.id=${existingId||null}::bigint AND m.tournament_id=locked.id AND m.team_id=${a}::bigint AND m.opponent_team_id=${b}::bigint AND (${Boolean(old)&&!importData} OR m.match_status='scheduled') RETURNING m.id
+ ), saved AS (SELECT id FROM inserted UNION ALL SELECT id FROM changed),
+ imported_stats AS (INSERT INTO public.match_player_stats(match_id,player_id,team_id,kills,deaths,assists,kd,adr)
+ SELECT saved.id,r.player_id,r.team_id,r.kills,r.deaths,r.assists,r.kd,r.adr FROM saved CROSS JOIN jsonb_to_recordset(${JSON.stringify(imported.statRows)}::jsonb) AS r(player_id bigint,team_id bigint,kills int,deaths int,assists int,kd numeric,adr numeric) RETURNING id),
+ reviewed AS (UPDATE public.mvp_myhud_result_submissions s SET status='approved',reviewed_by=${user.id}::uuid,reviewed_at=now(),payload=s.payload||jsonb_build_object('import',(${JSON.stringify(imported.metadata)}::jsonb->s.id::text)||jsonb_build_object('matchId',saved.id::text)) FROM saved WHERE s.id IN(SELECT id FROM submissions) RETURNING s.id)
  UPDATE public.mvp_tournaments t SET bracket_data=jsonb_set(${JSON.stringify(next)}::jsonb,'{match_links}',${JSON.stringify(links)}::jsonb||jsonb_build_object(${key}::text,${JSON.stringify(newLink)}::jsonb||jsonb_build_object('match_id',saved.id::text))),status=${tstatus},event_status=${estatus},updated_at=now()
  FROM locked,saved WHERE t.id=locked.id RETURNING saved.id::text AS match_id,t.bracket_data
  `;
