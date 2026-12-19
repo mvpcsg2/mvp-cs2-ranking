@@ -1,4 +1,4 @@
-import { verifyLinkedBracket } from "./bracket-matches.js";
+import { verifyLinkedBracket, deleteLinkedBracketMatch } from "./bracket-matches.js";
 import { getSql } from "./db.js";
 import { getSessionUser } from "./auth.js";
 
@@ -274,8 +274,17 @@ async function runQuery(sql, body, user, cors) {
       const affected=await sql.query("SELECT * FROM public.team_matches"+where,params);
       for(const row of affected){
         if(!row.tournament_id)continue;
-        const linked=await sql`SELECT 1 FROM public.mvp_tournaments t CROSS JOIN LATERAL jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE t.id=${row.tournament_id}::uuid AND l.value->>'match_id'=${String(row.id)} LIMIT 1`;
-        if(linked.length&&(body.action==="delete"||["team_id","opponent_team_id","team_score","opponent_score","match_status","tournament_id","best_of"].some(k=>Object.hasOwn(body.values||{},k)&&String(body.values[k])!==String(row[k]))))return fail("Матч связан с турнирной сеткой. Изменяй результат через Match Manager.",409,cors);
+        const linked=await sql`SELECT t.id,t.bracket_data,t.best_of,t.team_count,t.status,t.event_status FROM public.mvp_tournaments t WHERE t.id=${row.tournament_id}::uuid AND EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=${String(row.id)})`;
+        if(linked.length&&body.action==="delete"){
+          if(affected.length!==1||body.orFilters?.length||body.filters?.length!==1||body.filters[0].column!=="id"||body.filters[0].op!=="eq"||String(body.filters[0].value)!==String(row.id))return fail("Связанные матчи удаляются только по одному.",409,cors);
+          const returning=body.returning==="*"?config.read:(Array.isArray(body.returning)?body.returning:config.read.filter(c=>c==="id"));
+          if(returning.some(c=>!config.read.includes(c)))return fail("Недопустимые возвращаемые поля.",400,cors);
+          try{
+            const removed=await deleteLinkedBracketMatch(sql,row,linked[0]);
+            return json({ok:true,data:[returning.length?Object.fromEntries(returning.map(c=>[c,removed[c]])):{ok:1}]},200,cors);
+          }catch(error){return fail(error?.message||"Не удалось удалить связанный матч.",409,cors);}
+        }
+        if(linked.length&&["team_id","opponent_team_id","team_score","opponent_score","match_status","tournament_id","best_of"].some(k=>Object.hasOwn(body.values||{},k)&&String(body.values[k])!==String(row[k])))return fail("Матч связан с турнирной сеткой. Изменяй результат через Match Manager.",409,cors);
       }
     }
     let query;
