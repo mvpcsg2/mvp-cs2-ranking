@@ -15580,6 +15580,106 @@ html body #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{pa
 .cstt-streams-workspace .stream-card{min-width:0;max-width:none!important;display:flex;flex-direction:column}
 .cstt-streams-workspace .stream-card-info{flex:1;align-items:flex-start}
 .cstt-streams-workspace .stream-embed{height:auto;aspect-ratio:16/9}
+
+
+/* CSTT broadcast desk: game-state styling, not dependent on the selected site theme. */
+html body #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{--live-bg:#141e2e;--live-panel:#1c2b40;--live-line:#3d516a;--live-text:#f2f6ff;--live-muted:#b1c2d8;--live-ct:#60baff;--live-t:#ffc376;padding:12px!important;background:linear-gradient(145deg,#26354d,#1b2638 52%,#202e42)!important;border-color:#51637b!important;color:var(--live-text)!important}
+.cstt-live-workspace .mvp-live-heading{padding:1px 3px 4px;margin-bottom:10px}
+.cstt-live-workspace .mvp-live-heading h1{letter-spacing:.025em}
+.cstt-live-workspace .mvp-live-heading h1 span{color:#e0e9fa!important}
+.cstt-live-workspace .mvp-live-heading p{color:var(--live-muted)}
+.cstt-live-stage{gap:9px;grid-template-columns:minmax(0,1fr) minmax(210px,27%);align-items:stretch}
+.cstt-live-video,.cstt-live-sidebar{background:var(--live-bg)!important;border-color:var(--live-line)!important;border-radius:10px}
+.cstt-live-toolbar,.cstt-live-rail-head{background:#263950!important;color:var(--live-text)!important;border-bottom:1px solid var(--live-line);padding:8px 11px;letter-spacing:.025em}
+.cstt-live-toolbar .btn{border-color:#5a728f!important;background:#344963!important;color:#eef6ff!important}
+.cstt-live-matchbar{display:grid;grid-template-columns:minmax(0,1fr) clamp(65px,19%,112px) minmax(0,1fr);align-items:stretch;background:#141e2d;border-bottom:1px solid #435770;min-width:0}
+.cstt-live-match-team,.cstt-live-score-detail,.cstt-live-team-table,.cstt-live-mini-team{--side:#a3b1c6;--side-rgb:163,177,198}
+.cstt-live-match-team.is-t,.cstt-live-score-detail.is-t,.cstt-live-team-table.is-t,.cstt-live-mini-team.is-t{--side:var(--live-t);--side-rgb:255,195,118}
+.cstt-live-match-team.is-ct,.cstt-live-score-detail.is-ct,.cstt-live-team-table.is-ct,.cstt-live-mini-team.is-ct{--side:var(--live-ct);--side-rgb:96,186,255}
+.cstt-live-match-team{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 8px;background:linear-gradient(120deg,rgba(var(--side-rgb),.17),#1a283b 85%);border-top:3px solid var(--side)}
+.cstt-live-match-team:last-child{flex-direction:row-reverse;text-align:right;background:linear-gradient(240deg,rgba(var(--side-rgb),.17),#1a283b 85%)}
+.cstt-live-match-copy{min-width:0;flex:1}
+.cstt-live-match-copy strong{display:block;color:#f5f8ff;font-size:clamp(11px,1vw,15px);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+.cstt-live-match-copy small{color:var(--side);font-size:9px;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstt-live-side{background:#4b596a!important;color:white!important;border-radius:4px;padding:2px 4px;font-size:9px;font-weight:900;line-height:1.2}
+.cstt-live-side.is-t{background:#ffc376!important;color:#382619!important}
+.cstt-live-side.is-ct{background:#60baff!important;color:#102637!important}
+.cstt-live-match-score{font-size:clamp(22px,2.1vw,35px);line-height:1;letter-spacing:-.05em;color:var(--side);min-width:1.14em;text-align:center;font-variant-numeric:tabular-nums}
+.cstt-live-crest{position:relative;display:grid;place-items:center;isolation:isolate;width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(198,218,246,.19);border-radius:8px;background:#1a293c;overflow:hidden;color:#e3edf8}
+.cstt-live-monogram{font-size:12px;font-weight:900;letter-spacing:.02em;line-height:1}
+.cstt-live-crest img{position:absolute;inset:0;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:3px!important;object-fit:contain!important;background:#1a293c}
+.cstt-live-match-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:4px 5px;text-align:center;background:#111b29;border-inline:1px solid #34445a}
+.cstt-live-match-center>b{font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums;color:#f5f8ff}
+.cstt-live-match-center>small{font-size:9px;color:#c0cfe2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cstt-live-status{font-size:9px;color:var(--live-muted);font-weight:700;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cstt-live-status.is-on{color:#90efb6;letter-spacing:.1em}
+.cstt-live-workspace #mvpLiveMain .mvp-live-featured{background:#142032!important}
+.cstt-live-workspace #mvpLiveMain .mvp-live-featured-info{display:flex;flex-direction:row;align-items:center;gap:7px;padding:8px 10px;background:#24344a!important;border-top:1px solid #425771}
+.cstt-live-workspace #mvpLiveMain .mvp-live-streamer{min-width:0;flex:1}
+.cstt-live-workspace #mvpLiveMain .mvp-live-streamer strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstt-live-workspace #mvpLiveMain .mvp-live-source{margin:0;white-space:nowrap}
+.cstt-live-workspace #mvpLiveMain :is(.mvp-live-empty,.mvp-live-loading){background:radial-gradient(ellipse at 50% 40%,#29394d,#142033 70%)!important;color:#f2f6ff!important;min-height:180px}
+.cstt-live-workspace #mvpLiveMain .mvp-live-empty p{color:var(--live-muted)!important}
+.cstt-live-score-meta{background:#18263a;color:var(--live-muted);padding:8px 9px;font-size:10px;letter-spacing:.05em}
+.cstt-live-score-detail{border-left:3px solid var(--side);background:linear-gradient(90deg,rgba(var(--side-rgb),.11),#1b2b40 75%);border-top:1px solid #41546c}
+.cstt-live-score-team{border:0;gap:8px;padding:8px 8px 4px}
+.cstt-live-score-team .cstt-live-crest{width:29px;height:29px;flex-basis:29px;border-radius:5px}
+.cstt-live-score-team .cstt-live-crest .cstt-live-monogram{font-size:10px}
+.cstt-live-score-team>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.cstt-live-score-team b{font-size:12px;line-height:1.3;color:#f1f6ff}
+.cstt-live-score-team small{font-size:9px;color:var(--side);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstt-live-score-team strong{font-size:22px;color:var(--side)}
+.cstt-live-team-context{display:flex;justify-content:space-between;gap:5px;padding:2px 8px 8px;color:#aabed5;font-size:10px}
+.cstt-live-team-context span{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.cstt-live-team-context b{font-size:10px;color:#edf5ff;font-variant-numeric:tabular-nums}
+.cstt-live-feed-state{display:flex;align-items:center;gap:6px;color:#b9c9de;font-size:10px;padding:7px 9px;line-height:1.3}
+.cstt-live-feed-state i{height:6px;width:6px;flex:0 0 6px;border-radius:50%;background:#a5b0bf}.cstt-live-feed-state i.is-on{background:#71e2a2;box-shadow:0 0 8px #71e2a277}
+.cstt-live-sidebar #mvpLiveGrid{max-height:340px;padding:7px;gap:6px}
+.cstt-live-sidebar .mvp-live-card{display:grid!important;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px!important;background:#233249!important;border:1px solid #41546d!important;color:#f5f8ff!important;text-align:left}
+.cstt-live-sidebar .mvp-live-card.is-selected{border-color:#f0bb78!important;box-shadow:inset 3px 0 #f0bb78!important;background:#344057!important}
+.cstt-live-sidebar .mvp-live-card-copy strong,.cstt-live-sidebar .mvp-live-card-copy small{color:#eef5ff!important}
+.cstt-live-sidebar .mvp-live-card-copy small{color:#b4c5dc!important}
+.cstt-live-channel-score{grid-column:1/-1;min-width:0;display:grid;gap:3px;padding-top:5px;border-top:1px solid #53677d}
+.cstt-live-channel-score[hidden]{display:none!important}
+.cstt-live-mini-map{font-size:9px;color:#b9cde3}
+.cstt-live-mini-team{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px;color:#eef5ff}
+.cstt-live-mini-team .cstt-live-crest{width:18px;height:18px;flex-basis:18px;border-radius:3px}
+.cstt-live-mini-team .cstt-live-crest img{padding:1px!important}
+.cstt-live-mini-team .cstt-live-monogram{font-size:6px}
+.cstt-live-mini-team>span:nth-child(2){min-width:0;flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.cstt-live-mini-team b{font-size:14px;color:var(--side)}
+.cstt-live-stats-title{margin-top:9px;border-radius:8px 8px 0 0}
+#csttLiveStats{background:#152135!important;border-color:var(--live-line);color:#e9f1fb;border-radius:0 0 9px 9px}
+.cstt-live-tables{padding:8px;gap:8px}
+.cstt-live-team-table{border:1px solid #43566f;background:#1d2b3f!important;border-radius:8px;min-width:0;overflow:hidden}
+.cstt-live-bank-head{display:flex;align-items:center;gap:8px;padding:8px 9px;background:linear-gradient(115deg,rgba(var(--side-rgb),.2),#203147 85%);border-top:3px solid var(--side);min-width:0;color:#e9f1fb}
+.cstt-live-bank-head .cstt-live-crest{width:38px;height:38px;flex-basis:38px}
+.cstt-live-bank-head>div{flex:1;min-width:0}
+.cstt-live-bank-head h3{display:block!important;margin:0!important;padding:0!important;background:none!important;font-size:14px!important;font-weight:850!important;color:#f0f5ff!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstt-live-bank-head>div>span{display:block;color:var(--side);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.cstt-live-bank-head>strong{font-size:25px;line-height:1;color:var(--side);font-variant-numeric:tabular-nums}
+.cstt-live-table-scroll{overflow-x:auto}
+.cstt-live-team-table table{table-layout:auto;min-width:0;font-size:11px;text-align:center;border-collapse:collapse;color:#edf4ff!important}
+.cstt-live-team-table th{color:#c3d0e0!important;background:#26374c!important;font-size:10px;font-weight:750}
+.cstt-live-team-table td,.cstt-live-team-table th{padding:7px 4px;line-height:1.15;border-top:1px solid #34475f!important;background:transparent}
+.cstt-live-team-table td:first-child,.cstt-live-team-table th:first-child{padding-left:8px}
+.cstt-live-team-table tbody tr:nth-child(even){background:rgba(var(--side-rgb),.055)!important}
+.cstt-live-team-table td:nth-child(2){min-width:30px}
+.cstt-live-team-table .cstt-live-player-name{display:flex;align-items:center;gap:5px;font-weight:750;overflow-wrap:anywhere;min-width:0}
+.cstt-live-life{height:6px;width:6px;border-radius:50%;background:#778597;flex:0 0 6px}
+.cstt-live-life.is-alive{background:var(--side)}
+.cstt-live-team-table .is-dead{color:#a0aec0!important;opacity:.72}
+.cstt-live-hp-value{display:block}
+.cstt-live-hp-track{display:block;width:25px;max-width:100%;height:2px;border-radius:3px;background:#3d4c61;margin:3px auto 0;overflow:hidden}
+.cstt-live-hp-track i{height:100%;display:block;background:var(--side)}
+.cstt-live-cash{color:#bce1c4!important;font-weight:600}
+.cstt-live-kills{font-weight:800;color:#f3f7ff!important}
+.cstt-live-placeholder td{color:#869bb4!important}
+.cstt-live-update{display:flex;justify-content:flex-end;padding:0 5px}
+@media(min-width:851px) and (max-width:1250px){.cstt-live-stage{grid-template-columns:minmax(0,1fr) minmax(195px,29%)}.cstt-live-match-team .cstt-live-crest{width:30px;height:30px;flex-basis:30px}.cstt-live-match-copy small{font-size:8px}.cstt-live-team-table th,.cstt-live-team-table td{padding:6px 3px}.cstt-live-team-context{flex-wrap:wrap}}
+@media(max-width:850px){.cstt-live-stage{grid-template-columns:minmax(0,1fr)}.cstt-live-sidebar #mvpLiveGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))!important;max-height:240px}.cstt-live-score-detail{display:grid;grid-template-columns:1fr minmax(100px,35%);align-items:center}.cstt-live-team-context{flex-wrap:wrap;justify-content:flex-end;padding:7px}.cstt-live-team-table td,.cstt-live-team-table th{padding:5px 3px}}
+@media(max-width:640px){.cstt-live-tables{grid-template-columns:1fr;gap:8px;padding:6px}.cstt-live-matchbar{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.cstt-live-match-team{padding:7px 4px;gap:4px;flex-wrap:wrap}.cstt-live-match-team:last-child{justify-content:flex-start}.cstt-live-match-team .cstt-live-crest{width:25px;height:25px;flex-basis:25px}.cstt-live-match-team .cstt-live-monogram{font-size:8px}.cstt-live-match-copy small{font-size:8px}.cstt-live-match-copy strong{font-size:11px}.cstt-live-match-score{font-size:21px}.cstt-live-match-center>b{font-size:16px}.cstt-live-workspace #mvpLiveMain .mvp-live-featured-info{flex-wrap:wrap}.cstt-live-team-table table{font-size:11px}.cstt-live-team-table .cstt-live-player-name{max-width:110px}}
+
 .cstt-home-results .cstt-hltv-fixture{width:100%;box-sizing:border-box;min-width:0}
 @media(max-width:850px){.cstt-live-stage{grid-template-columns:minmax(0,1fr)}.cstt-live-sidebar{min-height:0}.cstt-live-sidebar #mvpLiveGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important;max-height:180px}}
 @media(max-width:640px){.cstt-live-tables{grid-template-columns:minmax(0,1fr)}html body #rankingPanel #mainWorkspace #mainWorkspacePanel:is(.cstt-live-workspace,.cstt-streams-workspace){padding:4px!important}html body #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{padding:8px!important}.cstt-live-team-table th,.cstt-live-team-table td{padding:5px 2px}}
@@ -18680,9 +18780,12 @@ function cleanupLiveCenter(){
 async function openLiveCenter(){
   cleanupLiveCenter();
   setMainNavActive('live');
-  showMainWorkspace('<section class="mvp-live-hub"><header class="mvp-live-heading"><div><h1>LIVE <span>STREAMS</span></h1><p>Counter-Strike 2 · CSTT</p></div><div class="mvp-live-heading-meta"><span id="mvpLiveCount">Loading…</span></div></header><div class="cstt-live-stage"><div class="cstt-live-video"><div class="cstt-live-toolbar"><strong>Broadcast</strong><button class="btn" type="button" id="csttLiveFullscreen">Fullscreen</button></div><div id="mvpLiveMain"><div class="mvp-live-loading">Loading streams…</div></div></div><aside class="cstt-live-sidebar"><div class="cstt-live-rail-head"><strong>Live score</strong><span>MyHUD</span></div><div id="csttLiveScore"><div class="cstt-live-score-empty">Waiting for MyHUD</div></div><div class="cstt-live-rail-head"><strong>Live channels</strong><span id="mvpLiveListCount"></span></div><div id="mvpLiveGrid" class="mvp-live-grid"></div></aside></div><div class="cstt-live-rail-head cstt-live-stats-title"><strong>Player statistics</strong><span>MyHUD</span></div><div id="csttLiveStats"><div class="cstt-live-stats-empty">Waiting for MyHUD</div></div><div id="mvpLiveAdmin"></div></section>',true,'cstt-live-workspace');
+  showMainWorkspace('<section class="mvp-live-hub"><header class="mvp-live-heading"><div><h1>LIVE <span>STREAMS</span></h1><p>Counter-Strike 2 · CSTT</p></div><div class="mvp-live-heading-meta"><span id="mvpLiveCount">Loading…</span></div></header><div class="cstt-live-stage"><div class="cstt-live-video"><div class="cstt-live-toolbar"><strong>Broadcast</strong><button class="btn" type="button" id="csttLiveFullscreen">Fullscreen</button></div><div id="csttLiveMatchStrip" aria-label="Match score"></div><div id="mvpLiveMain"><div class="mvp-live-loading">Loading streams…</div></div></div><aside class="cstt-live-sidebar"><div class="cstt-live-rail-head"><strong>Live score</strong><span>MyHUD</span></div><div id="csttLiveScore"><div class="cstt-live-score-empty">Waiting for MyHUD</div></div><div class="cstt-live-rail-head"><strong>Live channels</strong><span id="mvpLiveListCount"></span></div><div id="mvpLiveGrid" class="mvp-live-grid"></div></aside></div><div class="cstt-live-rail-head cstt-live-stats-title"><strong>Player statistics</strong><span>MyHUD</span></div><div id="csttLiveStats"><div class="cstt-live-stats-empty">Waiting for MyHUD</div></div><div id="mvpLiveAdmin"></div></section>',true,'cstt-live-workspace');
   document.getElementById('csttLiveFullscreen').onclick=()=>{const player=document.querySelector('#mvpLiveMain .mvp-live-player');if(player?.requestFullscreen)player.requestFullscreen().catch(()=>{});};
   const host=document.getElementById('mvpLiveMain');
+  csttLiveCurrentTeams=null;
+  if(isViewingHistoricalData()||isFutureSeason()||!teams.length){mvpApiGet('/api/teams').then(rows=>{if(host?.isConnected&&Array.isArray(rows)){csttLiveCurrentTeams=rows;refreshCsttBroadcast();}}).catch(()=>{});}
+  renderCsttBroadcast(document.getElementById('csttLiveStats'),document.getElementById('csttLiveScore'),null);
   await loadMvpStreamerHub();
   if(host?.isConnected && !document.getElementById('mainWorkspace').classList.contains('hidden') && location.pathname==='/live'){
     refreshCsttBroadcast();
@@ -18704,38 +18807,109 @@ async function refreshCsttLiveChannels(host){
    if(host.isConnected&&location.pathname==='/live'&&host.dataset.channelSignature!==csttChannelSignature(rows)&&!document.querySelector('.mvp-live-admin[open]'))await loadMvpStreamerHub(rows);
  }catch(_){}finally{csttChannelsBusy=false;}
 }
+let csttLiveCurrentTeams=null;
+const csttLiveBadLogos=new Set();
+function csttLiveWords(){
+ const language=String(document.documentElement.lang||'en').split('-')[0];
+ return ({
+ ru:{t:'Террористы',ct:'Спецназ',unknown:'Сторона неизвестна',team:'Команда',wait:'Ожидание MyHUD',error:'Статистика недоступна',active:'Матч идёт',ended:'Карта завершена',round:'Раунд',map:'Карта',alive:'В игре',money:'Экономика',player:'Игрок',noData:'Нет данных игроков',channelWait:'Ожидание статистики',updated:'Обновлено'},
+ uk:{t:'Терористи',ct:'Спецпризначенці',unknown:'Невідома сторона',team:'Команда',wait:'Очікування MyHUD',error:'Статистика недоступна',active:'Матч триває',ended:'Мапу завершено',round:'Раунд',map:'Мапа',alive:'У грі',money:'Економіка',player:'Гравець',noData:'Немає даних гравців',channelWait:'Очікування статистики',updated:'Оновлено'},
+ de:{t:'Terroristen',ct:'Spezialeinheit',unknown:'Seite unbekannt',team:'Team',wait:'Warten auf MyHUD',error:'Statistik nicht verfügbar',active:'Match läuft',ended:'Karte beendet',round:'Runde',map:'Karte',alive:'Am Leben',money:'Teamgeld',player:'Spieler',noData:'Keine Spielerdaten',channelWait:'Warten auf Statistik',updated:'Aktualisiert'},
+ en:{t:'Terrorists',ct:'Counter-Terrorists',unknown:'Unknown side',team:'Team',wait:'Waiting for MyHUD',error:'Live statistics unavailable',active:'Match live',ended:'Map finished',round:'Round',map:'Map',alive:'Alive',money:'Team economy',player:'Player',noData:'No player data',channelWait:'Waiting for match data',updated:'Updated'}
+ })[language]||{t:'Terrorists',ct:'Counter-Terrorists',unknown:'Unknown side',team:'Team',wait:'Waiting for MyHUD',error:'Live statistics unavailable',active:'Match live',ended:'Map finished',round:'Round',map:'Map',alive:'Alive',money:'Team economy',player:'Player',noData:'No player data',channelWait:'Waiting for match data',updated:'Updated'};
+}
+function csttLiveTeamKey(value){return String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();}
+function csttLiveLogoUrl(value){
+ const raw=String(value||'').trim();
+ if(!raw)return '';
+ if(/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(raw)&&raw.length<300000)return raw;
+ try{const u=new URL(raw,location.origin);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}
+}
+function csttLiveDirectory(){
+ return Array.isArray(csttLiveCurrentTeams)?csttLiveCurrentTeams:(!isViewingHistoricalData()&&!isFutureSeason()&&Array.isArray(teams)?teams:[]);
+}
+function csttLiveResolveTeam(name){
+ const key=csttLiveTeamKey(name);
+ if(!key)return null;
+ const roster=csttLiveDirectory();
+ const byName=roster.filter(t=>csttLiveTeamKey(t.name)===key);
+ if(byName.length===1)return byName[0];
+ if(byName.length>1)return null;
+ const byTag=roster.filter(t=>csttLiveTeamKey(t.tag)===key);
+ return byTag.length===1?byTag[0]:null;
+}
+function csttLiveSideClass(t){return t?.side==='CT'?'is-ct':t?.side==='T'?'is-t':'is-neutral';}
+function csttLiveSide(t,words=csttLiveWords()){return t?.side==='CT'?words.ct:t?.side==='T'?words.t:words.unknown;}
+function csttLiveCrest(t){
+ const e=mvpLiveEscape,record=csttLiveResolveTeam(t.name),url=csttLiveLogoUrl(record?.logo);
+ const initials=String(t.placeholder?t.side:(record?.tag||t.name||t.side||'—')).trim().slice(0,3).toUpperCase();
+ return '<span class="cstt-live-crest '+csttLiveSideClass(t)+'" aria-hidden="true"><span class="cstt-live-monogram">'+e(initials)+'</span>'+(url&&!csttLiveBadLogos.has(url)?'<img src="'+e(url)+'" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer">':'')+'</span>';
+}
+function csttLiveSet(node,html){
+ if(!node||node._csttMarkup===html)return;
+ node._csttMarkup=html;node.innerHTML=html;
+ node.querySelectorAll('.cstt-live-crest img').forEach(img=>img.addEventListener('error',()=>{csttLiveBadLogos.add(img.getAttribute('src'));img.remove();},{once:true}));
+}
+function csttLiveNumber(v){return v!=null&&v!==''&&Number.isFinite(Number(v));}
+function csttLiveDisplay(v){return csttLiveNumber(v)?mvpLiveEscape(v):'—';}
+function csttLiveMoney(v){return csttLiveNumber(v)?'$'+Math.round(Number(v)).toLocaleString('en-US'):'—';}
+function csttLiveMap(snapshot){const map=String(snapshot?.map||'').replace(/^de_/i,'').replace(/_/g,' ');return map?map.charAt(0).toUpperCase()+map.slice(1):'—';}
+function csttLiveTimer(v){return csttLiveNumber(v)?Math.floor(Number(v)/60)+':'+String(Math.floor(Number(v)%60)).padStart(2,'0'):'—';}
+function csttLiveFresh(x){return x&&Array.isArray(x.teams)&&x.teams.length===2&&Number.isFinite(Date.parse(x.updatedAt))&&Date.now()-Date.parse(x.updatedAt)<45000;}
+function csttLiveChannelScores(rows){
+ const e=mvpLiveEscape;
+ document.querySelectorAll('[data-live-score-id]').forEach(node=>{
+  const match=rows.find(x=>String(x.streamId)===node.dataset.liveScoreId);
+  node.hidden=!match;
+  csttLiveSet(node,match?'<span class="cstt-live-mini-map">'+e(csttLiveMap(match))+'</span>'+match.teams.map(t=>'<span class="cstt-live-mini-team '+csttLiveSideClass(t)+'">'+csttLiveCrest(t)+'<span>'+e(t.name)+'</span><b>'+csttLiveDisplay(t.score)+'</b></span>').join(''):'');
+ });
+}
 async function refreshCsttBroadcast(){
  const box=document.getElementById('csttLiveStats'),side=document.getElementById('csttLiveScore');
  const main=document.getElementById('mvpLiveMain');
  if(!box||!side||!main||csttBroadcastBusy||document.hidden||location.pathname!=='/live')return;
- csttBroadcastBusy=true;
  const selected=main.dataset.streamId||'';
+ if(!selected){renderCsttBroadcast(box,side,null);return;}
+ csttBroadcastBusy=true;
  try{
   const data=await mvpApiGet('/api/myhud/broadcast');
   if(!box.isConnected||main.dataset.streamId!==selected)return;
-  const snapshot=(Array.isArray(data)?data:[]).find(x=>String(x.streamId)===selected&&Date.now()-Date.parse(x.updatedAt)<45000);
-  renderCsttBroadcast(box,side,snapshot);
- }catch(e){if(box.isConnected&&main.dataset.streamId===selected)renderCsttBroadcast(box,side,null,true);}
+  const rows=(Array.isArray(data)?data:[]).filter(csttLiveFresh);
+  csttLiveChannelScores(rows);
+  renderCsttBroadcast(box,side,rows.find(x=>String(x.streamId)===selected));
+ }catch(e){if(box.isConnected&&main.dataset.streamId===selected){csttLiveChannelScores([]);renderCsttBroadcast(box,side,null,true);}}
  finally{csttBroadcastBusy=false;}
 }
 function renderCsttBroadcast(box,side,snapshot,failed=false){
- const e=mvpLiveEscape;
- if(!snapshot||!Array.isArray(snapshot.teams)||snapshot.teams.length!==2){
-   const msg=failed?'Live statistics temporarily unavailable':'Waiting for MyHUD';
-   const html='<div class="cstt-live-stats-empty">'+msg+'</div>';
-   if(box.innerHTML!==html)box.innerHTML=html;
-   const h='<div class="cstt-live-score-empty">'+msg+'</div>';if(side.innerHTML!==h)side.innerHTML=h;
-   return;
- }
- const ts=new Date(snapshot.updatedAt);
- const show=v=>v==null?'—':e(v);
- const time=snapshot.timer==null?'—':Math.floor(snapshot.timer/60)+':'+String(snapshot.timer%60).padStart(2,'0');
- const header='<div class="cstt-live-score-meta"><span>'+e(String(snapshot.map||'CS2').replace(/^de_/,''))+'</span><span>'+e(snapshot.bestOf||'')+' · R '+show(snapshot.round)+'</span></div>';
- const score=header+'<div class="cstt-live-score-teams">'+snapshot.teams.map(t=>'<div class="cstt-live-score-team"><span class="cstt-live-side '+(t.side==='CT'?'is-ct':'is-t')+'">'+e(t.side||'—')+'</span><b>'+e(t.name)+'</b><strong>'+show(t.score)+'</strong></div>').join('')+'</div><div class="cstt-live-score-meta"><span>'+e(snapshot.status||'')+'</span><span>'+e(time)+'</span></div>';
- if(side.innerHTML!==score)side.innerHTML=score;
- const stats=snapshot.teams.map(t=>'<div class="cstt-live-team-table"><h3><span class="cstt-live-side '+(t.side==='CT'?'is-ct':'is-t')+'">'+e(t.side||'—')+'</span>'+e(t.name)+'</h3><table><thead><tr><th>Player</th><th>HP</th><th>$</th><th>K</th><th>A</th><th>D</th><th>ADR</th></tr></thead><tbody>'+((t.players||[]).map(p=>'<tr><td>'+e(p.name)+'</td><td>'+show(p.hp)+'</td><td>'+show(p.money)+'</td><td>'+show(p.kills)+'</td><td>'+show(p.assists)+'</td><td>'+show(p.deaths)+'</td><td>'+show(p.adr)+'</td></tr>').join('')||'<tr><td colspan="7">No player data</td></tr>')+'</tbody></table></div>').join('');
- const html='<div class="cstt-live-tables">'+stats+'</div><div class="cstt-live-update">MyHUD · '+e(ts.toLocaleTimeString())+'</div>';
- if(box.innerHTML!==html)box.innerHTML=html;
+ const e=mvpLiveEscape,w=csttLiveWords(),strip=document.getElementById('csttLiveMatchStrip');
+ const active=!!(snapshot&&Array.isArray(snapshot.teams)&&snapshot.teams.length===2);
+ const current=active?snapshot.teams:[{name:w.team+' 1',side:'T',score:null,players:[],placeholder:true},{name:w.team+' 2',side:'CT',score:null,players:[],placeholder:true}];
+ const phase=String(snapshot?.mapPhase||'').toLowerCase(),finished=active&&['gameover','over','ended'].includes(phase);
+ const status=active?(finished?w.ended:w.active):(failed?w.error:w.wait);
+ const sideBadge=t=>'<span class="cstt-live-side '+csttLiveSideClass(t)+'">'+e(t.side||'—')+'</span>';
+ const teamTile=t=>'<div class="cstt-live-match-team '+csttLiveSideClass(t)+'">'+csttLiveCrest(t)+'<div class="cstt-live-match-copy"><small>'+sideBadge(t)+' '+e(csttLiveSide(t,w))+'</small><strong>'+e(t.name)+'</strong></div><b class="cstt-live-match-score">'+csttLiveDisplay(t.score)+'</b></div>';
+ csttLiveSet(strip,'<div class="cstt-live-matchbar">'+teamTile(current[0])+'<div class="cstt-live-match-center"><span class="cstt-live-status '+(active&&!finished?'is-on':'')+'">'+e(active&&!finished?'LIVE':status)+'</span><b>'+e(csttLiveTimer(snapshot?.timer))+'</b><small>'+e(csttLiveMap(snapshot))+(snapshot?.round!=null?' · '+e(w.round)+' '+csttLiveDisplay(snapshot.round):'')+'</small></div>'+teamTile(current[1])+'</div>');
+ const sideContent=current.map(t=>{
+   const players=Array.isArray(t.players)?t.players:[],known=players.length>0&&players.every(p=>csttLiveNumber(p.hp)),moneyKnown=players.length>0&&players.every(p=>csttLiveNumber(p.money));
+   const life=known?players.filter(p=>Number(p.hp)>0).length+' / '+players.length:'—';
+   const economy=moneyKnown?csttLiveMoney(players.reduce((sum,p)=>sum+Number(p.money),0)):'—';
+   return '<div class="cstt-live-score-detail '+csttLiveSideClass(t)+'"><div class="cstt-live-score-team">'+csttLiveCrest(t)+'<div><b>'+e(t.name)+'</b><small>'+e(csttLiveSide(t,w))+'</small></div><strong>'+csttLiveDisplay(t.score)+'</strong></div><div class="cstt-live-team-context"><span>'+e(w.alive)+' <b>'+e(life)+'</b></span><span>'+e(w.money)+' <b>'+economy+'</b></span></div></div>';
+ }).join('');
+ const info='<div class="cstt-live-score-meta"><span>'+e(csttLiveMap(snapshot))+'</span><span>'+e(snapshot?.bestOf||'—')+'</span></div>'+sideContent+'<div class="cstt-live-feed-state"><i class="'+(active&&!finished?'is-on':'')+'"></i>'+e(status)+'</div>';
+ csttLiveSet(side,info);
+ const statRows=t=>{
+  const players=Array.isArray(t.players)?t.players:[];
+  if(!players.length)return Array.from({length:5},()=>'<tr class="cstt-live-placeholder"><td><span class="cstt-live-player-name">—</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>').join('');
+  return players.map(p=>{
+   const hp=csttLiveNumber(p.hp)?Math.max(0,Math.min(100,Number(p.hp))):null;
+   const health=hp===null?'—':'<span class="cstt-live-hp-value">'+e(Math.round(hp))+'</span><span class="cstt-live-hp-track"><i style="width:'+hp+'%"></i></span>';
+   return '<tr class="'+(hp===0?'is-dead':'')+'"><td><span class="cstt-live-player-name">'+(hp!==null?'<i class="cstt-live-life '+(hp>0?'is-alive':'')+'"></i>':'')+e(p.name||'—')+'</span></td><td class="cstt-live-hp">'+health+'</td><td class="cstt-live-cash">'+csttLiveMoney(p.money)+'</td><td class="cstt-live-kills">'+csttLiveDisplay(p.kills)+'</td><td>'+csttLiveDisplay(p.assists)+'</td><td>'+csttLiveDisplay(p.deaths)+'</td><td>'+csttLiveDisplay(p.adr)+'</td></tr>';
+  }).join('');
+ };
+ const statCards=current.map(t=>'<section class="cstt-live-team-table '+csttLiveSideClass(t)+'"><header class="cstt-live-bank-head">'+csttLiveCrest(t)+'<div><h3>'+e(t.name)+'</h3><span>'+sideBadge(t)+' '+e(csttLiveSide(t,w))+'</span></div><strong>'+csttLiveDisplay(t.score)+'</strong></header><div class="cstt-live-table-scroll"><table aria-label="'+e(t.name)+'"><thead><tr><th>'+e(w.player)+'</th><th>HP</th><th>$</th><th>K</th><th>A</th><th>D</th><th>ADR</th></tr></thead><tbody>'+statRows(t)+'</tbody></table></div></section>').join('');
+ const ts=new Date(snapshot?.updatedAt||0);
+ const updated=active&&Number.isFinite(ts.getTime())?w.updated+' '+ts.toLocaleTimeString():status;
+ csttLiveSet(box,'<div class="cstt-live-tables">'+statCards+'</div><div class="cstt-live-update"><span class="cstt-live-feed-state"><i class="'+(active&&!finished?'is-on':'')+'"></i>MyHUD · '+e(updated)+'</span></div>');
 }
 function mvpLiveEscape(value){
   return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -18786,7 +18960,7 @@ async function loadMvpStreamerHub(prefetchedRows=null){
       grid.innerHTML=streams.map(s=>{
         const platform=String(s.platform||mvpLivePlatform(s.stream_url||s.youtube_url)||'youtube');
         const active=String(s.id)===String(selected?.id);
-        return '<button type="button" class="mvp-live-card'+(active?' is-selected':'')+'" data-live-select="'+mvpLiveEscape(s.id)+'"><span class="mvp-live-card-avatar">'+(s.avatar_url?'<img src="'+mvpLiveEscape(s.avatar_url)+'" alt="" loading="lazy">':mvpLiveEscape((s.title||'?').slice(0,1).toUpperCase()))+'</span><span class="mvp-live-card-copy"><strong>'+mvpLiveEscape(s.title)+'</strong><small>'+platform.toUpperCase()+(s.is_featured?' · MAIN STREAM':'')+'</small></span><span class="mvp-live-card-arrow">↗</span></button>';
+        return '<button type="button" class="mvp-live-card'+(active?' is-selected':'')+'" data-live-select="'+mvpLiveEscape(s.id)+'"><span class="mvp-live-card-avatar">'+(s.avatar_url?'<img src="'+mvpLiveEscape(s.avatar_url)+'" alt="" loading="lazy">':mvpLiveEscape((s.title||'?').slice(0,1).toUpperCase()))+'</span><span class="mvp-live-card-copy"><strong>'+mvpLiveEscape(s.title)+'</strong><small>'+platform.toUpperCase()+(s.is_featured?' · MAIN STREAM':'')+'</small></span><span class="mvp-live-card-arrow">↗</span><span class="cstt-live-channel-score" data-live-score-id="'+mvpLiveEscape(s.id)+'" hidden></span></button>';
       }).join('')||'<div class="mvp-live-no-cards">Стримеров пока нет</div>';
       grid.querySelectorAll('[data-live-select]').forEach(btn=>btn.addEventListener('click',()=>{if(selectedId===btn.dataset.liveSelect)return;selectedId=btn.dataset.liveSelect;render();}));
       renderCsttBroadcast(document.getElementById('csttLiveStats'),document.getElementById('csttLiveScore'),null);
