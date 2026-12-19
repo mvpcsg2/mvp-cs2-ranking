@@ -1028,7 +1028,7 @@ ORDER BY n.created_at DESC`;
 
     if (url.pathname === "/api/matches") {
       try {
-        const rows = await sql`SELECT id, team_id, opponent_team_id, team_name, opponent_name, team_score, opponent_score, map_name, played_at, match_status, tournament_name, ranking_team_delta, ranking_opponent_delta FROM public.team_matches ORDER BY played_at ASC LIMIT 500`;
+        const rows = await sql`SELECT m.id,m.team_id,m.opponent_team_id,m.team_name,m.opponent_name,m.team_score,m.opponent_score,m.map_name,m.played_at,m.match_status,m.tournament_name,m.tournament_id,m.best_of,m.ranking_team_delta,m.ranking_opponent_delta,link.key AS bracket_match_key FROM public.team_matches m LEFT JOIN public.mvp_tournaments t ON t.id=m.tournament_id LEFT JOIN LATERAL (SELECT key FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) WHERE value->>'match_id'=m.id::text LIMIT 1) link ON TRUE ORDER BY m.played_at ASC LIMIT 500`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Matches query failed", error);

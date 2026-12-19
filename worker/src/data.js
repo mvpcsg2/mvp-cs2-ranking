@@ -1,3 +1,4 @@
+import { verifyLinkedBracket } from "./bracket-matches.js";
 import { getSql } from "./db.js";
 import { getSessionUser } from "./auth.js";
 
@@ -217,6 +218,7 @@ async function runQuery(sql, body, user, cors) {
   if(config.special==="support" && body.action!=="insert" && !hasPermission(user,"manage_support"))return fail("Изменение сообщений доступно только службе поддержки.",403,cors);
   if(body.action==="insert"||body.action==="upsert"){
     const {rows,columns}=validatePayload(body.values,config.write);
+    if(requestedTable==="mvp_tournaments"&&rows.some(row=>Object.keys(row.bracket_data?.match_links||{}).length))return fail("Связи матчей создаются только через Match Manager.",403,cors);
     if(requestedTable==="mvp_tournaments"&&!hasPermission(user,config.permission)){
       if(body.action==="upsert")return fail("Для турниров компании используй обычное создание записи.",403,cors);
       const organizerIds=[...new Set(rows.map(row=>String(row.organizer_id||"")))];
@@ -247,7 +249,7 @@ async function runQuery(sql, body, user, cors) {
 
   if(body.action==="update"||body.action==="delete"){
     const params=[];
-    const where=buildWhere(body.filters,body.orFilters,params,config.read);
+    let where=buildWhere(body.filters,body.orFilters,params,config.read);
     if(!where)return fail("Массовое изменение без фильтра запрещено.",400,cors);
     if(requestedTable==="mvp_tournaments"&&!hasPermission(user,config.permission)){
       if(body.action==="update"&&Object.hasOwn(body.values||{},"organizer_id"))return fail("Нельзя переносить турнир в другую компанию.",403,cors);
@@ -257,6 +259,24 @@ async function runQuery(sql, body, user, cors) {
       const organizerMarks=ids.map((_,i)=>"$"+(i+2)).join(",");
       const owned=await sql.query("SELECT organizer_id::text AS organizer_id FROM public.mvp_tournament_organizer_owners WHERE user_id=$1::uuid AND organizer_id IN ("+organizerMarks+")",[user.id,...ids]);
       if(owned.length!==ids.length)return fail("Управлять можно только турнирами своей компании.",403,cors);
+    }
+    // Prevent generic mutations from bypassing the atomic bracket match manager.
+    if(requestedTable==="mvp_tournaments"){
+      const affected=await sql.query("SELECT id,bracket_data,best_of,team_count,organizer_id FROM public.mvp_tournaments"+where,params);
+      for(const row of affected){
+        const links=row.bracket_data?.match_links||{};
+        if(body.action==="delete"&&Object.keys(links).length)return fail("Турнир содержит связанные матчи.",409,cors);
+        if(body.action==="update")verifyLinkedBracket(row,{...row,...body.values});
+      }
+      if(affected.length===1){params.push(JSON.stringify(affected[0].bracket_data));where+=" AND bracket_data = $"+params.length+"::jsonb";}
+    }
+    if(requestedTable==="team_matches"){
+      const affected=await sql.query("SELECT * FROM public.team_matches"+where,params);
+      for(const row of affected){
+        if(!row.tournament_id)continue;
+        const linked=await sql`SELECT 1 FROM public.mvp_tournaments t CROSS JOIN LATERAL jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE t.id=${row.tournament_id}::uuid AND l.value->>'match_id'=${String(row.id)} LIMIT 1`;
+        if(linked.length&&(body.action==="delete"||["team_id","opponent_team_id","team_score","opponent_score","match_status","tournament_id","best_of"].some(k=>Object.hasOwn(body.values||{},k)&&String(body.values[k])!==String(row[k]))))return fail("Матч связан с турнирной сеткой. Изменяй результат через Match Manager.",409,cors);
+      }
     }
     let query;
     if(body.action==="update"){
@@ -273,6 +293,7 @@ async function runQuery(sql, body, user, cors) {
     if(returning.some(c=>!config.read.includes(c)))return fail("Недопустимые возвращаемые поля.",400,cors);
     query+=" RETURNING "+(returning.length?returning.map(quoteIdent).join(", "):"1 AS ok");
     const result=await sql.query(query,params);
+    if(requestedTable==="mvp_tournaments"&&!result.length)return fail("Турнир изменился в другом окне. Обнови страницу.",409,cors);
     return json({ok:true,data:result},200,cors);
   }
   return fail("Недопустимая операция.",400,cors);

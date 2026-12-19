@@ -1,3 +1,4 @@
+import { saveBracketMatch } from "./bracket-matches.js";
 import { getSql } from "./db.js";
 import { getSessionUser } from "./auth.js";
 
@@ -13,6 +14,8 @@ function parseBool(value){return value===true||value===1||value==="true";}
 async function runRpc(sql,user,name,args,env){
   const p=args||{};
   switch(name){
+    case "save_bracket_match": return await saveBracketMatch(sql,user,p,hasPermission);
+
     case "is_current_user_banned":
       return Boolean(user?.is_banned);
 

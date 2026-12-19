@@ -15710,7 +15710,7 @@ html body .news-player-chip > img.news-player-avatar.news-player-fallback {
  html body #transferNews .news-player-chip > img.news-player-avatar,html body #banNews .news-player-chip > img.news-player-avatar{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;}
 }
 </style>
-</head><body data-theme="night" data-design="classic"><script>
+<style id="bracket-match-manager-css">.bmm-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:8px;padding:12px;border:1px solid currentColor;border-radius:8px;overflow-wrap:anywhere}.bmm-pair span{padding:4px 8px;border-radius:5px;background:#4b65842b;font-weight:800}.bmm-card-btn{display:block;width:100%;margin-top:5px;font-size:10px!important;white-space:normal!important}.global-match-form [hidden],#bmmError[hidden]{display:none!important}</style></head><body data-theme="night" data-design="classic"><script>
 try{
  const esports=document.documentElement.classList.contains('mvp-esports-2');
  document.body.dataset.theme=esports?'night':(localStorage.getItem('mvp_cs2_theme_mode_v2')==='day'?'day':'night');
@@ -19521,9 +19521,11 @@ function tournamentMatchCard(game,tournament){
   // Always render a visible control on every match card. Only authorized staff
   // with two resolved teams receive an editable score form; save endpoint checks again.
   // Admins edit a match by clicking its card; no separate score button.
-  const adminForm=manager&&hasPair?`<details class="tourney-match-admin"><form class="tourney-score-form" data-tourney-score="${game.key}"><label>${esc(game.a.name)}<input name="scoreA" type="number" min="0" max="${target}" step="1" value="${game.score?game.score.a:''}" required></label><span class="tourney-score-sep">:</span><label>${esc(game.b.name)}<input name="scoreB" type="number" min="0" max="${target}" step="1" value="${game.score?game.score.b:''}" required></label><div class="tourney-score-actions"><button type="submit">Сохранить</button>${game.raw?`<button type="button" data-tourney-clear="${game.key}">Сбросить</button>`:''}</div></form></details>`:'';
+  const link=tournament.bracket_data?.match_links?.[game.key];
+  const managerButton=manager&&hasPair&&(!played||link)?`<button type="button" class="btn bmm-card-btn" data-bracket-manager="${esc(game.key)}">${link?'Match #'+esc(link.match_id):'Назначить матч'}</button>`:link?`<button type="button" class="btn bmm-card-btn" data-bracket-open="${esc(link.match_id)}">Match #${esc(link.match_id)}</button>`:'';
+  const adminForm=manager&&hasPair&&!link?`<details class="tourney-match-admin"><form class="tourney-score-form" data-tourney-score="${game.key}"><label>${esc(game.a.name)}<input name="scoreA" type="number" min="0" max="${target}" step="1" value="${game.score?game.score.a:''}" required></label><span class="tourney-score-sep">:</span><label>${esc(game.b.name)}<input name="scoreB" type="number" min="0" max="${target}" step="1" value="${game.score?game.score.b:''}" required></label><div class="tourney-score-actions"><button type="submit">Сохранить</button>${game.raw?`<button type="button" data-tourney-clear="${game.key}">Сбросить</button>`:''}</div></form></details>`:'';
   const hint=game.stale?'<div class="tourney-match-hint">Состав участников изменился. Введите результат заново.</div>':(!game.a||!game.b?'<div class="tourney-match-hint">Ожидает результатов предыдущего этапа.</div>':(!played?'<div class="tourney-match-hint">Нажмите на карточку матча, чтобы внести счёт.</div>':''));
-  return `<article class="tourney-match ${manager&&hasPair?'tourney-match-editable':''}" data-swiss-match="${esc(game.key)}" ${manager&&hasPair?'data-tourney-match-editable':''}><div class="tourney-match-top"><span>${esc(game.label)}</span><span class="${played?'played':''}">${played?'ЗАВЕРШЁН':game.a&&game.b?'ОЖИДАЕТ РЕЗУЛЬТАТА':'ОЖИДАНИЕ'}</span></div>${tournamentTeamLine(game.a,game.score?game.score.a:null,!!(game.winner&&String(game.winner.id)===String(game.a?.id)))}${tournamentTeamLine(game.b,game.score?game.score.b:null,!!(game.winner&&String(game.winner.id)===String(game.b?.id)))}${hint}${adminForm}</article>`;
+  return `<article class="tourney-match ${manager&&hasPair?'tourney-match-editable':''}" data-swiss-match="${esc(game.key)}" ${manager&&hasPair?'data-tourney-match-editable':''}><div class="tourney-match-top"><span>${esc(game.label)}</span><span class="${played?'played':''}">${played?'ЗАВЕРШЁН':game.a&&game.b?'ОЖИДАЕТ РЕЗУЛЬТАТА':'ОЖИДАНИЕ'}</span></div>${tournamentTeamLine(game.a,game.score?game.score.a:null,!!(game.winner&&String(game.winner.id)===String(game.a?.id)))}${tournamentTeamLine(game.b,game.score?game.score.b:null,!!(game.winner&&String(game.winner.id)===String(game.b?.id)))}${hint}${managerButton}${adminForm}</article>`;
 }
 function tournamentRoundHtml(round,tournament,roundIndex=0,baseSlots=null){
   const slots=baseSlots||round.keys.length;
@@ -20298,6 +20300,8 @@ function bindTournamentControls(host){
   const lowerSeedsForm=host.querySelector('#tourneyLowerSeedsForm');
   if(lowerSeedsForm)lowerSeedsForm.addEventListener('submit',saveTournamentLowerSeeds);
   host.querySelectorAll('[data-tourney-match-editable]').forEach(card=>card.addEventListener('click',event=>{if(event.target.closest('form,button,input,select,textarea,a'))return;const editor=card.querySelector('.tourney-match-admin');if(editor)editor.open=!editor.open;}));
+  host.querySelectorAll('[data-bracket-manager]').forEach(b=>b.onclick=e=>{e.stopPropagation();openBracketMatchManager(activeTournament.id,b.dataset.bracketManager,true);});
+  host.querySelectorAll('[data-bracket-open]').forEach(b=>b.onclick=e=>{e.stopPropagation();openMatchDetail(b.dataset.bracketOpen);});
   host.querySelectorAll('[data-tourney-score]').forEach(form=>form.addEventListener('submit',saveTournamentScore));
   host.querySelectorAll('[data-tourney-clear]').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();clearTournamentScore(button.dataset.tourneyClear);}));
 }
@@ -20436,6 +20440,7 @@ async function saveTournamentScore(event){
   event.preventDefault();if(!canManageActiveTournament())return;
   const form=event.currentTarget,key=form.dataset.tourneyScore;
   const current=activeTournament?.bracket_data||{},scores={...(current.scores||{})};
+  if(current.match_links?.[key])return openBracketMatchManager(activeTournament.id,key,true);
   const before=resolveTournament(activeTournament).games[key];
   const a=Number(form.elements.scoreA.value),b=Number(form.elements.scoreB.value),matchBestOf=tournamentMatchBestOf(key,activeTournament),target=tournamentWinTarget(matchBestOf);
   if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a===b||Math.max(a,b)!==target||Math.min(a,b)>=target){alert(`Для этого матча BO${matchBestOf}: одна команда должна набрать ${target}, вторая — меньше. Например, ${target}:0 или ${target}:${target-1}.`);return;}
@@ -20453,7 +20458,7 @@ async function saveTournamentScore(event){
 async function clearTournamentScore(key){
   if(!canManageActiveTournament()||!activeTournament)return;
   if(!confirm('Сбросить счёт этого матча и результаты всех последующих матчей, зависящих от него?'))return;
-  const current=activeTournament.bracket_data||{},scores={...(current.scores||{})};delete scores[key];
+  const current=activeTournament.bracket_data||{},scores={...(current.scores||{})};if(current.match_links?.[key])return alert('Результат связанного матча изменяется в Match Manager.');delete scores[key];
   const next={...current,scores};next.scores=pruneStaleTournamentScores(activeTournament,next);
   try{await persistTournamentData(next);await loadTournamentIntoModal(true);}
   catch(e){alert('Не удалось сбросить результат: '+niceError(e));}
@@ -20870,9 +20875,10 @@ async function openResultsCenter(){
 async function openMatchesCenter(){
   cleanupLiveCenter();
   setMainNavActive('matches');
-  showMainWorkspace(`<div class="page-head"><div><h2>Матчи MVP CS2</h2><div class="page-intro">Расписание и результаты матчей команд.</div></div><button class="btn" id="closeMatches">Закрыть</button></div>${can('manage_matches')?'<div class="matches-admin-tools"><button class="btn primary" id="createGlobalMatch">＋ Создать матч</button></div>':''}<div id="globalMatchesList" class="match-list"><div class="stream-empty">Загружаем матчи…</div></div>`,true);
+  showMainWorkspace(`<div class="page-head"><div><h2>Матчи MVP CS2</h2><div class="page-intro">Расписание и результаты матчей команд.</div></div><button class="btn" id="closeMatches">Закрыть</button></div>${can('manage_matches')?'<div class="matches-admin-tools"><button class="btn primary" id="createGlobalMatch">＋ Создать матч</button> <button class="btn" id="createBracketMatch">Match Manager · Из сетки</button></div>':''}<div id="globalMatchesList" class="match-list"><div class="stream-empty">Загружаем матчи…</div></div>`,true);
   document.getElementById('closeMatches').onclick=()=>{closeMainWorkspace()};
   if(can('manage_matches')&&document.getElementById('createGlobalMatch'))document.getElementById('createGlobalMatch').onclick=()=>editGlobalMatch(null);
+  document.getElementById('createBracketMatch')?.addEventListener('click',()=>openBracketMatchManager());
   await loadGlobalMatches();
 }
 async function loadGlobalMatches(){
@@ -20890,13 +20896,57 @@ async function loadGlobalMatches(){
     const badge=t=>t?.logo?`<img src="${esc(t.logo)}" alt="">`:`<span style="width:34px;height:34px;display:grid;place-items:center;border:1px solid #e3e7eb;border-radius:6px;font-size:10px">${esc(t?.tag||t?.name?.slice(0,3)||'CS2')}</span>`;
     const scheduled=m.match_status==='scheduled';
     const when=m.played_at?new Date(m.played_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Время не указано';
-    return `<article class="global-match-card global-match-card-clickable" data-open-match="${esc(m.id)}" tabindex="0" role="link" aria-label="Открыть матч ${esc(homeName)} против ${esc(awayName)}"><div class="global-match-head"><div class="global-match-team">${badge(home)}<span class="global-match-team-name">${esc(homeName)}</span></div><div class="global-match-vs">${scheduled?'VS':`<span class="global-match-score">${Number(m.team_score)} : ${Number(m.opponent_score)}</span>`}</div><div class="global-match-team">${badge(away)}<span class="global-match-team-name">${esc(awayName)}</span></div></div><div class="global-match-info"><span class="global-match-status">${scheduled?'Запланирован':'Завершён'}${m.ranking_team_delta!=null?' <span class="cstt-match-deltas" title="Изменение CSTT Points">CSTT '+csttRatingDeltaMarkup(m.ranking_team_delta)+' / '+csttRatingDeltaMarkup(m.ranking_opponent_delta)+'</span>':''}</span><span>${esc(when)}${m.map_name?' · '+esc(m.map_name):''}${m.tournament_name?' · '+esc(m.tournament_name):''}</span></div>${can('manage_matches')?`<div class="global-match-actions"><button class="btn" type="button" data-edit-global-match="${m.id}">Редактировать</button>${!scheduled?`<button class="btn" type="button" data-edit-match-stats="${m.id}">Статистика игроков</button>`:''}<button class="btn" type="button" data-delete-global-match="${m.id}">Удалить</button></div>`:''}</article>`;
+    return `<article class="global-match-card global-match-card-clickable" data-open-match="${esc(m.id)}" tabindex="0" role="link" aria-label="Открыть матч ${esc(homeName)} против ${esc(awayName)}"><div class="global-match-head"><div class="global-match-team">${badge(home)}<span class="global-match-team-name">${esc(homeName)}</span></div><div class="global-match-vs">${scheduled?'VS':`<span class="global-match-score">${Number(m.team_score)} : ${Number(m.opponent_score)}</span>`}</div><div class="global-match-team">${badge(away)}<span class="global-match-team-name">${esc(awayName)}</span></div></div><div class="global-match-info"><span class="global-match-status">${scheduled?'Запланирован':'Завершён'}${m.ranking_team_delta!=null?' <span class="cstt-match-deltas" title="Изменение CSTT Points">CSTT '+csttRatingDeltaMarkup(m.ranking_team_delta)+' / '+csttRatingDeltaMarkup(m.ranking_opponent_delta)+'</span>':''}</span><span>${esc(when)}${m.map_name?' · '+esc(m.map_name):''}${m.tournament_name?' · '+esc(m.tournament_name):''}${m.bracket_match_key?' · '+esc('Сетка '+m.bracket_match_key+' · BO'+m.best_of):''}</span></div>${can('manage_matches')?`<div class="global-match-actions"><button class="btn" type="button" data-edit-global-match="${m.id}">Редактировать</button>${!scheduled?`<button class="btn" type="button" data-edit-match-stats="${m.id}">Статистика игроков</button>`:''}<button class="btn" type="button" data-delete-global-match="${m.id}">Удалить</button></div>`:''}</article>`;
   }).join('');
   host.querySelectorAll('[data-open-match]').forEach(card=>{const open=()=>openMatchDetail(card.dataset.openMatch);card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
   if(can('manage_matches')){host.querySelectorAll('[data-edit-global-match]').forEach(b=>b.onclick=()=>editGlobalMatch(data.find(m=>String(m.id)===b.dataset.editGlobalMatch)));host.querySelectorAll('[data-edit-match-stats]').forEach(b=>b.onclick=()=>{const m=data.find(x=>String(x.id)===b.dataset.editMatchStats);const home=teams.find(t=>String(t.id)===String(m?.team_id));if(home)editTeamMatch(home,m)});host.querySelectorAll('[data-delete-global-match]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить этот матч и связанную статистику?'))return;const {error}=await client.from('team_matches').delete().eq('id',b.dataset.deleteGlobalMatch);if(error){alert('Не удалось удалить матч: '+niceError(error));return}await loadGlobalMatches()})}
 }
 function localDateTimeValue(value){const d=value?new Date(value):new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+
+async function openBracketMatchManager(initialTournamentId='',initialKey='',fromBracket=false){
+ if(isSeasonReadOnly())return;
+ let orgs,tours,matches;
+ try{[orgs,tours,matches]=await Promise.all([mvpApiGet('/api/tournament-organizers'),mvpApiGet('/api/tournaments'),mvpApiGet('/api/matches')]);}
+ catch(e){return alert('Не удалось загрузить матчи: '+niceError(e));}
+ orgs=(orgs||[]).filter(o=>can('manage_matches')||o.is_owner);tours=(tours||[]).filter(t=>t.bracket_data?.platform!=='faceit'&&orgs.some(o=>String(o.id)===String(t.organizer_id)));matches=matches||[];
+ if(!orgs.length||!tours.length)return alert('Нет доступных турниров с сеткой.');
+ const selected=tours.find(t=>String(t.id)===String(initialTournamentId)),initialOrg=selected?.organizer_id||orgs[0].id;
+ modal(`<h2>CSTT Match Manager</h2><div class="notice">Организатор, команды и BO берутся из турнирной сетки. Игровой сервер пока не подключён.</div><div class="global-match-form"><div class="field full"><label>Турнирная компания</label><select id="bmmOrg">${orgs.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select></div><div class="field full"><label>Турнир</label><select id="bmmTournament"></select></div><div class="field full"><label>Матч из сетки</label><select id="bmmPair"></select></div><div class="field full" id="bmmIdentity"></div><div class="field full" id="bmmExistingWrap" hidden><label>Привязать уже созданный матч</label><select id="bmmExisting"></select></div><div class="field"><label>Дата и время</label><input id="bmmDate" type="datetime-local"></div><div class="field"><label>Карты (необязательно)</label><input id="bmmMap" maxlength="50"></div><div class="field full"><label>Статус</label><select id="bmmStatus"><option value="scheduled">Запланирован</option><option value="completed">Завершён</option></select></div><div class="field"><label>Счёт первой команды</label><input type="number" id="bmmA" min="0" value="0"></div><div class="field"><label>Счёт второй команды</label><input type="number" id="bmmB" min="0" value="0"></div></div><div id="bmmError" role="status" class="notice" hidden></div><div class="modalfoot"><button class="btn" id="bmmCancel">Закрыть</button><button class="btn primary" id="bmmSave">Сохранить матч</button></div>`,true);
+ const el=id=>document.getElementById(id),org=el('bmmOrg'),tour=el('bmmTournament'),pair=el('bmmPair'),save=el('bmmSave'),status=el('bmmStatus');
+ const getTour=()=>tours.find(t=>String(t.id)===tour.value);
+ const getGame=()=>getTour()?resolveTournament(getTour()).games[pair.value]:null;
+ function statusChange(){const off=status.value==='scheduled';el('bmmA').disabled=off;el('bmmB').disabled=off;}
+ function fillDetails(){
+  const t=getTour(),g=getGame(),link=t?.bracket_data?.match_links?.[pair.value],m=matches.find(x=>String(x.id)===String(link?.match_id));
+  save.disabled=!g?.a||!g?.b;el('bmmError').hidden=true;
+  const organizer=orgs.find(o=>String(o.id)===org.value);
+  const bo=g?tournamentMatchBestOf(g.key,t):3;
+  el('bmmIdentity').innerHTML=g?.a&&g?.b?`<div class="bmm-pair"><strong>${esc(g.a.name)}</strong><span>BO${bo}</span><strong>${esc(g.b.name)}</strong></div><small>${esc(organizer?.name||'')} · ${esc(g.label)}${link?' · Match #'+esc(link.match_id):''}</small>`:'Нет доступных пар с двумя командами.';
+  const taken=new Set(Object.values(t?.bracket_data?.match_links||{}).map(x=>String(x.match_id)));
+  const candidates=g?.a&&g?.b&&!link?matches.filter(x=>String(x.tournament_id)===String(t.id)&&String(x.team_id)===String(g.a.id)&&String(x.opponent_team_id)===String(g.b.id)&&x.match_status==='scheduled'&&!taken.has(String(x.id))):[];
+  el('bmmExistingWrap').hidden=!candidates.length;el('bmmExisting').innerHTML='<option value="">Создать новую запись</option>'+candidates.map(x=>`<option value="${esc(x.id)}">#${esc(x.id)} · ${esc(new Date(x.played_at).toLocaleString())}</option>`).join('');
+  if(candidates.length===1)el('bmmExisting').value=String(candidates[0].id);
+  const existing=m||candidates.find(x=>String(x.id)===el('bmmExisting').value)||link;
+  el('bmmDate').value=localDateTimeValue(existing?.played_at);el('bmmMap').value=existing?.map_name||'';
+  status.value=link?.status||'scheduled';status.options[0].disabled=link?.status==='completed';el('bmmA').value=link?.score_a||0;el('bmmB').value=link?.score_b||0;el('bmmA').max=el('bmmB').max=tournamentWinTarget(bo);statusChange();
+ }
+ function fillPairs(wanted=''){const t=getTour();const links=t?.bracket_data?.match_links||{};const games=t?Object.values(resolveTournament(t).games).filter(g=>g.a&&g.b&&(!g.winner||links[g.key])):[];pair.innerHTML=games.map(g=>`<option value="${esc(g.key)}">${esc(g.label)} · ${esc(g.a.name)} vs ${esc(g.b.name)}${links[g.key]?' · #'+esc(links[g.key].match_id):''}</option>`).join('')||'<option value="">Нет доступных матчей</option>';if(games.some(g=>g.key===wanted))pair.value=wanted;fillDetails();}
+ function fillTours(wanted='',wantedKey=''){const list=tours.filter(t=>String(t.organizer_id)===org.value);tour.innerHTML=list.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')||'<option value="">Нет турниров</option>';if(list.some(t=>String(t.id)===String(wanted)))tour.value=String(wanted);fillPairs(wantedKey);}
+ org.value=String(initialOrg);fillTours(initialTournamentId,initialKey);org.onchange=()=>fillTours();tour.onchange=()=>fillPairs();pair.onchange=fillDetails;status.onchange=statusChange;
+ el('bmmExisting').onchange=()=>{const m=matches.find(x=>String(x.id)===el('bmmExisting').value);if(m){el('bmmDate').value=localDateTimeValue(m.played_at);el('bmmMap').value=m.map_name||'';}};
+ const closeManager=()=>{document.getElementById('modalRoot').innerHTML='';};el('bmmCancel').onclick=closeManager;save.onclick=async()=>{
+  const t=getTour(),g=getGame(),when=el('bmmDate').value;if(!g?.a||!g?.b||!when)return alert('Выбери матч и дату.');
+  save.disabled=true;el('bmmError').hidden=true;
+  try{
+   const {data,error}=await client.rpc('save_bracket_match',{p_tournament_id:t.id,p_key:g.key,p_team_a_id:String(g.a.id),p_team_b_id:String(g.b.id),p_status:status.value,p_score_a:Number(el('bmmA').value),p_score_b:Number(el('bmmB').value),p_played_at:new Date(when).toISOString(),p_map:el('bmmMap').value,p_existing_match_id:el('bmmExisting').value||null});
+   if(error)throw error;
+   closeManager();if(fromBracket&&document.getElementById('tournamentContent'))await loadTournamentIntoModal(true);else await openMatchesCenter();
+  }catch(e){el('bmmError').hidden=false;el('bmmError').textContent=niceError(e);save.disabled=false;}
+ };
+}
+
 async function editGlobalMatch(match=null){
+  if(match?.bracket_match_key&&match?.tournament_id)return openBracketMatchManager(match.tournament_id,match.bracket_match_key);
   if(!can('manage_matches'))return;
   if(teams.length<2)return alert('Для создания матча сначала добавь минимум две команды.');
   const options=teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
