@@ -17,6 +17,98 @@ function normalize(body) {
   if (teams.length !== 2 || !teams.every(t => t && typeof t.name === 'string' && Number.isInteger(Number(t.score)) && Number(t.score)>=0 && Number(t.score)<=100)) throw new Error('Нужны две команды и корректный счёт');
   return {map:clean(body.map,80),bestOf:clean(body.bestOf,10),status:clean(body.status,30),mapPhase:clean(body.mapPhase,20),round:bounded(body.round,1000),timer:bounded(body.timer,3600),teams:teams.map(t=>({name:clean(t.name,80),side:['T','CT'].includes(t.side)?t.side:'',score:Number(t.score),players:(Array.isArray(t.players)?t.players:[]).slice(0,12).map(p=>({name:clean(p.name,80),steamId:clean(p.steamId,30),kills:Math.max(0,Math.min(999,Number(p.kills)||0)),deaths:Math.max(0,Math.min(999,Number(p.deaths)||0)),assists:Math.max(0,Math.min(999,Number(p.assists)||0)),money:bounded(p.money,100000),hp:bounded(p.hp,100),adr:bounded(p.adr,1000)}))}))};
 }
+
+const validSteam = v => /^7656119\d{10}$/.test(String(v||'')) ? String(v) : '';
+const validId = v => /^\d{1,15}$/.test(String(v||'')) && Number(v)>0 ? String(v) : '';
+const validUuid = v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''));
+const reviewable = row => row.status==='pending' || (row.status==='approved' && !row.payload?.import);
+async function importDirectory(sql) {
+  const [players,teams,links]=await Promise.all([
+    sql`SELECT id::text AS id,nickname,team_id::text AS team_id,steam_id64 FROM public.cs2_players ORDER BY lower(nickname),id`,
+    sql`SELECT id::text AS id,name FROM public.teams WHERE is_closed IS NOT TRUE ORDER BY lower(name),id`,
+    sql`SELECT DISTINCT x.key AS steam,x.value AS player_id FROM public.mvp_myhud_result_submissions s CROSS JOIN LATERAL jsonb_each_text(COALESCE(s.payload->'import'->'links','{}'::jsonb)) x WHERE s.status='approved'`
+  ]);
+  const mapping=new Map(), byPlayer=new Map(), ids=new Set(players.map(p=>p.id));
+  const add=(steam,id)=>{if(!validSteam(steam)||!ids.has(id))return; if(!mapping.has(steam))mapping.set(steam,new Set());mapping.get(steam).add(id);if(!byPlayer.has(id))byPlayer.set(id,new Set());byPlayer.get(id).add(steam);};
+  for(const p of players)add(p.steam_id64,p.id);
+  for(const l of links)add(l.steam,l.player_id);
+  const automatic={};
+  for(const [steam,values] of mapping){const id=[...values][0];if(values.size===1&&byPlayer.get(id).size===1)automatic[steam]=id;}
+  return {players,teams,automatic,mapping,byPlayer};
+}
+async function importMatch(sql,user,body) {
+  const fail=message=>({ok:false,error:message});
+  const selections=Array.isArray(body.maps)?body.maps:[];
+  const bo=Number(body.bestOf);
+  if(![1,3,5].includes(bo)||!selections.length||selections.length>bo||new Set(selections.map(m=>m.id)).size!==selections.length||!selections.every(m=>validUuid(m.id)))return fail('Выбери корректные карты одной серии.');
+  const ids=selections.map(m=>m.id);
+  const rows=await sql`SELECT id::text AS id,payload,status,created_at FROM public.mvp_myhud_result_submissions WHERE id IN (SELECT value::uuid FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb))`;
+  if(rows.length!==ids.length||rows.some(r=>!reviewable(r)))return fail('Одна из заявок уже обработана. Обнови очередь.');
+  const directory=await importDirectory(sql), teamById=new Map(directory.teams.map(t=>[t.id,t])), playerById=new Map(directory.players.map(p=>[p.id,p]));
+  const ordered=selections.map(m=>({selected:m,row:rows.find(r=>r.id===m.id)})).sort((a,b)=>new Date(a.row.payload.endedAt||a.row.created_at)-new Date(b.row.payload.endedAt||b.row.created_at));
+  const home=validId(ordered[0].selected.teams?.[0]), away=validId(ordered[0].selected.teams?.[1]);
+  if(!teamById.has(home)||!teamById.has(away)||home===away)return fail('Выбери две разные команды CSTT.');
+  const stats=new Map(), allLinks={}, mapSeries=[], metadata={}, seenMaps=new Set();
+  let homeWins=0,awayWins=0;
+  for(const {selected,row} of ordered){
+    const data=row.payload, teams=data.teams, chosen=selected.teams?.map(validId);
+    if(!Array.isArray(teams)||teams.length!==2||!chosen||chosen.length!==2||!chosen.includes(home)||!chosen.includes(away))return fail('Во всех картах должны играть две одинаковые команды.');
+    const map=clean(data.map,80);
+    if(!map||seenMaps.has(map.toLowerCase()))return fail('Карты серии должны различаться.');
+    seenMaps.add(map.toLowerCase());
+    const rawScores=teams.map(t=>Number(t.score));
+    if(rawScores.some(n=>!Number.isInteger(n)||n<0||n>99)||rawScores[0]===rawScores[1])return fail('Для публикации нужен окончательный счёт карты без ничьей.');
+    const a=rawScores[chosen.indexOf(home)],b=rawScores[chosen.indexOf(away)];
+    if(homeWins>bo/2||awayWins>bo/2)return fail('В серии есть лишняя карта после определения победителя.');
+    if(a>b)homeWins++;else awayWins++;
+    mapSeries.push({map_name:map,team_score:a,opponent_score:b,map_order:mapSeries.length+1,winner_team_id:a>b?home:away});
+    const seen=new Set(), links={}, mapped=[];
+    for(let ti=0;ti<2;ti++){
+      const players=teams[ti].players||[], picks=selected.players?.[ti];
+      if(!players.length||!Array.isArray(picks)||picks.length!==players.length)return fail('Необходимо сопоставить всех игроков обеих команд.');
+      for(let pi=0;pi<players.length;pi++){
+        const p=players[pi],id=validId(picks[pi]),steam=validSteam(p.steamId);
+        if(!playerById.has(id)||seen.has(id))return fail('Выбери существующего и уникального игрока для каждой строки.');
+        seen.add(id);
+        if(steam){
+          const known=directory.mapping.get(steam), inverse=directory.byPlayer.get(id);
+          if((known&&(known.size!==1||!known.has(id)))||(inverse&&(inverse.size!==1||!inverse.has(steam)))||(allLinks[steam]&&allLinks[steam]!==id)||Object.entries(allLinks).some(([s,v])=>v===id&&s!==steam))return fail('Конфликт SteamID для '+p.name+'. Проверь профиль и ранее сохранённую связь.');
+          links[steam]=id;allLinks[steam]=id;
+        }
+        let stat=stats.get(id);
+        if(!stat){stat={player_id:id,team_id:chosen[ti],kills:0,deaths:0,assists:0,adrSum:0,adrRounds:0,adrMissing:false};stats.set(id,stat);}
+        if(stat.team_id!==chosen[ti])return fail('Игрок не может выступать за обе команды одной серии.');
+        for(const k of ['kills','deaths','assists'])stat[k]+=Math.max(0,Math.min(999,Math.round(Number(p[k])||0)));
+        const rounds=a+b;
+        if(p.adr!=null&&Number.isFinite(Number(p.adr))&&Number(p.adr)>=0&&Number(p.adr)<=300){stat.adrSum+=Number(p.adr)*rounds;stat.adrRounds+=rounds;}else stat.adrMissing=true;
+        mapped.push({playerId:id,teamId:chosen[ti],name:p.name,steamId:steam});
+      }
+    }
+    metadata[row.id]={links,mapped};
+  }
+  if(Math.max(homeWins,awayWins)!==Math.ceil(bo/2))return fail('Серия не завершена: для BO'+bo+' требуется '+Math.ceil(bo/2)+' побед(ы) на картах.');
+  const finalA=bo===1?mapSeries[0].team_score:homeWins,finalB=bo===1?mapSeries[0].opponent_score:awayWins;
+  const playedAt=ordered[0].row.payload.endedAt||ordered[0].row.created_at;
+  const mapName=bo===1?mapSeries[0].map_name:mapSeries.map(m=>m.map_name).join(', ');
+  const duplicate=await sql`SELECT id FROM public.team_matches WHERE match_status='completed' AND ((team_id=${home}::bigint AND opponent_team_id=${away}::bigint AND team_score=${finalA} AND opponent_score=${finalB}) OR (team_id=${away}::bigint AND opponent_team_id=${home}::bigint AND team_score=${finalB} AND opponent_score=${finalA})) AND abs(extract(epoch FROM (played_at-${playedAt}::timestamptz)))<43200 AND (best_of=${bo} AND (${bo}>1 OR lower(replace(map_name,'de_',''))=lower(replace(${mapName},'de_','')))) LIMIT 1`;
+  if(duplicate.length)return fail('В официальных результатах уже есть похожий матч #'+duplicate[0].id+'. Проверь его; повторный импорт заблокирован.');
+  const statRows=[...stats.values()].map(({adrSum,adrRounds,adrMissing,...s})=>({...s,kd:Math.round((s.deaths?s.kills/s.deaths:s.kills)*100)/100,adr:!adrMissing&&adrRounds?Math.round(adrSum/adrRounds*10)/10:null}));
+  // A single SQL statement is atomic, including the site's ranking trigger and all player statistics.
+  const result=await sql`WITH locked AS MATERIALIZED (
+    SELECT id FROM public.mvp_myhud_result_submissions WHERE id IN (SELECT value::uuid FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb)) AND (status='pending' OR (status='approved' AND NOT(payload ? 'import'))) ORDER BY id FOR UPDATE
+  ), created AS (
+    INSERT INTO public.team_matches (team_id,opponent_team_id,team_name,opponent_name,team_score,opponent_score,map_name,played_at,created_by,match_status,best_of,map_series)
+    SELECT ${home}::bigint,${away}::bigint,${teamById.get(home).name},${teamById.get(away).name},${finalA},${finalB},${mapName},${playedAt}::timestamptz,${user.id}::uuid,'completed',${bo},${JSON.stringify(mapSeries)}::jsonb
+    WHERE (SELECT count(*) FROM locked)=${ids.length} RETURNING id
+  ), inserted_stats AS (
+    INSERT INTO public.match_player_stats (match_id,player_id,team_id,kills,deaths,assists,kd,adr)
+    SELECT created.id,s.player_id,s.team_id,s.kills,s.deaths,s.assists,s.kd,s.adr FROM created CROSS JOIN jsonb_to_recordset(${JSON.stringify(statRows)}::jsonb) AS s(player_id bigint,team_id bigint,kills int,deaths int,assists int,kd numeric,adr numeric) RETURNING id
+  ), reviewed AS (
+    UPDATE public.mvp_myhud_result_submissions s SET status='approved',reviewed_by=${user.id}::uuid,reviewed_at=now(),payload=s.payload||jsonb_build_object('import',(${JSON.stringify(metadata)}::jsonb->s.id::text)||jsonb_build_object('matchId',created.id::text)) FROM created WHERE s.id IN (SELECT id FROM locked) RETURNING s.id
+  ) SELECT created.id::text AS "matchId",(SELECT count(*)::int FROM inserted_stats) AS players,(SELECT count(*)::int FROM reviewed) AS maps FROM created`;
+  return result.length?{ok:true,data:result[0]}:fail('Заявка была обработана другим администратором. Обнови очередь.');
+}
+
 export async function handleMyhudRequest(request,env,cors) {
   const path = new URL(request.url).pathname;
   if (!path.startsWith('/api/myhud/')) return null;
@@ -63,6 +155,7 @@ export async function handleMyhudRequest(request,env,cors) {
     if(path==='/api/myhud/results' && request.method==='POST') {
       const raw=await request.text();if(raw.length>12000)return reply({ok:false,error:'Payload too large'},413,cors);
       const body=JSON.parse(raw);const data=normalize(body);
+      const ended=Date.parse(body.endedAt||'');if(Number.isFinite(ended)&&ended<=Date.now()+300000&&ended>0)data.endedAt=new Date(ended).toISOString();
       if(!['gameover','over','ended'].includes(clean(body.mapPhase,20).toLowerCase()))return reply({ok:false,error:'Карта ещё не завершена'},400,cors);
       const key=clean(body.clientMatchId,128);
       if(!/^[a-zA-Z0-9:_-]{12,128}$/.test(key))return reply({ok:false,error:'Некорректный идентификатор матча'},400,cors);
@@ -73,10 +166,21 @@ export async function handleMyhudRequest(request,env,cors) {
       const rows=canReview(user)?await sql`SELECT id,user_id,payload,status,created_at,reviewed_at FROM public.mvp_myhud_result_submissions ORDER BY created_at DESC LIMIT 100`:await sql`SELECT id,payload,status,created_at,reviewed_at FROM public.mvp_myhud_result_submissions WHERE user_id=${user.id}::uuid ORDER BY created_at DESC LIMIT 50`;
       return reply({ok:true,results:rows},200,cors);
     }
+    if(path==='/api/myhud/imports' && request.method==='GET'){
+      if(user.role!=='admin')return reply({ok:false,error:'Только администратор'},403,cors);
+      const [directory,submissions]=await Promise.all([importDirectory(sql),sql`SELECT id::text AS id,payload,status,created_at,reviewed_at FROM public.mvp_myhud_result_submissions ORDER BY (status='pending' OR (status='approved' AND NOT(payload ? 'import'))) DESC,created_at DESC LIMIT 200`]);
+      return reply({ok:true,data:{players:directory.players,teams:directory.teams,automatic:directory.automatic,submissions}},200,cors);
+    }
+    if(path==='/api/myhud/import' && request.method==='POST'){
+      if(user.role!=='admin')return reply({ok:false,error:'Только администратор'},403,cors);
+      const raw=await request.text();if(raw.length>16000)return reply({ok:false,error:'Payload too large'},413,cors);
+      const result=await importMatch(sql,user,JSON.parse(raw));return reply(result,result.ok?200:409,cors);
+    }
     if(path==='/api/myhud/review' && request.method==='POST') {
       if(!canReview(user))return reply({ok:false,error:'Недостаточно прав'},403,cors);
       const raw=await request.text();if(raw.length>2000)return reply({ok:false,error:'Payload too large'},413,cors);
       const body=JSON.parse(raw);if(!['approved','rejected'].includes(body.status)||! /^[0-9a-f-]{36}$/i.test(body.id||''))return reply({ok:false,error:'Некорректные данные'},400,cors);
+      if(body.status==='approved')return reply({ok:false,error:'Открой CSTT → MyHUD Matches и сопоставь игроков перед публикацией.'},409,cors);
       const rows=await sql`UPDATE public.mvp_myhud_result_submissions SET status=${body.status},reviewed_by=${user.id}::uuid,reviewed_at=now() WHERE id=${body.id}::uuid AND status='pending' RETURNING id,status`;
       if(!rows.length)return reply({ok:false,error:'Заявка не найдена или уже рассмотрена'},409,cors);
       return reply({ok:true,submission:rows[0],note:'Подтверждение сохраняет решение; запись в официальный рейтинг выполняется отдельным этапом.'},200,cors);
