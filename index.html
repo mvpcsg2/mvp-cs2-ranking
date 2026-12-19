@@ -15800,7 +15800,7 @@ async function mvpApiRequest(path, options={}){
   const response = await fetch(MVP_API_URL+path,{...options,headers});
   const type=response.headers.get('content-type')||'';
   const payload=type.includes('application/json')?await response.json():{ok:response.ok,data:await response.text()};
-  if(!response.ok||payload?.ok===false)throw new Error(payload?.error||'Ошибка сервера ('+response.status+').');
+  if(!response.ok||payload?.ok===false){const error=new Error(payload?.error||'Ошибка сервера ('+response.status+').');error.status=response.status;throw error;}
   return payload;
 }
 async function mvpApiGet(path){
@@ -17934,7 +17934,7 @@ async function openTeamMatchHistory(t){
   }).join('');
   list.querySelectorAll('[data-open-match]').forEach(card=>{const open=()=>openMatchDetail(card.dataset.openMatch);card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
   wirePlayerProfileLinks();
-  if(can('manage_matches')){list.querySelectorAll('[data-edit-match]').forEach(btn=>btn.onclick=()=>{const m=matches.find(x=>String(x.id)===btn.dataset.editMatch);const home=teams.find(x=>String(x.id)===String(m?.team_id))||t;editTeamMatch(home,m)});list.querySelectorAll('[data-delete-match]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Удалить этот бой и статистику его игроков?'))return;const {error}=await client.from('team_matches').delete().eq('id',btn.dataset.deleteMatch);if(error){alert('Не удалось удалить бой: '+niceError(error));return}await openTeamMatchHistory(t)})}
+  if(can('manage_matches')){list.querySelectorAll('[data-edit-match]').forEach(btn=>btn.onclick=()=>{const m=matches.find(x=>String(x.id)===btn.dataset.editMatch);const home=teams.find(x=>String(x.id)===String(m?.team_id))||t;editTeamMatch(home,m)});list.querySelectorAll('[data-delete-match]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Удалить этот бой и статистику его игроков?'))return;const {error}=await client.from('team_matches').delete().eq('id',btn.dataset.deleteMatch);if(error){alert('Не удалось удалить бой: '+niceError(error));return}clForgetMatch(btn.dataset.deleteMatch,true);refreshLobbyNotifications();await openTeamMatchHistory(t)})}
 }
 async function editTeamMatch(team,match=null){
   if(!can('manage_matches'))return;
@@ -20777,35 +20777,72 @@ function clMapArt(map,id=0){const key=String(map||'').toLowerCase().replace(/^de
 const cldate=d=>new Date(d).toLocaleString(csttLobbyEn()?'en-GB':'ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 function clroot(){let root=document.getElementById('csttLobbyRoot');if(!root){root=document.createElement('div');root.id='csttLobbyRoot';root.hidden=true;document.body.append(root)}return root}
 function clwidget(){let root=document.getElementById('csttLobbyWidget');if(!root){root=document.createElement('div');root.id='csttLobbyWidget';document.body.append(root)}return root}
+let csttLobbyDeleted=new Set(),csttLobbyDismissed=new Set(),csttLobbyWidgetId='';
+function clDismissKey(){return 'cstt_lobby_dismissed_v1:'+String(currentUser?.id||'');}
+function clLoadDismissed(){try{return new Set(JSON.parse(sessionStorage.getItem(clDismissKey())||'[]').map(String));}catch{return new Set();}}
+function clSaveDismissed(){try{sessionStorage.setItem(clDismissKey(),JSON.stringify([...csttLobbyDismissed].slice(-150)));}catch{}}
+function clClearSelected(id){
+ if(String(csttLobbyId)!==String(id)&&String(csttLobbyData?.match?.id)!==String(id))return;
+ csttLobbyId='';csttLobbyData=null;csttLobbySignature='';csttLobbyVersion++;
+ const root=clroot();root.hidden=true;root.innerHTML='';
+}
+function clDismissVisible(){
+ for(const m of csttLobbyMatches)csttLobbyDismissed.add(String(m.id));
+ if(csttLobbyWidgetId)csttLobbyDismissed.add(String(csttLobbyWidgetId));
+ if(csttLobbyData?.match?.id)csttLobbyDismissed.add(String(csttLobbyData.match.id));
+ clSaveDismissed();renderLobbyWidget();
+}
+function clForgetMatch(id,deleted=false){
+ id=String(id);const wasVisible=csttLobbyWidgetId===id||String(csttLobbyId)===id;
+ if(deleted)csttLobbyDeleted.add(id);
+ if(wasVisible){for(const m of csttLobbyMatches)csttLobbyDismissed.add(String(m.id));clSaveDismissed();}
+ csttLobbyMatches=csttLobbyMatches.filter(m=>String(m.id)!==id);clClearSelected(id);renderLobbyWidget();
+}
 function renderLobbyWidget(){
- const w=clwidget();const m=csttLobbyMatches.find(x=>x.id===csttLobbyId)||csttLobbyMatches[0]||(admin&&csttLobbyData&&csttLobbyData.match.status==='scheduled'?{id:csttLobbyData.match.id,team_name:csttLobbyData.match.teams[0].name,opponent_name:csttLobbyData.match.teams[1].name,played_at:csttLobbyData.match.date,ready:csttLobbyData.state.ready.length,started:csttLobbyData.state.started}:null);
+ const w=clwidget(),available=csttLobbyMatches.filter(x=>!csttLobbyDeleted.has(String(x.id))&&!csttLobbyDismissed.has(String(x.id)));
+ const d=csttLobbyData,selected=String(csttLobbyId);
+ const fallback=admin&&d?.match?.status==='scheduled'&&!csttLobbyDeleted.has(String(d.match.id))&&!csttLobbyDismissed.has(String(d.match.id))?{id:String(d.match.id),team_name:d.match.teams[0].name,opponent_name:d.match.teams[1].name,played_at:d.match.date,ready:d.state.ready.length,started:d.state.started}:null;
+ const m=available.find(x=>String(x.id)===selected)||(fallback&&String(fallback.id)===selected?fallback:null)||available[0];
  w.hidden=!currentUser||!m||!clroot().hidden;
- if(w.hidden)return;
- w.innerHTML='<button class="cl-widget-main" aria-label="'+clt('Открыть лобби матча','Open match lobby')+'"><span class="cl-widget-icon">◎</span><span class="cl-widget-copy"><strong>'+clt('Мой матч','My match')+' · '+esc(m.ready||0)+'/10</strong><small>'+esc(m.team_name+' — '+m.opponent_name)+'</small><small>'+esc(cldate(m.played_at))+'</small></span><span class="cl-widget-arrow">›</span></button>'+(csttLobbyMatches.length>1?'<select aria-label="'+clt('Другие матчи','Other matches')+'">'+csttLobbyMatches.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===m.id?'selected':'')+'>'+esc(cldate(x.played_at)+' · '+x.team_name+' / '+x.opponent_name)+'</option>').join('')+'</select>':'');
- w.querySelector('button').onclick=()=>openCsttLobby(m.id);
+ csttLobbyWidgetId=w.hidden?'':String(m.id);
+ if(w.hidden){w.innerHTML='';return;}
+ const title=String(m.id)===selected?clt('Мой матч','My match'):clt('Ближайший матч','Upcoming match');
+ w.innerHTML='<div class="cl-widget-row"><button class="cl-widget-main" aria-label="'+clt('Открыть лобби матча','Open match lobby')+'"><span class="cl-widget-icon">◎</span><span class="cl-widget-copy"><strong>'+title+' · '+esc(m.ready||0)+'/10</strong><small>'+esc(m.team_name+' — '+m.opponent_name)+'</small><small>'+esc(cldate(m.played_at))+'</small></span><span class="cl-widget-arrow">›</span></button><button type="button" class="cl-widget-dismiss" aria-label="'+clt('Скрыть уведомление о матчах','Hide match notifications')+'" title="'+clt('Скрыть уведомление','Hide notification')+'">×</button></div>'+(available.length>1?'<select aria-label="'+clt('Другие матчи','Other matches')+'">'+available.map(x=>'<option value="'+esc(x.id)+'" '+(String(x.id)===String(m.id)?'selected':'')+'>'+esc(cldate(x.played_at)+' · '+x.team_name+' / '+x.opponent_name)+'</option>').join('')+'</select>':'');
+ w.querySelector('.cl-widget-main').onclick=()=>openCsttLobby(m.id);
+ w.querySelector('.cl-widget-dismiss').onclick=clDismissVisible;
  w.querySelector('select')?.addEventListener('change',e=>openCsttLobby(e.target.value));
 }
 let clListBusy=false;
 async function refreshLobbyNotifications(){
  if(clListBusy)return;
  const uid=String(currentUser?.id||'');
- if(uid!==csttLobbySession){csttLobbySession=uid;csttLobbyMatches=[];csttLobbyData=null;csttLobbyId='';csttLobbyVersion++;clroot().hidden=true;renderLobbyWidget();}
+ if(uid!==csttLobbySession){csttLobbySession=uid;csttLobbyMatches=[];csttLobbyData=null;csttLobbyId='';csttLobbyDeleted.clear();csttLobbyDismissed=clLoadDismissed();csttLobbyVersion++;clroot().hidden=true;renderLobbyWidget();}
  if(!uid)return;
  clListBusy=true;
- try{const rows=await mvpApiGet('/api/my-match-lobbies');if(String(currentUser?.id||'')===uid){csttLobbyMatches=Array.isArray(rows)?rows:[];if(admin&&clroot().hidden&&csttLobbyData&&!csttLobbyMatches.some(m=>m.id===csttLobbyData.match.id)){const selected=csttLobbyData.match.id;try{const latest=await mvpApiGet('/api/match-lobby?match_id='+encodeURIComponent(selected));if(String(currentUser?.id||'')===uid&&csttLobbyData?.match.id===selected)csttLobbyData=latest.match.status==='scheduled'?latest:null;}catch(e){if(csttLobbyData?.match.id===selected)csttLobbyData=null;}}renderLobbyWidget();}}
- catch(e){}finally{clListBusy=false;}
+ try{
+  const rows=await mvpApiGet('/api/my-match-lobbies');
+  if(String(currentUser?.id||'')!==uid)return;
+  csttLobbyMatches=(Array.isArray(rows)?rows:[]).filter(m=>!csttLobbyDeleted.has(String(m.id)));
+  const selected=String(csttLobbyId);
+  if(clroot().hidden&&selected&&csttLobbyData&&!csttLobbyMatches.some(m=>String(m.id)===selected)){
+   const version=csttLobbyVersion;
+   try{const latest=await mvpApiGet('/api/match-lobby?match_id='+encodeURIComponent(selected));if(String(currentUser?.id||'')===uid&&version===csttLobbyVersion){if(latest?.match?.status==='scheduled'&&admin)csttLobbyData=latest;else clForgetMatch(selected);}}
+   catch(e){if(version===csttLobbyVersion){if(e.status===404||e.status===403)clForgetMatch(selected,e.status===404);else{csttLobbyData=null;renderLobbyWidget();}}}
+  }
+  renderLobbyWidget();
+ }catch(e){}finally{clListBusy=false;}
 }
 function minimizeCsttLobby(){clroot().hidden=true;clroot().innerHTML='';csttLobbyVersion++;renderLobbyWidget();}
 async function openCsttLobby(id){
  if(!currentUser){authModal('login');return}
- csttLobbySession=String(currentUser.id);csttLobbyId=String(id);csttLobbyData=null;csttLobbySignature='';csttLobbyVersion++;const root=clroot();root.hidden=false;root.innerHTML='<div class="cl-loading"><button class="cl-btn" data-cl-min>← '+clt('Назад','Back')+'</button><p>'+clt('Загрузка лобби…','Loading lobby…')+'</p></div>';root.querySelector('[data-cl-min]').onclick=minimizeCsttLobby;renderLobbyWidget();
+ if(csttLobbySession!==String(currentUser.id)){csttLobbySession=String(currentUser.id);csttLobbyDeleted.clear();csttLobbyDismissed=clLoadDismissed();}id=String(id);if(csttLobbyDeleted.has(id))return;csttLobbyDismissed.delete(id);clSaveDismissed();csttLobbyId=id;csttLobbyData=null;csttLobbySignature='';csttLobbyVersion++;const root=clroot();root.hidden=false;root.innerHTML='<div class="cl-loading"><button class="cl-btn" data-cl-min>← '+clt('Назад','Back')+'</button><p>'+clt('Загрузка лобби…','Loading lobby…')+'</p></div>';root.querySelector('[data-cl-min]').onclick=minimizeCsttLobby;renderLobbyWidget();
  await refreshCsttLobby(true);
 }
 async function refreshCsttLobby(force=false){
  const root=clroot();if(root.hidden||!csttLobbyId||csttLobbyBusy)return;
  const version=csttLobbyVersion,id=csttLobbyId;
- try{const d=await mvpApiGet('/api/match-lobby?match_id='+encodeURIComponent(id));if(version!==csttLobbyVersion||root.hidden)return;const sig=JSON.stringify(d);if(force||sig!==csttLobbySignature){csttLobbyData=d;csttLobbySignature=sig;renderCsttLobby(d);}}
- catch(e){if(version===csttLobbyVersion&&!csttLobbyData){root.innerHTML='<div class="cl-loading"><button class="cl-btn" data-cl-min>← '+clt('Назад','Back')+'</button><p>'+esc(niceError(e))+'</p></div>';root.querySelector('[data-cl-min]').onclick=minimizeCsttLobby;}}
+ try{const d=await mvpApiGet('/api/match-lobby?match_id='+encodeURIComponent(id));if(version!==csttLobbyVersion||root.hidden)return;if(d?.match?.status!=='scheduled'){clForgetMatch(id);return;}const sig=JSON.stringify(d);if(force||sig!==csttLobbySignature){csttLobbyData=d;csttLobbySignature=sig;renderCsttLobby(d);}}
+ catch(e){if(version===csttLobbyVersion&&(e.status===404||e.status===403)){clForgetMatch(id,e.status===404);return;}if(version===csttLobbyVersion&&!csttLobbyData){root.innerHTML='<div class="cl-loading"><button class="cl-btn" data-cl-min>← '+clt('Назад','Back')+'</button><p>'+esc(niceError(e))+'</p></div>';root.querySelector('[data-cl-min]').onclick=minimizeCsttLobby;}}
 }
 async function csttLobbyAction(action,extra={}){
  if(csttLobbyBusy)return;const version=csttLobbyVersion,id=csttLobbyId;csttLobbyBusy=true;
@@ -21006,7 +21043,7 @@ async function loadGlobalMatches(){
     return `<article class="global-match-card global-match-card-clickable" data-open-match="${esc(m.id)}" tabindex="0" role="link" aria-label="Открыть матч ${esc(homeName)} против ${esc(awayName)}"><div class="global-match-head"><div class="global-match-team">${badge(home)}<span class="global-match-team-name">${esc(homeName)}</span></div><div class="global-match-vs">${scheduled?'VS':`<span class="global-match-score">${Number(m.team_score)} : ${Number(m.opponent_score)}</span>`}</div><div class="global-match-team">${badge(away)}<span class="global-match-team-name">${esc(awayName)}</span></div></div><div class="global-match-info"><span class="global-match-status">${scheduled?'Запланирован':'Завершён'}${m.ranking_team_delta!=null?' <span class="cstt-match-deltas" title="Изменение CSTT Points">CSTT '+csttRatingDeltaMarkup(m.ranking_team_delta)+' / '+csttRatingDeltaMarkup(m.ranking_opponent_delta)+'</span>':''}</span><span>${esc(when)}${m.map_name?' · '+esc(m.map_name):''}${m.tournament_name?' · '+esc(m.tournament_name):''}${m.bracket_match_key?' · '+esc('Сетка '+m.bracket_match_key+' · BO'+m.best_of):''}</span></div>${can('manage_matches')?`<div class="global-match-actions"><button class="btn" type="button" data-edit-global-match="${m.id}">Редактировать</button>${!scheduled?`<button class="btn" type="button" data-edit-match-stats="${m.id}">Статистика игроков</button>`:''}<button class="btn" type="button" data-delete-global-match="${m.id}">Удалить</button></div>`:''}</article>`;
   }).join('');
   host.querySelectorAll('[data-open-match]').forEach(card=>{const open=()=>openMatchDetail(card.dataset.openMatch);card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
-  if(can('manage_matches')){host.querySelectorAll('[data-edit-global-match]').forEach(b=>b.onclick=()=>editGlobalMatch(data.find(m=>String(m.id)===b.dataset.editGlobalMatch)));host.querySelectorAll('[data-edit-match-stats]').forEach(b=>b.onclick=()=>{const m=data.find(x=>String(x.id)===b.dataset.editMatchStats);const home=teams.find(t=>String(t.id)===String(m?.team_id));if(home)editTeamMatch(home,m)});host.querySelectorAll('[data-delete-global-match]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить этот матч и связанную статистику? Если он привязан к сетке, его слот освободится; зависимые результаты защищены.'))return;const {error}=await client.from('team_matches').delete().eq('id',b.dataset.deleteGlobalMatch);if(error){alert('Не удалось удалить матч: '+niceError(error));return}await loadGlobalMatches()})}
+  if(can('manage_matches')){host.querySelectorAll('[data-edit-global-match]').forEach(b=>b.onclick=()=>editGlobalMatch(data.find(m=>String(m.id)===b.dataset.editGlobalMatch)));host.querySelectorAll('[data-edit-match-stats]').forEach(b=>b.onclick=()=>{const m=data.find(x=>String(x.id)===b.dataset.editMatchStats);const home=teams.find(t=>String(t.id)===String(m?.team_id));if(home)editTeamMatch(home,m)});host.querySelectorAll('[data-delete-global-match]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить этот матч и связанную статистику? Если он привязан к сетке, его слот освободится; зависимые результаты защищены.'))return;const {error}=await client.from('team_matches').delete().eq('id',b.dataset.deleteGlobalMatch);if(error){alert('Не удалось удалить матч: '+niceError(error));return}clForgetMatch(b.dataset.deleteGlobalMatch,true);refreshLobbyNotifications();await loadGlobalMatches()})}
 }
 function localDateTimeValue(value){const d=value?new Date(value):new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 
@@ -24402,4 +24439,11 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttLobbyRoot{--cl-bg:#e8eff5;-
 #csttLobbyRoot .cl-top{color:#f4f8fc;text-shadow:0 1px 5px #000b}
 #csttLobbyRoot .cl-brand span,#csttLobbyRoot .cl-format{color:#dee7ef}
 .practice-header{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#22394d,#253147);border:1px solid #53697e;border-radius:12px;padding:14px;color:#fff;margin:12px 0}.practice-header div{display:grid;gap:6px}.practice-header small{color:#ccdae6}.practice-tag{font-size:11px;letter-spacing:.08em;font-weight:800;color:#e8c99a;border:1px solid #a68b66;border-radius:7px;padding:6px 9px}.practice-active{display:grid;gap:12px}.practice-active>strong{font-size:19px}.practice-active>strong span{font-size:13px;opacity:.7}.practice-maps,.practice-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.practice-map{background:linear-gradient(0deg,#101825ee,#10182570),var(--cl-map-image) center / cover;border:1px solid #52677e;border-radius:9px;min-height:84px;display:grid;align-content:end;gap:5px;padding:9px;color:#fff!important}.practice-map small{font-size:10px;font-weight:800;color:#e2ecf5!important}.practice-map select{width:100%;min-width:0;background:#192635!important;color:#fff!important;border-color:#536b81!important}.practice-form{margin:12px 0}#practiceError{margin-top:8px;color:#e37d78}#practiceStart,#practiceStop{width:100%}
+</style>
+
+<style id="cstt-widget-dismiss-style">
+#csttLobbyWidget .cl-widget-row{display:flex;align-items:center;min-width:0}
+#csttLobbyWidget .cl-widget-main{flex:1;min-width:0;width:auto;padding-right:4px}
+#csttLobbyWidget .cl-widget-dismiss{width:26px;height:30px;margin:0 7px 0 2px;flex:none;border:0;border-radius:6px;background:transparent;color:#b9c9d8;font:22px/1 system-ui;cursor:pointer}
+#csttLobbyWidget .cl-widget-dismiss:hover,#csttLobbyWidget .cl-widget-dismiss:focus-visible{color:white;background:#ffffff20}
 </style>
