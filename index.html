@@ -15538,6 +15538,7 @@ html body #rankingPanel #mainWorkspace #mainWorkspacePanel:is(.cstt-live-workspa
  width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;margin:0!important;min-height:0!important;overflow:visible!important;
 }
 html body #rankingPanel #mainWorkspace #mainWorkspacePanel:is(.cstt-live-workspace,.cstt-streams-workspace){padding:12px!important;animation:none!important}
+html body #rankingPanel:has(#mainWorkspace:not(.hidden)>:is(.cstt-live-workspace,.cstt-streams-workspace)),html body #rankingPanel #mainWorkspace:not(.hidden):has(>:is(.cstt-live-workspace,.cstt-streams-workspace)),html body #rankingPanel #mainWorkspace #mainWorkspacePanel:is(.cstt-live-workspace,.cstt-streams-workspace){height:auto!important;max-height:none!important;align-self:start!important}
 html body #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{padding:14px!important;width:100%!important;min-height:0!important;max-width:none!important;box-sizing:border-box!important}
 .cstt-live-workspace .mvp-live-heading{margin-bottom:12px;align-items:center}
 .cstt-live-workspace .mvp-live-heading h1{font-size:clamp(22px,2.2vw,32px);margin:0 0 3px}
@@ -18826,7 +18827,12 @@ async function loadMvpStreamerHub(prefetchedRows=null){
     }else adminHost.innerHTML='';
   }catch(error){
     if(!main.isConnected)return;
-    main.innerHTML='<div class="mvp-live-empty"><strong>Не удалось загрузить трансляции</strong><p>'+mvpLiveEscape(niceError(error))+'</p></div>';
+    main.innerHTML='<div class="mvp-live-empty"><strong>Не удалось загрузить трансляции</strong><p>'+mvpLiveEscape(niceError(error))+'</p><button class="btn" type="button" id="csttLiveRetry">Retry</button></div>';
+    document.getElementById('csttLiveRetry').onclick=()=>loadMvpStreamerHub();
+    document.getElementById('mvpLiveCount').textContent='Unavailable';
+    document.getElementById('mvpLiveListCount').textContent='—';
+    document.getElementById('csttLiveFullscreen').disabled=true;
+    grid.innerHTML='<div class="mvp-live-no-cards">Live channels temporarily unavailable</div>';
   }
 }
 async function loadLiveMatchesIntoModal(){
