@@ -1,3 +1,4 @@
+import { lobbyGate, vetoAllowed } from "./match-lobby.js";
 import { getSql } from "./db.js";
 import { getSessionUser } from "./auth.js";
 export const VETO_PREFIX="cstt_match_veto_v1:";
@@ -27,8 +28,9 @@ export async function handleMatchVeto(req,env,cors){
  const clubs=user?await sql`SELECT team_id::text AS id FROM public.mvp_team_captains WHERE user_id=${user.id}::uuid AND team_id IN (${m.a}::bigint,${m.b}::bigint)`:[];
  const sides=clubs.map(c=>c.id===m.a?0:1);
  const v=m.value?JSON.parse(m.value):null;
+ const lobby=await lobbyGate(sql,id),canPick=vetoAllowed(lobby.state);
  const editable=m.match_status==="scheduled"&&!m.running;
- const result=(state)=>reply({ok:true,data:{match:{id,teams:[m.team_name,m.opponent_name],bo,editable},state,admin:!!admin,sides,turn:state?.status==="open"?steps(bo)[state.history.length]:null,pool:MAP_POOL}},200,cors);
+ const result=(state)=>reply({ok:true,data:{match:{id,teams:[m.team_name,m.opponent_name],bo,editable,canPick},state,admin:!!admin,sides,turn:state?.status==="open"?steps(bo)[state.history.length]:null,pool:MAP_POOL}},200,cors);
  if(req.method==="GET")return result(v);
  if(req.method!=="POST")return fail("Method not allowed",405);
  if(!user||(!admin&&!sides.length))return fail("Только администратор или капитаны матча.",403);
@@ -47,12 +49,13 @@ export async function handleMatchVeto(req,env,cors){
  }else if(p.mode==="captains")next={bo,pool,mode:"captains",history:[],series:[],status:"open"};
  else return fail("Неизвестный режим.");
  }else if(p.action==="move"&&v){
+ if(!canPick)return fail("Сначала все 10 игроков должны подтвердить готовность в лобби.",409);
  const turn=steps(bo)[v.history.length];if(!turn||!sides.includes(turn.side))return fail("Сейчас ход другого капитана.",403);
  try{next=advance(v,p.map,turn.side);}catch(e){return fail(e.message,409);}
  }else return fail("Операция недоступна.",403);
  const value=JSON.stringify(next),key=VETO_PREFIX+id;
  const saved=await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_by,updated_at)
- SELECT ${key},${value},${user.id}::uuid,now() WHERE EXISTS(SELECT 1 FROM public.team_matches WHERE id=${id}::bigint AND match_status='scheduled' AND best_of=${bo})
+ SELECT ${key},${value},${user.id}::uuid,now() WHERE EXISTS(SELECT 1 FROM public.team_matches WHERE id=${id}::bigint AND match_status='scheduled' AND best_of=${bo}) AND (${p.action!=="move"}::boolean OR EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key='cstt_match_lobby_v1:'||${id} AND setting_value=${lobby.raw}))
  ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=now()
  WHERE mvp_site_settings.setting_value=${m.value||null} RETURNING setting_key`;
  if(!saved.length)return fail("Выбор изменился. Обнови данные.",409);
