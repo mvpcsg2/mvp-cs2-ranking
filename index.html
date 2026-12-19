@@ -15710,7 +15710,7 @@ html body .news-player-chip > img.news-player-avatar.news-player-fallback {
  html body #transferNews .news-player-chip > img.news-player-avatar,html body #banNews .news-player-chip > img.news-player-avatar{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;}
 }
 </style>
-<style id="bracket-match-manager-css">.bmm-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:8px;padding:12px;border:1px solid currentColor;border-radius:8px;overflow-wrap:anywhere}.bmm-pair span{padding:4px 8px;border-radius:5px;background:#4b65842b;font-weight:800}.bmm-card-btn{display:block;width:100%;margin-top:5px;font-size:10px!important;white-space:normal!important}.global-match-form [hidden],#bmmError[hidden]{display:none!important}</style></head><body data-theme="night" data-design="classic"><script>
+<style id="bracket-match-manager-css">.bmm-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:8px;padding:12px;border:1px solid currentColor;border-radius:8px;overflow-wrap:anywhere}.bmm-pair span{padding:4px 8px;border-radius:5px;background:#4b65842b;font-weight:800}.bmm-card-btn{display:block;width:100%;margin-top:5px;font-size:10px!important;white-space:normal!important}.global-match-form [hidden],#bmmError[hidden]{display:none!important}</style><style>.bmm-agent-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #8195ac55;padding:10px 0}.bmm-agent-row small{display:block;opacity:.8;margin-top:4px}.bmm-agent-row label{flex-shrink:0}@media(max-width:600px){.bmm-agent-row{align-items:flex-start;flex-direction:column;gap:5px}}</style></head><body data-theme="night" data-design="classic"><script>
 try{
  const esports=document.documentElement.classList.contains('mvp-esports-2');
  document.body.dataset.theme=esports?'night':(localStorage.getItem('mvp_cs2_theme_mode_v2')==='day'?'day':'night');
@@ -20879,6 +20879,7 @@ async function openMatchesCenter(){
   document.getElementById('closeMatches').onclick=()=>{closeMainWorkspace()};
   if(can('manage_matches')&&document.getElementById('createGlobalMatch'))document.getElementById('createGlobalMatch').onclick=()=>editGlobalMatch(null);
   document.getElementById('createBracketMatch')?.addEventListener('click',()=>openBracketMatchManager());
+  if(admin&&!isSeasonReadOnly()){const bar=document.querySelector('.matches-admin-tools');if(bar){const b=document.createElement('button');b.className='btn';b.textContent='Server Manager';b.onclick=openCsttServerManager;bar.appendChild(b);}}
   await loadGlobalMatches();
 }
 async function loadGlobalMatches(){
@@ -20902,6 +20903,30 @@ async function loadGlobalMatches(){
   if(can('manage_matches')){host.querySelectorAll('[data-edit-global-match]').forEach(b=>b.onclick=()=>editGlobalMatch(data.find(m=>String(m.id)===b.dataset.editGlobalMatch)));host.querySelectorAll('[data-edit-match-stats]').forEach(b=>b.onclick=()=>{const m=data.find(x=>String(x.id)===b.dataset.editMatchStats);const home=teams.find(t=>String(t.id)===String(m?.team_id));if(home)editTeamMatch(home,m)});host.querySelectorAll('[data-delete-global-match]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить этот матч и связанную статистику?'))return;const {error}=await client.from('team_matches').delete().eq('id',b.dataset.deleteGlobalMatch);if(error){alert('Не удалось удалить матч: '+niceError(error));return}await loadGlobalMatches()})}
 }
 function localDateTimeValue(value){const d=value?new Date(value):new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+
+
+async function openCsttServerManager(){
+ if(!admin||isSeasonReadOnly())return;
+ modal(`<h2>CSTT Server Manager</h2><div class="notice">Локальный тестовый сервер Windows. Назначай только матчи, привязанные к сетке. Пуск за 15 минут; после завершения матча — остановка через 5 минут.</div><div id="csttAgentPanel">Загрузка…</div><div class="modalfoot"><button class="btn" id="csttAgentClose">Закрыть</button></div>`,true);
+ const panel=document.getElementById('csttAgentPanel');let timer,secret='',busy=false;
+ document.getElementById('csttAgentClose').onclick=()=>{clearInterval(timer);document.getElementById('modalRoot').innerHTML='';};
+ async function action(payload){return (await mvpApiRequest('/api/server-manager',{method:'POST',body:JSON.stringify(payload)})).data;}
+ async function refresh(){
+  if(!panel.isConnected){clearInterval(timer);return;}
+  if(busy)return;busy=true;
+  try{
+   const data=await mvpApiGet('/api/server-manager');if(!panel.isConnected)return;
+   const hb=data.heartbeat,labels={idle:'Ожидание матча',starting:'Запуск',running:'Процесс запущен',ready:'Сервер отвечает',stopping:'Остановка',error:'Ошибка',paused:'Пауза'};
+   panel.innerHTML=`<section class="panel" style="padding:12px;margin:12px 0"><div><strong>${hb?.online?'● Менеджер онлайн':'○ Менеджер офлайн'}</strong> · ${esc(hb?.online?labels[hb.state]||hb.state:'Не подключён')}</div><small>${esc(hb?.online?(hb.message||''):'')} ${hb?.online&&hb.match_id?' · Match #'+esc(hb.match_id):''}</small><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="btn primary" id="agentPair">${data.paired?'Заменить ключ':'Создать ключ подключения'}</button>${data.paired?'<button class="btn" id="agentRevoke">Отключить ключ</button>':''}</div>${secret?`<div class="field"><label>Ключ — скопируй в программу, не передавай другим</label><input id="agentSecret" readonly value="${esc(secret)}"><button class="btn" id="agentCopy">Копировать</button></div>`:''}</section><h3>Очередь игрового сервера</h3><div>${(data.matches||[]).map(m=>`<div class="bmm-agent-row"><div><strong>${esc(m.team_name)} vs ${esc(m.opponent_name)}</strong><small>${esc(m.organizer_name||'')} · ${esc(m.tournament_name)} · BO${esc(m.best_of)} · ${esc(new Date(m.played_at).toLocaleString())} · #${esc(m.id)}</small></div><label><input type="checkbox" data-agent-match="${esc(m.id)}" ${m.assigned?'checked':''} ${m.match_status!=='scheduled'&&!m.assigned?'disabled':''}> На мой сервер</label></div>`).join('')||'Нет запланированных матчей из сетки.'}</div>`;
+   panel.querySelector('#agentPair').onclick=async()=>{if(data.paired&&!confirm('Заменить ключ? Старый менеджер отключится.'))return;try{secret=(await action({action:'pair'})).token;await refresh();}catch(e){alert(niceError(e));}};
+   const revoke=panel.querySelector('#agentRevoke');if(revoke)revoke.onclick=async()=>{if(!confirm('Отключить ключ? Запущенный локально сервер не будет принудительно остановлен.'))return;try{await action({action:'revoke'});secret='';await refresh();}catch(e){alert(niceError(e));}};
+   panel.querySelector('#agentCopy')?.addEventListener('click',()=>navigator.clipboard.writeText(secret).catch(()=>panel.querySelector('#agentSecret').select()));
+   panel.querySelectorAll('[data-agent-match]').forEach(x=>x.onchange=async()=>{x.disabled=true;try{await action({action:'assign',match_id:x.dataset.agentMatch,enabled:x.checked});await refresh();}catch(e){x.checked=!x.checked;x.disabled=false;alert(niceError(e));}});
+  }catch(e){panel.textContent='Не удалось открыть Server Manager: '+niceError(e);}
+  finally{busy=false;}
+ }
+ await refresh();timer=setInterval(()=>{if(!panel.contains(document.activeElement))refresh();},15000);
+}
 
 async function openBracketMatchManager(initialTournamentId='',initialKey='',fromBracket=false){
  if(isSeasonReadOnly())return;

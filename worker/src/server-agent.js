@@ -1,0 +1,90 @@
+import { getSql } from "./db.js";
+import { getSessionUser } from "./auth.js";
+const KEY="cstt_server_token_v1", HEART="cstt_server_heartbeat_v1", PREFIX="cstt_server_match_v1:";
+const json=(data,status,cors)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
+const ok=(data,cors)=>json({ok:true,data},200,cors);
+const fail=(error,status,cors)=>json({ok:false,error},status,cors);
+const parse=s=>{try{return JSON.parse(s||"null")}catch{return null}};
+const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,"0")).join("");
+const same=(a,b)=>{if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0};
+const maps=new Set(["de_mirage","de_dust2","de_ancient","de_anubis","de_nuke","de_inferno","de_train","de_overpass","de_vertigo","de_cache"]);
+const idOk=s=>/^\d{1,18}$/.test(s);
+const selectedMap=m=>{const x=String(m||"").toLowerCase().trim().replace(/^de_/,"");return maps.has("de_"+x)?"de_"+x:"de_mirage"};
+export async function handleServerAgent(request,env,cors){
+ const path=new URL(request.url).pathname;
+ if(!["/api/server-manager","/api/server-agent/poll"].includes(path))return null;
+ try{
+  const sql=getSql(env);
+  if(path==="/api/server-manager"){
+   const user=await getSessionUser(sql,request);
+   if(user?.role!=="admin")return fail("Только администратор.",403,cors);
+   if(request.method==="GET"){
+    const rows=await sql`SELECT m.id::text AS id,m.team_name,m.opponent_name,m.played_at,m.match_status,m.tournament_name,m.best_of,
+       o.name AS organizer_name, EXISTS(SELECT 1 FROM public.mvp_site_settings s WHERE s.setting_key=${PREFIX}||m.id::text AND s.setting_value='enabled') AS assigned
+       FROM public.team_matches m JOIN public.mvp_tournaments t ON t.id=m.tournament_id
+       LEFT JOIN public.mvp_tournament_organizers o ON o.id=t.organizer_id
+       WHERE EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=m.id::text)
+       AND ((m.match_status='scheduled' AND m.played_at >= now()-interval '2 hours') OR (m.match_status='scheduled' AND EXISTS(SELECT 1 FROM public.mvp_site_settings s WHERE s.setting_key=${PREFIX}||m.id::text AND s.setting_value='enabled')))
+       ORDER BY m.played_at ASC LIMIT 150`;
+    const settings=await sql`SELECT setting_key,setting_value,updated_at FROM public.mvp_site_settings WHERE setting_key IN (${KEY},${HEART})`;
+    const hb=settings.find(x=>x.setting_key===HEART),token=settings.find(x=>x.setting_key===KEY);
+    return ok({matches:rows,paired:!!token?.setting_value,heartbeat:hb?{...parse(hb.setting_value),seen_at:hb.updated_at,online:!!token?.setting_value&&new Date(hb.updated_at)>=new Date(token.updated_at)&&Date.now()-new Date(hb.updated_at).getTime()<60000}:null},cors);
+   }
+   if(request.method!=="POST")return fail("Method not allowed",405,cors);
+   const p=await request.json();
+   if(p.action==="pair"||p.action==="revoke"){
+    const token=p.action==="pair"?"cstt_"+Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join(""):"";
+    const value=token?await hash(token):"";
+    await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_by,updated_at) VALUES(${KEY},${value},${user.id}::uuid,now()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=now()`;
+    return ok({token:token||null},cors);
+   }
+   if(p.action==="assign"){
+    const id=String(p.match_id||"");if(!idOk(id)||typeof p.enabled!=="boolean")return fail("Некорректный матч.",400,cors);
+    if(p.enabled){
+     const rows=await sql`SELECT m.id FROM public.team_matches m JOIN public.mvp_tournaments t ON t.id=m.tournament_id
+      WHERE m.id=${id}::bigint AND m.match_status='scheduled' AND m.played_at>=now()-interval '2 hours'
+      AND EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=m.id::text)`;
+     if(!rows.length)return fail("Выбери запланированный матч из сетки.",400,cors);
+    }
+    await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_by,updated_at) VALUES(${PREFIX+id},${p.enabled?"enabled":"disabled"},${user.id}::uuid,now()) ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_by=excluded.updated_by,updated_at=now()`;
+    return ok({assigned:p.enabled},cors);
+   }
+   return fail("Неизвестная операция.",400,cors);
+  }
+  if(request.method!=="POST")return fail("Method not allowed",405,cors);
+  const token=(request.headers.get("authorization")||"").replace(/^Bearer /i,"");
+  if(!/^cstt_[a-f0-9]{64}$/.test(token))return fail("Недействительный ключ.",401,cors);
+  const rows=await sql`SELECT setting_key,setting_value,updated_at FROM public.mvp_site_settings WHERE setting_key IN (${KEY},${HEART})`;
+  const current=rows.find(x=>x.setting_key===KEY),hb=rows.find(x=>x.setting_key===HEART);
+  const tokenHash=await hash(token);
+  if(!current?.setting_value||!same(current.setting_value,tokenHash))return fail("Ключ отключён или заменён.",401,cors);
+  const p=await request.json(),device=String(p.device_id||""),running=String(p.match_id||"");
+  if(!/^[a-f0-9]{32}$/.test(device)||running&&!idOk(running))return fail("Некорректный агент.",400,cors);
+  const last=parse(hb?.setting_value);
+  if(last?.device_id&&last.device_id!==device&&last.state!=="paused"&&new Date(hb.updated_at)>=new Date(current.updated_at)&&Date.now()-new Date(hb.updated_at).getTime()<60000)return fail("Другой менеджер уже подключён.",409,cors);
+  const state=["idle","starting","running","ready","stopping","error","paused"].includes(p.state)?p.state:"idle";
+  const info={device_id:device,state,match_id:running||null,message:String(p.message||"").slice(0,200)};
+  // A stale or concurrently rotated key cannot refresh the lease.
+  const leased=await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_at)
+    SELECT ${HEART},${JSON.stringify(info)},now() WHERE EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key=${KEY} AND setting_value=${tokenHash})
+    ON CONFLICT(setting_key) DO UPDATE SET setting_value=excluded.setting_value,updated_at=now()
+    WHERE (mvp_site_settings.updated_at <= now()-interval '60 seconds' OR mvp_site_settings.updated_at < ${current.updated_at}::timestamptz OR (mvp_site_settings.setting_value::jsonb->>'device_id')=${device} OR (mvp_site_settings.setting_value::jsonb->>'state')='paused')
+    RETURNING setting_key`;
+  if(!leased.length)return fail("Менеджер уже подключён или ключ заменён.",409,cors);
+  let active=null,next=null;
+  if(running){
+   const match=await sql`SELECT id::text AS id,match_status,played_at FROM public.team_matches WHERE id=${running}::bigint`;
+   if(match.length)active=match[0];
+  }else if(state==="idle"){
+   const found=await sql`SELECT m.id::text AS id,m.team_name,m.opponent_name,m.played_at,m.map_name,m.best_of,m.tournament_name,o.name AS organizer_name,o.logo_url AS organizer_logo
+    FROM public.team_matches m JOIN public.mvp_tournaments t ON t.id=m.tournament_id
+    JOIN public.mvp_site_settings s ON s.setting_key=${PREFIX}||m.id::text AND s.setting_value='enabled'
+    LEFT JOIN public.mvp_tournament_organizers o ON o.id=t.organizer_id
+    WHERE m.match_status='scheduled' AND m.played_at BETWEEN now()-interval '2 hours' AND now()+interval '15 minutes'
+    AND EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=m.id::text)
+    ORDER BY m.played_at LIMIT 1`;
+   if(found.length)next={...found[0],map:selectedMap(found[0].map_name)};
+  }
+  return ok({active,next,server_time:new Date().toISOString()},cors);
+ }catch(e){console.error("CSTT Server Manager",e?.message||e);return fail("Ошибка Server Manager.",503,cors);}
+}

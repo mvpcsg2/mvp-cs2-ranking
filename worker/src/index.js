@@ -1,3 +1,4 @@
+import { handleServerAgent } from "./server-agent.js";
 import { handleFaceitRequest } from "./faceit.js";
 import { handleTeamsRequest } from "./teams.js";
 import { handleSupportRequest } from "./support.js";
@@ -226,6 +227,8 @@ export default {
     if (authResponse) return authResponse;
     const socialResponse = await handleSocialRequest(request, env, cors);
     if (socialResponse) return socialResponse;
+    const serverAgentResponse = await handleServerAgent(request, env, cors);
+    if (serverAgentResponse) return serverAgentResponse;
     const dataResponse = await handleDataRequest(request, env, cors);
     if (dataResponse) return dataResponse;
     const rpcResponse = await handleRpcRequest(request, env, cors);
