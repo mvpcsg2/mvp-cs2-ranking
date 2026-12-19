@@ -507,7 +507,21 @@ export default {
     // Public read-only content endpoints. Private account and support tables are deliberately excluded.
     if (url.pathname === "/api/site-news") {
       try {
-        const rows = await sql`SELECT id, event_type, player_id, player_name, team_id, team_name, from_team_id, from_team_name, to_team_id, to_team_name, reason, created_at, updated_at, player_photo_url, from_team_logo, to_team_logo, team_logo, team_snapshot_id, from_team_snapshot_id, to_team_snapshot_id FROM public.mvp_site_news ORDER BY created_at DESC LIMIT 500`;
+        const rows = await sql`SELECT n.*, p.id AS current_player_id,p.nickname AS current_player_name,COALESCE(NULLIF(btrim(p.photo_url),''),NULLIF(btrim(roster.photo_url),''),'') AS current_player_photo_url
+FROM (SELECT id, event_type, player_id, player_name, team_id, team_name, from_team_id, from_team_name, to_team_id, to_team_name, reason, created_at, updated_at, player_photo_url, from_team_logo, to_team_logo, team_logo, team_snapshot_id, from_team_snapshot_id, to_team_snapshot_id FROM public.mvp_site_news ORDER BY created_at DESC LIMIT 500) n
+LEFT JOIN LATERAL (
+ SELECT min(p0.id) AS id FROM public.cs2_players p0
+ WHERE n.player_id IS NULL AND NULLIF(btrim(n.player_name),'') IS NOT NULL AND lower(btrim(p0.nickname))=lower(btrim(n.player_name))
+ HAVING count(*)=1
+) matched ON TRUE
+LEFT JOIN public.cs2_players p ON p.id=COALESCE(n.player_id,matched.id)
+LEFT JOIN public.teams ct ON ct.id=p.team_id
+LEFT JOIN LATERAL (
+ SELECT ct.player_photos->>((item.ord-1)::int) AS photo_url
+ FROM (SELECT btrim(name) AS name,row_number() OVER (ORDER BY ord) AS ord FROM regexp_split_to_table(COALESCE(ct.players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS x(name,ord) WHERE btrim(name)<>'') item
+ WHERE lower(item.name)=lower(btrim(p.nickname)) AND item.ord<=5 LIMIT 1
+) roster ON TRUE
+ORDER BY n.created_at DESC`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Site news query failed", error);

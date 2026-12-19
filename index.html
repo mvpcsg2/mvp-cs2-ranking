@@ -15688,6 +15688,28 @@ html body #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{--
 <style>
 .myhud-import{padding:16px;min-width:0}.myhud-import-header,.myhud-import-action,.myhud-import-map>header,.myhud-import-team-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.myhud-import-header{margin-bottom:20px}.myhud-import-header h2,.myhud-import h3{margin:0}.myhud-import-header p{margin:5px 0;opacity:.75}.myhud-import-body{display:grid;grid-template-columns:minmax(230px, .75fr) minmax(0,1.8fr);gap:16px}.myhud-import-list,.myhud-import-detail{min-width:0}.myhud-import-list h3{display:flex;justify-content:space-between;margin:10px 0}.myhud-queue{display:grid;gap:8px;margin-bottom:20px}.myhud-queue-card{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:11px;cursor:pointer}.myhud-queue-card:has(input:checked){border-color:#26b9ad;box-shadow:inset 3px 0 #26b9ad}.myhud-queue-card>div{flex:1;min-width:0}.myhud-import small{display:block;opacity:.72;font-size:11px;margin-top:3px;overflow-wrap:anywhere}.myhud-queue-status{font-size:10px;color:#ce9b45}.myhud-import-map{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:13px 0;padding:12px}.myhud-import-map>header{border-bottom:1px solid var(--line);padding-bottom:10px}.myhud-import-map>header>b{font-size:24px}.myhud-import-team{margin:14px 0}.myhud-side{border-left:3px solid #e8ab57;padding:6px 9px}.myhud-side.ct{border-color:#62a8ed}.myhud-import select{min-width:0;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:inherit}.myhud-import-table{overflow:auto;margin-top:8px}.myhud-import table{width:100%;border-collapse:collapse;font-size:12px}.myhud-import th,.myhud-import td{padding:7px 5px;text-align:left;border-bottom:1px solid var(--line)}.myhud-import th{font-size:11px;opacity:.7}.myhud-import td:first-child{min-width:100px}.myhud-import td:last-child{min-width:135px}.myhud-import td select{width:100%}.myhud-import-footer{display:grid;gap:10px}.myhud-import #myhudImportStatus{font-weight:700;overflow-wrap:anywhere}@media(max-width:950px){.myhud-import-body{grid-template-columns:1fr}.myhud-import{padding:8px}}
 </style>
+<style id="transfer-current-avatar-style">
+/* Current profile portraits use the same circular size as the previous initials. */
+html body #transferNews .news-player-chip > img.news-player-avatar,
+html body .news-all-modal .news-player-chip > img.news-player-avatar,
+html body .news-hub-event .news-player-chip > img.news-player-avatar,
+html body #banNews .news-player-chip > img.news-player-avatar {
+  display:block!important;box-sizing:border-box!important;aspect-ratio:1;object-fit:cover!important;object-position:center 25%;border-radius:50%!important;padding:0!important;
+}
+html body #transferNews .news-player-chip > img.news-player-avatar,
+html body #banNews .news-player-chip > img.news-player-avatar {width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;}
+html body .news-all-modal .news-player-chip > img.news-player-avatar {width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;}
+html body[data-theme][data-design] #transferNews .news-player-chip > img.news-player-avatar.news-player-fallback,
+html body[data-theme][data-design] .news-all-modal .news-player-chip > img.news-player-avatar.news-player-fallback,
+html body[data-theme][data-design] .news-hub-event .news-player-chip > img.news-player-avatar.news-player-fallback,
+html body[data-theme][data-design] #banNews .news-player-chip > img.news-player-avatar.news-player-fallback,
+html body .news-player-chip > img.news-player-avatar.news-player-fallback {
+  background:#91a5b9!important;object-fit:contain!important;object-position:center bottom!important;padding:3px 3px 0!important;
+}
+@media(max-width:600px){
+ html body #transferNews .news-player-chip > img.news-player-avatar,html body #banNews .news-player-chip > img.news-player-avatar{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;}
+}
+</style>
 </head><body data-theme="night" data-design="classic"><script>
 try{
  const esports=document.documentElement.classList.contains('mvp-esports-2');
@@ -22234,10 +22256,48 @@ function newsSafeImage(value){
   if(/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(raw))return raw;
   try{const u=new URL(raw);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}
 }
+function newsPlayerIdentity(row){
+  const name=String(row.player_name||'Игрок');
+  const current=row.current_player_id!=null;
+  const raw=current?row.current_player_photo_url:row.player_photo_url;
+  const photo=(String(raw||'').trim()===DEFAULT_PLAYER_AVATAR?DEFAULT_PLAYER_AVATAR:newsSafeImage(raw))||DEFAULT_PLAYER_AVATAR;
+  return {name,currentName:String(current?row.current_player_name||name:name),photo};
+}
+async function newsHistoricalAvatars(rows){
+  try{
+    const players=await mvpApiGet('/api/players');
+    if(!Array.isArray(players))return rows;
+    const ids=new Map(players.map(p=>[String(p.id),p])), names=new Map();
+    for(const p of players){const k=String(p.nickname||'').trim().toLowerCase();if(k)names.set(k,names.has(k)?null:p);}
+    return rows.map(row=>{
+      const p=row.player_id!=null?ids.get(String(row.player_id)):names.get(String(row.player_name||'').trim().toLowerCase());
+      return p?{...row,current_player_id:p.id,current_player_name:p.nickname,current_player_photo_url:p.photo_url}:row;
+    });
+  }catch(_){return rows;}
+}
 function newsPlayerChip(row){
-  const name=String(row.player_name||'Игрок'),photo=newsSafeImage(row.player_photo_url);
-  const pic=photo?`<img src="${esc(photo)}" alt="${esc(name)}" loading="lazy">`:`<span class="news-player-fallback">${esc(playerInitials(name))}</span>`;
-  return `<button type="button" class="news-player-chip" data-news-player="${esc(name)}" data-news-photo="${esc(photo)}" title="Открыть профиль ${esc(name)}">${pic}<span>${esc(name)}</span></button>`;
+  const {name,currentName,photo}=newsPlayerIdentity(row);
+  const pic=`<img class="news-player-avatar${photo===DEFAULT_PLAYER_AVATAR?' news-player-fallback':''}" src="${esc(photo)}" alt="" loading="lazy">`;
+  return `<button type="button" class="news-player-chip" data-news-event-id="${esc(row.id||'')}" data-news-player="${esc(currentName)}" data-news-photo="${esc(photo)}" title="Открыть профиль ${esc(currentName)}">${pic}<span>${esc(name)}</span></button>`;
+}
+function newsAvatarError(btn,img){
+  if(img.getAttribute('src')===DEFAULT_PLAYER_AVATAR)return;
+  img.classList.add('news-player-fallback');
+  img.src=DEFAULT_PLAYER_AVATAR;
+  btn.dataset.newsPhoto=DEFAULT_PLAYER_AVATAR;
+}
+function syncNewsTransferAvatars(rows){
+  const byId=new Map(rows.map(row=>[String(row.id),row]));
+  document.querySelectorAll('#mainWorkspacePanel .news-all-modal [data-news-event-id]').forEach(btn=>{
+    const row=byId.get(btn.dataset.newsEventId),img=btn.querySelector('.news-player-avatar');
+    if(!row||!img)return;
+    const {currentName,photo}=newsPlayerIdentity(row);
+    btn.dataset.newsPlayer=currentName;
+    btn.dataset.newsPhoto=photo;
+    btn.title='Открыть профиль '+currentName;
+    img.classList.toggle('news-player-fallback',photo===DEFAULT_PLAYER_AVATAR);
+    if(img.getAttribute('src')!==photo)img.src=photo;
+  });
 }
 function newsTeamChip(id,name,logo){
   const teamName=String(name||'Команда'),image=newsSafeImage(logo);
@@ -22280,7 +22340,11 @@ function banHeadline(row){
 function wireNewsActions(host){
   if(!host)return;
   host.querySelectorAll('[data-delete-transfer]').forEach(btn=>{btn.onclick=()=>deleteTransferNews(btn.dataset.deleteTransfer,host);});
-  host.querySelectorAll('[data-news-player]').forEach(btn=>{btn.onclick=()=>openPlayerProfile(btn.dataset.newsPlayer||'',btn.dataset.newsPhoto||'');});
+  host.querySelectorAll('[data-news-player]').forEach(btn=>{
+    btn.onclick=()=>openPlayerProfile(btn.dataset.newsPlayer||'',btn.dataset.newsPhoto||'');
+    const img=btn.querySelector('.news-player-avatar');
+    if(img){img.addEventListener('error',()=>newsAvatarError(btn,img));if(img.complete&&!img.naturalWidth)newsAvatarError(btn,img);}
+  });
   host.querySelectorAll('[data-news-team-id]').forEach(btn=>{btn.onclick=async()=>{
     const id=btn.dataset.newsTeamId||'',name=btn.dataset.newsTeamName||'Команда',logo=btn.dataset.newsTeamLogo||'';
     if(!id){alert('У этой записи нет идентификатора команды.');return;}
@@ -22310,13 +22374,14 @@ async function loadNewsRail(){
   if(!transfersHost||!bansHost)return;
   const fields='id,event_type,player_id,player_name,player_photo_url,team_id,team_name,team_logo,team_snapshot_id,from_team_id,from_team_name,from_team_logo,from_team_snapshot_id,to_team_id,to_team_name,to_team_logo,to_team_snapshot_id,reason,created_at';
   let rows=[];
-  if(isViewingHistoricalData())rows=snapshotRows('site_news');
+  if(isViewingHistoricalData())rows=await newsHistoricalAvatars(snapshotRows('site_news'));
   else if(!isFutureSeason()){
-    try{rows=(await mvpApiGet('/api/site-news')||[]).slice(0,60);}
+    try{rows=await mvpApiGet('/api/site-news')||[];}
     catch(error){const msg='Не удалось загрузить новости из Neon API.';transfersHost.innerHTML=`<div class="news-rail-empty">${esc(msg)}<br>${esc(niceError(error))}</div>`;bansHost.innerHTML=`<div class="news-rail-empty">${esc(msg)}</div>`;return;}
   }
   rows=rows.filter(row=>!row.created_at||new Date(row.created_at).getFullYear()===Number(selectedSeasonYear));
   if(isViewingPastDay())rows=rows.filter(row=>String(row.created_at||'').slice(0,10)===selectedRankDate);
+  syncNewsTransferAvatars(rows);
   const transferRows=rows.filter(x=>['player_released','player_transfer','player_rejoined','player_joined'].includes(x.event_type)),banRows=rows.filter(x=>['player_banned','team_banned'].includes(x.event_type));
   transfersHost.innerHTML=transferRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-transfer">${transferHeadline(row)}${transferAdminAction(row)}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Трансферных новостей пока нет.</div>';
   bansHost.innerHTML=banRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-ban">${banHeadline(row)}${row.reason?`<span class="news-rail-reason">${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Блокировок пока нет.</div>';
@@ -22326,7 +22391,7 @@ async function openAllTransfers(){
   setMainNavActive('news','/transfers');
   const fields='id,event_type,player_id,player_name,player_photo_url,from_team_id,from_team_name,from_team_logo,from_team_snapshot_id,to_team_id,to_team_name,to_team_logo,to_team_snapshot_id,reason,created_at';
   let rows=[];
-  if(isViewingHistoricalData())rows=snapshotRows('site_news');
+  if(isViewingHistoricalData())rows=await newsHistoricalAvatars(snapshotRows('site_news'));
   else if(!isFutureSeason()){
     try{rows=(await mvpApiGet('/api/site-news')||[]).filter(row=>['player_released','player_transfer','player_rejoined','player_joined'].includes(row.event_type)).slice(0,500);}
     catch(error){showMainWorkspace(`<h2>Все трансферы</h2><div class="help-empty">Не удалось загрузить новости из Neon API.<br>${esc(niceError(error))}</div><div class="modalfoot"><button class="btn primary" id="closeAllTransfers">Закрыть</button></div>`,true);document.getElementById('closeAllTransfers').onclick=closeMainWorkspace;return;}
@@ -22390,7 +22455,7 @@ async function openNewsCenter(filter='all'){
 async function loadNewsHubItems(filter=newsCenterFilter){
   const host=document.getElementById('newsHubContent');if(!host)return;
   let events=[],articles=[];
-  if(isViewingHistoricalData()){events=snapshotRows('site_news');articles=snapshotRows('editorial_news').filter(row=>row.published);}
+  if(isViewingHistoricalData()){events=await newsHistoricalAvatars(snapshotRows('site_news'));articles=snapshotRows('editorial_news').filter(row=>row.published);}
   else if(!isFutureSeason()){
     try{
       const [eventData,articleData]=await Promise.all([mvpApiGet('/api/site-news'),mvpApiGet('/api/editorial-news')]);
