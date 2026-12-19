@@ -24174,3 +24174,19 @@ startHelpUnreadPolling();
 #mainWorkspacePanel .hltv-roster-row:has(.cstt-roster-row-metrics){display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center}
 @media(max-width:760px){.cstt-team-roster-metrics{padding:6px;gap:5px}.cstt-team-roster-metrics>div{padding:7px}.cstt-team-roster-metrics>div>strong{font-size:13px}.cstt-roster-row-metrics{grid-column:3/-1;font-size:10px;justify-content:flex-start;margin-inline-start:0}.cstt-result-row .cstt-rating-delta{display:none!important}}
 </style>
+
+<style id="cstt-team-create-night-fix">
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-heading,
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-upload{
+ background:#263444!important;border-color:#46586c!important;color:#e7edf5!important;
+}
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-preview{
+ background:#1b2635!important;border-color:#46586c!important;color:#c5d3e4!important;
+}
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-heading h3{color:#f1f5fa!important}
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-heading p,
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-upload small,
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-file-name{color:#b9c8d9!important}
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-eyebrow{color:#e8bc78!important}
+html body:is([data-theme="night"],[data-theme="dark"]) #mainWorkspacePanel .team-create-footer{border-color:#46586c!important}
+</style>
