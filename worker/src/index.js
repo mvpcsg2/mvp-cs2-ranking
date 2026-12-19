@@ -1040,7 +1040,7 @@ ORDER BY n.created_at DESC`;
 
     if (url.pathname === "/api/matches") {
       try {
-        const rows = await sql`SELECT m.id,m.team_id,m.opponent_team_id,m.team_name,m.opponent_name,m.team_score,m.opponent_score,m.map_name,m.played_at,m.match_status,m.tournament_name,m.tournament_id,m.best_of,m.ranking_team_delta,m.ranking_opponent_delta,link.key AS bracket_match_key FROM public.team_matches m LEFT JOIN public.mvp_tournaments t ON t.id=m.tournament_id LEFT JOIN LATERAL (SELECT key FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) WHERE value->>'match_id'=m.id::text LIMIT 1) link ON TRUE ORDER BY m.played_at ASC LIMIT 500`;
+        const rows = await sql`SELECT m.id,m.team_id,m.opponent_team_id,m.team_name,m.opponent_name,m.team_score,m.opponent_score,m.map_name,m.played_at,m.match_status,m.tournament_name,m.tournament_id,m.best_of,m.ranking_team_delta,m.ranking_opponent_delta,link.key AS bracket_match_key,COALESCE((bl.setting_value::jsonb->>'allow_bots')='true' AND (COALESCE((bl.setting_value::jsonb->'bot_counts'->>0)::int,0)+COALESCE((bl.setting_value::jsonb->'bot_counts'->>1)::int,0)>0),false) AS has_bots FROM public.team_matches m LEFT JOIN public.mvp_site_settings bl ON bl.setting_key='cstt_match_lobby_v1:'||m.id::text LEFT JOIN public.mvp_tournaments t ON t.id=m.tournament_id LEFT JOIN LATERAL (SELECT key FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) WHERE value->>'match_id'=m.id::text LIMIT 1) link ON TRUE ORDER BY m.played_at ASC LIMIT 500`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Matches query failed", error);

@@ -18,7 +18,7 @@ async function practiceCurrent(sql){
 }
 function practicePublic(data){
  const s=data.session;const h=data.heartbeat;
- return {practice:s?{...s,owner:undefined,server_state:h?.online&&h.match_id===s.id?h.state:null,expired:s.status==="scheduled"&&Date.now()>Date.parse(s.expires_at)&&h?.match_id!==s.id}:null,heartbeat:h?{online:h.online,state:h.state,match_id:h.match_id}:null,pool:PRACTICE_MAPS};
+ return {practice:s?{...s,owner:undefined,server_state:h?.online&&h.match_id===s.id?h.state:null,expired:s.status==="scheduled"&&Date.now()>Date.parse(s.expires_at)&&h?.match_id!==s.id}:null,heartbeat:h?{online:h.online,state:h.state,match_id:h.match_id,bot_support:h.bot_support===true}:null,pool:PRACTICE_MAPS};
 }
 export async function handlePracticeRequest(req,env,cors){
  const path=new URL(req.url).pathname;
@@ -36,8 +36,8 @@ export async function handlePracticeRequest(req,env,cors){
    const cur=await practiceCurrent(sql),s=cur.session;
    if(s&&String(p.match_id||"")===s.id){
      d.active={id:s.id,match_status:s.status,played_at:s.started_at,practice:true};
-   }else if(!p.match_id&&p.state==="idle"&&!d.next&&s?.status==="scheduled"&&Date.now()<=Date.parse(s.expires_at)){
-     d.next={id:s.id,team_name:s.team_name,opponent_name:s.opponent_name,played_at:s.started_at,map:s.series[0],series:s.series,best_of:s.best_of,organizer_name:"CSTT Practice",tournament_name:"Practice Match",practice:true,veto_configured:true};
+   }else if(!p.match_id&&p.state==="idle"&&!d.next&&s?.status==="scheduled"&&Date.now()<=Date.parse(s.expires_at)&&(!s.bot_counts?.some(n=>n>0)||p.bot_support===true)){
+     d.next={id:s.id,team_name:s.team_name,opponent_name:s.opponent_name,played_at:s.started_at,map:s.series[0],series:s.series,best_of:s.best_of,organizer_name:"CSTT Practice",tournament_name:"Practice Match",practice:true,veto_configured:true,bot_counts:s.bot_counts||[0,0],bot_difficulty:s.bot_difficulty??1};
    }
    return practiceReply(body,original.status,cors);
  }
@@ -66,10 +66,11 @@ export async function handlePracticeRequest(req,env,cors){
    if(!cur.heartbeat?.online||cur.heartbeat.state!=="idle"||cur.heartbeat.match_id)return fail("Подключи свободный Server Manager.",409);
    const bo=Number(p.best_of),series=p.series;
    if(![1,3,5].includes(bo)||!Array.isArray(series)||series.length!==bo||new Set(series).size!==bo||series.some(m=>!PRACTICE_MAPS.includes(m)))return fail("Выбери разные карты в соответствии с форматом.");
+   const bots=p.bot_counts??[0,0],difficulty=p.bot_difficulty??1;if(!Array.isArray(bots)||bots.length!==2||bots.some(n=>!Number.isInteger(n)||n<0||n>5)||!Number.isInteger(difficulty)||difficulty<0||difficulty>3)return fail("Некорректные настройки ботов.");if(bots.some(n=>n>0)&&!cur.heartbeat.bot_support)return fail("Обнови CSTT Server Manager для поддержки ботов.",409);
    const team=String(p.team_name||"").trim().slice(0,60)||"Practice Team";
    const opponent=String(p.opponent_name||"").trim().slice(0,60)||"Training";
    if(team.toLowerCase()===opponent.toLowerCase())return fail("Названия команд должны различаться.");
-   const now=new Date(),id="99"+String(now.getTime()),session={id,owner:String(user.id),status:"scheduled",team_name:team,opponent_name:opponent,best_of:bo,series,started_at:now.toISOString(),expires_at:new Date(now.getTime()+20*60000).toISOString(),ended_at:null};
+   const now=new Date(),id="99"+String(now.getTime()),session={id,owner:String(user.id),status:"scheduled",team_name:team,opponent_name:opponent,best_of:bo,series,bot_counts:bots,bot_difficulty:difficulty,started_at:now.toISOString(),expires_at:new Date(now.getTime()+20*60000).toISOString(),ended_at:null};
    const value=JSON.stringify(session);
    const saved=await sql`WITH saved AS (
     INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_by,updated_at) VALUES(${PRACTICE_CURRENT},${value},${user.id}::uuid,now())

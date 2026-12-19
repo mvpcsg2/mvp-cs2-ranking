@@ -66,7 +66,7 @@ async function importMatch(sql,user,body) {
     const seen=new Set(), links={}, mapped=[];
     for(let ti=0;ti<2;ti++){
       const players=teams[ti].players||[], picks=selected.players?.[ti];
-      if(!players.length||!Array.isArray(picks)||picks.length!==players.length)return fail('Необходимо сопоставить всех игроков обеих команд.');
+      if((!players.length&&!data.botsExcluded)||!Array.isArray(picks)||picks.length!==players.length)return fail('Необходимо сопоставить всех игроков обеих команд.');
       for(let pi=0;pi<players.length;pi++){
         const p=players[pi],id=validId(picks[pi]),steam=validSteam(p.steamId);
         if(!playerById.has(id)||seen.has(id))return fail('Выбери существующего и уникального игрока для каждой строки.');
@@ -175,10 +175,10 @@ export async function handleMyhudRequest(request,env,cors) {
       const body=JSON.parse(raw);const data=normalize(body);
       if(body.csttMatchId){
         const id=validId(body.csttMatchId);if(!id)return reply({ok:false,error:'Неверный ID CSTT'},400,cors);
-        const found=await sql`SELECT m.id,m.best_of,v.setting_value FROM public.team_matches m JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text WHERE m.id=${id}::bigint AND m.match_status='scheduled'`;
+        const found=await sql`SELECT m.id,m.best_of,v.setting_value,l.setting_value AS lobby_value FROM public.team_matches m JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text LEFT JOIN public.mvp_site_settings l ON l.setting_key='cstt_match_lobby_v1:'||m.id::text WHERE m.id=${id}::bigint AND m.match_status='scheduled'`;
         const veto=found[0]&&JSON.parse(found[0].setting_value),map=String(data.map).toLowerCase().replace(/^de_/,'');
         if(!veto||veto.status!=='complete'||!veto.series.some(x=>x.replace(/^de_/,'')===map))return reply({ok:false,error:'Карта не входит в утверждённую серию CSTT'},409,cors);
-        data.csttMatchId=id;data.bestOf='BO'+found[0].best_of;
+        data.csttMatchId=id;data.bestOf='BO'+found[0].best_of;const lobby=found[0].lobby_value?JSON.parse(found[0].lobby_value):null;if(lobby?.allow_bots===true&&lobby.bot_counts?.some(n=>n>0)){data.teams=data.teams.map(t=>({...t,players:t.players.filter(player=>validSteam(player.steamId))}));data.botsExcluded=true;}
       }
       const ended=Date.parse(body.endedAt||'');if(Number.isFinite(ended)&&ended<=Date.now()+300000&&ended>0)data.endedAt=new Date(ended).toISOString();
       if(!['gameover','over','ended'].includes(clean(body.mapPhase,20).toLowerCase()))return reply({ok:false,error:'Карта ещё не завершена'},400,cors);

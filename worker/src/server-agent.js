@@ -63,7 +63,7 @@ export async function handleServerAgent(request,env,cors){
   const last=parse(hb?.setting_value);
   if(last?.device_id&&last.device_id!==device&&last.state!=="paused"&&new Date(hb.updated_at)>=new Date(current.updated_at)&&Date.now()-new Date(hb.updated_at).getTime()<60000)return fail("Другой менеджер уже подключён.",409,cors);
   const state=["idle","starting","running","ready","stopping","error","paused"].includes(p.state)?p.state:"idle";
-  const info={device_id:device,state,match_id:running||null,message:String(p.message||"").slice(0,200)};
+  const info={device_id:device,state,match_id:running||null,bot_support:p.bot_support===true,message:String(p.message||"").slice(0,200)};
   // A stale or concurrently rotated key cannot refresh the lease.
   const leased=await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_at)
     SELECT ${HEART},${JSON.stringify(info)},now() WHERE EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key=${KEY} AND setting_value=${tokenHash})
@@ -76,7 +76,7 @@ export async function handleServerAgent(request,env,cors){
    const match=await sql`SELECT id::text AS id,match_status,played_at FROM public.team_matches WHERE id=${running}::bigint`;
    if(match.length)active=match[0];
   }else if(state==="idle"){
-   const found=await sql`SELECT m.id::text AS id,m.team_name,m.opponent_name,m.played_at,m.map_name,m.best_of,m.tournament_name,o.name AS organizer_name,o.logo_url AS organizer_logo, v.setting_value AS veto_value
+   const found=await sql`SELECT m.id::text AS id,m.team_name,m.opponent_name,m.played_at,m.map_name,m.best_of,m.tournament_name,o.name AS organizer_name,o.logo_url AS organizer_logo, v.setting_value AS veto_value,lobby.setting_value AS lobby_value
     FROM public.team_matches m JOIN public.mvp_tournaments t ON t.id=m.tournament_id
     JOIN public.mvp_site_settings s ON s.setting_key=${PREFIX}||m.id::text AND s.setting_value='enabled'
     LEFT JOIN public.mvp_tournament_organizers o ON o.id=t.organizer_id
@@ -84,9 +84,9 @@ export async function handleServerAgent(request,env,cors){
     JOIN public.mvp_site_settings lobby ON lobby.setting_key='cstt_match_lobby_v1:'||m.id::text AND lobby.setting_value::jsonb->>'started'='true'
     WHERE m.match_status='scheduled' AND m.played_at BETWEEN now()-interval '2 hours' AND now()+interval '15 minutes'
     AND EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=m.id::text)
-    AND v.setting_value::jsonb->>'status'='complete'
+    AND v.setting_value::jsonb->>'status'='complete' AND (${p.bot_support===true}::boolean OR NOT (COALESCE(lobby.setting_value::jsonb->>'allow_bots','false')='true' AND (COALESCE((lobby.setting_value::jsonb->'bot_counts'->>0)::int,0)+COALESCE((lobby.setting_value::jsonb->'bot_counts'->>1)::int,0)>0)))
     ORDER BY m.played_at LIMIT 1`;
-   if(found.length){const {veto_value,...match}=found[0];const veto=parse(veto_value);const series=veto?.series||[selectedMap(match.map_name)];next={...match,map:series[0],series,veto_configured:!!veto};}
+   if(found.length){const {veto_value,lobby_value,...match}=found[0];const lobby=parse(lobby_value);const veto=parse(veto_value);const series=veto?.series||[selectedMap(match.map_name)];next={...match,map:series[0],series,veto_configured:!!veto,bot_counts:lobby?.allow_bots===true?lobby.bot_counts||[0,0]:[0,0],bot_difficulty:lobby?.bot_difficulty??1};}
   }
   return ok({active,next,server_time:new Date().toISOString()},cors);
  }catch(e){console.error("CSTT Server Manager",e?.message||e);return fail("Ошибка Server Manager.",503,cors);}

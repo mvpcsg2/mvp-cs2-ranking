@@ -4,7 +4,8 @@ export const LOBBY_PREFIX="cstt_match_lobby_v1:";
 const reply=(data,status,cors)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
 const parse=v=>{try{return JSON.parse(v||"null")}catch{return null}};
 const validId=s=>/^\d{1,15}$/.test(s);
-export function allReady(state){return !!state&&state.lineup?.length===2&&state.lineup.every(a=>a.length===5&&new Set(a).size===5)&&new Set(state.lineup.flat()).size===10&&state.lineup.flat().every(id=>state.ready?.includes(id));}
+export function lobbyBotCounts(state){return state?.allow_bots===true&&Array.isArray(state.bot_counts)&&state.bot_counts.length===2&&state.bot_counts.every(n=>Number.isInteger(n)&&n>=0&&n<=5)?state.bot_counts:[0,0];}
+export function allReady(state){const bots=lobbyBotCounts(state);return !!state&&state.lineup?.length===2&&state.lineup.every((a,i)=>Array.isArray(a)&&a.length+bots[i]===5&&new Set(a).size===a.length)&&new Set(state.lineup.flat()).size===state.lineup.flat().length&&state.lineup.flat().every(id=>state.ready?.includes(id));}
 export function vetoAllowed(state){return allReady(state)&&!state.paused&&!state.started;}
 export function selectDefaultLineup(roster,ids){return ids.map(id=>roster.filter(p=>p.team_id===id&&!p.reserve).slice(0,5).map(p=>p.id));}
 export async function lobbyGate(sql,id){const rows=await sql`SELECT setting_value FROM public.mvp_site_settings WHERE setting_key=${LOBBY_PREFIX+id}`;return {raw:rows[0]?.setting_value||null,state:parse(rows[0]?.setting_value)};}
@@ -37,7 +38,7 @@ export async function handleLobby(req,env,cors){
  WHERE m.match_status='scheduled' AND m.opponent_team_id IS NOT NULL AND m.played_at>=now()-interval '2 hours'
  AND (m.team_id IN (SELECT team_id FROM myteams) OR m.opponent_team_id IN (SELECT team_id FROM myteams))
  ORDER BY m.played_at LIMIT 50`;
- return reply({ok:true,data:rows.map(({lobby,...m})=>{const state=parse(lobby);return {...m,ready:state?.ready?.length||0,started:!!state?.started,checkedIn:state?.ready?.includes(user.id)||false};})},200,cors);
+ return reply({ok:true,data:rows.map(({lobby,...m})=>{const state=parse(lobby);return {...m,ready:(state?.ready?.length||0)+lobbyBotCounts(state).reduce((a,b)=>a+b,0),started:!!state?.started,checkedIn:state?.ready?.includes(user.id)||false};})},200,cors);
  }
  const id=url.searchParams.get("match_id")||"";if(!validId(id))return fail("Неверный ID матча.");
  const rows=await sql`SELECT m.id::text AS id,m.team_id::text AS a,m.opponent_team_id::text AS b,m.team_name,m.opponent_name,m.played_at,m.best_of,m.match_status,m.tournament_name,
@@ -68,12 +69,22 @@ export async function handleLobby(req,env,cors){
  }else if(admin&&p.action==="lineup"){
  if(veto?.history?.length)return fail("Нельзя менять состав после начала выбора карт.",409);
  if(!Array.isArray(p.lineup)||p.lineup.length!==2||p.lineup.some((a,i)=>!Array.isArray(a)||a.length>5||new Set(a).size!==a.length||a.some(id=>!allowed.has(id)||!roster.some(r=>r.id===id&&r.team_id===side[i])))||new Set(p.lineup.flat()).size!==p.lineup.flat().length)return fail("Некорректный состав.");
- next.lineup=p.lineup;next.ready=[];
+ next.lineup=p.lineup;next.ready=[];next.bot_counts=lobbyBotCounts(state).map((n,i)=>Math.min(n,5-p.lineup[i].length));
+ }else if(admin&&p.action==="bot_settings"){
+ if(veto?.history?.length)return fail("Нельзя менять ботов после начала выбора карт.",409);
+ if(typeof p.enabled!=="boolean"||!Number.isInteger(p.difficulty)||p.difficulty<0||p.difficulty>3)return fail("Некорректные настройки ботов.");
+ next.allow_bots=p.enabled;next.bot_difficulty=p.difficulty;next.bot_counts=p.enabled?lobbyBotCounts(state):[0,0];
+ }else if(admin&&(p.action==="bot_add"||p.action==="bot_remove")){
+ if(state.allow_bots!==true||veto?.history?.length)return fail("Сначала разреши ботов; после начала выбора карт состав блокируется.",409);
+ if(![0,1].includes(p.side))return fail("Некорректная команда.");
+ const n=lobbyBotCounts(state).slice();n[p.side]+=p.action==="bot_add"?1:-1;
+ if(n[p.side]<0||n[p.side]+state.lineup[p.side].length>5)return fail("Нет свободного места.",409);
+ next.bot_counts=n;
  }else if(admin&&p.action==="cancel_start"){next.started=false;next.paused=true;}
  else if(admin&&p.action==="pause")next.paused=!!p.value;
  else if(admin&&p.action==="reset"){next.ready=[];next.paused=false;}
  else if(admin&&p.action==="start"){
- if(!lineupValid||!vetoAllowed(state)||veto?.status!=="complete")return fail("Нужны 10 готовых игроков и утверждённые карты.",409);
+ if(!lineupValid||!vetoAllowed(state)||veto?.status!=="complete")return fail("Нужны заполненные составы, готовность реальных игроков и утверждённые карты.",409);
  next.started=true;
  }else return fail("Операция недоступна.",403);
  const saved=await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_by,updated_at)

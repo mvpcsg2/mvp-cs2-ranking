@@ -1,4 +1,4 @@
-import { lobbyGate, vetoAllowed } from "./match-lobby.js";
+import { lobbyGate, vetoAllowed, lobbyBotCounts } from "./match-lobby.js";
 import { getSql } from "./db.js";
 import { getSessionUser } from "./auth.js";
 export const VETO_PREFIX="cstt_match_veto_v1:";
@@ -30,7 +30,7 @@ export async function handleMatchVeto(req,env,cors){
  const v=m.value?JSON.parse(m.value):null;
  const lobby=await lobbyGate(sql,id),canPick=vetoAllowed(lobby.state);
  const editable=m.match_status==="scheduled"&&!m.running;
- const result=(state)=>reply({ok:true,data:{match:{id,teams:[m.team_name,m.opponent_name],bo,editable,canPick},state,admin:!!admin,sides,turn:state?.status==="open"?steps(bo)[state.history.length]:null,pool:MAP_POOL}},200,cors);
+ const result=(state)=>reply({ok:true,data:{match:{id,teams:[m.team_name,m.opponent_name],bo,editable,canPick,allowBots:lobbyBotCounts(lobby.state).some(n=>n>0)},state,admin:!!admin,sides,turn:state?.status==="open"?steps(bo)[state.history.length]:null,pool:MAP_POOL}},200,cors);
  if(req.method==="GET")return result(v);
  if(req.method!=="POST")return fail("Method not allowed",405);
  if(!user||(!admin&&!sides.length))return fail("Только администратор или капитаны матча.",403);
@@ -50,7 +50,7 @@ export async function handleMatchVeto(req,env,cors){
  else return fail("Неизвестный режим.");
  }else if(p.action==="move"&&v){
  if(!canPick)return fail("Сначала все 10 игроков должны подтвердить готовность в лобби.",409);
- const turn=steps(bo)[v.history.length];if(!turn||!sides.includes(turn.side))return fail("Сейчас ход другого капитана.",403);
+ const turn=steps(bo)[v.history.length];if(!turn||(!sides.includes(turn.side)&&!(admin&&lobbyBotCounts(lobby.state).some(n=>n>0))))return fail("Сейчас ход другого капитана.",403);
  try{next=advance(v,p.map,turn.side);}catch(e){return fail(e.message,409);}
  }else return fail("Операция недоступна.",403);
  const value=JSON.stringify(next),key=VETO_PREFIX+id;
