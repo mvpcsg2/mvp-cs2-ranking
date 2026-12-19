@@ -316,3 +316,45 @@ export async function saveBracketMatch(sql,user,p,hasPermission,importData=null)
  if(!result.length)throw new Error('Матч изменился в другом окне или уже был сохранён. Обнови страницу.');
  return result[0];
 }
+
+/** Delete a linked match without deleting the bracket slot or invalidating later results. */
+export async function deleteLinkedBracketMatch(sql,match,tournament){
+ const id=String(match.id),tid=String(tournament.id);
+ const state=tournament.bracket_data||{},links=state.match_links||{};
+ const entries=Object.entries(links).filter(([,link])=>String(link.match_id)===id);
+ if(entries.length!==1)throw new Error('Неоднозначная связь матча. Обратись к администратору.');
+ const [key,link]=entries[0];
+ if(link.status!==match.match_status)throw new Error('Статус матча и сетки не совпадает. Обнови страницу.');
+ if(match.match_status==='completed'&&(tournament.status==='completed'||tournament.event_status==='completed'))throw new Error('Нельзя удалить результат завершённого турнира: могут быть выданы награды.');
+ const otherLinks={...links};delete otherLinks[key];
+ const scores={...(state.scores||{})};delete scores[key];
+ const next={...state,scores,match_links:otherLinks};
+ // Preserve all other linked matches and any independently recorded scores.
+ verifyLinkedBracket({...tournament,bracket_data:{...state,match_links:otherLinks}},{...tournament,bracket_data:next});
+ const before=resolveTournamentV3(tournament),after=resolveTournamentV3({...tournament,bracket_data:next});
+ for(const k of Object.keys(scores)){
+  const old=before.games[k],now=after.games[k];
+  if(old?.winner&&(!now?.winner||String(old.winner.id)!==String(now.winner.id)||String(old.a?.id)!==String(now.a?.id)||String(old.b?.id)!==String(now.b?.id)))throw new Error('Сначала необходимо удалить зависимые результаты следующих этапов.');
+ }
+ // Match, bracket and controls must change in one statement. The same lock order
+ // as saveBracketMatch prevents concurrent bracket edits from resurrecting a link.
+ const deleted=await sql`
+ WITH locked AS MATERIALIZED (
+  SELECT id FROM public.mvp_tournaments WHERE id=${tid}::uuid AND bracket_data=${JSON.stringify(state)}::jsonb AND best_of=${tournament.best_of} AND team_count=${tournament.team_count} AND status IS NOT DISTINCT FROM ${tournament.status} AND event_status IS NOT DISTINCT FROM ${tournament.event_status} FOR UPDATE
+ ), target AS MATERIALIZED (
+  SELECT m.id FROM public.team_matches m JOIN locked ON locked.id=m.tournament_id
+  WHERE m.id=${id}::bigint AND m.match_status=${match.match_status}
+  AND NOT EXISTS(SELECT 1 FROM public.mvp_site_settings h WHERE h.setting_key='cstt_server_heartbeat_v1' AND h.updated_at>now()-interval '60 seconds' AND h.setting_value::jsonb->>'match_id'=m.id::text)
+  FOR UPDATE OF m
+ ), removed AS (
+  DELETE FROM public.team_matches m USING target WHERE m.id=target.id RETURNING m.*
+ ), cleaned AS (
+  DELETE FROM public.mvp_site_settings s USING removed WHERE s.setting_key IN ('cstt_server_match_v1:'||removed.id::text,'cstt_match_veto_v1:'||removed.id::text) RETURNING s.setting_key
+ ), updated AS (
+  UPDATE public.mvp_tournaments t SET bracket_data=${JSON.stringify(next)}::jsonb,updated_at=now() FROM locked,removed WHERE t.id=locked.id RETURNING t.id
+ )
+ SELECT removed.* FROM removed JOIN updated ON true
+ `;
+ if(!deleted.length)throw new Error('Матч изменился либо используется Server Manager. Останови сервер и обнови список.');
+ return deleted[0];
+}
