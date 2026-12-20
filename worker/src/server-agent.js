@@ -1,5 +1,6 @@
 import { getSql } from "./db.js";
 import { getSessionUser } from "./auth.js";
+import {allReady,getRoster} from "./match-lobby.js";
 const KEY="cstt_server_token_v1", HEART="cstt_server_heartbeat_v1", PREFIX="cstt_server_match_v1:";
 const json=(data,status,cors)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
 const ok=(data,cors)=>json({ok:true,data},200,cors);
@@ -76,17 +77,37 @@ export async function handleServerAgent(request,env,cors){
    const match=await sql`SELECT id::text AS id,match_status,played_at FROM public.team_matches WHERE id=${running}::bigint`;
    if(match.length)active=match[0];
   }else if(state==="idle"){
-   const found=await sql`SELECT m.id::text AS id,m.team_name,m.opponent_name,m.played_at,m.map_name,m.best_of,m.tournament_name,o.name AS organizer_name,o.logo_url AS organizer_logo, v.setting_value AS veto_value,lobby.setting_value AS lobby_value
+   const found=await sql`SELECT m.id::text AS id,m.team_id::text AS a,m.opponent_team_id::text AS b,m.team_name,m.opponent_name,m.played_at,m.map_name,m.best_of,m.tournament_name,o.name AS organizer_name,o.logo_url AS organizer_logo, v.setting_value AS veto_value,lobby.setting_value AS lobby_value
     FROM public.team_matches m JOIN public.mvp_tournaments t ON t.id=m.tournament_id
     JOIN public.mvp_site_settings s ON s.setting_key=${PREFIX}||m.id::text AND s.setting_value='enabled'
     LEFT JOIN public.mvp_tournament_organizers o ON o.id=t.organizer_id
     LEFT JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text
-    JOIN public.mvp_site_settings lobby ON lobby.setting_key='cstt_match_lobby_v1:'||m.id::text AND lobby.setting_value::jsonb->>'started'='true'
+    JOIN public.mvp_site_settings lobby ON lobby.setting_key='cstt_match_lobby_v1:'||m.id::text AND (lobby.setting_value::jsonb->>'started'='true' OR COALESCE(lobby.setting_value::jsonb->>'auto_launch','true')='true') AND COALESCE(lobby.setting_value::jsonb->>'paused','false')='false'
     WHERE m.match_status='scheduled' AND m.played_at BETWEEN now()-interval '2 hours' AND now()+interval '15 minutes'
     AND EXISTS(SELECT 1 FROM jsonb_each(COALESCE(t.bracket_data->'match_links','{}'::jsonb)) l WHERE l.value->>'match_id'=m.id::text)
     AND v.setting_value::jsonb->>'status'='complete' AND (${p.bot_support===true}::boolean OR NOT (COALESCE(lobby.setting_value::jsonb->>'allow_bots','false')='true' AND (COALESCE((lobby.setting_value::jsonb->'bot_counts'->>0)::int,0)+COALESCE((lobby.setting_value::jsonb->'bot_counts'->>1)::int,0)>0)))
-    ORDER BY m.played_at LIMIT 1`;
-   if(found.length){const {veto_value,lobby_value,...match}=found[0];const lobby=parse(lobby_value);const veto=parse(veto_value);const series=veto?.series||[selectedMap(match.map_name)];next={...match,map:series[0],series,veto_configured:!!veto,bot_counts:lobby?.allow_bots===true?lobby.bot_counts||[0,0]:[0,0],bot_difficulty:lobby?.bot_difficulty??1};}
+    ORDER BY m.played_at LIMIT 30`;
+   for(const candidate of found){
+    const {veto_value,lobby_value,a,b,...match}=candidate;
+    const lobby=parse(lobby_value),veto=parse(veto_value);
+    if(!a||!b||!allReady(lobby)||lobby.paused||veto?.status!=="complete")continue;
+    const series=veto.series;
+    if(![1,3,5].includes(Number(match.best_of))||!Array.isArray(series)||series.length!==Number(match.best_of)||new Set(series).size!==series.length||series.some(m=>!maps.has(m)))continue;
+    const roster=await getRoster(sql,a,b);
+    if(!lobby.lineup.every((side,i)=>side.every(uid=>roster.some(r=>r.id===uid&&r.team_id===[a,b][i]))))continue;
+    if(!lobby.started&&lobby.auto_launch===false)continue;
+    // Lock the exact ready lineup before delivering a launch request. Pauses,
+    // map changes, cancellation and credential rotation invalidate the snapshot.
+    const locked=await sql`UPDATE public.mvp_site_settings SET setting_value=${JSON.stringify({...lobby,started:true})},updated_at=now()
+      WHERE setting_key=${"cstt_match_lobby_v1:"+match.id} AND setting_value=${lobby_value}
+      AND EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key=${KEY} AND setting_value=${tokenHash})
+      AND EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key=${PREFIX+match.id} AND setting_value='enabled')
+      AND EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key=${"cstt_match_veto_v1:"+match.id} AND setting_value=${veto_value})
+      AND EXISTS(SELECT 1 FROM public.team_matches WHERE id=${match.id}::bigint AND match_status='scheduled' AND played_at BETWEEN now()-interval '2 hours' AND now()+interval '15 minutes')
+      RETURNING setting_key`;
+    if(!locked.length)continue;
+    next={...match,map:series[0],series,veto_configured:true,bot_counts:lobby.allow_bots===true?lobby.bot_counts||[0,0]:[0,0],bot_difficulty:lobby.bot_difficulty??1};break;
+   }
   }
   return ok({active,next,server_time:new Date().toISOString()},cors);
  }catch(e){console.error("CSTT Server Manager",e?.message||e);return fail("Ошибка Server Manager.",503,cors);}

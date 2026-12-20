@@ -9,7 +9,7 @@ export function allReady(state){const bots=lobbyBotCounts(state);return !!state&
 export function vetoAllowed(state){return allReady(state)&&!state.paused&&!state.started;}
 export function selectDefaultLineup(roster,ids){return ids.map(id=>roster.filter(p=>p.team_id===id&&!p.reserve).slice(0,5).map(p=>p.id));}
 export async function lobbyGate(sql,id){const rows=await sql`SELECT setting_value FROM public.mvp_site_settings WHERE setting_key=${LOBBY_PREFIX+id}`;return {raw:rows[0]?.setting_value||null,state:parse(rows[0]?.setting_value)};}
-async function getRoster(sql,a,b){
+export async function getRoster(sql,a,b){
  return await sql`WITH candidates AS (
  SELECT m.user_id AS id,m.team_id,COALESCE(m.is_reserve,false) AS reserve,m.avatar_url AS avatar,0 AS priority,m.joined_at AS entered
  FROM public.mvp_team_memberships m WHERE m.status='active' AND m.team_id IN (${a}::bigint,${b}::bigint)
@@ -44,6 +44,7 @@ export async function handleLobby(req,env,cors){
  const rows=await sql`SELECT m.id::text AS id,m.team_id::text AS a,m.opponent_team_id::text AS b,m.team_name,m.opponent_name,m.played_at,m.best_of,m.match_status,m.tournament_name,
  t.logo AS home_logo,o.logo AS away_logo,v.setting_value AS veto,s.setting_value AS lobby,
  EXISTS(SELECT 1 FROM public.mvp_site_settings h WHERE h.setting_key='cstt_server_heartbeat_v1' AND h.updated_at>now()-interval '60 seconds' AND h.setting_value::jsonb->>'match_id'=m.id::text) AS running,
+ EXISTS(SELECT 1 FROM public.mvp_site_settings h JOIN public.mvp_site_settings k ON k.setting_key='cstt_server_token_v1' AND k.setting_value<>'' WHERE h.setting_key='cstt_server_heartbeat_v1' AND h.updated_at>=k.updated_at AND h.updated_at>now()-interval '60 seconds' AND h.setting_value::jsonb->>'match_id'=m.id::text AND h.setting_value::jsonb->>'state'='ready') AS server_ready,
  EXISTS(SELECT 1 FROM public.mvp_site_settings h WHERE h.setting_key='cstt_server_match_v1:'||m.id::text AND h.setting_value='enabled') AS assigned
  FROM public.team_matches m LEFT JOIN public.teams t ON t.id=m.team_id LEFT JOIN public.teams o ON o.id=m.opponent_team_id
  LEFT JOIN public.mvp_site_settings v ON v.setting_key='cstt_match_veto_v1:'||m.id::text
@@ -56,7 +57,7 @@ export async function handleLobby(req,env,cors){
  // Changes to the team roster invalidate stale lineup entries until admin reselects.
  const lineupValid=state.lineup.every((ids,i)=>ids.every(uid=>roster.some(p=>p.id===uid&&p.team_id===side[i])));
  const veto=parse(m.veto),editable=m.match_status==="scheduled"&&!m.running&&!state.started;
- const response=next=>reply({ok:true,data:{match:{id,teams:[{id:m.a,name:m.team_name,logo:m.home_logo},{id:m.b,name:m.opponent_name,logo:m.away_logo}],date:m.played_at,bo:Number(m.best_of||1),event:m.tournament_name,status:m.match_status,running:m.running,assigned:m.assigned},roster,admin,viewer:user.id,state:next,allReady:lineupValid&&allReady(next),veto:veto?{status:veto.status,mode:veto.mode,series:veto.series||[],moves:veto.history?.length||0}:null,editable}},200,cors);
+ const response=next=>reply({ok:true,data:{match:{id,teams:[{id:m.a,name:m.team_name,logo:m.home_logo},{id:m.b,name:m.opponent_name,logo:m.away_logo}],date:m.played_at,bo:Number(m.best_of||1),event:m.tournament_name,status:m.match_status,running:m.running,serverReady:!!m.server_ready,assigned:m.assigned},roster,admin,viewer:user.id,state:next,allReady:lineupValid&&allReady(next),veto:veto?{status:veto.status,mode:veto.mode,series:veto.series||[],moves:veto.history?.length||0}:null,editable}},200,cors);
  if(req.method==="GET")return response(state);
  if(req.method!=="POST")return fail("Method not allowed",405);
  const raw=await req.text();if(raw.length>4000)return fail("Слишком большой запрос.",413);
@@ -81,6 +82,7 @@ export async function handleLobby(req,env,cors){
  if(n[p.side]<0||n[p.side]+state.lineup[p.side].length>5)return fail("Нет свободного места.",409);
  next.bot_counts=n;
  }else if(admin&&p.action==="cancel_start"){next.started=false;next.paused=true;}
+ else if(admin&&p.action==="auto_launch"){if(typeof p.enabled!=="boolean")return fail("Некорректная настройка.");next.auto_launch=p.enabled;}
  else if(admin&&p.action==="pause")next.paused=!!p.value;
  else if(admin&&p.action==="reset"){next.ready=[];next.paused=false;}
  else if(admin&&p.action==="start"){
