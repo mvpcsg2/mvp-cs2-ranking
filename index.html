@@ -15820,7 +15820,24 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-
 html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-rights{color:#395777!important}
 @media(max-width:480px){#csttProjectNotice .cstt-notice-head,#csttProjectNotice .cstt-notice-body,#csttProjectNotice .cstt-notice-actions{padding-left:17px;padding-right:17px}#csttProjectNotice .cstt-notice-confirm{width:100%}}
 @media(prefers-reduced-motion:reduce){html body #onlinePresence .online-presence-dot::after,#csttProjectNotice[open]{animation:none!important}}
-</style></head><body data-theme="night" data-design="classic">
+</style>
+<style>
+.cstt-daily{--daily-bg:#111d31;--daily-line:#344c6c;color:#ecf5ff;display:grid;gap:18px;max-width:100%;margin:auto}
+.cstt-daily h2,.cstt-daily h3,.cstt-daily p{margin:0;color:inherit}
+.cstt-daily-hero{position:relative;display:grid;grid-template-columns:1fr minmax(140px,240px);align-items:center;gap:24px;padding:24px;border:1px solid #375575;border-radius:14px;background:radial-gradient(ellipse at 85% 30%,#253e66 0%,transparent 65%),linear-gradient(145deg,#17263e,#101929);overflow:hidden}
+.cstt-daily-heading{font-size:clamp(24px,3vw,36px);font-weight:900;letter-spacing:-.03em}.cstt-daily-sub{color:#a7bdd4!important;font-size:13px;line-height:1.55}.cstt-daily-main{display:grid;gap:12px;min-width:0}.cstt-daily-status{min-height:1.4em;font-size:13px;color:#a6d8ff}
+.cstt-daily .cstt-daily-action{background:linear-gradient(110deg,#83c8ff,#4382e1);color:#09192e;border:0;border-radius:8px;font-weight:800;padding:12px 16px;cursor:pointer;min-height:42px;width:fit-content;max-width:100%}.cstt-daily .cstt-daily-action:disabled{opacity:.55;cursor:default}
+.cstt-daily-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.cstt-daily-card{min-width:0;display:grid;gap:8px;align-content:center;text-align:center;padding:14px 8px;border:1px solid #38516e;border-radius:12px;background:#131f31;min-height:128px;color:#eaf3ff}
+.cstt-daily-card.locked{opacity:.6}.cstt-daily-card.owned{border-color:var(--card-accent);background:linear-gradient(150deg,#1d304b,#131f31)}
+.cstt-daily-symbol{width:62px;height:62px;display:grid;place-items:center;margin:auto;color:var(--card-accent);font-size:36px;font-weight:900;line-height:1;background:radial-gradient(circle,#314766,#142238);border:1px solid var(--card-accent);border-radius:16px;box-shadow:0 0 24px #0e162a}
+.cstt-daily-preview{min-height:195px;border-color:var(--card-accent);background:linear-gradient(155deg,#253951,#101e34)}.cstt-daily-preview .cstt-daily-symbol{width:86px;height:86px;font-size:48px}.cstt-daily-caption{font-size:11px;color:#b1c6df}.cstt-daily-name{font-weight:800;font-size:13px;overflow-wrap:anywhere}
+.cstt-daily-claimed{padding:12px;border:1px solid #65b9a1;border-radius:8px;background:#16332f;color:#c5f9e3;animation:csttDailyReveal .45s ease both}
+@keyframes csttDailyReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.cstt-daily-hero{grid-template-columns:1fr;padding:16px}.cstt-daily-preview{min-height:140px}.cstt-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.cstt-daily-claimed{animation:none}}
+</style>
+</head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
   <div class="cstt-boot-lockup">
@@ -15854,6 +15871,7 @@ try{
     <button class="nav-btn" type="button" data-main-nav="players" aria-haspopup="menu" aria-expanded="false" aria-controls="csttPlayerMenu">Игроки</button>
     <button class="nav-btn" type="button" data-main-nav="news">Новости</button>
     <button class="nav-btn" type="button" data-main-nav="social">CS2 Сообщество</button>
+    <button class="nav-btn" type="button" data-main-nav="daily">CSTT Daily</button>
     <button class="nav-btn" type="button" data-main-nav="about">О проектах</button>
   </nav>
   <div class="topright"><nav class="social-links" aria-label="Социальные сети"><a class="social-btn" href="https://t.me/csgmajor" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><img src="https://i.ibb.co/35mw6gdG/2026-10-29-215633-removebg-preview.png" alt="Telegram"></a><a class="social-btn" href="https://www.tiktok.com/@csgmajor" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><img src="https://i.ibb.co/RkTsf5W3/tiktok-791102.jpg" alt="TikTok"></a><a class="social-btn" href="https://www.youtube.com/@mvpcsg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><img src="https://i.imgur.com/SBqivqB.png" alt="YouTube"></a></nav><button class="social-btn settings-trigger" id="settingsBtn" type="button" title="Настройки" aria-label="Настройки">⚙</button><span id="adminState" style="font-size:12px;color:#777">Публичный просмотр</span><button class="btn" id="loginBtn">Войти / регистрация</button><div class="community-menu" id="communityMenu"><button class="community-menu-trigger" id="communityMenuBtn" type="button" aria-label="Меню сообщества" title="Меню сообщества" aria-haspopup="true" popovertarget="communityMenuList" popovertargetaction="toggle">📖</button><div class="community-menu-list" id="communityMenuList" popover="auto" style="position:fixed;inset:auto 12px auto auto;top:66px;z-index:2147483647;margin:0"><button type="button" id="openTeamHubBtn">Команды</button></div></div></div>
@@ -18175,6 +18193,7 @@ async function refreshSignedInUser(user){
   render();
   await loadTeams();
   refreshHelpUnreadIndicator();
+  if(appRouterReady&&location.pathname==='/daily')await openCsttDaily();
 }
 async function migrateLocalTeamsIfNeeded(){
   if(!admin)return false;
@@ -18469,7 +18488,7 @@ async function openCaptainPanel(){
   }catch(err){alert('Не удалось сохранить команду: '+niceError(err));button.disabled=false;button.textContent='Сохранить'}
  };
 }
-async function signOut(){const activeToken=localStorage.getItem(AUTH_TOKEN_KEY);await client.auth.signOut();localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(getSavedAccounts().filter(x=>x.token!==activeToken)));currentUser=null;admin=false;moderator=false;userPermissions={};closeModal();render();await loadTeams()}
+async function signOut(){const activeToken=localStorage.getItem(AUTH_TOKEN_KEY);await client.auth.signOut();localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(getSavedAccounts().filter(x=>x.token!==activeToken)));currentUser=null;admin=false;moderator=false;userPermissions={};closeModal();render();await loadTeams();if(location.pathname==='/daily')await openCsttDaily();}
 function openAccountSwitcher(){const rows=getSavedAccounts(),active=localStorage.getItem(AUTH_TOKEN_KEY);const list=rows.map((item,index)=>'<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b>'+esc(item.username||'Аккаунт')+'</b><div class="notice">'+esc(item.email||'')+'</div></div>'+(item.token===active?'<span class="notice">Текущий</span>':'<button class="btn" data-switch-account="'+index+'">Переключить</button>')+'<button class="btn" data-remove-account="'+index+'" aria-label="Удалить сохранённый аккаунт">×</button></div>').join('');modal('<h2>Сохранённые аккаунты</h2><p class="notice">Можно хранить до 3 аккаунтов на этом устройстве. Пароли сайт не сохраняет — используются только токены входа.</p><div>'+(list||'<p>Пока нет сохранённых аккаунтов.</p>')+'</div><div class="modalfoot"><button class="btn" id="accountSwitcherClose">Закрыть</button><button class="btn primary" id="addAnotherAccount" '+(rows.length>=3?'disabled':'')+'>Добавить аккаунт</button></div>');document.getElementById('accountSwitcherClose').onclick=closeModal;document.getElementById('addAnotherAccount').onclick=()=>{closeModal();const previous=currentUser;currentUser=null;authModal('login');currentUser=previous};document.querySelectorAll('[data-switch-account]').forEach(button=>button.onclick=async()=>{const item=getSavedAccounts()[Number(button.dataset.switchAccount)];if(!item)return;localStorage.setItem(AUTH_TOKEN_KEY,item.token);closeModal();const result=await client.auth.getSession();if(result.error||!result.data.session){localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(getSavedAccounts().filter(x=>x.token!==item.token)));alert('Сессия этого аккаунта истекла. Войди в него заново.');currentUser=null;render();return;}await refreshSignedInUser(result.data.session.user)});document.querySelectorAll('[data-remove-account]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.removeAccount),items=getSavedAccounts(),item=items[index];if(!item)return;if(item.token===active){alert('Сначала переключись на другой аккаунт или выйди из текущего.');return;}items.splice(index,1);localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(items));openAccountSwitcher()})}
 
 function csttCareerText(ru,en,de,uk){return ({ru,en,de,uk})[window.mvpGetLanguage?.()||'en']||en}
@@ -18506,7 +18525,7 @@ function authModal(mode='login'){
   if(currentUser&&mode!=='register'){
     const usernameAvailableAt=currentUser.username_changed_at?new Date(new Date(currentUser.username_changed_at).getTime()+30*24*60*60*1000):null;
     const usernameLocked=Boolean(usernameAvailableAt&&usernameAvailableAt>Date.now());
-    modal(`<h2>Профиль</h2><p><b>${esc(currentUser.username)}</b></p><p>${esc(currentUser.email||'')}</p><form id="profileUsernameForm" class="social-account-username-form"><h4>Изменить никнейм</h4><p>Никнейм можно менять один раз в 30 дней. Только английские буквы, цифры, _ и -.</p><input id="profileUsernameInput" maxlength="24" minlength="2" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,23}" required value="${esc(currentUser.username||'')}"><small id="profileUsernameCooldown">${usernameLocked?'Следующая смена доступна: '+usernameAvailableAt.toLocaleString('ru-RU'):'Смена никнейма доступна сейчас.'}</small><button class="btn" id="profileUsernameSave" type="submit" ${usernameLocked?'disabled':''}>Изменить никнейм</button></form><p>Steam: ${currentUser.steam_id64?'<b>Привязан · '+esc(currentUser.steam_id64)+'</b>':'<span class="sub">Не привязан</span>'}</p><p>FACEIT: ${currentUser.faceit_nickname?'<b>'+esc(currentUser.faceit_nickname)+'</b> · Elo '+esc(currentUser.faceit_elo??'—'):'<span class="sub">Не привязан</span>'}</p><p style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0">Роль: <b>${admin?'Администратор':moderator?'Модератор':'Пользователь'}</b>${!admin?'<button class="btn" id="openCaptainPanel" style="margin-left:4px;white-space:nowrap">Управление командой</button>':''}</p>${moderator?`<p class="notice">Разрешения: ${Object.keys(MOD_PERMISSION_LABELS).filter(k=>userPermissions[k]).map(k=>MOD_PERMISSION_LABELS[k]).join(' · ')||'нет выданных разрешений'}</p>`:admin?'<p class="notice">У тебя полный доступ к управлению проектом.</p>':'<p class="notice">Ты можешь просматривать общий рейтинг и пользоваться чатом помощи.</p>'}<div class="cstt-career-control" id="csttAccountCareerPanel" hidden></div><div class="modalfoot"><button class="btn" id="profileClose">Закрыть</button><button class="btn" id="profileAccounts">Сменить аккаунт</button><button class="btn primary" id="profileLogout">Выйти из аккаунта</button></div>`);document.getElementById('profileClose').onclick=closeModal;document.getElementById('profileAccounts').onclick=openAccountSwitcher;const captainBtn=document.getElementById('openCaptainPanel');if(captainBtn)captainBtn.onclick=openCaptainPanel;document.getElementById('profileLogout').onclick=signOut;csttMountCareerPanel(document.getElementById('csttAccountCareerPanel'));
+    modal(`<h2>Профиль</h2><p><b>${esc(currentUser.username)}</b></p><p>${esc(currentUser.email||'')}</p><form id="profileUsernameForm" class="social-account-username-form"><h4>Изменить никнейм</h4><p>Никнейм можно менять один раз в 30 дней. Только английские буквы, цифры, _ и -.</p><input id="profileUsernameInput" maxlength="24" minlength="2" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,23}" required value="${esc(currentUser.username||'')}"><small id="profileUsernameCooldown">${usernameLocked?'Следующая смена доступна: '+usernameAvailableAt.toLocaleString('ru-RU'):'Смена никнейма доступна сейчас.'}</small><button class="btn" id="profileUsernameSave" type="submit" ${usernameLocked?'disabled':''}>Изменить никнейм</button></form><p>Steam: ${currentUser.steam_id64?'<b>Привязан · '+esc(currentUser.steam_id64)+'</b>':'<span class="sub">Не привязан</span>'}</p><p>FACEIT: ${currentUser.faceit_nickname?'<b>'+esc(currentUser.faceit_nickname)+'</b> · Elo '+esc(currentUser.faceit_elo??'—'):'<span class="sub">Не привязан</span>'}</p><p style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0">Роль: <b>${admin?'Администратор':moderator?'Модератор':'Пользователь'}</b>${!admin?'<button class="btn" id="openCaptainPanel" style="margin-left:4px;white-space:nowrap">Управление командой</button>':''}</p>${moderator?`<p class="notice">Разрешения: ${Object.keys(MOD_PERMISSION_LABELS).filter(k=>userPermissions[k]).map(k=>MOD_PERMISSION_LABELS[k]).join(' · ')||'нет выданных разрешений'}</p>`:admin?'<p class="notice">У тебя полный доступ к управлению проектом.</p>':'<p class="notice">Ты можешь просматривать общий рейтинг и пользоваться чатом помощи.</p>'}<div class="cstt-career-control" id="csttAccountCareerPanel" hidden></div><div class="modalfoot"><button class="btn" id="csttDailyProfileLink">Моя коллекция CSTT</button><button class="btn" id="profileClose">Закрыть</button><button class="btn" id="profileAccounts">Сменить аккаунт</button><button class="btn primary" id="profileLogout">Выйти из аккаунта</button></div>`);document.getElementById('csttDailyProfileLink').onclick=openCsttDaily;document.getElementById('profileClose').onclick=closeModal;document.getElementById('profileAccounts').onclick=openAccountSwitcher;const captainBtn=document.getElementById('openCaptainPanel');if(captainBtn)captainBtn.onclick=openCaptainPanel;document.getElementById('profileLogout').onclick=signOut;csttMountCareerPanel(document.getElementById('csttAccountCareerPanel'));
     document.getElementById('profileUsernameForm').addEventListener('submit',async event=>{
       event.preventDefault();
       const button=document.getElementById('profileUsernameSave'),username=document.getElementById('profileUsernameInput').value.trim();
@@ -18608,7 +18627,7 @@ let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
   home:'/',ranking:'/ranking',matches:'/matches',results:'/results',live:'/live',myhud:'/myhud-imports',tournament:'/tournaments',
-  streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
+  streams:'/streams',players:'/players',news:'/news',social:'/social',daily:'/daily',about:'/about'
 };
 function routeDecodePart(value){
   try{return decodeURIComponent(String(value||''));}catch(_){return String(value||'');}
@@ -18659,6 +18678,7 @@ function parseAppRoute(){
     return {type:'tournaments'};
   }
   if(parts[0]==='streams')return {type:'streams'};
+  if(parts[0]==='daily')return {type:'daily'};
   if(parts[0]==='about')return {type:'about'};
   if(parts[0]==='social')return parts[1]==='player'&&parts[2]?{type:'social-player',username:parts[2]}:{type:'social'};
   if(parts[0]==='transfers')return {type:'transfers'};
@@ -18903,6 +18923,50 @@ function openHomePageEditor(){
   finally{btn.disabled=false;}
  };
 }
+async function openCsttDaily(){
+  setMainNavActive('daily');
+  const panel=showMainWorkspace('<section class="cstt-daily" id="csttDailyRoot" data-no-translate><div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Коллекционные значки · один каждые 24 часа</p><p id="csttDailyLoading" role="status">Загрузка коллекции…</p></div></div></section>',true);
+  const root=panel?.querySelector('#csttDailyRoot');
+  if(!root)return;
+  const cards=[['Horizon','◈','#73c5ff'],['Pulse','✦','#6ee5d1'],['Orbit','◎','#b59aff'],['Vertex','▲','#ffcc7c'],['Signal','≋','#a0e3ff'],['Nova','✷','#f4a8d4'],['CSTT Elite','◆','#e9d7a1']];
+  const account=currentUser?.id;
+  let state=null,offset=0,timer=null;
+  const active=()=>root.isConnected&&String(currentUser?.id||'')===String(account||'');
+  const card=(index,quantity,preview=false)=>{const [name,symbol,color]=cards[index];return '<div class="cstt-daily-card '+(preview?'cstt-daily-preview':quantity?'owned':'locked')+'" style="--card-accent:'+color+'"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div class="cstt-daily-name">'+name+'</div><div class="cstt-daily-caption">'+(preview?'Следующий значок':quantity?'В коллекции: '+quantity:'Не получен')+'</div></div>'};
+  function renderState(){
+    if(!active())return;
+    if(timer){clearInterval(timer);timer=null;}
+    const count=Math.max(0,Number(state.claim_count)||0),next=count%cards.length;
+    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один бесплатный значок каждые 24 часа. Следующий значок всегда известен заранее. Значки существуют только в CSTT, без денежной стоимости и обмена.</p><button class="cstt-daily-action" id="csttDailyClaim" type="button">Получить значок</button><div class="cstt-daily-status" role="status" id="csttDailyStatus"></div>'+(state.claimed?'<div class="cstt-daily-claimed" role="status">В коллекцию добавлен '+cards[(count-1)%cards.length][0]+'!</div>':'')+'</div>'+card(next,0,true)+'</div><h3>Моя коллекция · '+count+'</h3><div class="cstt-daily-grid">'+cards.map((_,i)=>card(i,Math.floor(count/cards.length)+(i<count%cards.length?1:0))).join('')+'</div>';
+    const button=root.querySelector('#csttDailyClaim'),status=root.querySelector('#csttDailyStatus');
+    let busy=false;
+    const tick=()=>{
+      if(!active()){clearInterval(timer);return;}
+      const remaining=state.next_at?Math.max(0,Date.parse(state.next_at)-Date.now()-offset):0;
+      const sec=Math.ceil(remaining/1000);
+      button.disabled=busy||sec>0;
+      if(sec>0)status.textContent='Доступно через '+[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':');
+      else status.textContent='Значок доступен';
+    };
+    button.onclick=async()=>{
+      if(busy||button.disabled||!active())return;
+      busy=true;button.disabled=true;status.textContent='Сохраняем значок…';
+      try{
+        const data=(await mvpApiRequest('/api/cstt-daily',{method:'POST'})).data;
+        if(!active())return;
+        state=data;offset=Date.parse(state.server_now)-Date.now();renderState();
+      }catch(error){if(active()){busy=false;button.disabled=false;status.textContent=error.message||'Не удалось получить значок.';clearInterval(timer);}}
+    };
+    tick();timer=setInterval(tick,1000);
+  }
+  if(!account){
+    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один коллекционный значок каждые 24 часа. Войди в аккаунт CSTT, чтобы открыть личную коллекцию.</p><button class="cstt-daily-action" type="button">Войти / регистрация</button></div>'+card(0,0,true)+'</div>';
+    root.querySelector('button').onclick=()=>authModal('login');return;
+  }
+  try{
+    state=await mvpApiGet('/api/cstt-daily');if(!active())return;offset=Date.parse(state.server_now)-Date.now();renderState();
+  }catch(error){if(active()){root.querySelector('#csttDailyLoading').textContent=error.message||'Не удалось загрузить коллекцию.';const retry=document.createElement('button');retry.className='cstt-daily-action';retry.textContent='Повторить';retry.onclick=openCsttDaily;root.querySelector('.cstt-daily-main').append(retry);}}
+}
 async function renderAppRoute(){
   const route=parseAppRoute();
   appRouterApplying=true;
@@ -18953,6 +19017,7 @@ async function renderAppRoute(){
       return;
     }
     if(route.type==='streams'){await openStreamsCenter();return;}
+    if(route.type==='daily'){await openCsttDaily();return;}
     if(route.type==='about'){await openAboutPage();return;}
     if(route.type==='social'){await openSocialHub();return;}
     if(route.type==='social-player'){await openSocialPlayer(route.username);return;}
@@ -22107,6 +22172,7 @@ document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('
   else if(page==='players')toggleCsttPlayerMenu(btn);
   else if(page==='news')openNewsCenter('all');
   else if(page==='social')openSocialHub();
+  else if(page==='daily')openCsttDaily();
   else if(page==='about')openAboutPage();
 }));
 function setTeamRankingMode(mode){
