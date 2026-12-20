@@ -15822,59 +15822,7 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-
 @media(prefers-reduced-motion:reduce){html body #onlinePresence .online-presence-dot::after,#csttProjectNotice[open]{animation:none!important}}
 </style>
 
-<style>
-.cstt-daily{--daily-bg:#111d31;--daily-line:#344c6c;color:#ecf5ff;display:grid;gap:16px;max-width:100%;margin:auto}
-.cstt-daily h2,.cstt-daily h3,.cstt-daily p{margin:0;color:inherit}
-.cstt-daily-hero{position:relative;display:grid;grid-template-columns:1fr minmax(180px,270px);align-items:center;gap:24px;padding:24px;border:1px solid #375575;border-radius:14px;background:radial-gradient(ellipse at 85% 30%,#253e66 0%,transparent 65%),linear-gradient(145deg,#17263e,#101929);overflow:hidden}
-.cstt-daily-heading{font-size:clamp(23px,3vw,34px);font-weight:900;letter-spacing:-.03em}.cstt-daily-sub{color:#a7bdd4!important;font-size:13px;line-height:1.55}.cstt-daily-main{display:grid;gap:12px;min-width:0}.cstt-daily-status{min-height:1.4em;font-size:13px;color:#a6d8ff;font-variant-numeric:tabular-nums}
-.cstt-daily-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.cstt-daily .cstt-daily-action{background:linear-gradient(110deg,#83c8ff,#4382e1);color:#09192e;border:0;border-radius:8px;font-weight:800;padding:12px 16px;cursor:pointer;min-height:42px;width:fit-content;max-width:100%}.cstt-daily .cstt-daily-action:disabled{opacity:.55;cursor:default}
-.cstt-daily .cstt-daily-secondary{background:#20344f;color:#d4e4f6;border:1px solid #405b7f;border-radius:8px;font-size:12px;font-weight:700;padding:10px 12px;cursor:pointer;min-height:42px}.cstt-daily .cstt-daily-secondary:disabled{opacity:.55;cursor:default}
-.cstt-daily-strip{display:grid;grid-template-columns:repeat(7,minmax(112px,1fr));gap:8px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x proximity;scrollbar-color:#45698e #111d31}
-.cstt-daily-card{position:relative;overflow:hidden;min-width:0;display:grid;gap:7px;align-content:center;text-align:center;padding:15px 8px 13px;border:1px solid #38516e;border-bottom:3px solid var(--card-accent);border-radius:10px;background:linear-gradient(150deg,#1d304b,#131f31);min-height:148px;color:#eaf3ff;scroll-snap-align:start}
-.cstt-daily-card.locked{opacity:.65}.cstt-daily-card.owned{border-color:var(--card-accent)}.cstt-daily-card.next{opacity:1;border-color:var(--card-accent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--card-accent),transparent 82%);}
-.cstt-daily-symbol{position:relative;width:65px;height:65px;display:grid;place-items:center;margin:auto;color:var(--card-accent);font-size:38px;font-weight:900;line-height:1;background:radial-gradient(circle,#314766,#142238);border:1px solid var(--card-accent);border-radius:18px;box-shadow:0 0 24px color-mix(in srgb,var(--card-accent),transparent 78%);text-shadow:0 0 12px color-mix(in srgb,var(--card-accent),transparent 55%)}
-.cstt-daily-symbol:before{content:"";position:absolute;inset:5px;border:1px solid currentColor;border-radius:13px;opacity:.22;pointer-events:none}
-.cstt-daily-preview{min-height:190px;border-color:var(--card-accent);background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--card-accent),transparent 80%),transparent 65%),linear-gradient(150deg,#253951,#101e34)}.cstt-daily-preview .cstt-daily-symbol{width:91px;height:91px;font-size:52px}.cstt-daily-caption{font-size:11px;color:#b1c6df}.cstt-daily-quality{font-size:10px;font-weight:800;color:var(--card-accent);text-transform:uppercase;letter-spacing:.045em}.cstt-daily-name{font-weight:800;font-size:13px;overflow-wrap:anywhere}
-.cstt-daily-info{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.cstt-daily-admin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #405b7f;border-radius:9px;background:#17283e}.cstt-daily-admin select{max-width:100%;color:#eaf3ff;background:#17263a;border:1px solid #405b7f;border-radius:6px;padding:8px}
 
-.cstt-daily-reveal{position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:center;gap:12px;padding:18px 20px 20px;min-height:230px;border-radius:12px;border:1px solid color-mix(in srgb,var(--card-accent),#213851 42%);background:radial-gradient(ellipse at 50% 54%,color-mix(in srgb,var(--card-accent),transparent 82%),transparent 65%),#121f34;color:#edf6ff}
-.cstt-daily-reveal:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,#6e8fb51a 1px,transparent 1px),linear-gradient(#6e8fb51a 1px,transparent 1px);background-size:27px 27px;mask-image:radial-gradient(ellipse,black,transparent 86%);pointer-events:none}
-.cstt-daily-reveal:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--card-accent),transparent 82%) 49%,transparent 70%);transform:translateX(-110%);animation:csttDailySweep 1.05s ease-out both;pointer-events:none}
-.cstt-daily-reveal-head{font-size:11px;font-weight:800;letter-spacing:.085em;text-transform:uppercase;color:#b9c9dc;text-align:center}
-.cstt-daily-reveal-card{position:relative;display:grid;justify-items:center;gap:7px;min-width:170px;padding:15px 20px 13px;border:1px solid var(--card-accent);border-radius:13px;background:linear-gradient(150deg,#263955,#142238);box-shadow:0 10px 24px #080f1c99;animation:csttDailyReveal .78s cubic-bezier(.16,.76,.25,1) both}
-.cstt-daily-reveal-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:csttDailyBadgeLight .8s .25s ease-out both}
-.cstt-daily-reveal .cstt-daily-symbol{width:93px;height:93px;font-size:53px;border-radius:20px;animation:none}
-.cstt-daily-reveal strong{font-size:19px;display:block;margin:0;text-align:center}.cstt-daily-reveal .cstt-daily-quality{font-size:11px}
-.cstt-daily-reveal .cstt-daily-reveal-status{font-size:12px;text-align:center;color:#c5d5e7}
-@keyframes csttDailyReveal{0%{opacity:0;transform:translateX(-45px) scale(.93)}65%{opacity:1;transform:translateX(0) scale(1.02)}100%{opacity:1;transform:translateX(0) scale(1)}}
-@keyframes csttDailySweep{to{transform:translateX(110%)}}
-@keyframes csttDailyBadgeLight{0%{box-shadow:0 0 0 transparent}60%{box-shadow:0 0 25px color-mix(in srgb,var(--card-accent),transparent 69%)}100%{box-shadow:0 0 12px color-mix(in srgb,var(--card-accent),transparent 83%)}}
-@media(max-width:620px){.cstt-daily-hero{grid-template-columns:1fr;padding:16px;gap:11px}.cstt-daily-preview{min-height:145px}.cstt-daily-strip{grid-template-columns:repeat(7,minmax(105px,1fr))}}
-@media(prefers-reduced-motion:reduce){.cstt-daily-reveal:after,.cstt-daily-reveal-card,.cstt-daily-reveal-card:after{animation:none}}
-
-.cstt-daily-gallery{border:1px solid #3b577a;background:radial-gradient(ellipse at 50% 0%,#263d5a 0%,transparent 72%),#101c30;border-radius:12px;padding:14px;min-width:0;display:grid;gap:12px}
-.cstt-daily-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.cstt-daily-gallery-head h3{font-size:17px}
-.cstt-daily-gallery-controls{display:flex;align-items:center;gap:7px}
-.cstt-daily-gallery-controls .cstt-daily-arrow{display:grid;place-items:center;width:34px;height:34px;padding:0;line-height:1;border:1px solid #547297;border-radius:7px;background:#233b58;color:#e5f4ff;font-size:23px;font-weight:600;cursor:pointer}
-.cstt-daily-gallery-controls .cstt-daily-arrow:disabled{opacity:.35;cursor:default}
-.cstt-daily-gallery .cstt-daily-strip{grid-template-columns:repeat(7,minmax(132px,1fr));gap:10px;padding:5px 3px 12px;scroll-snap-type:x proximity}
-.cstt-daily-gallery button.cstt-daily-card{width:100%;min-height:166px;cursor:pointer;text-align:center;outline-offset:2px;box-shadow:none;opacity:1;transition:background .22s,box-shadow .22s,transform .22s,border-color .22s}
-.cstt-daily-gallery button.cstt-daily-card.locked .cstt-daily-symbol{opacity:.72}
-.cstt-daily-gallery button.cstt-daily-card:hover{background:#263b57;transform:translateY(-2px)}
-.cstt-daily-gallery button.cstt-daily-card[aria-pressed="true"]{border:2px solid var(--card-accent);border-bottom-width:3px;background:radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--card-accent),transparent 77%),transparent 70%),#1a2c46;box-shadow:0 0 15px color-mix(in srgb,var(--card-accent),transparent 78%)}
-.cstt-daily-gallery .cstt-daily-name{font-size:14px}
-.cstt-daily-gallery #csttDailyAdminReveal:empty{display:none}.cstt-daily-gallery .cstt-daily-selected{display:flex;align-items:center;gap:12px;min-height:54px;border-top:1px solid #3a526e;padding:10px 0 0}
-.cstt-daily-selected .cstt-daily-symbol{width:44px;height:44px;border-radius:11px;font-size:27px;margin:0;flex:0 0 auto}
-.cstt-daily-selected .cstt-daily-symbol:before{border-radius:8px;inset:4px}
-.cstt-daily-selected-info{display:grid;gap:3px;flex:1;min-width:0}
-.cstt-daily-selected-info strong{font-size:14px;overflow-wrap:anywhere}
-.cstt-daily-selected .cstt-daily-secondary{flex:0 0 auto}
-@media(max-width:620px){.cstt-daily-gallery{padding:10px}.cstt-daily-gallery .cstt-daily-strip{grid-template-columns:repeat(7,minmax(115px,1fr))}.cstt-daily-selected{flex-wrap:wrap}.cstt-daily-gallery button.cstt-daily-card{min-height:148px}}
-@media(prefers-reduced-motion:reduce){.cstt-daily-gallery button.cstt-daily-card{transition:none}}
-</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -15909,7 +15857,6 @@ try{
     <button class="nav-btn" type="button" data-main-nav="players" aria-haspopup="menu" aria-expanded="false" aria-controls="csttPlayerMenu">Игроки</button>
     <button class="nav-btn" type="button" data-main-nav="news">Новости</button>
     <button class="nav-btn" type="button" data-main-nav="social">CS2 Сообщество</button>
-    <button class="nav-btn" type="button" data-main-nav="daily">CSTT Daily</button>
     <button class="nav-btn" type="button" data-main-nav="about">О проектах</button>
   </nav>
   <div class="topright"><nav class="social-links" aria-label="Социальные сети"><a class="social-btn" href="https://t.me/csgmajor" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><img src="https://i.ibb.co/35mw6gdG/2026-10-29-215633-removebg-preview.png" alt="Telegram"></a><a class="social-btn" href="https://www.tiktok.com/@csgmajor" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><img src="https://i.ibb.co/RkTsf5W3/tiktok-791102.jpg" alt="TikTok"></a><a class="social-btn" href="https://www.youtube.com/@mvpcsg" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><img src="https://i.imgur.com/SBqivqB.png" alt="YouTube"></a></nav><button class="social-btn settings-trigger" id="settingsBtn" type="button" title="Настройки" aria-label="Настройки">⚙</button><span id="adminState" style="font-size:12px;color:#777">Публичный просмотр</span><button class="btn" id="loginBtn">Войти / регистрация</button><div class="community-menu" id="communityMenu"><button class="community-menu-trigger" id="communityMenuBtn" type="button" aria-label="Меню сообщества" title="Меню сообщества" aria-haspopup="true" popovertarget="communityMenuList" popovertargetaction="toggle">📖</button><div class="community-menu-list" id="communityMenuList" popover="auto" style="position:fixed;inset:auto 12px auto auto;top:66px;z-index:2147483647;margin:0"><button type="button" id="openTeamHubBtn">Команды</button></div></div></div>
@@ -18231,7 +18178,6 @@ async function refreshSignedInUser(user){
   render();
   await loadTeams();
   refreshHelpUnreadIndicator();
-  if(appRouterReady&&location.pathname==='/daily')await openCsttDaily();
 }
 async function migrateLocalTeamsIfNeeded(){
   if(!admin)return false;
@@ -18526,7 +18472,7 @@ async function openCaptainPanel(){
   }catch(err){alert('Не удалось сохранить команду: '+niceError(err));button.disabled=false;button.textContent='Сохранить'}
  };
 }
-async function signOut(){const activeToken=localStorage.getItem(AUTH_TOKEN_KEY);await client.auth.signOut();localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(getSavedAccounts().filter(x=>x.token!==activeToken)));currentUser=null;admin=false;moderator=false;userPermissions={};closeModal();render();await loadTeams();if(location.pathname==='/daily')await openCsttDaily();}
+async function signOut(){const activeToken=localStorage.getItem(AUTH_TOKEN_KEY);await client.auth.signOut();localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(getSavedAccounts().filter(x=>x.token!==activeToken)));currentUser=null;admin=false;moderator=false;userPermissions={};closeModal();render();await loadTeams()}
 function openAccountSwitcher(){const rows=getSavedAccounts(),active=localStorage.getItem(AUTH_TOKEN_KEY);const list=rows.map((item,index)=>'<div style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b>'+esc(item.username||'Аккаунт')+'</b><div class="notice">'+esc(item.email||'')+'</div></div>'+(item.token===active?'<span class="notice">Текущий</span>':'<button class="btn" data-switch-account="'+index+'">Переключить</button>')+'<button class="btn" data-remove-account="'+index+'" aria-label="Удалить сохранённый аккаунт">×</button></div>').join('');modal('<h2>Сохранённые аккаунты</h2><p class="notice">Можно хранить до 3 аккаунтов на этом устройстве. Пароли сайт не сохраняет — используются только токены входа.</p><div>'+(list||'<p>Пока нет сохранённых аккаунтов.</p>')+'</div><div class="modalfoot"><button class="btn" id="accountSwitcherClose">Закрыть</button><button class="btn primary" id="addAnotherAccount" '+(rows.length>=3?'disabled':'')+'>Добавить аккаунт</button></div>');document.getElementById('accountSwitcherClose').onclick=closeModal;document.getElementById('addAnotherAccount').onclick=()=>{closeModal();const previous=currentUser;currentUser=null;authModal('login');currentUser=previous};document.querySelectorAll('[data-switch-account]').forEach(button=>button.onclick=async()=>{const item=getSavedAccounts()[Number(button.dataset.switchAccount)];if(!item)return;localStorage.setItem(AUTH_TOKEN_KEY,item.token);closeModal();const result=await client.auth.getSession();if(result.error||!result.data.session){localStorage.removeItem(AUTH_TOKEN_KEY);localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(getSavedAccounts().filter(x=>x.token!==item.token)));alert('Сессия этого аккаунта истекла. Войди в него заново.');currentUser=null;render();return;}await refreshSignedInUser(result.data.session.user)});document.querySelectorAll('[data-remove-account]').forEach(button=>button.onclick=()=>{const index=Number(button.dataset.removeAccount),items=getSavedAccounts(),item=items[index];if(!item)return;if(item.token===active){alert('Сначала переключись на другой аккаунт или выйди из текущего.');return;}items.splice(index,1);localStorage.setItem(SAVED_ACCOUNTS_KEY,JSON.stringify(items));openAccountSwitcher()})}
 
 function csttCareerText(ru,en,de,uk){return ({ru,en,de,uk})[window.mvpGetLanguage?.()||'en']||en}
@@ -18563,7 +18509,7 @@ function authModal(mode='login'){
   if(currentUser&&mode!=='register'){
     const usernameAvailableAt=currentUser.username_changed_at?new Date(new Date(currentUser.username_changed_at).getTime()+30*24*60*60*1000):null;
     const usernameLocked=Boolean(usernameAvailableAt&&usernameAvailableAt>Date.now());
-    modal(`<h2>Профиль</h2><p><b>${esc(currentUser.username)}</b></p><p>${esc(currentUser.email||'')}</p><form id="profileUsernameForm" class="social-account-username-form"><h4>Изменить никнейм</h4><p>Никнейм можно менять один раз в 30 дней. Только английские буквы, цифры, _ и -.</p><input id="profileUsernameInput" maxlength="24" minlength="2" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,23}" required value="${esc(currentUser.username||'')}"><small id="profileUsernameCooldown">${usernameLocked?'Следующая смена доступна: '+usernameAvailableAt.toLocaleString('ru-RU'):'Смена никнейма доступна сейчас.'}</small><button class="btn" id="profileUsernameSave" type="submit" ${usernameLocked?'disabled':''}>Изменить никнейм</button></form><p>Steam: ${currentUser.steam_id64?'<b>Привязан · '+esc(currentUser.steam_id64)+'</b>':'<span class="sub">Не привязан</span>'}</p><p>FACEIT: ${currentUser.faceit_nickname?'<b>'+esc(currentUser.faceit_nickname)+'</b> · Elo '+esc(currentUser.faceit_elo??'—'):'<span class="sub">Не привязан</span>'}</p><p style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0">Роль: <b>${admin?'Администратор':moderator?'Модератор':'Пользователь'}</b>${!admin?'<button class="btn" id="openCaptainPanel" style="margin-left:4px;white-space:nowrap">Управление командой</button>':''}</p>${moderator?`<p class="notice">Разрешения: ${Object.keys(MOD_PERMISSION_LABELS).filter(k=>userPermissions[k]).map(k=>MOD_PERMISSION_LABELS[k]).join(' · ')||'нет выданных разрешений'}</p>`:admin?'<p class="notice">У тебя полный доступ к управлению проектом.</p>':'<p class="notice">Ты можешь просматривать общий рейтинг и пользоваться чатом помощи.</p>'}<div class="cstt-career-control" id="csttAccountCareerPanel" hidden></div><div class="modalfoot"><button class="btn" id="csttDailyProfileLink">Моя коллекция CSTT</button><button class="btn" id="profileClose">Закрыть</button><button class="btn" id="profileAccounts">Сменить аккаунт</button><button class="btn primary" id="profileLogout">Выйти из аккаунта</button></div>`);document.getElementById('csttDailyProfileLink').onclick=openCsttDaily;document.getElementById('profileClose').onclick=closeModal;document.getElementById('profileAccounts').onclick=openAccountSwitcher;const captainBtn=document.getElementById('openCaptainPanel');if(captainBtn)captainBtn.onclick=openCaptainPanel;document.getElementById('profileLogout').onclick=signOut;csttMountCareerPanel(document.getElementById('csttAccountCareerPanel'));
+    modal(`<h2>Профиль</h2><p><b>${esc(currentUser.username)}</b></p><p>${esc(currentUser.email||'')}</p><form id="profileUsernameForm" class="social-account-username-form"><h4>Изменить никнейм</h4><p>Никнейм можно менять один раз в 30 дней. Только английские буквы, цифры, _ и -.</p><input id="profileUsernameInput" maxlength="24" minlength="2" pattern="[A-Za-z0-9][A-Za-z0-9_-]{1,23}" required value="${esc(currentUser.username||'')}"><small id="profileUsernameCooldown">${usernameLocked?'Следующая смена доступна: '+usernameAvailableAt.toLocaleString('ru-RU'):'Смена никнейма доступна сейчас.'}</small><button class="btn" id="profileUsernameSave" type="submit" ${usernameLocked?'disabled':''}>Изменить никнейм</button></form><p>Steam: ${currentUser.steam_id64?'<b>Привязан · '+esc(currentUser.steam_id64)+'</b>':'<span class="sub">Не привязан</span>'}</p><p>FACEIT: ${currentUser.faceit_nickname?'<b>'+esc(currentUser.faceit_nickname)+'</b> · Elo '+esc(currentUser.faceit_elo??'—'):'<span class="sub">Не привязан</span>'}</p><p style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0">Роль: <b>${admin?'Администратор':moderator?'Модератор':'Пользователь'}</b>${!admin?'<button class="btn" id="openCaptainPanel" style="margin-left:4px;white-space:nowrap">Управление командой</button>':''}</p>${moderator?`<p class="notice">Разрешения: ${Object.keys(MOD_PERMISSION_LABELS).filter(k=>userPermissions[k]).map(k=>MOD_PERMISSION_LABELS[k]).join(' · ')||'нет выданных разрешений'}</p>`:admin?'<p class="notice">У тебя полный доступ к управлению проектом.</p>':'<p class="notice">Ты можешь просматривать общий рейтинг и пользоваться чатом помощи.</p>'}<div class="cstt-career-control" id="csttAccountCareerPanel" hidden></div><div class="modalfoot"><button class="btn" id="profileClose">Закрыть</button><button class="btn" id="profileAccounts">Сменить аккаунт</button><button class="btn primary" id="profileLogout">Выйти из аккаунта</button></div>`);document.getElementById('profileClose').onclick=closeModal;document.getElementById('profileAccounts').onclick=openAccountSwitcher;const captainBtn=document.getElementById('openCaptainPanel');if(captainBtn)captainBtn.onclick=openCaptainPanel;document.getElementById('profileLogout').onclick=signOut;csttMountCareerPanel(document.getElementById('csttAccountCareerPanel'));
     document.getElementById('profileUsernameForm').addEventListener('submit',async event=>{
       event.preventDefault();
       const button=document.getElementById('profileUsernameSave'),username=document.getElementById('profileUsernameInput').value.trim();
@@ -18665,7 +18611,7 @@ let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
   home:'/',ranking:'/ranking',matches:'/matches',results:'/results',live:'/live',myhud:'/myhud-imports',tournament:'/tournaments',
-  streams:'/streams',players:'/players',news:'/news',social:'/social',daily:'/daily',about:'/about'
+  streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
 };
 function routeDecodePart(value){
   try{return decodeURIComponent(String(value||''));}catch(_){return String(value||'');}
@@ -18716,7 +18662,6 @@ function parseAppRoute(){
     return {type:'tournaments'};
   }
   if(parts[0]==='streams')return {type:'streams'};
-  if(parts[0]==='daily')return {type:'daily'};
   if(parts[0]==='about')return {type:'about'};
   if(parts[0]==='social')return parts[1]==='player'&&parts[2]?{type:'social-player',username:parts[2]}:{type:'social'};
   if(parts[0]==='transfers')return {type:'transfers'};
@@ -18961,124 +18906,6 @@ function openHomePageEditor(){
   finally{btn.disabled=false;}
  };
 }
-async function openCsttDaily(){
-  setMainNavActive('daily');
-  const panel=showMainWorkspace('<section class="cstt-daily" id="csttDailyRoot" data-no-translate><div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Коллекционные значки · один каждые 24 часа</p><p id="csttDailyLoading" role="status">Загрузка коллекции…</p></div></div></section>',true);
-  const root=panel?.querySelector('#csttDailyRoot');
-  if(!root)return;
-  const cards=[['Horizon','◈','#c3d0df','Обычный'],['Pulse','✦','#73c5ff','Редкий'],['Orbit','◎','#b59aff','Эпический'],['Vertex','▲','#c3d0df','Обычный'],['Signal','≋','#73c5ff','Редкий'],['Nova','✷','#d29bff','Эпический'],['CSTT Elite','◆','#ffc86c','Легендарный']];
-  const account=currentUser?.id;
-  let state=null,offset=0,timer=null,audio=null,sound=false;
-  try{sound=localStorage.getItem('cstt_daily_sound')!=='off';}catch(_){}
-  const active=()=>root.isConnected&&!document.getElementById('mainWorkspace')?.classList.contains('hidden')&&String(currentUser?.id||'')===String(account||'')&&location.pathname==='/daily';
-  const soundLabel=()=>sound?'Звук: ВКЛ':'Звук: ВЫКЛ';
-  const prepareAudio=()=>{
-    if(!sound)return;
-    try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!audio||audio.state==='closed')audio=new Audio();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(_){}
-  };
-  function playCue(navigation=false){
-    if(!sound||!audio||!active())return;
-    if(audio.state==='suspended'){audio.resume().then(()=>{if(audio.state==='running'&&active()&&sound)playCue(navigation);}).catch(()=>{});return;}
-    if(audio.state!=='running')return;
-    try{
-      const t=audio.currentTime;
-      for(const [delay,freq,duration,volume] of (navigation?[[0,460,.045,.016]]:[[0,360,.045,.025],[.12,560,.055,.022],[.28,720,.09,.024]])){
-        const src=audio.createOscillator(),gain=audio.createGain();
-        src.type='triangle';src.frequency.setValueAtTime(freq,t+delay);
-        gain.gain.setValueAtTime(.0001,t+delay);gain.gain.exponentialRampToValueAtTime(volume,t+delay+.007);gain.gain.exponentialRampToValueAtTime(.0001,t+delay+duration);
-        src.connect(gain);gain.connect(audio.destination);src.start(t+delay);src.stop(t+delay+duration+.01);
-        src.onended=()=>{src.disconnect();gain.disconnect();};
-      }
-    }catch(_){}
-  }
-  const card=(index,quantity,preview=false,isNext=false,interactive=false)=>{
-    const [name,symbol,color,quality]=cards[index];
-    return '<'+(interactive?'button type="button" data-cstt-daily-card="'+index+'" aria-pressed="false"':'div')+' class="cstt-daily-card '+(preview?'cstt-daily-preview':isNext?'next':quantity?'owned':'locked')+'" style="--card-accent:'+color+'"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div class="cstt-daily-quality">'+quality+'</div><div class="cstt-daily-name">'+name+'</div><div class="cstt-daily-caption">'+(preview||isNext?'Следующий значок'+(quantity?' · '+quantity+' в коллекции':''):quantity?'В коллекции: '+quantity:'Не получен')+'</div></'+(interactive?'button':'div')+'>';
-  };
-
-  function galleryMarkup(count,next,guest=false){
-    return '<section class="cstt-daily-gallery" aria-label="Галерея значков"><div class="cstt-daily-gallery-head"><div><h3>'+(guest?'Коллекция значков':'Моя коллекция · '+count)+'</h3><span class="cstt-daily-caption">Выбери карточку, чтобы рассмотреть её</span></div><div class="cstt-daily-gallery-controls"><button class="cstt-daily-arrow" type="button" id="csttDailyPrev" aria-label="Предыдущий значок">‹</button><span class="cstt-daily-caption" id="csttDailyPosition"></span><button class="cstt-daily-arrow" type="button" id="csttDailyNext" aria-label="Следующий значок">›</button></div></div><div class="cstt-daily-strip" id="csttDailyTrack" aria-label="Значки CSTT">'+cards.map((_,i)=>card(i,Math.floor(count/cards.length)+(i<count%cards.length?1:0),false,!guest&&i===next,true)).join('')+'</div><div class="cstt-daily-selected" id="csttDailySelected"><div class="cstt-daily-symbol" id="csttDailySelectedSymbol" aria-hidden="true"></div><div class="cstt-daily-selected-info"><strong id="csttDailySelectedName"></strong><span class="cstt-daily-caption" id="csttDailySelectedDetails"></span></div>'+(!guest&&admin?'<button type="button" class="cstt-daily-secondary" id="csttDailyPreviewBtn">Тест анимации</button>':'')+'</div>'+(!guest&&admin?'<p class="cstt-daily-caption">Администратор: предпросмотр любого значка без лимита, не изменяет коллекцию.</p><div id="csttDailyAdminReveal" aria-live="polite"></div>':'')+'</section>';
-  }
-  function mountGallery(count,next,guest=false){
-    const track=root.querySelector('#csttDailyTrack'),prev=root.querySelector('#csttDailyPrev'),forward=root.querySelector('#csttDailyNext');
-    if(!track||!prev||!forward)return;
-    const items=[...track.querySelectorAll('[data-cstt-daily-card]')];
-    const detail=root.querySelector('#csttDailySelected');
-    const position=root.querySelector('#csttDailyPosition');
-    let selected=guest?0:next;
-    function select(index,interacted=false){
-      if(!active())return;
-      selected=Math.max(0,Math.min(cards.length-1,Number(index)));
-      const [name,symbol,color,quality]=cards[selected];
-      const quantity=Math.floor(count/cards.length)+(selected<count%cards.length?1:0);
-      items.forEach((item,i)=>item.setAttribute('aria-pressed',String(i===selected)));
-      prev.disabled=selected===0;forward.disabled=selected===cards.length-1;
-      position.textContent=(selected+1)+' / '+cards.length;
-      detail.style.setProperty('--card-accent',color);
-      detail.querySelector('#csttDailySelectedSymbol').textContent=symbol;
-      detail.querySelector('#csttDailySelectedName').textContent=name+' · '+quality;
-      detail.querySelector('#csttDailySelectedDetails').textContent=guest?'Коллекционный значок CSTT':selected===next?'Следующая ежедневная награда · в коллекции: '+quantity:quantity?'В коллекции: '+quantity:'Пока не получен';
-      const item=items[selected];
-      if(item){
-        const trackRect=track.getBoundingClientRect(),itemRect=item.getBoundingClientRect();
-        let delta=0;
-        if(itemRect.left<trackRect.left)delta=itemRect.left-trackRect.left-4;
-        else if(itemRect.right>trackRect.right)delta=itemRect.right-trackRect.right+4;
-        if(delta)track.scrollTo({left:track.scrollLeft+delta,behavior:interacted&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
-      }
-      if(interacted&&!guest){prepareAudio();playCue(true);}
-    }
-    prev.onclick=()=>select(selected-1,true);forward.onclick=()=>select(selected+1,true);
-    items.forEach((item,i)=>{item.onclick=()=>select(i,true);item.onkeydown=event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();select(selected+(event.key==='ArrowLeft'?-1:1),true);items[selected]?.focus({preventScroll:true});}};});
-    const preview=root.querySelector('#csttDailyPreviewBtn');
-    if(preview)preview.onclick=()=>{if(!admin||!active())return;prepareAudio();showReveal(selected,true);};
-    select(selected);
-  }
-  function showReveal(index,isPreview){
-    const target=root.querySelector(isPreview?'#csttDailyAdminReveal':'#csttDailyReveal');
-    if(!target||!active())return;
-    const [name,symbol,color,quality]=cards[index];
-    target.innerHTML='<div class="cstt-daily-reveal" style="--card-accent:'+color+'"><div class="cstt-daily-reveal-head">'+(isPreview?'Предпросмотр · '+name:'Получен значок · '+name)+'</div><div class="cstt-daily-reveal-card"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div class="cstt-daily-quality">'+quality+'</div><strong>'+name+'</strong></div><div class="cstt-daily-reveal-status">'+(isPreview?'Предпросмотр · не добавлен в коллекцию':'Добавлен в твою коллекцию')+'</div></div>';
-    playCue();
-  }
-  function renderState(){
-    if(!active())return;
-    if(timer){clearInterval(timer);timer=null;}
-    const count=Math.max(0,Number(state.claim_count)||0),next=count%cards.length,unlimited=state.unlimited===true;
-    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">'+(unlimited?'Режим администратора: получай следующие значки без ожидания.':'Один бесплатный значок каждые 24 часа.')+' Порядок получения фиксирован. Только для коллекции CSTT, без денежной стоимости и обмена.</p><div class="cstt-daily-actions"><button class="cstt-daily-action" id="csttDailyClaim" type="button">Получить '+cards[next][0]+'</button><button class="cstt-daily-secondary" id="csttDailySound" type="button" aria-pressed="'+sound+'">'+soundLabel()+'</button></div><div class="cstt-daily-status" role="status" id="csttDailyStatus"></div></div>'+card(next,0,true)+'</div><div id="csttDailyReveal" aria-live="polite"></div>'+galleryMarkup(count,next);
-    mountGallery(count,next);
-    const button=root.querySelector('#csttDailyClaim'),status=root.querySelector('#csttDailyStatus'),soundButton=root.querySelector('#csttDailySound');
-    soundButton.onclick=()=>{sound=!sound;try{localStorage.setItem('cstt_daily_sound',sound?'on':'off');}catch(_){}soundButton.textContent=soundLabel();soundButton.setAttribute('aria-pressed',String(sound));if(sound)prepareAudio();else if(audio?.state==='running')audio.suspend().catch(()=>{});};
-    let busy=false;
-    const tick=()=>{
-      if(!active()){clearInterval(timer);if(audio&&audio.state!=='closed')audio.close().catch(()=>{});return;}
-      const remaining=!unlimited&&state.next_at?Math.max(0,Date.parse(state.next_at)-Date.now()-offset):0;
-      const sec=Math.ceil(remaining/1000);
-      button.disabled=busy||sec>0;
-      if(sec>0)status.textContent='Доступно через '+[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':');
-      else status.textContent=unlimited?'Администратор · без лимита':'Значок доступен';
-    };
-    button.onclick=async()=>{
-      if(busy||button.disabled||!active())return;
-      prepareAudio();
-      busy=true;button.disabled=true;status.textContent='Сохраняем значок…';
-      try{
-        const data=(await mvpApiRequest('/api/cstt-daily',{method:'POST'})).data;
-        if(!active())return;
-        state=data;offset=Date.parse(state.server_now)-Date.now();renderState();
-      }catch(error){if(active()){busy=false;button.disabled=false;status.textContent=error.message||'Не удалось получить значок.';clearInterval(timer);}}
-    };
-    tick();timer=setInterval(tick,1000);
-    if(state.claimed&&count>0){showReveal((count-1)%cards.length,false);state.claimed=false;}
-  }
-  if(!account){
-    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один коллекционный значок каждые 24 часа. Войди в аккаунт CSTT, чтобы открыть личную коллекцию.</p><button class="cstt-daily-action" type="button">Войти / регистрация</button></div>'+card(0,0,true)+'</div>'+galleryMarkup(0,0,true);
-    root.querySelector('.cstt-daily-action').onclick=()=>authModal('login');mountGallery(0,0,true);return;
-  }
-  try{
-    state=await mvpApiGet('/api/cstt-daily');if(!active())return;offset=Date.parse(state.server_now)-Date.now();renderState();
-  }catch(error){if(active()){root.querySelector('#csttDailyLoading').textContent=error.message||'Не удалось загрузить коллекцию.';const retry=document.createElement('button');retry.className='cstt-daily-action';retry.textContent='Повторить';retry.onclick=openCsttDaily;root.querySelector('.cstt-daily-main').append(retry);}}
-}
 async function renderAppRoute(){
   const route=parseAppRoute();
   appRouterApplying=true;
@@ -19129,7 +18956,6 @@ async function renderAppRoute(){
       return;
     }
     if(route.type==='streams'){await openStreamsCenter();return;}
-    if(route.type==='daily'){await openCsttDaily();return;}
     if(route.type==='about'){await openAboutPage();return;}
     if(route.type==='social'){await openSocialHub();return;}
     if(route.type==='social-player'){await openSocialPlayer(route.username);return;}
@@ -22284,7 +22110,6 @@ document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('
   else if(page==='players')toggleCsttPlayerMenu(btn);
   else if(page==='news')openNewsCenter('all');
   else if(page==='social')openSocialHub();
-  else if(page==='daily')openCsttDaily();
   else if(page==='about')openAboutPage();
 }));
 function setTeamRankingMode(mode){
