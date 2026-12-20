@@ -16565,7 +16565,7 @@ async function openTeamPointsAudit(){
  if(error){host.innerHTML='Не удалось загрузить историю: '+esc(niceError(error));return;}
  if(!data?.length){host.textContent='Изменений очков пока нет.';return;}
  host.className='site-logo-admin';
- host.innerHTML='<div style="overflow:auto"><table class="data-table" style="width:100%;border-collapse:collapse"><thead><tr><th>Дата</th><th>Команда</th><th>Было</th><th>Стало</th><th>Изменение</th><th>Кто изменил</th><th>Источник</th></tr></thead><tbody>'+data.map(row=>'<tr><td>'+esc(new Date(row.created_at).toLocaleString())+'</td><td><b>'+esc(row.team_name)+'</b></td><td>'+Number(row.old_points)+'</td><td>'+Number(row.new_points)+'</td><td style="font-weight:800;color:'+(row.delta>=0?'#16834a':'#c0392b')+'">'+(row.delta>0?'+':'')+Number(row.delta)+'</td><td>'+esc(row.actor_type==='system'?'system':row.actor_username||'staff')+'</td><td>'+esc(row.source||'teams_update')+'</td></tr>').join('')+'</tbody></table></div><div class="notice">Показаны последние '+data.length+' записей.</div>';
+ host.innerHTML='<div style="overflow:auto"><table class="data-table" style="width:100%;border-collapse:collapse"><thead><tr><th>Дата</th><th>Команда</th><th>Было</th><th>Стало</th><th>Изменение</th><th>Кто изменил</th><th>Источник</th></tr></thead><tbody>'+data.map(row=>'<tr><td>'+esc(new Date(row.created_at).toLocaleString())+'</td><td><b>'+esc(row.team_name)+'</b></td><td>'+Number(row.old_points)+'</td><td>'+Number(row.new_points)+'</td><td style="font-weight:800;color:'+(row.delta>=0?'var(--cstt-good)':'var(--cstt-bad)')+'">'+(row.delta>0?'+':'')+Number(row.delta)+'</td><td>'+esc(row.actor_type==='system'?'system':row.actor_username||'staff')+'</td><td>'+esc(row.source||'teams_update')+'</td></tr>').join('')+'</tbody></table></div><div class="notice">Показаны последние '+data.length+' записей.</div>';
 }
 
 async function openMyhudImports(){
@@ -25219,4 +25219,46 @@ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney
 #csttCompanyBracket .swiss-stage-column .tourney-team-logo{width:16px!important;height:16px!important}
 #csttCompanyBracket .swiss-stage-column .tourney-match-top{font-size:9px!important}
 #csttCompanyBracket .swiss-stage-column .tourney-match-hint{font-size:9px!important}
+</style>
+
+<style id="cstt-directory-and-history-contrast">
+/* Only the tournament directory, not the global website background or tournament logic. */
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory{
+ --cstt-panel:#101419;--cstt-card:#151b20;--cstt-raised:#1c242b;--cstt-hover:#222e36;--cstt-border:#303c45;--cstt-fg:#e3eaf0;--cstt-secondary:#aab8c3;--cstt-link:#b4cad8;--cstt-primary:#87a9bf;--cstt-primary-ink:#111a23;--cstt-good-bg:#172d26;--cstt-good:#a0d4b8;--cstt-good-border:#345747;--cstt-info-bg:#202e3a;--cstt-info:#b0cbdf;--cstt-info-border:#405568;
+ --ink:var(--cstt-fg)!important;--muted:var(--cstt-secondary)!important;--line:var(--cstt-border)!important;--soft:var(--cstt-card)!important;--bg:var(--cstt-panel)!important;--link:var(--cstt-link)!important;
+ background:#0d1116!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important;box-shadow:none!important;color-scheme:dark;
+}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory :is(.page-head,#tournamentContent,.tourney-directory-head,.tourney-editor-form,.tourney-empty){
+ background:#101419!important;background-image:none!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important;box-shadow:none!important;
+}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent :is(.cstt-organizers-directory,.cstt-events-center){
+ background:#12171c!important;background-image:none!important;border-color:var(--cstt-border)!important;box-shadow:none!important;
+}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent .tourney-operator-card{
+ background:#171d23!important;background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(180,202,216,.025) 7px 8px)!important;
+ border-color:#303c45!important;box-shadow:none!important;
+}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent .tourney-operator-card:hover{background-color:#1d2730!important;border-color:#536674!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent .cstt-events-group{background:#20292f!important;background-image:none!important;color:#d4dfe7!important;border-left:2px solid #6f8998!important;box-shadow:none!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent .cstt-event-row{background:#151b20!important;background-image:none!important;border-color:#2e3942!important;color:var(--cstt-fg)!important;box-shadow:none!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent .cstt-event-row:hover{background:#202931!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent :is(.cstt-events-filters input,.cstt-events-filters select){background:#11171d!important;background-image:none!important;color:var(--cstt-fg)!important;border-color:#37454f!important;box-shadow:none!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory :is(.btn:not(.danger):not(.tourney-danger-btn),.cstt-event-open){background:#202a31!important;background-image:none!important;color:var(--cstt-fg)!important;border-color:#3a4954!important;box-shadow:none!important;text-shadow:none!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory :is(.btn:not(.danger):not(.tourney-danger-btn),.cstt-event-open):hover{background:#2b3842!important;border-color:#667b88!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent :is(.cstt-event-link,.cstt-event-org){background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--cstt-link)!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent :is(.cstt-event-org,.cstt-events-filters label,.cstt-event-facts small,.cstt-event-date,.cstt-events-heading p,.tourney-operator-card p,.cstt-events-kicker){color:var(--cstt-secondary)!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent :is(.tourney-operator-card h3,.cstt-events-heading h2,.tourney-directory-head h2,#csttEventsCount,.cstt-organizers-directory summary,.cstt-event-facts strong){color:var(--cstt-fg)!important;text-shadow:none!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-directory #tournamentContent .tourney-status-pill{box-shadow:none!important;background-image:none!important}
+/* Restore readable visitor history in both supported themes. */
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel .visitor-history-workspace .visitor-history-list,html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel #visitorHistoryList{
+ background:var(--cstt-panel)!important;background-image:none!important;border-color:var(--cstt-border)!important;color:var(--cstt-fg)!important;box-shadow:none!important;
+}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel #visitorHistoryList .visitor-history-row{background:transparent!important;color:var(--cstt-fg)!important;border-color:var(--cstt-border)!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel #visitorHistoryList .visitor-history-row:hover{background:var(--cstt-card)!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel #visitorHistoryList .visitor-history-identity b{color:var(--cstt-fg)!important;opacity:1!important;-webkit-text-fill-color:var(--cstt-fg)!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel #visitorHistoryList :is(.visitor-history-identity small,time,.empty),html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel :is(.visitor-history-meta,.visitor-history-pagination span){color:var(--cstt-secondary)!important;opacity:1!important;-webkit-text-fill-color:var(--cstt-secondary)!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel .visitor-history-toolbar input{background:var(--cstt-panel)!important;border-color:var(--cstt-border)!important;color:var(--cstt-fg)!important}
+html body[data-theme][data-design] #modalRoot #teamPointsAuditRows .data-table :is(th,td){color:var(--cstt-fg);border-color:var(--cstt-border)!important;padding:9px 7px;text-align:left}
+html body[data-theme][data-design] #modalRoot #teamPointsAuditRows .data-table th{background:var(--cstt-raised)!important}
+html body[data-theme][data-design] #modalRoot #teamPointsAuditRows .data-table td{background:var(--cstt-panel)!important}
 </style>
