@@ -20440,7 +20440,7 @@ function syncCsttTournamentPageNav(){
 }
 async function openTournamentCenter(){
  cleanupLiveCenter();cleanupTournamentCenter();activeTournamentOrganizer=null;selectedTournamentId=null;setMainNavActive('tournament');
- showMainWorkspace(`<div class="page-head tourney-page-toolbar"><div><div class="tourney-kicker">CSTT · TOURNAMENT NETWORK</div><h2>Турнирная платформа</h2><div class="page-intro">Расписание, сетки и результаты в одном месте.</div></div><button class="btn" id="closeTournamentCenter">Закрыть</button></div><div id="tournamentContent">Загружаем компании…</div>`,true,'tourney-modal cstt-tourney-clean cstt-tourney-directory');document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};window.scrollTo(0,0);await loadTournamentOrganizersPage();
+ showMainWorkspace(`<div class="page-head tourney-page-toolbar"><div><div class="tourney-kicker">CSTT · TOURNAMENT NETWORK</div><h2>Турнирная платформа</h2><div class="page-intro">Расписание, сетки и результаты в одном месте.</div></div><button class="btn" id="closeTournamentCenter">Закрыть</button></div><div id="tournamentContent">Загружаем компании…</div>`,true,'tourney-modal cstt-tourney-directory');document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};window.scrollTo(0,0);await loadTournamentOrganizersPage();
 }
 
 function bindTournamentControls(host){
@@ -24958,12 +24958,12 @@ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney
 
 <style id="cstt-tournament-graphite-texture">
 /* Graphite tournament visual layer — scoped to the tournament directory, companies and events. */
-html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-clean){
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-full){
  background-color:#07090c!important;
  background-image:radial-gradient(ellipse at 50% 0%,rgba(67,100,113,.09),transparent 65%),linear-gradient(90deg,rgba(114,143,155,.022) 1px,transparent 1px),linear-gradient(rgba(114,143,155,.022) 1px,transparent 1px)!important;
  background-size:auto,64px 64px,64px 64px!important;
 }
-html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-clean)::before,html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-clean)::after{display:none!important}
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-full)::before,html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-full)::after{display:none!important}
 html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean{
  --portal-bg:#090c10!important;--portal-card:#10151b!important;--portal-raised:#171e25!important;--portal-line:#2b363e!important;--portal-text:#dfe6eb!important;--portal-muted:#9cabb6!important;--portal-accent:#9abdc5!important;
  --portal-fine:#394b54!important;
@@ -25065,4 +25065,31 @@ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney
  html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-event-stats>div{padding-right:7px!important}
 }
 @media(prefers-reduced-motion:reduce){html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.tourney-event-card,.tourney-operator-card){transition:none!important}}
+</style>
+
+<style id="cstt-tournament-background-scope">
+/* Only the dedicated company/event routes use the graphite background. Catalog keeps the site theme. */
+html body #mainWorkspacePanel.cstt-tourney-directory .tourney-operator-grid{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))!important;gap:10px!important;
+}
+html body #mainWorkspacePanel.cstt-tourney-directory .tourney-operator-card{
+ display:flex!important;flex-direction:column!important;cursor:pointer;padding:15px!important;min-height:0!important;
+}
+html body #mainWorkspacePanel.cstt-tourney-directory .tourney-operator-card p{
+ display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden!important;min-height:3.8em!important;
+}
+html body #mainWorkspacePanel.cstt-tourney-directory .tourney-operator-actions{margin-top:auto!important}
+html body #rankingPanel #mainWorkspace #mainWorkspacePanel.cstt-tourney-full.cstt-tourney-clean{
+ background-color:#080a0d!important;
+ background-image:
+  radial-gradient(ellipse at 50% 24%,rgba(8,10,13,.83) 5%,rgba(8,10,13,.32) 49%,transparent 86%),
+  radial-gradient(ellipse at 92% 10%,rgba(57,95,108,.14),transparent 42%),
+  radial-gradient(ellipse at 7% 78%,rgba(54,73,91,.12),transparent 45%),
+  linear-gradient(90deg,rgba(137,173,187,.049) 1px,transparent 1px),
+  linear-gradient(rgba(137,173,187,.049) 1px,transparent 1px),
+  repeating-linear-gradient(135deg,rgba(140,173,183,.023) 0px,rgba(140,173,183,.023) 1px,transparent 1px,transparent 38px)!important;
+ background-size:auto,auto,auto,52px 52px,52px 52px,auto!important;
+ background-position:center,center,center,center center,center center,center!important;
+ background-repeat:no-repeat,no-repeat,no-repeat,repeat,repeat,repeat!important;
+}
 </style>
