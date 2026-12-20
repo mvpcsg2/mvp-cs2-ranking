@@ -15773,7 +15773,7 @@ html body .side-ad-slot.has-ad[data-fits="true"] img{object-fit:contain;object-p
 </style><style id="cstt-shared-grid-background">
 /* Share the loading backdrop on all routes, preserving the selected theme and custom background setting. */
 html body[data-theme="night"][data-design]:not([data-custom-background="true"]),
-html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"]){
+html.mvp-esports-2 body[data-theme][data-design]{
  background-color:#08111e!important;background-image:var(--cstt-grid-night)!important;
  background-size:auto!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
@@ -15781,8 +15781,7 @@ html:not(.mvp-esports-2) body[data-theme="day"][data-design]:not([data-custom-ba
  background-color:#e7eef6!important;background-image:var(--cstt-grid-day)!important;
  background-size:auto!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
-html body[data-theme="night"][data-design][data-custom-background="true"],
-html.mvp-esports-2 body[data-theme][data-design][data-custom-background="true"]{
+html:not(.mvp-esports-2) body[data-theme="night"][data-design][data-custom-background="true"]{
  background-image:var(--cstt-grid-dark-lines),linear-gradient(var(--mvp-bg-overlay,rgba(8,12,18,.62)),var(--mvp-bg-overlay,rgba(8,12,18,.62))),var(--mvp-site-bg-image)!important;
  background-size:auto,auto,auto,cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
