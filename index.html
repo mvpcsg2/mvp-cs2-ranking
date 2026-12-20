@@ -24955,3 +24955,114 @@ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney
 html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-hero:before,html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-hero:after{display:none!important}
 html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-event-row:hover{background:#212b35!important}
 </style>
+
+<style id="cstt-tournament-graphite-texture">
+/* Graphite tournament visual layer — scoped to the tournament directory, companies and events. */
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-clean){
+ background-color:#07090c!important;
+ background-image:radial-gradient(ellipse at 50% 0%,rgba(67,100,113,.09),transparent 65%),linear-gradient(90deg,rgba(114,143,155,.022) 1px,transparent 1px),linear-gradient(rgba(114,143,155,.022) 1px,transparent 1px)!important;
+ background-size:auto,64px 64px,64px 64px!important;
+}
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-clean)::before,html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-tourney-clean)::after{display:none!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean{
+ --portal-bg:#090c10!important;--portal-card:#10151b!important;--portal-raised:#171e25!important;--portal-line:#2b363e!important;--portal-text:#dfe6eb!important;--portal-muted:#9cabb6!important;--portal-accent:#9abdc5!important;
+ --portal-fine:#394b54!important;
+ background-color:#090c10!important;
+ background-image:radial-gradient(ellipse at 81% 0%,rgba(64,101,113,.085),transparent 47%),linear-gradient(90deg,rgba(112,145,156,.025) 1px,transparent 1px),linear-gradient(rgba(112,145,156,.025) 1px,transparent 1px)!important;
+ background-size:auto,60px 60px,60px 60px!important;
+ border-color:#273139!important;
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean.cstt-tourney-full{
+ background-color:#07090c!important;
+ background-image:radial-gradient(ellipse at 80% 6%,rgba(44,81,93,.105),transparent 45%),linear-gradient(90deg,rgba(116,152,163,.021) 1px,transparent 1px),linear-gradient(rgba(116,152,163,.021) 1px,transparent 1px)!important;
+ background-size:auto,64px 64px,64px 64px!important;
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-tourney-nav{
+ background-color:#0c1015!important;
+ background-image:linear-gradient(90deg,transparent 0%,rgba(75,109,119,.075) 48%,transparent 100%),repeating-linear-gradient(135deg,rgba(133,160,169,.021) 0 1px,transparent 1px 9px)!important;
+ border-bottom:1px solid #3a454c!important;
+ box-shadow:0 6px 24px #0006!important;
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-tourney-nav-brand{letter-spacing:.015em}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-tourney-nav-brand :is(img,.tourney-operator-placeholder){border:1px solid #3b4c56;border-radius:6px;padding:2px;box-sizing:border-box}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-tourney-nav nav button[data-tourney-jump]{position:relative}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-tourney-nav nav button[data-tourney-jump]:hover{background:#1b252d!important;color:#dfe7ea!important;box-shadow:inset 0 -2px #8da7ae!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.tourney-events-banner,.tourney-hero){
+ background-color:#0a0e12!important;
+ background-image:linear-gradient(95deg,#0c1015 0%,#0b1014 36%,rgba(10,15,19,.78) 70%,rgba(11,17,21,.35) 100%),repeating-linear-gradient(135deg,rgba(123,158,168,.075) 0 1px,transparent 1px 27px),repeating-linear-gradient(45deg,rgba(104,132,142,.045) 0 1px,transparent 1px 65px),radial-gradient(ellipse at 90% 28%,#22333b 0%,transparent 58%)!important;
+ border:1px solid #28333c!important;border-left:3px solid #728d96!important;border-radius:10px!important;
+ padding:clamp(22px,3.8vw,42px)!important;box-shadow:0 18px 38px #0003,inset 0 1px #ffffff08!important;
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-events-banner h2,html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-hero .tourney-title{color:#e1e8ec!important;text-shadow:0 2px 18px #0008!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-events-brand .tourney-operator-logo,html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-events-brand .tourney-operator-placeholder{
+ border-color:#42545e!important;box-shadow:0 10px 24px #0007,inset 0 1px #ffffff0c!important;background:#0b0f14!important
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-company-metrics{
+ margin-top:28px!important;padding-top:20px!important;
+ border-top:1px solid #34434c!important;gap:12px!important
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-company-metrics>div,html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-hero-facts>div{
+ background-color:#10171d!important;
+ background-image:linear-gradient(140deg,rgba(107,140,151,.055),transparent 68%)!important;
+ border:1px solid #29363e!important;
+ border-top:1px solid #42535c!important;
+ border-radius:6px!important;padding:14px 16px!important
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-company-metrics strong,html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-hero-facts strong{font-variant-numeric:tabular-nums;color:#d7e5e9!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-company-metrics span,html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-hero-facts small{letter-spacing:.075em;color:#9daeb7!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.cstt-tourney-owner,.tourney-create-event,.tourney-adminbar,.tourney-editor-form,.tourney-create,.tourney-lower-seeds,.tourney-empty){
+ background-color:#10151a!important;
+ background-image:linear-gradient(112deg,rgba(105,136,149,.047),transparent 55%)!important;
+ border-color:#2a353d!important;box-shadow:inset 0 1px #ffffff05!important
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.tourney-operator-card,.tourney-event-card){
+ background-color:#10151b!important;
+ background-image:linear-gradient(118deg,rgba(96,128,139,.066),transparent 42%),repeating-linear-gradient(135deg,transparent 0 19px,rgba(125,155,163,.019) 19px 20px)!important;
+ border:1px solid #2c3941!important;border-top-color:#40515b!important;box-shadow:0 6px 22px #0004,inset 0 1px #ffffff04!important;
+ transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.tourney-operator-card,.tourney-event-card):hover{
+ background-color:#141c22!important;border-color:#53666e!important;box-shadow:0 10px 25px #0005,inset 0 1px #ffffff08!important
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-event-card.is-completed{border-top-color:#38424b!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-event-main h3,html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-operator-card h3{letter-spacing:-.02em}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-list-heading{padding:10px 0 12px!important;border-bottom:1px solid #303b44!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-list-heading h3{border-left:3px solid #78939b;padding-left:9px!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-event-stats{border-top:1px solid #27333b!important;padding-top:12px!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-event-stats>div{border-right:1px solid #29343c!important;padding-right:15px!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-event-stats>div:last-child{border-right:0!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.tourney-linked-trophy,.tourney-trophy-strip){
+ background-color:#0c1116!important;background-image:repeating-linear-gradient(135deg,rgba(111,143,154,.024) 0 1px,transparent 1px 12px)!important;border-color:#303c45!important
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.cstt-organizers-directory,.cstt-events-center,.tourney-section){
+ background-color:#0d1217!important;
+ background-image:linear-gradient(135deg,rgba(85,113,125,.035),transparent 61%)!important;border-color:#29363d!important;box-shadow:0 6px 22px #0003!important
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-section-head{border-bottom-color:#36444d!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-section-head strong{letter-spacing:.055em}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.swiss-flow-scroll,.swiss-flow-board,.tourney-rounds){
+ background-color:#0a0f14!important;
+ background-image:linear-gradient(90deg,rgba(117,147,158,.028) 1px,transparent 1px),linear-gradient(rgba(117,147,158,.028) 1px,transparent 1px)!important;
+ background-size:24px 24px!important;border-color:#2b3841!important;
+}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .swiss-flow-board{background-color:transparent!important;background-image:none!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.swiss-stage-column,.swiss-outcome-column,.swiss-stage-head,.swiss-outcome-column header,.swiss-stage-empty,.swiss-outcome-team){background:#10171d!important;border-color:#303f49!important;box-shadow:none!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-round-title{background:#121a20!important;border-color:#36444c!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-match{background:#141c23!important;border-color:#34434c!important;box-shadow:0 3px 8px #0004!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-match-top{background:#11181f!important;border-color:#34434c!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-teamline.winner{background:#1d302d!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-teamline.winner :is(.tourney-team-name,.tourney-team-score){color:#b4d6c6!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-event-row{background:#11181d!important;border-color:#2b3941!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-event-row:hover{background:#19262c!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-tourney-participant{border-color:#2f3c45!important;background-color:#11181e!important;box-shadow:inset 0 1px #ffffff05}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.btn:not(.danger):not(.tourney-danger-btn),button[data-tourney-jump]){background-color:#171f26!important;background-image:linear-gradient(180deg,#ffffff06,transparent)!important;border-color:#35424a!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.btn.primary,button[data-open-organizer],button[data-open-event]){background-color:#26363d!important;border-color:#4b6068!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.btn:not(.danger):not(.tourney-danger-btn),button[data-tourney-jump]):hover{background-color:#28373f!important;border-color:#647a83!important}
+@media(max-width:700px){
+ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.tourney-events-banner,.tourney-hero){padding:18px!important}
+ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.cstt-company-metrics>div,.tourney-hero-facts>div){padding:9px 7px!important}
+ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .cstt-company-metrics{gap:6px!important}
+ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean .tourney-event-stats>div{padding-right:7px!important}
+}
+@media(prefers-reduced-motion:reduce){html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-clean :is(.tourney-event-card,.tourney-operator-card){transition:none!important}}
+</style>
