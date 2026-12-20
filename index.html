@@ -19037,19 +19037,19 @@ async function openCsttDaily(){
   function renderState(){
     if(!active())return;
     if(timer){clearInterval(timer);timer=null;}
-    const count=Math.max(0,Number(state.claim_count)||0),next=count%cards.length;
-    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один бесплатный значок каждые 24 часа. Порядок получения фиксирован: следующий значок показан заранее. Только для коллекции на CSTT, без денежной стоимости и обмена.</p><div class="cstt-daily-actions"><button class="cstt-daily-action" id="csttDailyClaim" type="button">Получить '+cards[next][0]+'</button><button class="cstt-daily-secondary" id="csttDailySound" type="button" aria-pressed="'+sound+'">'+soundLabel()+'</button></div><div class="cstt-daily-status" role="status" id="csttDailyStatus"></div></div>'+card(next,0,true)+'</div><div id="csttDailyReveal" aria-live="polite"></div>'+galleryMarkup(count,next);
+    const count=Math.max(0,Number(state.claim_count)||0),next=count%cards.length,unlimited=state.unlimited===true;
+    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">'+(unlimited?'Режим администратора: получай следующие значки без ожидания.':'Один бесплатный значок каждые 24 часа.')+' Порядок получения фиксирован. Только для коллекции CSTT, без денежной стоимости и обмена.</p><div class="cstt-daily-actions"><button class="cstt-daily-action" id="csttDailyClaim" type="button">Получить '+cards[next][0]+'</button><button class="cstt-daily-secondary" id="csttDailySound" type="button" aria-pressed="'+sound+'">'+soundLabel()+'</button></div><div class="cstt-daily-status" role="status" id="csttDailyStatus"></div></div>'+card(next,0,true)+'</div><div id="csttDailyReveal" aria-live="polite"></div>'+galleryMarkup(count,next);
     mountGallery(count,next);
     const button=root.querySelector('#csttDailyClaim'),status=root.querySelector('#csttDailyStatus'),soundButton=root.querySelector('#csttDailySound');
     soundButton.onclick=()=>{sound=!sound;try{localStorage.setItem('cstt_daily_sound',sound?'on':'off');}catch(_){}soundButton.textContent=soundLabel();soundButton.setAttribute('aria-pressed',String(sound));if(sound)prepareAudio();else if(audio?.state==='running')audio.suspend().catch(()=>{});};
     let busy=false;
     const tick=()=>{
       if(!active()){clearInterval(timer);if(audio&&audio.state!=='closed')audio.close().catch(()=>{});return;}
-      const remaining=state.next_at?Math.max(0,Date.parse(state.next_at)-Date.now()-offset):0;
+      const remaining=!unlimited&&state.next_at?Math.max(0,Date.parse(state.next_at)-Date.now()-offset):0;
       const sec=Math.ceil(remaining/1000);
       button.disabled=busy||sec>0;
       if(sec>0)status.textContent='Доступно через '+[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,'0')).join(':');
-      else status.textContent='Значок доступен';
+      else status.textContent=unlimited?'Администратор · без лимита':'Значок доступен';
     };
     button.onclick=async()=>{
       if(busy||button.disabled||!active())return;
