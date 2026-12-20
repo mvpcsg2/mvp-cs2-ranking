@@ -15821,21 +15821,31 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-
 @media(max-width:480px){#csttProjectNotice .cstt-notice-head,#csttProjectNotice .cstt-notice-body,#csttProjectNotice .cstt-notice-actions{padding-left:17px;padding-right:17px}#csttProjectNotice .cstt-notice-confirm{width:100%}}
 @media(prefers-reduced-motion:reduce){html body #onlinePresence .online-presence-dot::after,#csttProjectNotice[open]{animation:none!important}}
 </style>
+
 <style>
-.cstt-daily{--daily-bg:#111d31;--daily-line:#344c6c;color:#ecf5ff;display:grid;gap:18px;max-width:100%;margin:auto}
+.cstt-daily{--daily-bg:#111d31;--daily-line:#344c6c;color:#ecf5ff;display:grid;gap:16px;max-width:100%;margin:auto}
 .cstt-daily h2,.cstt-daily h3,.cstt-daily p{margin:0;color:inherit}
-.cstt-daily-hero{position:relative;display:grid;grid-template-columns:1fr minmax(140px,240px);align-items:center;gap:24px;padding:24px;border:1px solid #375575;border-radius:14px;background:radial-gradient(ellipse at 85% 30%,#253e66 0%,transparent 65%),linear-gradient(145deg,#17263e,#101929);overflow:hidden}
-.cstt-daily-heading{font-size:clamp(24px,3vw,36px);font-weight:900;letter-spacing:-.03em}.cstt-daily-sub{color:#a7bdd4!important;font-size:13px;line-height:1.55}.cstt-daily-main{display:grid;gap:12px;min-width:0}.cstt-daily-status{min-height:1.4em;font-size:13px;color:#a6d8ff}
+.cstt-daily-hero{position:relative;display:grid;grid-template-columns:1fr minmax(180px,270px);align-items:center;gap:24px;padding:24px;border:1px solid #375575;border-radius:14px;background:radial-gradient(ellipse at 85% 30%,#253e66 0%,transparent 65%),linear-gradient(145deg,#17263e,#101929);overflow:hidden}
+.cstt-daily-heading{font-size:clamp(23px,3vw,34px);font-weight:900;letter-spacing:-.03em}.cstt-daily-sub{color:#a7bdd4!important;font-size:13px;line-height:1.55}.cstt-daily-main{display:grid;gap:12px;min-width:0}.cstt-daily-status{min-height:1.4em;font-size:13px;color:#a6d8ff;font-variant-numeric:tabular-nums}
+.cstt-daily-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .cstt-daily .cstt-daily-action{background:linear-gradient(110deg,#83c8ff,#4382e1);color:#09192e;border:0;border-radius:8px;font-weight:800;padding:12px 16px;cursor:pointer;min-height:42px;width:fit-content;max-width:100%}.cstt-daily .cstt-daily-action:disabled{opacity:.55;cursor:default}
-.cstt-daily-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
-.cstt-daily-card{min-width:0;display:grid;gap:8px;align-content:center;text-align:center;padding:14px 8px;border:1px solid #38516e;border-radius:12px;background:#131f31;min-height:128px;color:#eaf3ff}
-.cstt-daily-card.locked{opacity:.6}.cstt-daily-card.owned{border-color:var(--card-accent);background:linear-gradient(150deg,#1d304b,#131f31)}
-.cstt-daily-symbol{width:62px;height:62px;display:grid;place-items:center;margin:auto;color:var(--card-accent);font-size:36px;font-weight:900;line-height:1;background:radial-gradient(circle,#314766,#142238);border:1px solid var(--card-accent);border-radius:16px;box-shadow:0 0 24px #0e162a}
-.cstt-daily-preview{min-height:195px;border-color:var(--card-accent);background:linear-gradient(155deg,#253951,#101e34)}.cstt-daily-preview .cstt-daily-symbol{width:86px;height:86px;font-size:48px}.cstt-daily-caption{font-size:11px;color:#b1c6df}.cstt-daily-name{font-weight:800;font-size:13px;overflow-wrap:anywhere}
-.cstt-daily-claimed{padding:12px;border:1px solid #65b9a1;border-radius:8px;background:#16332f;color:#c5f9e3;animation:csttDailyReveal .45s ease both}
-@keyframes csttDailyReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:620px){.cstt-daily-hero{grid-template-columns:1fr;padding:16px}.cstt-daily-preview{min-height:140px}.cstt-daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.cstt-daily-claimed{animation:none}}
+.cstt-daily .cstt-daily-secondary{background:#20344f;color:#d4e4f6;border:1px solid #405b7f;border-radius:8px;font-size:12px;font-weight:700;padding:10px 12px;cursor:pointer;min-height:42px}.cstt-daily .cstt-daily-secondary:disabled{opacity:.55;cursor:default}
+.cstt-daily-strip{display:grid;grid-template-columns:repeat(7,minmax(112px,1fr));gap:8px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x proximity;scrollbar-color:#45698e #111d31}
+.cstt-daily-card{position:relative;overflow:hidden;min-width:0;display:grid;gap:7px;align-content:center;text-align:center;padding:15px 8px 13px;border:1px solid #38516e;border-bottom:3px solid var(--card-accent);border-radius:10px;background:linear-gradient(150deg,#1d304b,#131f31);min-height:148px;color:#eaf3ff;scroll-snap-align:start}
+.cstt-daily-card.locked{opacity:.65}.cstt-daily-card.owned{border-color:var(--card-accent)}.cstt-daily-card.next{opacity:1;border-color:var(--card-accent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--card-accent),transparent 82%);}
+.cstt-daily-symbol{position:relative;width:65px;height:65px;display:grid;place-items:center;margin:auto;color:var(--card-accent);font-size:38px;font-weight:900;line-height:1;background:radial-gradient(circle,#314766,#142238);border:1px solid var(--card-accent);border-radius:18px;box-shadow:0 0 24px color-mix(in srgb,var(--card-accent),transparent 78%);text-shadow:0 0 12px color-mix(in srgb,var(--card-accent),transparent 55%)}
+.cstt-daily-symbol:before{content:"";position:absolute;inset:5px;border:1px solid currentColor;border-radius:13px;opacity:.22;pointer-events:none}
+.cstt-daily-preview{min-height:190px;border-color:var(--card-accent);background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--card-accent),transparent 80%),transparent 65%),linear-gradient(150deg,#253951,#101e34)}.cstt-daily-preview .cstt-daily-symbol{width:91px;height:91px;font-size:52px}.cstt-daily-caption{font-size:11px;color:#b1c6df}.cstt-daily-quality{font-size:10px;font-weight:800;color:var(--card-accent);text-transform:uppercase;letter-spacing:.045em}.cstt-daily-name{font-weight:800;font-size:13px;overflow-wrap:anywhere}
+.cstt-daily-info{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cstt-daily-admin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #405b7f;border-radius:9px;background:#17283e}.cstt-daily-admin select{max-width:100%;color:#eaf3ff;background:#17263a;border:1px solid #405b7f;border-radius:6px;padding:8px}
+.cstt-daily-reveal{position:relative;overflow:hidden;display:grid;grid-template-columns:90px 1fr;align-items:center;gap:16px;padding:17px;border-radius:11px;border:1px solid var(--card-accent);background:linear-gradient(115deg,#182637,#152339);box-shadow:0 0 20px color-mix(in srgb,var(--card-accent),transparent 87%);isolation:isolate}
+.cstt-daily-reveal:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--card-accent),transparent 72%) 49%,transparent 70%);transform:translateX(-110%);animation:csttDailySweep .85s ease-out both}
+.cstt-daily-reveal .cstt-daily-symbol{width:75px;height:75px;font-size:45px;animation:csttDailyReveal .55s cubic-bezier(.15,.8,.25,1) both}.cstt-daily-reveal strong{font-size:18px;display:block;margin:4px 0}
+.cstt-daily-reveal .cstt-daily-quality{font-size:12px}
+@keyframes csttDailyReveal{from{opacity:0;transform:translateX(-12px) scale(.92)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes csttDailySweep{to{transform:translateX(110%)}}
+@media(max-width:620px){.cstt-daily-hero{grid-template-columns:1fr;padding:16px;gap:11px}.cstt-daily-preview{min-height:145px}.cstt-daily-strip{grid-template-columns:repeat(7,minmax(105px,1fr))}}
+@media(prefers-reduced-motion:reduce){.cstt-daily-reveal:after,.cstt-daily-reveal .cstt-daily-symbol{animation:none}}
 </style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
@@ -18928,20 +18938,54 @@ async function openCsttDaily(){
   const panel=showMainWorkspace('<section class="cstt-daily" id="csttDailyRoot" data-no-translate><div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Коллекционные значки · один каждые 24 часа</p><p id="csttDailyLoading" role="status">Загрузка коллекции…</p></div></div></section>',true);
   const root=panel?.querySelector('#csttDailyRoot');
   if(!root)return;
-  const cards=[['Horizon','◈','#73c5ff'],['Pulse','✦','#6ee5d1'],['Orbit','◎','#b59aff'],['Vertex','▲','#ffcc7c'],['Signal','≋','#a0e3ff'],['Nova','✷','#f4a8d4'],['CSTT Elite','◆','#e9d7a1']];
+  const cards=[['Horizon','◈','#c3d0df','Обычный'],['Pulse','✦','#73c5ff','Редкий'],['Orbit','◎','#b59aff','Эпический'],['Vertex','▲','#c3d0df','Обычный'],['Signal','≋','#73c5ff','Редкий'],['Nova','✷','#d29bff','Эпический'],['CSTT Elite','◆','#ffc86c','Легендарный']];
   const account=currentUser?.id;
-  let state=null,offset=0,timer=null;
-  const active=()=>root.isConnected&&String(currentUser?.id||'')===String(account||'');
-  const card=(index,quantity,preview=false)=>{const [name,symbol,color]=cards[index];return '<div class="cstt-daily-card '+(preview?'cstt-daily-preview':quantity?'owned':'locked')+'" style="--card-accent:'+color+'"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div class="cstt-daily-name">'+name+'</div><div class="cstt-daily-caption">'+(preview?'Следующий значок':quantity?'В коллекции: '+quantity:'Не получен')+'</div></div>'};
+  let state=null,offset=0,timer=null,audio=null,sound=false;
+  try{sound=localStorage.getItem('cstt_daily_sound')!=='off';}catch(_){}
+  const active=()=>root.isConnected&&!document.getElementById('mainWorkspace')?.classList.contains('hidden')&&String(currentUser?.id||'')===String(account||'')&&location.pathname==='/daily';
+  const soundLabel=()=>sound?'Звук: ВКЛ':'Звук: ВЫКЛ';
+  const prepareAudio=()=>{
+    if(!sound)return;
+    try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;if(!audio||audio.state==='closed')audio=new Audio();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch(_){}
+  };
+  function playCue(){
+    if(!sound||!audio||!active())return;
+    if(audio.state==='suspended'){audio.resume().then(()=>{if(audio.state==='running'&&active()&&sound)playCue();}).catch(()=>{});return;}
+    if(audio.state!=='running')return;
+    try{
+      const t=audio.currentTime;
+      for(const [delay,freq,duration,volume] of [[0,360,.045,.025],[.12,560,.055,.022],[.28,720,.09,.024]]){
+        const src=audio.createOscillator(),gain=audio.createGain();
+        src.type='triangle';src.frequency.setValueAtTime(freq,t+delay);
+        gain.gain.setValueAtTime(.0001,t+delay);gain.gain.exponentialRampToValueAtTime(volume,t+delay+.007);gain.gain.exponentialRampToValueAtTime(.0001,t+delay+duration);
+        src.connect(gain);gain.connect(audio.destination);src.start(t+delay);src.stop(t+delay+duration+.01);
+        src.onended=()=>{src.disconnect();gain.disconnect();};
+      }
+    }catch(_){}
+  }
+  const card=(index,quantity,preview=false,isNext=false)=>{
+    const [name,symbol,color,quality]=cards[index];
+    return '<div class="cstt-daily-card '+(preview?'cstt-daily-preview':isNext?'next':quantity?'owned':'locked')+'" style="--card-accent:'+color+'"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div class="cstt-daily-quality">'+quality+'</div><div class="cstt-daily-name">'+name+'</div><div class="cstt-daily-caption">'+(preview||isNext?'Следующий значок':quantity?'В коллекции: '+quantity:'Не получен')+'</div></div>';
+  };
+  function showReveal(index,isPreview){
+    const target=root.querySelector('#csttDailyReveal');
+    if(!target||!active())return;
+    const [name,symbol,color,quality]=cards[index];
+    target.innerHTML='<div class="cstt-daily-reveal" style="--card-accent:'+color+'"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div><div class="cstt-daily-quality">'+quality+'</div><strong>'+name+'</strong><div class="cstt-daily-caption">'+(isPreview?'Предпросмотр · не добавлен в коллекцию':'Добавлен в твою коллекцию')+'</div></div></div>';
+    playCue();
+  }
   function renderState(){
     if(!active())return;
     if(timer){clearInterval(timer);timer=null;}
     const count=Math.max(0,Number(state.claim_count)||0),next=count%cards.length;
-    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один бесплатный значок каждые 24 часа. Следующий значок всегда известен заранее. Значки существуют только в CSTT, без денежной стоимости и обмена.</p><button class="cstt-daily-action" id="csttDailyClaim" type="button">Получить значок</button><div class="cstt-daily-status" role="status" id="csttDailyStatus"></div>'+(state.claimed?'<div class="cstt-daily-claimed" role="status">В коллекцию добавлен '+cards[(count-1)%cards.length][0]+'!</div>':'')+'</div>'+card(next,0,true)+'</div><h3>Моя коллекция · '+count+'</h3><div class="cstt-daily-grid">'+cards.map((_,i)=>card(i,Math.floor(count/cards.length)+(i<count%cards.length?1:0))).join('')+'</div>';
-    const button=root.querySelector('#csttDailyClaim'),status=root.querySelector('#csttDailyStatus');
+    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один бесплатный значок каждые 24 часа. Порядок получения фиксирован: следующий значок показан заранее. Только для коллекции на CSTT, без денежной стоимости и обмена.</p><div class="cstt-daily-actions"><button class="cstt-daily-action" id="csttDailyClaim" type="button">Получить '+cards[next][0]+'</button><button class="cstt-daily-secondary" id="csttDailySound" type="button" aria-pressed="'+sound+'">'+soundLabel()+'</button></div><div class="cstt-daily-status" role="status" id="csttDailyStatus"></div></div>'+card(next,0,true)+'</div><div id="csttDailyReveal" aria-live="polite"></div><div class="cstt-daily-info"><h3>Моя коллекция · '+count+'</h3><span class="cstt-daily-caption">Фиксированная последовательность · 7 значков</span></div><div class="cstt-daily-strip" aria-label="Последовательность значков">'+cards.map((_,i)=>card(i,Math.floor(count/cards.length)+(i<count%cards.length?1:0),false,i===next)).join('')+'</div>'+(admin?'<div class="cstt-daily-admin"><strong>Предпросмотр администратора</strong><label class="cstt-daily-caption" for="csttDailyPreviewChoice">Значок</label><select id="csttDailyPreviewChoice">'+cards.map((c,i)=>'<option value="'+i+'"'+(i===next?' selected':'')+'>'+c[0]+' · '+c[3]+'</option>').join('')+'</select><button class="cstt-daily-secondary" id="csttDailyPreviewBtn" type="button">Показать анимацию</button><span class="cstt-daily-caption">Без начисления наград и без лимита</span></div>':'');
+    const button=root.querySelector('#csttDailyClaim'),status=root.querySelector('#csttDailyStatus'),soundButton=root.querySelector('#csttDailySound');
+    soundButton.onclick=()=>{sound=!sound;try{localStorage.setItem('cstt_daily_sound',sound?'on':'off');}catch(_){}soundButton.textContent=soundLabel();soundButton.setAttribute('aria-pressed',String(sound));if(sound)prepareAudio();else if(audio?.state==='running')audio.suspend().catch(()=>{});};
+    const previewButton=root.querySelector('#csttDailyPreviewBtn');
+    if(previewButton)previewButton.onclick=()=>{if(!admin||!active())return;prepareAudio();showReveal(Number(root.querySelector('#csttDailyPreviewChoice').value),true);};
     let busy=false;
     const tick=()=>{
-      if(!active()){clearInterval(timer);return;}
+      if(!active()){clearInterval(timer);if(audio&&audio.state!=='closed')audio.close().catch(()=>{});return;}
       const remaining=state.next_at?Math.max(0,Date.parse(state.next_at)-Date.now()-offset):0;
       const sec=Math.ceil(remaining/1000);
       button.disabled=busy||sec>0;
@@ -18950,6 +18994,7 @@ async function openCsttDaily(){
     };
     button.onclick=async()=>{
       if(busy||button.disabled||!active())return;
+      prepareAudio();
       busy=true;button.disabled=true;status.textContent='Сохраняем значок…';
       try{
         const data=(await mvpApiRequest('/api/cstt-daily',{method:'POST'})).data;
@@ -18958,9 +19003,10 @@ async function openCsttDaily(){
       }catch(error){if(active()){busy=false;button.disabled=false;status.textContent=error.message||'Не удалось получить значок.';clearInterval(timer);}}
     };
     tick();timer=setInterval(tick,1000);
+    if(state.claimed&&count>0){showReveal((count-1)%cards.length,false);state.claimed=false;}
   }
   if(!account){
-    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один коллекционный значок каждые 24 часа. Войди в аккаунт CSTT, чтобы открыть личную коллекцию.</p><button class="cstt-daily-action" type="button">Войти / регистрация</button></div>'+card(0,0,true)+'</div>';
+    root.innerHTML='<div class="cstt-daily-hero"><div class="cstt-daily-main"><h2 class="cstt-daily-heading">CSTT Daily</h2><p class="cstt-daily-sub">Один коллекционный значок каждые 24 часа. Войди в аккаунт CSTT, чтобы открыть личную коллекцию.</p><button class="cstt-daily-action" type="button">Войти / регистрация</button></div>'+card(0,0,true)+'</div><div class="cstt-daily-strip" aria-label="Последовательность значков">'+cards.map((_,i)=>card(i,0)).join('')+'</div>';
     root.querySelector('button').onclick=()=>authModal('login');return;
   }
   try{
