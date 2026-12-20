@@ -55,6 +55,14 @@
 })();
 </script>
 <style>
+:root{
+ --cstt-grid-dark-lines:repeating-linear-gradient(90deg,transparent 0 63px,#8abaff12 63px 64px),repeating-linear-gradient(0deg,transparent 0 63px,#8abaff12 63px 64px);
+ --cstt-grid-dark-vignette:radial-gradient(ellipse at 50% 42%,transparent 25%,#060b15a6 100%);
+ --cstt-grid-dark-base:radial-gradient(ellipse at 50% 42%,#182f49 0%,#0b192c 43%,#060b15 80%);
+ --cstt-grid-night:var(--cstt-grid-dark-vignette),var(--cstt-grid-dark-lines),var(--cstt-grid-dark-base);
+ --cstt-grid-light-lines:repeating-linear-gradient(90deg,transparent 0 63px,#426b9812 63px 64px),repeating-linear-gradient(0deg,transparent 0 63px,#426b9812 63px 64px);
+ --cstt-grid-day:var(--cstt-grid-light-lines),radial-gradient(ellipse at 50% 42%,#f8fbff 0%,#e7eef6 65%,#dce6f1 100%);
+}
 html.cstt-booting:not(.mvp-domain-blocked){background:#08111e!important}
 html.cstt-booting:not(.mvp-domain-blocked) body{visibility:hidden!important;pointer-events:none!important}
 #csttBootScreen{display:none}
@@ -62,34 +70,34 @@ html.cstt-booting:not(.mvp-domain-blocked) #csttBootScreen,
 html.cstt-boot-fading:not(.mvp-domain-blocked) #csttBootScreen{
  position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;visibility:visible!important;
  box-sizing:border-box;overflow:hidden;padding:24px;pointer-events:none;isolation:isolate;
- color:#f4f8ff;background:radial-gradient(ellipse at 50% 42%,#182f49 0%,#0b192c 43%,#060b15 80%);
+ color:#f4f8ff;background-color:#08111e;background-image:var(--cstt-grid-night);
  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 #csttBootScreen::before{content:"";position:absolute;inset:0;z-index:-1;
- background:repeating-linear-gradient(90deg,transparent 0 63px,#8abaff0a 63px 64px),repeating-linear-gradient(0deg,transparent 0 63px,#8abaff0a 63px 64px);
- mask-image:radial-gradient(ellipse at center,#000,transparent 80%)}
-#csttBootScreen::after{content:"";position:absolute;inset:-25%;z-index:-1;
- background:linear-gradient(115deg,transparent 37%,#63c2ff0d 45%,#88d0ff24 49%,transparent 55%);
- transform:translateX(-55%);animation:csttBootSweep 3.2s ease-in-out infinite}
-#csttBootScreen .cstt-boot-content{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;animation:csttBootIntro .48s cubic-bezier(.2,.8,.2,1) both}
-#csttBootScreen .cstt-boot-mark{position:relative;display:grid;place-items:center;width:124px;height:124px;margin-bottom:22px;filter:drop-shadow(0 0 26px #3d8cff40)}
-#csttBootScreen .cstt-boot-mark::before,
-#csttBootScreen .cstt-boot-mark::after{content:"";position:absolute;inset:0;border:1px solid #6b9dc04d;transform:rotate(45deg);border-radius:8px}
-#csttBootScreen .cstt-boot-mark::after{inset:-9px;border-color:transparent;border-top-color:#79cfff;border-bottom-color:#eeac6b;animation:csttBootOrbit 3.6s linear infinite}
-#csttBootScreen .cstt-boot-mark img{display:block;width:94px;height:94px;object-fit:contain;filter:drop-shadow(0 0 14px #9dcaff55)}
-#csttBootScreen .cstt-boot-wordmark{display:block;font-size:clamp(42px,8vw,64px);font-weight:900;line-height:1;letter-spacing:.11em;padding-left:.11em;color:#fff;text-shadow:0 0 25px #82bfff2e}
-#csttBootScreen .cstt-boot-tagline{margin:8px 0 34px;font-size:10px;font-weight:650;letter-spacing:.27em;color:#a6bad2;text-transform:uppercase}
-#csttBootScreen .cstt-boot-track{width:min(100%,264px);height:3px;overflow:hidden;background:#8db7e227;position:relative;border-radius:4px}
-#csttBootScreen .cstt-boot-track::after{content:"";position:absolute;inset:0 auto 0 0;width:38%;background:linear-gradient(90deg,transparent,#58acff,#ffe1b4);box-shadow:0 0 12px #61b4ff;animation:csttBootBar 1.35s cubic-bezier(.42,0,.58,1) infinite}
-#csttBootScreen .cstt-boot-status{font-size:11px;letter-spacing:.1em;color:#a6bad2;margin-top:12px}
+ background:radial-gradient(ellipse 42% 28% at 50% 46%,#438be520,transparent 100%);
+ animation:csttBootGlow 3s ease-in-out infinite alternate}
+#csttBootScreen .cstt-boot-content{width:min(100%,560px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;animation:csttBootIntro .6s cubic-bezier(.18,.85,.25,1) both}
+#csttBootScreen .cstt-boot-lockup{display:flex;align-items:center;justify-content:center;gap:18px;width:100%}
+#csttBootScreen .cstt-boot-mark{display:grid;place-items:center;width:clamp(86px,18vw,164px);height:clamp(86px,18vw,164px);flex:none;animation:csttBootMark .65s cubic-bezier(.18,.85,.25,1) both}
+#csttBootScreen .cstt-boot-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #76adff70)}
+#csttBootScreen .cstt-boot-type{min-width:0;text-align:left;overflow:hidden}
+#csttBootScreen .cstt-boot-wordmark{display:block;font-size:clamp(49px,11vw,110px);font-weight:950;line-height:.98;letter-spacing:-.04em;font-style:italic;padding-right:.12em;color:#fff;text-shadow:0 6px 26px #0005;
+ background:linear-gradient(112deg,#eef5ff 32%,#8ac8ff 46%,#fff 51%,#e5f0ff 62%);background-size:240% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:csttBootShine 2.8s ease-in-out infinite}
+#csttBootScreen .cstt-boot-tagline{display:block;margin:10px 0 0;font-size:clamp(8px,1.9vw,13px);font-weight:750;letter-spacing:.14em;color:#abc4df;text-transform:uppercase;white-space:nowrap}
+#csttBootScreen .cstt-boot-meter{width:min(100%,350px);margin-top:30px}
+#csttBootScreen .cstt-boot-track{width:100%;height:4px;overflow:hidden;background:#8db7e227;position:relative;transform:skewX(-20deg)}
+#csttBootScreen .cstt-boot-track::after{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:linear-gradient(90deg,transparent,#50a8ff 42%,#d7efff 84%,#ffb46b);box-shadow:0 0 14px #61b4ff;animation:csttBootBar 1.15s ease-in-out infinite}
+#csttBootScreen .cstt-boot-status{display:block;font-size:11px;font-weight:650;letter-spacing:.16em;color:#a6bad2;margin-top:12px;text-transform:uppercase}
 html.cstt-boot-fading:not(.cstt-booting) #csttBootScreen{animation:csttBootExit .36s ease-out both}
-@keyframes csttBootIntro{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes csttBootOrbit{from{transform:rotate(45deg)}to{transform:rotate(405deg)}}
-@keyframes csttBootSweep{0%{transform:translateX(-55%)}70%,100%{transform:translateX(55%)}}
-@keyframes csttBootBar{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+@keyframes csttBootIntro{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes csttBootMark{from{opacity:.2;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@keyframes csttBootGlow{from{opacity:.5}to{opacity:1}}
+@keyframes csttBootShine{0%,12%{background-position:100% 0}65%,100%{background-position:0 0}}
+@keyframes csttBootBar{from{transform:translateX(-110%)}to{transform:translateX(245%)}}
 @keyframes csttBootExit{from{opacity:1}to{opacity:0;visibility:hidden}}
-@media(max-height:430px){#csttBootScreen .cstt-boot-mark{width:80px;height:80px;margin-bottom:14px}#csttBootScreen .cstt-boot-mark img{width:62px;height:62px}#csttBootScreen .cstt-boot-tagline{margin-bottom:20px}}
-@media(prefers-reduced-motion:reduce){#csttBootScreen,#csttBootScreen::after,#csttBootScreen .cstt-boot-content,#csttBootScreen .cstt-boot-mark::after,#csttBootScreen .cstt-boot-track::after{animation:none!important}#csttBootScreen .cstt-boot-track::after{transform:translateX(82%)}html.cstt-boot-fading:not(.cstt-booting) #csttBootScreen{opacity:0;visibility:hidden!important}}
+@media(max-width:480px){#csttBootScreen .cstt-boot-lockup{gap:8px}#csttBootScreen .cstt-boot-meter{width:min(88%,300px);margin-top:24px}}
+@media(max-width:340px){#csttBootScreen .cstt-boot-lockup{flex-direction:column;gap:0}#csttBootScreen .cstt-boot-type{text-align:center}#csttBootScreen .cstt-boot-tagline{white-space:normal}}
+@media(prefers-reduced-motion:reduce){#csttBootScreen,#csttBootScreen::before,#csttBootScreen .cstt-boot-content,#csttBootScreen .cstt-boot-mark,#csttBootScreen .cstt-boot-wordmark,#csttBootScreen .cstt-boot-track::after{animation:none!important}#csttBootScreen .cstt-boot-track::after{transform:translateX(70%)}html.cstt-boot-fading:not(.cstt-booting) #csttBootScreen{opacity:0;visibility:hidden!important}}
 </style>
 <style>
 .side-ad-slot{position:fixed;z-index:0;top:92px;left:0;width:clamp(190px,calc((100vw - 1120px)/2 - 24px),320px);height:min(72vh,650px);display:none;align-items:center;justify-content:center;box-sizing:border-box;margin:0;padding:0;overflow:hidden;background:transparent;border:0;box-shadow:none;transform:none;pointer-events:none}.side-ad-slot.right{left:auto;right:0}.top{position:relative;z-index:2}.wrap{position:relative;z-index:1}.side-ad-slot.has-ad{display:flex}.side-ad-slot a{display:flex;width:100%;height:100%;margin:0;padding:0;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer}.side-ad-slot img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;object-fit:cover;object-position:center;border-radius:0;filter:none}.side-ad-admin-preview{height:110px;display:flex;align-items:center;justify-content:center;border:1px dashed #aeb9c5;border-radius:7px;background:repeating-conic-gradient(#e9edf2 0 25%,#fff 0 50%) 50%/18px 18px;overflow:hidden;margin:8px 0}.side-ad-admin-preview img{max-width:100%;max-height:100%;object-fit:contain}@media(max-width:1420px) and (min-width:1300px){.side-ad-slot{width:100px;height:100px}}@media(max-width:1100px){.side-ad-slot{display:none!important}}
@@ -15762,14 +15770,35 @@ html body .side-ad-slot.has-ad[data-fits="true"]{
 html body .side-ad-slot.has-ad[data-fits="true"] a{align-items:flex-start}
 html body .side-ad-slot.has-ad[data-fits="true"] img{object-fit:contain;object-position:center top}
 @media(max-width:1119px){html body .side-ad-slot{display:none!important}}
+</style><style id="cstt-shared-grid-background">
+/* Share the loading backdrop on all routes, preserving the selected theme and custom background setting. */
+html body[data-theme="night"][data-design]:not([data-custom-background="true"]),
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"]){
+ background-color:#08111e!important;background-image:var(--cstt-grid-night)!important;
+ background-size:auto!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+}
+html:not(.mvp-esports-2) body[data-theme="day"][data-design]:not([data-custom-background="true"]){
+ background-color:#e7eef6!important;background-image:var(--cstt-grid-day)!important;
+ background-size:auto!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+}
+html body[data-theme="night"][data-design][data-custom-background="true"],
+html.mvp-esports-2 body[data-theme][data-design][data-custom-background="true"]{
+ background-image:var(--cstt-grid-dark-lines),linear-gradient(var(--mvp-bg-overlay,rgba(8,12,18,.62)),var(--mvp-bg-overlay,rgba(8,12,18,.62))),var(--mvp-site-bg-image)!important;
+ background-size:auto,auto,auto,cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+}
+html:not(.mvp-esports-2) body[data-theme="day"][data-design][data-custom-background="true"]{
+ background-image:var(--cstt-grid-light-lines),var(--mvp-site-bg-image)!important;
+ background-size:auto,auto,cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+}
+html body[data-theme][data-design]:before{background:none!important;mix-blend-mode:normal!important}
 </style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
-  <div class="cstt-boot-mark" aria-hidden="true"><img src="/assets/cstt-logo.svg" alt="" width="94" height="94" fetchpriority="high"></div>
-  <strong class="cstt-boot-wordmark">CSTT</strong>
-  <span class="cstt-boot-tagline">Counter-Strike Top Team</span>
-  <div class="cstt-boot-track" aria-hidden="true"></div>
-  <span class="cstt-boot-status">Loading…</span>
+  <div class="cstt-boot-lockup">
+   <div class="cstt-boot-mark" aria-hidden="true"><img src="/assets/cstt-logo.svg" alt="" width="164" height="164" fetchpriority="high"></div>
+   <div class="cstt-boot-type"><strong class="cstt-boot-wordmark">CSTT</strong><span class="cstt-boot-tagline">Counter-Strike Top Team</span></div>
+  </div>
+  <div class="cstt-boot-meter"><div class="cstt-boot-track" aria-hidden="true"></div><span class="cstt-boot-status">Loading…</span></div>
  </div>
 </div>
 <script>
