@@ -64,7 +64,7 @@ export async function handleServerAgent(request,env,cors){
   const last=parse(hb?.setting_value);
   if(last?.device_id&&last.device_id!==device&&last.state!=="paused"&&new Date(hb.updated_at)>=new Date(current.updated_at)&&Date.now()-new Date(hb.updated_at).getTime()<60000)return fail("Другой менеджер уже подключён.",409,cors);
   const state=["idle","starting","running","ready","stopping","error","paused"].includes(p.state)?p.state:"idle";
-  const info={device_id:device,state,match_id:running||null,bot_support:p.bot_support===true,message:String(p.message||"").slice(0,200)};
+  const info={device_id:device,state,match_id:running||null,bot_support:p.bot_support===true,local_port:Number.isInteger(p.local_port)&&p.local_port>=1024&&p.local_port<=65535?p.local_port:null,local_join_enabled:p.local_join_enabled===true,local_join_status:["waiting","requested","failed","disabled"].includes(p.local_join_status)?p.local_join_status:null,message:String(p.message||"").slice(0,200)};
   // A stale or concurrently rotated key cannot refresh the lease.
   const leased=await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_at)
     SELECT ${HEART},${JSON.stringify(info)},now() WHERE EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key=${KEY} AND setting_value=${tokenHash})
