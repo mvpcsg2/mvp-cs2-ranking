@@ -15790,6 +15790,34 @@ html:not(.mvp-esports-2) body[data-theme="day"][data-design][data-custom-backgro
  background-size:auto,auto,cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
 html body[data-theme][data-design]:before{background:none!important;mix-blend-mode:normal!important}
+/* CSTT ambient background: animate only the fixed decorative layer.
+   Keep the grid, page layout, controls and custom wallpapers unchanged. */
+html body[data-theme="night"][data-design]:not([data-custom-background="true"])::before,
+html.mvp-esports-2 body[data-theme][data-design]::before{
+ background:radial-gradient(ellipse 52% 55% at 33% 40%,rgba(55,137,236,.24),transparent 74%),
+            radial-gradient(ellipse 47% 47% at 72% 61%,rgba(42,112,192,.19),transparent 75%),
+            radial-gradient(ellipse 35% 36% at 68% 28%,rgba(61,188,225,.09),transparent 72%)!important;
+}
+html:not(.mvp-esports-2) body[data-theme="day"][data-design]:not([data-custom-background="true"])::before{
+ background:radial-gradient(ellipse 52% 55% at 33% 40%,rgba(78,138,218,.14),transparent 74%),
+            radial-gradient(ellipse 47% 47% at 72% 61%,rgba(91,167,213,.10),transparent 75%)!important;
+}
+@keyframes csttAmbientDrift{
+ 0%,100%{transform:translate3d(-7%, -3%, 0) scale(.84);opacity:.64}
+ 35%{transform:translate3d(6%, -6%, 0) scale(.86);opacity:.98}
+ 68%{transform:translate3d(7%, 6%, 0) scale(.84);opacity:.78}
+}
+@media (prefers-reduced-motion:no-preference){
+ html body[data-theme][data-design]:not([data-custom-background="true"])::before,
+ html.mvp-esports-2 body[data-theme][data-design]::before{
+  animation:csttAmbientDrift 24s ease-in-out infinite;
+  pointer-events:none;
+ }
+}
+@media (prefers-reduced-motion:reduce){
+ html body[data-theme][data-design]::before{animation:none!important;transform:none;opacity:.64}
+}
+
 </style><style id="cstt-project-notice-style">
 /* Soft pulse around the existing live status dot, not the online counter. */
 html body #onlinePresence .online-presence-dot{position:relative;flex:0 0 8px;isolation:isolate;box-shadow:0 0 8px #29d98b75!important}
