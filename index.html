@@ -18979,8 +18979,7 @@ async function renderAppRoute(){
     }
     if(route.type==='tournament-event'){
       await openTournamentCenter();
-      await openTournamentOrganizerPage(route.organizerId);
-      await openTournamentBracket(route.eventId);
+      await openTournamentOrganizerPage(route.organizerId,route.eventId);
       return;
     }
     if(route.type==='streams'){await openStreamsCenter();return;}
@@ -19871,9 +19870,9 @@ async function openTournamentOrganizerPage(id,focusEventId=null){
  cleanupTournamentCenter();activeTournamentOrganizer=tournamentOrganizers.find(x=>String(x.id)===String(id))||null;
  if(!activeTournamentOrganizer){try{tournamentOrganizers=await mvpApiGet('/api/tournament-organizers')||[];activeTournamentOrganizer=tournamentOrganizers.find(x=>String(x.id)===String(id))||null;}catch(_){}}
  if(!activeTournamentOrganizer)return alert('Компания не найдена.');
- navigateAppRoute('/tournaments/organizers/'+encodeURIComponent(String(id)));
+ navigateAppRoute('/tournaments/organizers/'+encodeURIComponent(String(id))+(focusEventId!=null?'/events/'+encodeURIComponent(String(focusEventId)):''));
  selectedTournamentId=null;
- showMainWorkspace(`<div class="cstt-tourney-nav"><button class="btn" id="backTournamentOrganizers">← Назад к компаниям</button><div class="cstt-tourney-nav-brand">${organizerLogoMarkup(activeTournamentOrganizer,'small')}<span>${esc(activeTournamentOrganizer.name)}</span></div><button class="btn" id="closeTournamentCenter">CSTT ↗</button><nav id="csttCompanyEventNav" class="cstt-company-event-nav" aria-label="Турниры компании"></nav></div>${(activeTournamentOrganizer.is_owner||admin)?'<details class="cstt-tourney-owner"><summary>Управление компанией</summary><div id="organizerOwnersPanel"></div></details>':''}<div id="tournamentContent">Загружаем турниры…</div>`,true,'tourney-modal cstt-tourney-clean cstt-tourney-full cstt-tourney-company');bindCsttTournamentPageNav();document.getElementById('backTournamentOrganizers').onclick=()=>openTournamentCenter(true);document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};window.scrollTo(0,0);if(focusEventId!=null)document.getElementById('tournamentContent').dataset.focusEvent=String(focusEventId);if(activeTournamentOrganizer.is_owner||admin)await loadTournamentOrganizerOwners();await loadTournamentEventsPage();
+ showMainWorkspace(`<div class="cstt-tourney-nav"><button class="btn" id="backTournamentOrganizers">← Назад к компаниям</button><div class="cstt-tourney-nav-brand">${organizerLogoMarkup(activeTournamentOrganizer,'small')}<span>${esc(activeTournamentOrganizer.name)}</span></div><button class="btn" id="closeTournamentCenter">CSTT ↗</button><nav class="cstt-company-section-nav" aria-label="Разделы турнира"><button type="button" data-tourney-jump=".tourney-hero">Обзор</button><button type="button" data-tourney-jump="#csttCompanyBracket .tourney-section">Сетка</button><button type="button" data-tourney-jump="#csttTournamentParticipants">Команды</button></nav><nav id="csttCompanyEventNav" class="cstt-company-event-nav" aria-label="Турниры компании"></nav></div>${(activeTournamentOrganizer.is_owner||admin)?'<details class="cstt-tourney-owner"><summary>Управление компанией</summary><div id="organizerOwnersPanel"></div></details>':''}<div id="tournamentContent">Загружаем турниры…</div>`,true,'tourney-modal cstt-tourney-clean cstt-tourney-full cstt-tourney-company');bindCsttTournamentPageNav();document.getElementById('backTournamentOrganizers').onclick=()=>openTournamentCenter(true);document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};window.scrollTo(0,0);if(focusEventId!=null)document.getElementById('tournamentContent').dataset.focusEvent=String(focusEventId);if(activeTournamentOrganizer.is_owner||admin)await loadTournamentOrganizerOwners();await loadTournamentEventsPage();if(!isSeasonReadOnly()&&document.getElementById('mainWorkspacePanel')?.classList.contains('cstt-tourney-company'))tournamentRefreshTimer=setInterval(()=>loadTournamentIntoModal(),30000);
 }
 async function openTournamentApplications(){
  if(!(admin||can('manage_tournament_applications')))return;
@@ -19957,7 +19956,7 @@ async function loadTournamentEventsPage(){
  const host=document.getElementById('tournamentContent');if(!host||!activeTournamentOrganizer)return;
  try{
  const organizer=activeTournamentOrganizer;
- const rows=await mvpApiGet('/api/tournaments?organizer_id='+encodeURIComponent(organizer.id))||[];
+ const rows=isViewingHistoricalData()?(snapshotRows('tournaments')||[]).filter(row=>String(row.organizer_id)===String(organizer.id)):isFutureSeason()?[]:await mvpApiGet('/api/tournaments?organizer_id='+encodeURIComponent(organizer.id))||[];
  if(!host.isConnected||activeTournamentOrganizer!==organizer||!document.getElementById('mainWorkspacePanel')?.classList.contains('cstt-tourney-company'))return;
  const sorted=sortCompanyEvents(rows);
  const selected=sorted.find(x=>String(x.id)===host.dataset.focusEvent)||sorted[0];
@@ -19968,21 +19967,36 @@ async function loadTournamentEventsPage(){
   nav.innerHTML=sorted.map(row=>`<button type="button" class="cstt-company-event-tab" data-focus-event="${esc(row.id)}" aria-pressed="${row===selected}" title="${esc(row.name)}"><i class="${tournamentStatusClass(row.event_status)}" aria-hidden="true"></i><span>${esc(row.name)}</span><small>${tournamentStatusLabel(row.event_status)}</small></button>`).join('');
   nav.hidden=!sorted.length;
  }
- host.innerHTML=`${canManageActiveTournament()?`<details class="cstt-company-management"><summary>Управление турнирами</summary><div class="tourney-create-event"><button class="btn primary" id="newTournamentEvent">＋ Новый турнир</button>${(admin||can('manage_tournament_applications'))?'<button class="btn" id="openTournamentApplications">Заявки команд</button>':''}</div></details><div id="tourneyEventEditor"></div>`:''}<div class="cstt-company-showcase">${sorted.length?sorted.map(row=>`<section class="cstt-company-event-view" data-event-view="${esc(row.id)}" ${row===selected?'':'hidden'}>${tournamentEventCardMarkup(row)}</section>`).join(''):'<div class="tourney-empty"><b>Турниров пока нет.</b></div>'}</div><details class="cstt-company-about"><summary>О компании · ${esc(organizer.name)}</summary><div class="tourney-events-banner"><div class="tourney-events-brand">${organizerLogoMarkup(organizer)}<div><h2>${esc(organizer.name)}</h2><p>${esc(organizer.description||'Турниры по Counter-Strike')}</p></div></div><div class="cstt-company-metrics"><div><strong>${rows.length}</strong><span>ВСЕГО ТУРНИРОВ</span></div><div><strong>${active.length}</strong><span>ТЕКУЩИЕ И ПРЕДСТОЯЩИЕ</span></div><div><strong>${done.length}</strong><span>ЗАВЕРШЁННЫЕ</span></div></div></div></details><div class="tourney-directory-foot"><span>${esc(organizer.name.toUpperCase())}</span><span>POWERED BY <b>CSTT</b></span></div>`;
- const focusEvent=(id)=>{
-  if(!sorted.some(row=>String(row.id)===id))return;
-  host.dataset.focusEvent=id;
-  host.querySelectorAll('[data-event-view]').forEach(view=>view.hidden=view.dataset.eventView!==id);
-  nav?.querySelectorAll('[data-focus-event]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.focusEvent===id)));
-  window.scrollTo(0,0);
+ host.innerHTML=`${canManageActiveTournament()?`<details class="cstt-company-management"><summary>Управление турнирами</summary><div class="tourney-create-event"><button class="btn primary" id="newTournamentEvent">＋ Новый турнир</button>${(admin||can('manage_tournament_applications'))?'<button class="btn" id="openTournamentApplications">Заявки команд</button>':''}</div></details><div id="tourneyEventEditor"></div>`:''}<div class="cstt-company-showcase"><div id="csttCompanyBracket"></div></div><details class="cstt-company-about"><summary>О компании · ${esc(organizer.name)}</summary><div class="tourney-events-banner"><div class="tourney-events-brand">${organizerLogoMarkup(organizer)}<div><h2>${esc(organizer.name)}</h2><p>${esc(organizer.description||'Турниры по Counter-Strike')}</p></div></div><div class="cstt-company-metrics"><div><strong>${rows.length}</strong><span>ВСЕГО ТУРНИРОВ</span></div><div><strong>${active.length}</strong><span>ТЕКУЩИЕ И ПРЕДСТОЯЩИЕ</span></div><div><strong>${done.length}</strong><span>ЗАВЕРШЁННЫЕ</span></div></div></div></details><div class="tourney-directory-foot"><span>${esc(organizer.name.toUpperCase())}</span><span>POWERED BY <b>CSTT</b></span></div>`;
+ const bracket=host.querySelector('#csttCompanyBracket');
+ const focusEvent=(row,changeRoute=false)=>{
+  if(!row){activeTournament=null;selectedTournamentId=null;bracket.innerHTML='<div class="tourney-empty"><b>Турниров пока нет.</b></div>';syncCsttTournamentPageNav();return;}
+  const id=String(row.id);
+  if(changeRoute&&(host.querySelector('#tourneyEventForm')||host.querySelector('#tourneyEditForm')||host.querySelector('.tourney-match-admin[open]'))&&!confirm('Переключить турнир и закрыть текущую форму без сохранения?'))return;
+  if(changeRoute&&host.querySelector('form button[type="submit"]:disabled'))return;
+  if(changeRoute){const ed=host.querySelector('#tourneyEventEditor');if(ed)ed.innerHTML='';}
+  host.dataset.focusEvent=id;selectedTournamentId=id;activeTournament=row;
+  nav?.querySelectorAll('button[data-focus-event]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.focusEvent===id)));
+  bracket.innerHTML=tournamentMarkup(row);
+  const hero=bracket.querySelector('.tourney-hero');
+  if(hero){
+   const actions=document.createElement('div');actions.className='cstt-company-hero-actions';
+   actions.innerHTML=(row.allow_captain_registration&&row.event_status!=='completed'&&row.bracket_data?.platform!=='faceit'?'<button class="btn primary" data-apply-event="'+esc(id)+'">Подать заявку на участие</button>':'')+(canManageActiveTournament()?'<button class="btn" data-edit-event="'+esc(id)+'">Настроить турнир</button>':'');
+   if(canManageActiveTournament()&&row.bracket_data?.platform==='faceit')actions.innerHTML+='<button class="btn danger" data-delete-event="'+esc(id)+'">Удалить турнир</button>';if(actions.innerHTML)hero.appendChild(actions);
+  }
+  bindTournamentControls(bracket);
+  if(row._resolved?.isSwiss)drawSwissBracketConnections(bracket,row._resolved.swissRounds);
+  syncCsttTournamentPageNav();
+  if(changeRoute){navigateAppRoute('/tournaments/organizers/'+encodeURIComponent(String(organizer.id))+'/events/'+encodeURIComponent(id));window.scrollTo(0,0);}
+ bracket.querySelectorAll('[data-apply-event]').forEach(b=>b.onclick=async()=>{if(!currentUser)return alert('Войди в аккаунт, чтобы подать заявку.');b.disabled=true;try{const r=await client.rpc('captain_apply_tournament',{p_tournament_id:b.dataset.applyEvent});if(r.error)throw r.error;alert('Заявка отправлена администратору.');}catch(e){alert(niceError(e));b.disabled=false;}});
+ bracket.querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>{const row=rows.find(x=>String(x.id)===String(b.dataset.editEvent)),ed=host.querySelector('#tourneyEventEditor');ed.innerHTML=tournamentEventFormMarkup(row);bindTournamentEventForm(host);ed.scrollIntoView({block:'start'});});
+ bracket.querySelectorAll('[data-delete-event]').forEach(b=>b.onclick=async()=>{const row=rows.find(x=>String(x.id)===String(b.dataset.deleteEvent));if(!row||!confirm('Удалить турнир вместе с сеткой и результатами?'))return;const {error}=await client.from('mvp_tournaments').delete().eq('id',row.id);if(error)alert(niceError(error));else await loadTournamentEventsPage();});
+
  };
- nav?.querySelectorAll('[data-focus-event]').forEach(button=>button.onclick=()=>focusEvent(button.dataset.focusEvent));
+ nav?.querySelectorAll('button[data-focus-event]').forEach(button=>button.onclick=()=>{if(tournamentLoadBusy)return;focusEvent(sorted.find(row=>String(row.id)===button.dataset.focusEvent),true);});
+ focusEvent(selected);
  const add=host.querySelector('#newTournamentEvent');if(add)add.onclick=()=>{const ed=host.querySelector('#tourneyEventEditor');ed.innerHTML=tournamentEventFormMarkup();bindTournamentEventForm(host);ed.scrollIntoView({block:'start'});};
  const apps=host.querySelector('#openTournamentApplications');if(apps)apps.onclick=openTournamentApplications;
- host.querySelectorAll('[data-open-event]').forEach(b=>b.onclick=()=>openTournamentBracket(b.dataset.openEvent));
- host.querySelectorAll('[data-apply-event]').forEach(b=>b.onclick=async()=>{if(!currentUser)return alert('Войди в аккаунт, чтобы подать заявку.');b.disabled=true;try{const r=await client.rpc('captain_apply_tournament',{p_tournament_id:b.dataset.applyEvent});if(r.error)throw r.error;alert('Заявка отправлена администратору.');}catch(e){alert(niceError(e));b.disabled=false;}});
- host.querySelectorAll('[data-edit-event]').forEach(b=>b.onclick=()=>{const row=rows.find(x=>String(x.id)===String(b.dataset.editEvent)),ed=host.querySelector('#tourneyEventEditor');ed.innerHTML=tournamentEventFormMarkup(row);bindTournamentEventForm(host);ed.scrollIntoView({block:'start'});});
- host.querySelectorAll('[data-delete-event]').forEach(b=>b.onclick=async()=>{const row=rows.find(x=>String(x.id)===String(b.dataset.deleteEvent));if(!row||!confirm('Удалить турнир вместе с сеткой и результатами?'))return;const {error}=await client.from('mvp_tournaments').delete().eq('id',row.id);if(error)alert(niceError(error));else await loadTournamentEventsPage();});
  }catch(e){host.innerHTML=`<div class="tourney-empty"><b>Не удалось загрузить турниры.</b><br>${esc(niceError(e))}</div>`;}
 }
 function sortCompanyEvents(rows){
@@ -19993,7 +20007,7 @@ function sortCompanyEvents(rows){
   return String(a.start_date||'9999').localeCompare(String(b.start_date||'9999'));
  });
 }
-function tournamentEventCardMarkup(row){const status=String(row.event_status||'upcoming'),done=status==='completed',faceit=row.bracket_data?.platform==='faceit',swiss=!faceit&&row.bracket_data?.bracket_format==='swiss';return `<article class="tourney-event-card ${done?'is-completed':''}"><div class="tourney-event-accent"></div><div class="tourney-event-main"><div class="tourney-event-meta"><span class="tourney-status-pill ${tournamentStatusClass(status)}"><i></i>${tournamentStatusLabel(status)}</span><span>${tournamentDateRange(row)}</span>${faceit?'<b class="badge">FACEIT</b>':''}</div><div class="cstt-event-title-row"><div><h3>${esc(row.name)}</h3><p>${esc(row.description||'Турнир по Counter-Strike')}</p><div class="tourney-event-actions"><button class="btn primary" data-open-event="${esc(row.id)}">${faceit?'Информация ↗':'Открыть сетку ↗'}</button>${canManageActiveTournament()?`<button class="btn" data-edit-event="${esc(row.id)}">Настроить</button><button class="btn tourney-danger-btn" data-delete-event="${esc(row.id)}">×</button>`:''}${faceit&&row.bracket_data?.registration_url?'<a class="btn tourney-apply-compact" href="'+esc(row.bracket_data.registration_url)+'" target="_blank" rel="noopener noreferrer">Регистрация на FACEIT ↗</a>':row.allow_captain_registration&&!done?'<button class="btn tourney-apply-compact" data-apply-event="'+esc(row.id)+'">Подать заявку на участие</button>':''}</div></div>${organizerLogoMarkup(activeTournamentOrganizer)}</div><div class="tourney-event-stats"><div><strong>${tournamentPrize(row)}</strong><small>ПРИЗОВОЙ ФОНД</small></div><div><strong>${faceit?'FACEIT':Number(row.team_count)||8}</strong><small>${faceit?'ПЛАТФОРМА':'КОМАНД В СЕТКЕ'}</small></div><div><strong>${faceit?'ВНЕШНЯЯ СЕТКА':swiss?'SWISS · BO'+Number(row.best_of||3):'BO'+Number(row.best_of||3)}</strong><small>${faceit?'МАТЧИ НА FACEIT':swiss?'ШВЕЙЦАРСКАЯ СИСТЕМА':'ФОРМАТ МАТЧЕЙ'}</small></div></div>${tournamentTrophyItems(row.bracket_data).length?'<div class="cstt-event-awards"><h4>Награды турнира</h4>'+tournamentTrophyMarkup(row.bracket_data)+'</div>':''}</div></article>`;}function bindTournamentEventForm(host){
+function bindTournamentEventForm(host){
  const f=host.querySelector('#tourneyEventForm');
  if(f)f.addEventListener('submit',saveTournamentEvent);
  const trophyList=f?.querySelector('#tourneyEventTrophyList');
@@ -20243,10 +20257,7 @@ async function openTournamentResultsPage(id,tournamentName=''){
 }
 async function openTournamentBracket(id){
  if(!activeTournamentOrganizer)return;
- selectedTournamentId=String(id);
- navigateAppRoute('/tournaments/organizers/'+encodeURIComponent(String(activeTournamentOrganizer.id))+'/events/'+encodeURIComponent(String(id)));
- cleanupTournamentCenter();
- showMainWorkspace(`<div class="cstt-tourney-nav"><button class="btn" id="backToOrganizerEvents">← Назад к турнирам</button><div class="cstt-tourney-nav-brand">${organizerLogoMarkup(activeTournamentOrganizer,'small')}<span>${esc(activeTournamentOrganizer.name)}</span></div><nav aria-label="Навигация турнира"><button type="button" data-tourney-jump=".tourney-hero">Обзор</button><button type="button" data-tourney-jump=".tourney-section">Сетка</button><button type="button" data-tourney-jump="#csttTournamentParticipants">Команды</button></nav><button class="btn" id="closeTournamentBracket">CSTT ↗</button></div><div id="tournamentContent">Загружаем сетку…</div>`,true,'tourney-modal cstt-tourney-clean cstt-tourney-full cstt-tourney-event');bindCsttTournamentPageNav();window.scrollTo(0,0);document.getElementById('backToOrganizerEvents').onclick=()=>openTournamentOrganizerPage(activeTournamentOrganizer.id,id);document.getElementById('closeTournamentBracket').onclick=()=>{closeMainWorkspace();};await loadTournamentIntoModal(true);if(!isSeasonReadOnly())tournamentRefreshTimer=setInterval(()=>loadTournamentIntoModal(),30000);
+ return openTournamentOrganizerPage(activeTournamentOrganizer.id,id);
 }
 
 function deriveTournamentPlacements(tournament,resolved){
@@ -20397,7 +20408,7 @@ function tournamentSwissRoundsMarkup(tournament,resolved){
     {title:'РАУНД 4',keys:['2-1','1-2']},
     {title:'РАУНД 5',keys:['2-2']}
   ];
-  const stageCards=progression.map((column,index)=>'<div class="swiss-progression-column" data-progression="'+(index+1)+'">'+column.keys.map(key=>stageMarkup(stages.find(stage=>stage.key===key))).join('')+'</div>').join('');
+  const stageCards=progression.map((column,index)=>'<div class="swiss-progression-column" data-progression="'+(index+1)+'"><div class="cstt-swiss-round-label">'+column.title+'</div>'+column.keys.map(key=>stageMarkup(stages.find(stage=>stage.key===key))).join('')+'</div>').join('');
   const advancing=(resolved.standings||[]).filter(entry=>entry.status==='qualified');
   const eliminated=(resolved.standings||[]).filter(entry=>entry.status==='eliminated');
   const teamRows=(entries,kind)=>entries.map(entry=>'<div class="swiss-outcome-team '+kind+'"><span class="swiss-outcome-name">'+esc(entry.team.name)+'</span><b>'+entry.wins+'–'+entry.losses+'</b></div>').join('');
@@ -20436,7 +20447,12 @@ function tournamentMarkup(tournament){
 }
 async function loadTournamentIntoModal(force=false){
   const host=document.getElementById('tournamentContent');if(!host||tournamentLoadBusy)return;
-  if(!force && tournamentHasOpenEditor(host)){tournamentRefreshPending=true;return;}
+  if(!force && (tournamentHasOpenEditor(host)||host.querySelector('#tourneyEventForm,#tourneyEditForm'))){tournamentRefreshPending=true;return;}
+  if(document.getElementById('mainWorkspacePanel')?.classList.contains('cstt-tourney-company')){
+    tournamentLoadBusy=true;
+    try{await loadTournamentEventsPage();tournamentRefreshPending=false;}finally{tournamentLoadBusy=false;}
+    return;
+  }
   tournamentLoadBusy=true;
   try{
     let data=null;
@@ -25166,4 +25182,41 @@ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney
 html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company .cstt-company-event-tab:hover{background:#28363e!important}
 html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company .cstt-company-showcase .tourney-event-actions{align-items:center!important;gap:8px!important;padding-top:12px!important}
 .cstt-company-showcase .tourney-event-actions .tourney-apply-compact{margin:0!important}
+</style>
+
+<style id="cstt-company-inline-bracket">
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company .cstt-company-showcase{width:100%;margin:12px 0 32px}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket{width:100%;min-width:0}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .tourney-hero{padding:clamp(20px,3vw,48px) 0 26px!important;margin:0 0 24px!important;border:0!important;border-bottom:1px solid #3a464d!important;background:none!important;box-shadow:none!important;border-radius:0!important;scroll-margin-top:155px}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .tourney-title{font-size:clamp(35px,5vw,76px)!important;font-weight:780!important;letter-spacing:-.04em!important;line-height:1.04!important;overflow-wrap:anywhere;margin:12px 0 18px!important;white-space:normal!important}
+#csttCompanyBracket .tourney-hero-top{gap:20px!important}
+#csttCompanyBracket .tourney-hero-top>div{min-width:0}
+#csttCompanyBracket .cstt-tourney-description{max-width:80ch!important;font-size:clamp(13px,1.3vw,16px)!important;line-height:1.7!important;white-space:pre-wrap;overflow-wrap:anywhere}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .tourney-hero-facts{background:transparent!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-block:1px solid #303d45!important;margin:24px 0 16px!important;padding:14px 0!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .tourney-hero-facts>div{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:10px 12px!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .tourney-hero-facts strong{font-size:clamp(22px,3vw,44px)!important;line-height:1.1!important;letter-spacing:-.025em}
+#csttCompanyBracket .cstt-company-hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .tourney-section{margin:22px 0!important;padding:15px!important;scroll-margin-top:160px;box-shadow:none!important}
+#csttCompanyBracket .tourney-adminbar[hidden],.cstt-company-section-nav button[hidden]{display:none!important}
+#csttCompanyBracket .tourney-adminbar{margin:6px 0!important}
+#csttCompanyBracket #tourneyCreateHost{scroll-margin-top:155px}
+#mainWorkspacePanel.cstt-tourney-company .cstt-company-section-nav{display:flex;gap:5px;margin-left:auto;max-width:100%}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company .cstt-company-section-nav button{background:transparent!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company .cstt-company-section-nav button:hover{border-bottom-color:#91a9b0!important;color:#eef3f6!important}
+#csttCompanyBracket .swiss-flow-scroll{max-width:100%;overflow-x:auto}
+#csttCompanyBracket .tourney-rounds{max-width:100%}
+@media(max-width:700px){#csttCompanyBracket .tourney-hero-top{flex-wrap:wrap!important}#csttCompanyBracket .tourney-hero-facts{gap:4px!important}#csttCompanyBracket .tourney-section{padding:8px!important}.cstt-company-section-nav{order:6!important;margin:0!important}}
+</style>
+
+<style id="cstt-inline-bracket-round-layout">
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel.cstt-tourney-company #tournamentContent{width:100%!important;max-width:1760px!important;padding:16px clamp(14px,3vw,54px) 48px!important}
+#csttCompanyBracket .cstt-swiss-round-label{font-size:11px;letter-spacing:.08em;font-weight:700;color:#9eafb8;padding:8px 0;border-bottom:1px solid #35424a;margin-bottom:0}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .swiss-flow-board{width:100%!important;min-width:1050px!important;grid-template-columns:repeat(5,minmax(150px,1fr)) minmax(150px,1fr)!important;gap:18px!important;align-items:start!important}
+html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney-company #csttCompanyBracket .swiss-final-column{padding-top:30px}
+#csttCompanyBracket .swiss-stage-column .tourney-teamline{min-height:26px!important;padding:4px 6px!important}
+#csttCompanyBracket .swiss-stage-column .tourney-team-name{font-size:11px!important}
+#csttCompanyBracket .swiss-stage-column .tourney-team-score{font-size:11px!important}
+#csttCompanyBracket .swiss-stage-column .tourney-team-logo{width:16px!important;height:16px!important}
+#csttCompanyBracket .swiss-stage-column .tourney-match-top{font-size:9px!important}
+#csttCompanyBracket .swiss-stage-column .tourney-match-hint{font-size:9px!important}
 </style>
