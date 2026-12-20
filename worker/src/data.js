@@ -81,6 +81,11 @@ const TABLES = {
     permission: "manage_support",
     special: "support",
   },
+  mvp_team_points_audit: {
+    read: ["id","team_name","old_points","new_points","delta","actor_type","actor_username","source","created_at"],
+    write: [],
+    adminReadOnly: true,
+  },
   profiles: {
     read: ["id","email","username","role","permissions","created_at"],
     write: [],
@@ -166,6 +171,12 @@ async function runQuery(sql, body, user, cors) {
   const table=requestedTable==="profiles"?"mvp_auth_users":requestedTable;
   const isRead=body.action==="select";
   if(!["select","insert","update","delete","upsert"].includes(body.action))return fail("Недопустимая операция.",400,cors);
+
+  // The audit journal must never be readable by non-admins or mutable through the generic API.
+  if(config.adminReadOnly){
+    if(!user)return fail("Требуется вход в аккаунт.",401,cors);
+    if(user.role!=="admin" || !isRead)return fail("История очков доступна только администратору и только для чтения.",403,cors);
+  }
 
   if(requestedTable==="profiles"){
     if(!user)return fail("Требуется вход в аккаунт.",401,cors);
