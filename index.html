@@ -15838,14 +15838,21 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-
 .cstt-daily-preview{min-height:190px;border-color:var(--card-accent);background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--card-accent),transparent 80%),transparent 65%),linear-gradient(150deg,#253951,#101e34)}.cstt-daily-preview .cstt-daily-symbol{width:91px;height:91px;font-size:52px}.cstt-daily-caption{font-size:11px;color:#b1c6df}.cstt-daily-quality{font-size:10px;font-weight:800;color:var(--card-accent);text-transform:uppercase;letter-spacing:.045em}.cstt-daily-name{font-weight:800;font-size:13px;overflow-wrap:anywhere}
 .cstt-daily-info{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .cstt-daily-admin{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid #405b7f;border-radius:9px;background:#17283e}.cstt-daily-admin select{max-width:100%;color:#eaf3ff;background:#17263a;border:1px solid #405b7f;border-radius:6px;padding:8px}
-.cstt-daily-reveal{position:relative;overflow:hidden;display:grid;grid-template-columns:90px 1fr;align-items:center;gap:16px;padding:17px;border-radius:11px;border:1px solid var(--card-accent);background:linear-gradient(115deg,#182637,#152339);box-shadow:0 0 20px color-mix(in srgb,var(--card-accent),transparent 87%);isolation:isolate}
-.cstt-daily-reveal:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--card-accent),transparent 72%) 49%,transparent 70%);transform:translateX(-110%);animation:csttDailySweep .85s ease-out both}
-.cstt-daily-reveal .cstt-daily-symbol{width:75px;height:75px;font-size:45px;animation:csttDailyReveal .55s cubic-bezier(.15,.8,.25,1) both}.cstt-daily-reveal strong{font-size:18px;display:block;margin:4px 0}
-.cstt-daily-reveal .cstt-daily-quality{font-size:12px}
-@keyframes csttDailyReveal{from{opacity:0;transform:translateX(-12px) scale(.92)}to{opacity:1;transform:translateX(0) scale(1)}}
+
+.cstt-daily-reveal{position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:center;gap:12px;padding:18px 20px 20px;min-height:230px;border-radius:12px;border:1px solid color-mix(in srgb,var(--card-accent),#213851 42%);background:radial-gradient(ellipse at 50% 54%,color-mix(in srgb,var(--card-accent),transparent 82%),transparent 65%),#121f34;color:#edf6ff}
+.cstt-daily-reveal:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(90deg,#6e8fb51a 1px,transparent 1px),linear-gradient(#6e8fb51a 1px,transparent 1px);background-size:27px 27px;mask-image:radial-gradient(ellipse,black,transparent 86%);pointer-events:none}
+.cstt-daily-reveal:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 25%,color-mix(in srgb,var(--card-accent),transparent 82%) 49%,transparent 70%);transform:translateX(-110%);animation:csttDailySweep 1.05s ease-out both;pointer-events:none}
+.cstt-daily-reveal-head{font-size:11px;font-weight:800;letter-spacing:.085em;text-transform:uppercase;color:#b9c9dc;text-align:center}
+.cstt-daily-reveal-card{position:relative;display:grid;justify-items:center;gap:7px;min-width:170px;padding:15px 20px 13px;border:1px solid var(--card-accent);border-radius:13px;background:linear-gradient(150deg,#263955,#142238);box-shadow:0 10px 24px #080f1c99;animation:csttDailyReveal .78s cubic-bezier(.16,.76,.25,1) both}
+.cstt-daily-reveal-card:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:csttDailyBadgeLight .8s .25s ease-out both}
+.cstt-daily-reveal .cstt-daily-symbol{width:93px;height:93px;font-size:53px;border-radius:20px;animation:none}
+.cstt-daily-reveal strong{font-size:19px;display:block;margin:0;text-align:center}.cstt-daily-reveal .cstt-daily-quality{font-size:11px}
+.cstt-daily-reveal .cstt-daily-reveal-status{font-size:12px;text-align:center;color:#c5d5e7}
+@keyframes csttDailyReveal{0%{opacity:0;transform:translateX(-45px) scale(.93)}65%{opacity:1;transform:translateX(0) scale(1.02)}100%{opacity:1;transform:translateX(0) scale(1)}}
 @keyframes csttDailySweep{to{transform:translateX(110%)}}
+@keyframes csttDailyBadgeLight{0%{box-shadow:0 0 0 transparent}60%{box-shadow:0 0 25px color-mix(in srgb,var(--card-accent),transparent 69%)}100%{box-shadow:0 0 12px color-mix(in srgb,var(--card-accent),transparent 83%)}}
 @media(max-width:620px){.cstt-daily-hero{grid-template-columns:1fr;padding:16px;gap:11px}.cstt-daily-preview{min-height:145px}.cstt-daily-strip{grid-template-columns:repeat(7,minmax(105px,1fr))}}
-@media(prefers-reduced-motion:reduce){.cstt-daily-reveal:after,.cstt-daily-reveal .cstt-daily-symbol{animation:none}}
+@media(prefers-reduced-motion:reduce){.cstt-daily-reveal:after,.cstt-daily-reveal-card,.cstt-daily-reveal-card:after{animation:none}}
 
 .cstt-daily-gallery{border:1px solid #3b577a;background:radial-gradient(ellipse at 50% 0%,#263d5a 0%,transparent 72%),#101c30;border-radius:12px;padding:14px;min-width:0;display:grid;gap:12px}
 .cstt-daily-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -19031,7 +19038,7 @@ async function openCsttDaily(){
     const target=root.querySelector(isPreview?'#csttDailyAdminReveal':'#csttDailyReveal');
     if(!target||!active())return;
     const [name,symbol,color,quality]=cards[index];
-    target.innerHTML='<div class="cstt-daily-reveal" style="--card-accent:'+color+'"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div><div class="cstt-daily-quality">'+quality+'</div><strong>'+name+'</strong><div class="cstt-daily-caption">'+(isPreview?'Предпросмотр · не добавлен в коллекцию':'Добавлен в твою коллекцию')+'</div></div></div>';
+    target.innerHTML='<div class="cstt-daily-reveal" style="--card-accent:'+color+'"><div class="cstt-daily-reveal-head">'+(isPreview?'Предпросмотр · '+name:'Получен значок · '+name)+'</div><div class="cstt-daily-reveal-card"><div class="cstt-daily-symbol" aria-hidden="true">'+symbol+'</div><div class="cstt-daily-quality">'+quality+'</div><strong>'+name+'</strong></div><div class="cstt-daily-reveal-status">'+(isPreview?'Предпросмотр · не добавлен в коллекцию':'Добавлен в твою коллекцию')+'</div></div>';
     playCue();
   }
   function renderState(){
