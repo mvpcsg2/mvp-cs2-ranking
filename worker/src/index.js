@@ -108,6 +108,37 @@ export default {
       return json({ ok: false, error: "Предпросмотр доступен только для чтения, пока не подключена отдельная тестовая база." }, 409, cors);
     }
 
+
+    if (previewUrl.pathname === "/api/cstt-daily") {
+      if (!["GET", "POST"].includes(request.method)) return json({ok:false,error:"Method not allowed"},405,cors);
+      try {
+        const sql = getSql(env);
+        const user = await getSessionUser(sql, request);
+        if (!user) return json({ok:false,error:"Войди в аккаунт CSTT."},401,cors);
+        let claimed = false;
+        if (request.method === "POST") {
+          const updated = await sql`
+            INSERT INTO public.cstt_daily_rewards (user_id, claim_count, last_claim_at)
+              VALUES (${user.id}::uuid, 1, now())
+            ON CONFLICT (user_id) DO UPDATE SET
+              claim_count = cstt_daily_rewards.claim_count + 1,
+              last_claim_at = now()
+            WHERE cstt_daily_rewards.last_claim_at <= now() - interval '24 hours'
+            RETURNING claim_count`;
+          claimed = updated.length > 0;
+        }
+        const rows = await sql`
+          SELECT coalesce(d.claim_count, 0) AS claim_count,
+            d.last_claim_at + interval '24 hours' AS next_at,
+            now() AS server_now
+          FROM (SELECT 1) AS base
+          LEFT JOIN public.cstt_daily_rewards d ON d.user_id = ${user.id}::uuid`;
+        return json({ok:true,data:{...rows[0],claimed}},200,cors);
+      } catch (error) {
+        console.error("CSTT Daily unavailable", error?.message);
+        return json({ok:false,error:"Коллекция временно недоступна."},503,cors);
+      }
+    }
     if (previewUrl.pathname === "/api/presence" || previewUrl.pathname === "/api/presence/users" || previewUrl.pathname === "/api/presence/history") {
       if (!env.HYPERDRIVE?.connectionString && !env.DATABASE_URL) {
         return json({ ok: false, error: "Database connection is not configured" }, 500, cors);
