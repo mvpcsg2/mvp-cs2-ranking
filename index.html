@@ -15790,6 +15790,36 @@ html:not(.mvp-esports-2) body[data-theme="day"][data-design][data-custom-backgro
  background-size:auto,auto,cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
 html body[data-theme][data-design]:before{background:none!important;mix-blend-mode:normal!important}
+</style><style id="cstt-project-notice-style">
+/* Soft pulse around the existing live status dot, not the online counter. */
+html body #onlinePresence .online-presence-dot{position:relative;flex:0 0 8px;isolation:isolate;box-shadow:0 0 8px #29d98b75!important}
+html body #onlinePresence .online-presence-dot::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid #3ceca1;animation:csttPresencePulse 2.2s ease-out infinite;pointer-events:none}
+@keyframes csttPresencePulse{0%{transform:scale(1);opacity:.85}75%,100%{transform:scale(2.35);opacity:0}}
+#csttProjectNotice{box-sizing:border-box;position:fixed;inset:0;margin:auto!important;width:min(560px,calc(100vw - 32px));height:max-content;max-height:calc(100dvh - 32px);overflow-y:auto;padding:0!important;border:1px solid #496580;border-radius:16px;background:#101d2e;color:#eff5ff;box-shadow:0 26px 100px #000b;font:15px/1.6 system-ui,sans-serif}
+#csttProjectNotice:not([open]){display:none!important}
+#csttProjectNotice[open]{animation:csttProjectNoticeEnter .28s cubic-bezier(.15,.8,.25,1) both}
+#csttProjectNotice::backdrop{background:#050b14cc;backdrop-filter:blur(5px)}
+#csttProjectNotice .cstt-notice-head{display:flex;align-items:center;gap:14px;padding:22px 24px 18px;background:linear-gradient(115deg,#244262,#16273d 72%);border-bottom:1px solid #47617a}
+#csttProjectNotice .cstt-notice-logo{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:10px;background:#0c1a2e;border:1px solid #5679a0}
+#csttProjectNotice .cstt-notice-logo img{display:block;width:40px;height:40px;object-fit:contain}
+#csttProjectNotice .cstt-notice-brand{display:block;color:#a8c9ef;font-size:10px;font-weight:800;letter-spacing:.15em}
+#csttProjectNotice h2{color:#f4f8ff!important;font-size:clamp(20px,4.6vw,27px);line-height:1.2;font-weight:800;margin:3px 0 0}
+#csttProjectNotice .cstt-notice-body{padding:21px 24px 12px;color:#dce7f3}
+#csttProjectNotice .cstt-notice-body p{margin:0 0 15px;color:inherit;font-size:14px}
+#csttProjectNotice .cstt-notice-rights{border-left:3px solid #81b9ff;padding:3px 0 3px 13px;color:#bed3e9!important}
+#csttProjectNotice .cstt-notice-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:15px 24px 20px;border-top:1px solid #2e435a}
+#csttProjectNotice .cstt-notice-confirm{border:1px solid #efb779!important;border-radius:8px;padding:10px 24px;background:linear-gradient(110deg,#ffbf83,#f2a35a)!important;color:#241305!important;font:800 14px/1.3 system-ui,sans-serif;cursor:pointer}
+#csttProjectNotice .cstt-notice-confirm:hover{filter:brightness(1.09)}
+#csttProjectNotice .cstt-notice-confirm:focus-visible{outline:2px solid #99c9ff;outline-offset:3px}
+@keyframes csttProjectNoticeEnter{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice{background:#f8fbff;color:#20364f;border-color:#aac3df}
+html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-head{background:linear-gradient(115deg,#e1edf9,#eff5fb);border-color:#b9cce0}
+html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice h2{color:#1b324d!important}
+html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-brand{color:#365e8c}
+html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-body{color:#253d57}
+html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-rights{color:#395777!important}
+@media(max-width:480px){#csttProjectNotice .cstt-notice-head,#csttProjectNotice .cstt-notice-body,#csttProjectNotice .cstt-notice-actions{padding-left:17px;padding-right:17px}#csttProjectNotice .cstt-notice-confirm{width:100%}}
+@media(prefers-reduced-motion:reduce){html body #onlinePresence .online-presence-dot::after,#csttProjectNotice[open]{animation:none!important}}
 </style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -24505,6 +24535,42 @@ startHelpUnreadPolling();
   window.addEventListener('load',schedule,{once:true});
   schedule();
  }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+<script id="cstt-project-notice-script">
+(function(){
+ if(window.__MVP_SITE_DOMAIN_OK__!==true)return;
+ const key='cstt_project_notice_v1',day=86400000;
+ const copy={
+  ru:['CSTT — независимый проект','CSTT ведёт собственный рейтинг команд и игроков, статистику и турнирную хронику. Проект не является официальным ресурсом Valve или HLTV и не связан с ними.','Материалы CSTT, оригинальное оформление и программный код охраняются применимым законодательством. При использовании материалов соблюдайте права авторов и указывайте источник. Права на сторонние бренды и изображения принадлежат их владельцам.','Понятно'],
+  en:['CSTT is an independent project','CSTT maintains its own team and player rankings, statistics and tournament coverage. It is not an official Valve or HLTV resource and is not affiliated with either.','CSTT materials, original design and software are protected by applicable law. Respect authors’ rights and credit the source when using materials. Third-party brands and images belong to their respective owners.','Got it'],
+  uk:['CSTT — незалежний проєкт','CSTT веде власний рейтинг команд і гравців, статистику та хроніку турнірів. Проєкт не є офіційним ресурсом Valve або HLTV і не пов’язаний з ними.','Матеріали CSTT, оригінальне оформлення та програмний код охороняються чинним законодавством. Дотримуйтеся прав авторів і зазначайте джерело. Права на сторонні бренди та зображення належать їхнім власникам.','Зрозуміло'],
+  de:['CSTT ist ein unabhängiges Projekt','CSTT führt eigene Team- und Spielerranglisten, Statistiken und Turnierberichte. Das Projekt ist kein offizielles Angebot von Valve oder HLTV und steht mit beiden nicht in Verbindung.','CSTT-Inhalte, das eigene Design und der Programmcode sind durch geltendes Recht geschützt. Bitte beachten Sie die Rechte der Urheber und nennen Sie bei der Nutzung die Quelle. Fremde Marken und Bilder gehören ihren jeweiligen Rechteinhabern.','Verstanden']
+ };
+ let last=0;
+ try{last=Number(localStorage.getItem(key))||0}catch(_){}
+ if(last>0&&Date.now()-last>=0&&Date.now()-last<day)return;
+ let shown=false,observer;
+ function open(){
+  if(shown||document.documentElement.classList.contains('cstt-booting')||document.documentElement.classList.contains('cstt-boot-fading'))return;
+  shown=true;observer?.disconnect();
+  if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
+  const [title,intro,rights,ok]=copy[window.mvpGetLanguage?.()||document.documentElement.lang]||copy.en;
+  const dialog=document.createElement('dialog');
+  dialog.id='csttProjectNotice';dialog.setAttribute('data-no-translate','');dialog.setAttribute('aria-labelledby','csttNoticeTitle');dialog.setAttribute('aria-describedby','csttNoticeIntro');
+  dialog.innerHTML='<header class="cstt-notice-head"><div class="cstt-notice-logo"><img src="/assets/cstt-logo.svg" alt="" width="40" height="40"></div><div><span class="cstt-notice-brand">CSTT</span><h2 id="csttNoticeTitle"></h2></div></header><div class="cstt-notice-body"><p id="csttNoticeIntro"></p><p class="cstt-notice-rights"></p></div><footer class="cstt-notice-actions"><button class="cstt-notice-confirm" type="button" autofocus></button></footer>';
+  dialog.querySelector('h2').textContent=title;
+  dialog.querySelector('#csttNoticeIntro').textContent=intro;
+  dialog.querySelector('.cstt-notice-rights').textContent=rights;
+  const confirm=dialog.querySelector('button');confirm.textContent=ok;
+  function remember(){try{localStorage.setItem(key,String(Date.now()))}catch(_){}dialog.remove()}
+  confirm.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',remember,{once:true});
+  document.body.appendChild(dialog);
+  try{dialog.showModal()}catch(_){dialog.remove()}
+ }
+ function init(){observer=new MutationObserver(open);observer.observe(document.documentElement,{attributes:true,attributeFilter:['class']});open()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
