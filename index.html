@@ -18148,6 +18148,9 @@ async function editTeamMatch(team,match=null){
   if(!can('manage_matches'))return;
   let existing=[];
   if(match){
+    const {data:metadata,error:metadataError}=await client.from('team_matches').select('best_of,map_series,veto_data').eq('id',match.id).single();
+    if(metadataError){alert('Не удалось загрузить параметры боя: '+niceError(metadataError));return}
+    match={...match,...metadata};
     const {data:stats,error}=await client.from('match_player_stats').select('player_id,team_id,kills,deaths,assists,kd,adr,kast,rating,headshots,opening_kills,multi_kills').eq('match_id',match.id);
     if(error){alert('Не удалось загрузить статистику боя: '+niceError(error));return}
     const ids=(stats||[]).map(st=>st.player_id);let plist=[];
@@ -18176,7 +18179,7 @@ async function editTeamMatch(team,match=null){
   const awayTeam=teams.find(x=>String(x.id)===selectedOpponentId)||opponentTeams[0];
   const oldHome=makeRows('home',team),oldAway=makeRows('away',awayTeam);
   const savedMaps=Array.isArray(match?.map_series)?match.map_series:[];
-  const mapSeriesEditor=Array.from({length:3},(_,i)=>{const item=savedMaps[i]||{};return `<div class="match-map-edit-row"><b>Карта ${i+1}</b><input id="matchSeriesMap${i}" maxlength="40" placeholder="Mirage" value="${esc(item.map_name||(i===0?match?.map_name||'':''))}"><input id="matchSeriesScoreA${i}" type="number" min="0" max="99" placeholder="Счёт ${esc(team.name)}" value="${item.team_score??''}"><input id="matchSeriesScoreB${i}" type="number" min="0" max="99" placeholder="Счёт соперника" value="${item.opponent_score??''}"></div>`}).join('');
+  const mapSeriesEditor=Array.from({length:5},(_,i)=>{const item=savedMaps[i]||{};return `<div class="match-map-edit-row"><b>Карта ${i+1}</b><input id="matchSeriesMap${i}" maxlength="40" placeholder="Mirage" value="${esc(item.map_name||(i===0?match?.map_name||'':''))}"><input id="matchSeriesScoreA${i}" type="number" min="0" max="99" placeholder="Счёт ${esc(team.name)}" value="${item.team_score??''}"><input id="matchSeriesScoreB${i}" type="number" min="0" max="99" placeholder="Счёт соперника" value="${item.opponent_score??''}"></div>`}).join('');
   modal(`<h2>${match?'Редактировать бой':'Добавить бой'} · статистика двух команд</h2>
     <div class="field"><label>Команда-соперник *</label><select id="matchOpponentTeam" required>${opponentOptions}</select></div><div class="field"><label>Турнир (необязательно)</label><select id="matchTournamentId"><option value="">Без турнира</option>${tournamentOptions}</select></div>
     <div class="notice match-points-note">За завершённый бой победитель получает <b>+30 CSTT Points</b>, проигравшая команда получает <b>+15 CSTT Points</b>. При ничьей очки не начисляются.</div>
@@ -18223,12 +18226,11 @@ async function editTeamMatch(team,match=null){
     const btn=document.getElementById('saveMatchEdit');busy=true;btn.disabled=true;btn.textContent='Сохраняю…';
     let newMatchId=match?.id;
     try{
-      const selectedTournament=(tournamentRows||[]).find(t=>String(t.id)===String(document.getElementById('matchTournamentId').value));const map_series=Array.from({length:3},(_,i)=>{const map_name=document.getElementById('matchSeriesMap'+i).value.trim();if(!map_name)return null;const a=document.getElementById('matchSeriesScoreA'+i).value,b=document.getElementById('matchSeriesScoreB'+i).value;const teamScore=a===''?null:Number(a),opponentScore=b===''?null:Number(b);if((teamScore!==null&&(!Number.isInteger(teamScore)||teamScore<0||teamScore>99))||(opponentScore!==null&&(!Number.isInteger(opponentScore)||opponentScore<0||opponentScore>99)))throw new Error('Проверь счёт карты '+map_name+'.');return {map_name,team_score:teamScore,opponent_score:opponentScore,map_order:i+1,winner_team_id:teamScore===null||opponentScore===null||teamScore===opponentScore?null:teamScore>opponentScore?team.id:opponent_team_id};}).filter(Boolean);const veto_data=document.getElementById('matchVetoData').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);const payload={team_id:team.id,opponent_team_id,opponent_name,team_score,opponent_score,map_name:document.getElementById('matchMap').value.trim(),played_at:new Date(playedValue).toISOString(),match_status:'completed',tournament_id:selectedTournament?.id||null,tournament_name:selectedTournament?.name||'',best_of:Number(document.getElementById('matchBestOf').value),map_series,veto_data};
+      const selectedTournament=(tournamentRows||[]).find(t=>String(t.id)===String(document.getElementById('matchTournamentId').value));const map_series=Array.from({length:5},(_,i)=>{const map_name=document.getElementById('matchSeriesMap'+i).value.trim();if(!map_name)return null;const a=document.getElementById('matchSeriesScoreA'+i).value,b=document.getElementById('matchSeriesScoreB'+i).value;const teamScore=a===''?null:Number(a),opponentScore=b===''?null:Number(b);if((teamScore!==null&&(!Number.isInteger(teamScore)||teamScore<0||teamScore>99))||(opponentScore!==null&&(!Number.isInteger(opponentScore)||opponentScore<0||opponentScore>99)))throw new Error('Проверь счёт карты '+map_name+'.');return {map_name,team_score:teamScore,opponent_score:opponentScore,map_order:i+1,winner_team_id:teamScore===null||opponentScore===null||teamScore===opponentScore?null:teamScore>opponentScore?team.id:opponent_team_id};}).filter(Boolean);const veto_data=document.getElementById('matchVetoData').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);const payload={team_id:team.id,opponent_team_id,opponent_name,team_score,opponent_score,map_name:document.getElementById('matchMap').value.trim(),played_at:new Date(playedValue).toISOString(),match_status:'completed',tournament_id:selectedTournament?.id||null,tournament_name:selectedTournament?.name||'',best_of:Number(document.getElementById('matchBestOf').value),map_series,veto_data};
       let mdata,error;
       if(match){({data:mdata,error}=await client.from('team_matches').update(payload).eq('id',match.id).select('*').single())}
       else{({data:mdata,error}=await client.from('team_matches').insert({...payload,created_by:currentUser.id}).select('*').single());newMatchId=mdata?.id}
       if(error)throw error;
-      if(match){const {error:deleteError}=await client.from('match_player_stats').delete().eq('match_id',match.id);if(deleteError)throw deleteError}
       const statsPayload=[];
       for(const row of rowsToSave){
         let playerRow;
@@ -18237,7 +18239,7 @@ async function editTeamMatch(team,match=null){
         else{const {data:inserted,error:insertError}=await client.from('cs2_players').insert({nickname:row.nickname,photo_url:row.photo_url}).select('id,photo_url').single();if(insertError)throw insertError;playerRow=inserted}
         statsPayload.push({match_id:newMatchId,team_id:row.team_id,player_id:playerRow.id,kills:row.kills,deaths:row.deaths,assists:row.assists,kd:row.kd,adr:row.adr,kast:row.kast,rating:row.rating,headshots:row.headshots,opening_kills:row.opening_kills,multi_kills:row.multi_kills});
       }
-      const {error:statsInsertError}=await client.from('match_player_stats').insert(statsPayload);if(statsInsertError)throw statsInsertError;
+      await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'match_player_stats',action:'replace_match_stats',match_id:newMatchId,values:statsPayload})});
       setStatus('Матч и статистика сохранены. Очки команд автоматически пересчитаны.','success');await loadTeams();await openTeamMatchHistory(team);
     }catch(err){alert('Не удалось сохранить бой и статистику: '+niceError(err))}
     finally{busy=false;const b=document.getElementById('saveMatchEdit');if(b){b.disabled=false;b.textContent='Сохранить бой и статистику'}}
