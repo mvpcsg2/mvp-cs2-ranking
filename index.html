@@ -17163,27 +17163,29 @@ function openTeamProfile(t){
       <div class="hltv-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div>
     </div>`;
   }).join('');
-  showMainWorkspace(`<section class="team-profile-view">
-    ${archived?'<div class="team-profile-archived-banner">АРХИВНАЯ КОМАНДА · СОСТАВ РАСПУЩЕН</div>':'<div class="hltv-profile-rosterbar">'+(playerCards||'<div class="hltv-empty-roster">Состав команды пока не указан</div>')+'</div>'}
+  const portraitColor=/^#[0-9a-f]{6}$/i.test(String(t.profile_color||''))?t.profile_color:'#8295b4';
+  showMainWorkspace(`<section class="team-profile-view cstt-compact-team" style="--team-portrait-tint:${esc(portraitColor)}">
+    ${archived?'<div class="team-profile-archived-banner">АРХИВНАЯ КОМАНДА · СОСТАВ РАСПУЩЕН</div>':''}
     <div class="hltv-team-overview">
       <div class="hltv-team-identity">
         <div class="hltv-team-logo">${t.logo?`<img src="${esc(t.logo)}" alt="Логотип ${esc(t.name)}">`:esc(t.tag||t.name.slice(0,4).toUpperCase())}</div>
         <div class="hltv-team-title"><div class="hltv-team-name">${countryFlagMarkup(t.country_code,'team-country-flag')} ${esc(t.name)}</div><div class="hltv-team-tag">${esc(t.tag||'Команда CS2')} · ${t.country_code?esc(t.country_code):'Страна не указана'}</div></div>
       </div>
-      <div class="hltv-team-social" aria-label="Профиль команды"><span class="hltv-team-label">TEAM PROFILE</span></div>
+      <div class="cstt-team-hero-side">
+        ${archived?'':'<div class="cstt-team-join-row"><button class="btn primary" id="teamJoinFromProfile" type="button">Подать заявку в команду</button></div>'}
+        <div class="hltv-team-social" aria-label="Социальные сети и настройки команды"></div>
+      </div>
     </div>
-    <div class="hltv-team-ranking">
-      <div><span>${archived?'СТАТУС':'МЕСТО В РЕЙТИНГЕ'}</span><strong>${archived?'Архив':'#'+rank}</strong></div>
+    <div class="hltv-team-ranking cstt-team-summary-grid" data-archived="${archived}">
+      <div><span>${archived?'СТАТУС':'МЕСТО В РЕЙТИНГЕ'}</span><strong class="cstt-team-rank-value">${archived?'Архив':'#'+rank}</strong></div>
       <div><span>CSTT POINTS</span><strong>${Number(t.points).toLocaleString('ru-RU')}</strong></div>
       <div><span>ИГРОКОВ</span><strong>${roster.length}</strong></div>
+      <div><span>ПОБЕДЫ В ТУРНИРАХ</span><strong>${wins}</strong></div>
+      ${archived?'':`<div><span title="Средний FACEIT ELO игроков с известным рейтингом">FACEIT ELO</span><strong>${knownFaceitAvg==null?'—':knownFaceitAvg.toLocaleString('ru-RU')} <small data-no-translate>${knownFaceit.length}/${faceitPlayers.length}</small></strong></div><div><span>K/D СОСТАВА</span><strong id="csttTeamRosterKd" title="K/D по сумме убийств и смертей игроков текущего состава; число справа — покрытие статистики">—</strong></div>`}
     </div>
-    ${archived?'':'<div class="cstt-team-join-row"><button class="btn primary" id="teamJoinFromProfile" type="button">Подать заявку в команду</button></div>'}
-    <div class="hltv-team-facts">
-      <div class="hltv-team-fact"><span class="hltv-fact-icon">🏆</span><span>Победы в турнирах</span><strong>${wins}</strong></div>
-      <div class="hltv-team-fact"><span class="hltv-fact-icon">👥</span><span>Состав команды</span><strong>${archived?'Распущен':roster.length+' '+(roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков')}</strong></div>
-    </div>
-    ${archived?'':`<div class="cstt-team-roster-metrics"><div><span>FACEIT · Среднее по составу</span><strong>${knownFaceitAvg==null?'—':knownFaceitAvg.toLocaleString('ru-RU')} <small data-no-translate>${knownFaceit.length}/${faceitPlayers.length}</small></strong></div><div><span>K/D состава (карьера)</span><strong id="csttTeamRosterKd" title="K/D по сумме убийств и смертей игроков текущего состава; число справа — покрытие статистики">—</strong></div></div>`}
+    ${archived?'':'<div class="hltv-profile-rosterbar">'+playerCards+'</div>'}
     <section class="team-profile-awards" aria-label="Награды команды">
+      <h3 class="cstt-team-awards-title">Награды</h3>
       <div id="teamTournamentAwards" class="player-hltv-awards-strip player-hltv-awards-strip-full team-profile-awards-strip" data-team-id="${esc(t.id)}"><div class="player-trophies"><div class="player-trophies-empty">Загружаем награды команды…</div></div></div>
     </section>
     <div class="hltv-profile-tabs team-profile-tabs"><button type="button" class="active" data-team-tab="info">Info</button><button type="button" data-team-tab="teams">Teams</button><button id="openTeamMatchHistory" type="button">История боёв</button></div>
@@ -17223,7 +17225,7 @@ function openTeamProfile(t){
           openTeamProfile(refreshed);
         }catch(error){alert(niceError(error));button.disabled=false;button.textContent='Выйти из команды';}
       };
-      host.appendChild(button);
+      (host.querySelector('.cstt-team-join-row')||host).appendChild(button);
     }).catch(error=>console.warn('Не удалось проверить членство в команде:',error));
   }
   if(!archived)mvpApiRequest('/api/teams/public-roster?team_id='+encodeURIComponent(t.id),{method:'GET'}).then(result=>{
@@ -17231,11 +17233,8 @@ function openTeamProfile(t){
     const list=document.querySelector('#mainWorkspacePanel .hltv-roster-list');if(!list)return;
     const uniqueNames=new Set([...roster,...members.map(member=>member.player_nickname||member.username||'')].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
     const memberCount=uniqueNames.size;
-    const countLabel=memberCount===1?'игрок':memberCount>=2&&memberCount<=4?'игрока':'игроков';
     const rankingCount=document.querySelector('#mainWorkspacePanel .hltv-team-ranking > div:nth-child(3) strong');
     if(rankingCount)rankingCount.textContent=String(memberCount);
-    const factCounts=document.querySelectorAll('#mainWorkspacePanel .hltv-team-facts .hltv-team-fact strong');
-    if(factCounts[1])factCounts[1].textContent=memberCount+' '+countLabel;
     const rosterNames=new Set([...roster,...reserveRoster].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
     const displayedMembers=members.filter(member=>member.is_reserve!==true&&!rosterNames.has(String(member.player_nickname||member.username||'').trim().toLocaleLowerCase()));
     if(!displayedMembers.length)return;
@@ -17254,7 +17253,7 @@ function setupTeamProfileTabs(team,archived){
   const oldRoster=root.querySelector(":scope > .hltv-roster-list");
   const info=document.createElement("section");info.className="team-profile-tab-panel";info.dataset.teamPanel="info";
   const created=team.created_at?new Date(team.created_at).toLocaleDateString("ru-RU"):"—";
-  info.innerHTML='<div class="team-profile-info-grid"><div><small>СТАТУС КОМАНДЫ</small><strong>'+(archived?"Распущена":"Действующая")+'</strong></div><div><small>ТУРНИРНЫЕ ПОБЕДЫ</small><strong>'+Math.max(0,Number(team.tournament_wins)||0)+'</strong></div><div><small>ДАТА СОЗДАНИЯ</small><strong>'+esc(created)+'</strong></div></div><p class="team-profile-info-note">'+(archived?"Команда сохранена в архиве. Логотип, достижения и история доступны всем посетителям.":"Основная информация о команде, рейтинге и наградах.")+'</p>';
+  info.innerHTML='<div class="team-profile-info-grid"><div><small>СТАТУС КОМАНДЫ</small><strong>'+(archived?"Распущена":"Действующая")+'</strong></div><div><small>ДАТА СОЗДАНИЯ</small><strong>'+esc(created)+'</strong></div></div>'+(archived?'<p class="team-profile-info-note">Команда сохранена в архиве. Логотип, достижения и история доступны всем посетителям.</p>':'');
   const panel=document.createElement("section");panel.className="team-profile-tab-panel";panel.dataset.teamPanel="teams";panel.hidden=true;
   if(oldCaption)panel.appendChild(oldCaption);if(oldRoster)panel.appendChild(oldRoster);
   const registered=root.querySelector(".registered-team-members");if(registered)panel.appendChild(registered);
@@ -24865,6 +24864,96 @@ startHelpUnreadPolling();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+<style id="cstt-compact-team-profile-2026">
+/* Only the team profile; the rest of the site keeps its original theme and spacing. */
+html body #mainWorkspacePanel.team-profile-workspace{
+  width:100%!important;max-width:900px!important;margin-inline:auto!important;padding:0!important;box-sizing:border-box!important
+}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team{
+  --tp-base:#151e2b;--tp-surface:#1c2939;--tp-raised:#233246;--tp-border:#34475b;--tp-fg:#e9eff7;--tp-muted:#a6b6c8;--tp-accent:#e9b888;
+  display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;max-width:100%!important;margin:0!important;padding:10px!important;
+  background:var(--tp-base)!important;color:var(--tp-fg)!important;border:0!important;box-shadow:none!important;border-radius:10px!important;box-sizing:border-box!important;overflow:visible!important
+}
+html:not(.mvp-esports-2) body[data-theme="day"][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team{
+  --tp-base:#f4f6f9;--tp-surface:#ffffff;--tp-raised:#eaf0f6;--tp-border:#cfd9e4;--tp-fg:#283748;--tp-muted:#53697e;--tp-accent:#89511f
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-overview{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important;align-items:center!important;gap:12px!important;
+  padding:12px 14px!important;min-height:0!important;border:1px solid var(--tp-border)!important;border-radius:8px!important;
+  background:linear-gradient(115deg,var(--tp-raised),var(--tp-surface) 70%)!important;color:var(--tp-fg)!important;box-shadow:none!important
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-identity{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important;margin:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-title{min-width:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-logo{flex:0 0 56px!important;width:56px!important;height:56px!important;padding:5px!important;border-radius:8px!important;border:1px solid var(--tp-border)!important;background:var(--tp-base)!important;color:var(--tp-fg)!important;box-sizing:border-box!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-logo img{max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-name{font-size:clamp(19px,2vw,25px)!important;line-height:1.13!important;letter-spacing:-.025em!important;overflow-wrap:anywhere!important;color:var(--tp-fg)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-tag{font-size:11px!important;letter-spacing:.025em!important;color:var(--tp-muted)!important;margin-top:4px!important}
+.cstt-compact-team .cstt-team-hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:0}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-join-row{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin:0!important;justify-content:flex-end!important;padding:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamJoinFromProfile{min-height:30px!important;padding:6px 12px!important;font-size:11px!important;font-weight:750!important;border-radius:5px!important;background:#bb875c!important;border-color:#c49b78!important;color:#181d24!important;white-space:normal!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #leaveTeamFromProfile{margin:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-social{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;width:100%!important;max-width:none!important;margin:0!important;min-height:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-social-links{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px!important}
+html body #mainWorkspacePanel .cstt-compact-team .team-social-links:has(.team-social-empty){display:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-social-edit{background:var(--tp-base)!important;border:1px solid var(--tp-border)!important;color:var(--tp-muted)!important;border-radius:5px!important;padding:4px 7px!important;min-height:24px!important;font-size:10px!important;white-space:normal!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-faceit-rank{background:var(--tp-base)!important;border:1px solid var(--tp-border)!important;border-radius:5px!important;padding:3px 6px!important;gap:5px!important;font-size:10px!important;color:var(--tp-fg)!important;min-height:24px!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-ranking.cstt-team-summary-grid{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:0!important;padding:0!important;margin:0!important;
+  border:1px solid var(--tp-border)!important;border-radius:7px!important;overflow:hidden!important;background:var(--tp-surface)!important
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid>div{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-width:0!important;min-height:55px!important;padding:8px 10px!important;gap:3px!important;background:transparent!important;border:0!important;border-right:1px solid var(--tp-border)!important;border-radius:0!important;text-align:left!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid>div:last-child{border-right:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid span{font-size:9px!important;letter-spacing:.025em!important;font-weight:700!important;line-height:1.2!important;color:var(--tp-muted)!important;margin:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid strong{font-size:19px!important;line-height:1.12!important;font-weight:750!important;letter-spacing:-.025em!important;color:var(--tp-fg)!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid .cstt-team-rank-value{color:var(--tp-accent)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid strong small{font-size:10px!important;color:var(--tp-muted)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;min-height:0!important;height:auto!important;margin:0!important;
+  padding:24px 8px 7px!important;border-radius:7px!important;border:1px solid var(--tp-border)!important;box-shadow:none!important;
+  background:linear-gradient(180deg,var(--tp-base),color-mix(in srgb,var(--team-portrait-tint) 14%,var(--tp-surface)))!important;overflow:visible!important;position:relative!important
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar::before{content:"ОСНОВНОЙ СОСТАВ"!important;top:7px!important;left:11px!important;font-size:9px!important;color:var(--tp-muted)!important;letter-spacing:.1em!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-card{height:auto!important;min-height:0!important;min-width:0!important;align-items:center!important;gap:0!important;border:0!important;background:transparent!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-photo{height:clamp(78px,6.1vw,105px)!important;min-height:0!important;width:100%!important;padding:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-photo img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-name{width:100%!important;box-sizing:border-box!important;min-width:0!important;height:27px!important;min-height:27px!important;max-height:27px!important;padding:4px!important;gap:4px!important;margin:0!important;border:0!important;border-top:1px solid var(--tp-border)!important;background:var(--tp-surface)!important;color:var(--tp-fg)!important;box-shadow:none!important;border-radius:3px!important;overflow:hidden!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-name .player-profile-link{font-size:11px!important;color:var(--tp-fg)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-awards{display:flex!important;align-items:center!important;gap:12px!important;padding:7px 10px!important;margin:0!important;border:1px solid var(--tp-border)!important;border-radius:7px!important;background:var(--tp-surface)!important;min-height:0!important;box-sizing:border-box!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-awards-title{margin:0!important;flex:0 0 auto!important;font-size:12px!important;color:var(--tp-muted)!important;font-weight:700!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophies{min-height:0!important;display:flex!important;gap:5px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:flex-start!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophy{width:42px!important;height:42px!important;min-height:0!important;min-width:0!important;flex:0 0 42px!important;padding:3px!important;border:1px solid var(--tp-border)!important;background:var(--tp-base)!important;border-radius:5px!important;box-shadow:none!important;box-sizing:border-box!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophy img{width:100%!important;height:100%!important;object-fit:contain!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .player-trophies-empty{font-size:11px!important;color:var(--tp-muted)!important;padding:5px 0!important;text-align:left!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-tabs{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:4px!important;margin:0!important;padding:4px!important;border:1px solid var(--tp-border)!important;border-radius:7px!important;background:var(--tp-surface)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-tabs button{font-size:11px!important;padding:8px 12px!important;min-height:30px!important;border:0!important;border-radius:4px!important;background:transparent!important;color:var(--tp-muted)!important;transition:background .15s,color .15s}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-tabs button.active{background:var(--tp-raised)!important;box-shadow:inset 0 -2px var(--tp-accent)!important;color:var(--tp-fg)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-tabs button:hover{background:var(--tp-raised)!important;color:var(--tp-fg)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-tab-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-tab-panel[hidden]{display:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-info-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-info-grid>div{border:1px solid var(--tp-border)!important;background:var(--tp-surface)!important;border-radius:6px!important;padding:8px 10px!important;gap:3px!important;min-height:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-info-grid small{font-size:9px!important;color:var(--tp-muted)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-info-grid strong{font-size:13px!important;color:var(--tp-fg)!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-roster-row{background:var(--tp-surface)!important;border-color:var(--tp-border)!important;color:var(--tp-fg)!important}
+@media(max-width:1000px){
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-ranking.cstt-team-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid>div{border-bottom:1px solid var(--tp-border)!important}
+}
+@media(max-width:650px){
+  html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team{padding:7px!important;gap:6px!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-overview{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:10px!important}
+  .cstt-compact-team .cstt-team-hero-side{align-items:flex-start}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-social,html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-join-row{justify-content:flex-start!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid>div{padding:7px!important;min-height:49px!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid strong{font-size:16px!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar{grid-template-columns:repeat(5,minmax(64px,1fr))!important;overflow-x:auto!important;overflow-y:hidden!important;gap:3px!important;padding-inline:5px!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-photo{height:72px!important}
+  html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-name .player-profile-link{font-size:10px!important}
+}
+</style>
 </body></html>
 
 <style id="cstt-esports-desktop-workspace-fill">
