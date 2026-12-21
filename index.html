@@ -17689,7 +17689,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       <div class="player-links-editor">
         <div class="field"><label for="playerFaceitUrl">Ссылка на профиль FACEIT</label><input id="playerFaceitUrl" type="url" maxlength="300" value="${esc(faceitAdminValue)}" placeholder="https://www.faceit.com/ru/players/username"></div>
         <div class="field"><label for="playerSteamId">SteamID64 (17 цифр)</label><input id="playerSteamId" inputmode="numeric" maxlength="17" value="${esc(player.steam_id64||'')}" placeholder="7656119…"></div>
-        <div class="field"><label for="playerCountryCode">Страна игрока (ISO, 2 буквы)</label><input id="playerCountryCode" maxlength="2" value="${esc(player.country_code||'')}" placeholder="DE, RU, PL, UA…" autocapitalize="characters"><small>Флаг сохранится вместе с остальными данными профиля.</small></div>
+        <div class="field"><label for="playerCountryCode">Страна игрока (ISO, 2 буквы)</label><input id="playerCountryCode" maxlength="2" value="${esc(player.country_code||'')}" placeholder="DE, RU, PL, UA…" autocapitalize="characters"><small>Можно оставить пустым, если страна неизвестна. Флаг сохранится вместе с остальными данными профиля.</small></div>
         <div class="field"><label for="playerXUrl">X (Twitter)</label><input id="playerXUrl" type="url" maxlength="300" value="${esc(player.x_url||'')}" placeholder="https://x.com/player"></div>
         <div class="field"><label for="playerTwitchUrl">Twitch</label><input id="playerTwitchUrl" type="url" maxlength="300" value="${esc(player.twitch_url||'')}" placeholder="https://twitch.tv/player"></div>
         <div class="field"><label for="playerInstagramUrl">Instagram</label><input id="playerInstagramUrl" type="url" maxlength="300" value="${esc(player.instagram_url||'')}" placeholder="https://instagram.com/player"></div>
@@ -17922,7 +17922,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
           contract_status:document.getElementById('playerContractStatus').value.trim(),
           top20_history:document.getElementById('playerTop20History').value.trim(),
           profile_prize_money:prizeValue?Number(prizeValue):null,
-          faceit_profile_url,steam_id64,country_code:country_code||null,
+          faceit_profile_url,steam_id64,country_code,
           x_url:document.getElementById('playerXUrl').value.trim(),
           twitch_url:document.getElementById('playerTwitchUrl').value.trim(),
           instagram_url:document.getElementById('playerInstagramUrl').value.trim(),
