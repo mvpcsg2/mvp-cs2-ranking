@@ -6,6 +6,89 @@ const fail=(error,status=400,cors={})=>json({ok:false,error},status,cors);
 const httpError=(message,status)=>Object.assign(new Error(message),{status});
 const canReview=user=>Boolean(user&&(user.role==="admin"||(user.role==="moderator"&&user.permissions?.manage_teams===true)));
 const clean=(v,max=200)=>String(v??"").trim().slice(0,max);
+const ACADEMY_TRANSFER_SQL=String.raw`WITH pair AS MATERIALIZED (
+  SELECT src.id AS source_id,dst.id AS target_id,src.xmin AS source_version,dst.xmin AS target_version
+  FROM public.teams src JOIN public.teams dst ON dst.id=$2::bigint
+  WHERE src.id=$1::bigint AND src.id<>dst.id
+    AND ((src.academy_parent_id=dst.id AND dst.academy_parent_id IS NULL)
+      OR (dst.academy_parent_id=src.id AND src.academy_parent_id IS NULL))
+    AND NOT src.is_closed AND NOT src.is_banned AND NOT dst.is_closed AND NOT dst.is_banned
+    AND EXISTS(SELECT 1 FROM public.mvp_team_management_captains c WHERE c.team_id=src.id AND c.user_id=$3::uuid)
+    AND EXISTS(SELECT 1 FROM public.mvp_team_management_captains c WHERE c.team_id=dst.id AND c.user_id=$3::uuid)
+), locked_teams AS MATERIALIZED (
+  SELECT t.id,t.xmin AS version,CASE WHEN t.id=p.source_id THEN p.source_version ELSE p.target_version END AS expected_version FROM public.teams t JOIN pair p ON t.id IN (p.source_id,p.target_id) ORDER BY t.id FOR UPDATE OF t
+), registered AS MATERIALIZED (
+  SELECT p.source_id,p.target_id,m.user_id,cp.id AS player_id,cp.nickname,
+    COALESCE(NULLIF(m.avatar_url,''),NULLIF(cp.photo_url,''),(SELECT NULLIF(t.player_photos->>((x.ord-1)::int),'') FROM public.teams t CROSS JOIN LATERAL regexp_split_to_table(COALESCE(t.players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS x(name,ord) WHERE t.id=p.source_id AND lower(btrim(x.name))=lower(btrim(cp.nickname)) ORDER BY x.ord LIMIT 1),'') AS avatar,
+    (SELECT count(*) FROM public.mvp_team_memberships x WHERE x.team_id=p.target_id AND x.status='active' AND NOT x.is_reserve)>=5 AS to_reserve
+  FROM pair p JOIN public.mvp_team_memberships m ON m.team_id=p.source_id
+  JOIN public.mvp_auth_users u ON u.id=m.user_id
+  JOIN LATERAL (
+    SELECT cp.id,cp.nickname,cp.photo_url FROM public.cs2_players cp
+    WHERE cp.team_id=p.source_id AND (cp.auth_user_id=u.id OR
+      (cp.auth_user_id IS NULL AND (NULLIF(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64
+        OR lower(btrim(cp.nickname))=lower(btrim(u.username)))))
+    ORDER BY (cp.auth_user_id=u.id) DESC NULLS LAST,cp.id LIMIT 1
+  ) cp ON true
+  WHERE $4::uuid IS NOT NULL AND m.user_id=$4::uuid AND m.status='active' AND m.role<>'captain'
+    AND NOT EXISTS(SELECT 1 FROM public.mvp_team_captains c WHERE c.user_id=m.user_id)
+    AND NOT u.is_banned AND (SELECT count(*) FROM locked_teams WHERE version=expected_version)=2
+  FOR UPDATE OF m
+), synthetic AS MATERIALIZED (
+  SELECT p.source_id,p.target_id,NULL::uuid AS user_id,cp.id AS player_id,cp.nickname,
+    COALESCE(NULLIF(cp.photo_url,''),(SELECT NULLIF(t.player_photos->>((x.ord-1)::int),'') FROM public.teams t CROSS JOIN LATERAL regexp_split_to_table(COALESCE(t.players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS x(name,ord) WHERE t.id=p.source_id AND lower(btrim(x.name))=lower(btrim(cp.nickname)) ORDER BY x.ord LIMIT 1),'') AS avatar,false AS to_reserve
+  FROM pair p JOIN public.cs2_players cp ON cp.team_id=p.source_id
+  WHERE $5::bigint IS NOT NULL AND cp.id=$5::bigint AND cp.auth_user_id IS NULL
+    AND (SELECT count(*) FROM locked_teams WHERE version=expected_version)=2
+    AND NOT EXISTS(SELECT 1 FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id
+      WHERE m.team_id=p.source_id AND m.status='active' AND
+      ((NULLIF(btrim(cp.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64) OR lower(btrim(u.username))=lower(btrim(cp.nickname))))
+  FOR UPDATE OF cp
+), candidate AS MATERIALIZED (
+  SELECT * FROM registered UNION ALL SELECT * FROM synthetic
+), locked_player AS MATERIALIZED (
+  SELECT cp.id FROM public.cs2_players cp JOIN candidate c ON cp.id=c.player_id AND cp.team_id=c.source_id
+  WHERE (c.user_id IS NULL AND cp.auth_user_id IS NULL) OR
+    (c.user_id IS NOT NULL AND (cp.auth_user_id=c.user_id OR
+      (cp.auth_user_id IS NULL AND NOT EXISTS(SELECT 1 FROM public.cs2_players existing WHERE existing.auth_user_id=c.user_id))))
+  FOR UPDATE OF cp
+), departed AS (
+  UPDATE public.mvp_team_memberships m SET status='left',is_reserve=false
+  FROM candidate c JOIN locked_player lp ON lp.id=c.player_id
+  WHERE m.team_id=c.source_id AND m.user_id=c.user_id AND m.status='active' AND m.role<>'captain'
+  RETURNING m.user_id
+), joined AS (
+  INSERT INTO public.mvp_team_memberships(team_id,user_id,role,status,is_reserve,avatar_url)
+  SELECT c.target_id,c.user_id,'player','active',c.to_reserve,c.avatar
+  FROM candidate c JOIN departed d ON d.user_id=c.user_id
+  ON CONFLICT(team_id,user_id) DO UPDATE SET role='player',status='active',is_reserve=excluded.is_reserve,avatar_url=excluded.avatar_url
+  RETURNING user_id
+), moved AS (
+  UPDATE public.cs2_players cp SET team_id=c.target_id,is_reserve=c.to_reserve,auth_user_id=COALESCE(cp.auth_user_id,c.user_id)
+  FROM candidate c JOIN locked_player lp ON lp.id=c.player_id
+  WHERE cp.id=c.player_id AND (c.user_id IS NULL OR EXISTS(SELECT 1 FROM joined j WHERE j.user_id=c.user_id))
+  RETURNING cp.id,c.source_id,c.target_id,c.nickname,c.avatar,c.to_reserve,c.user_id
+), cleaned_slots AS MATERIALIZED (
+  SELECT t.id,m.id AS player_id,m.source_id,m.target_id,m.nickname,m.avatar,m.to_reserve,
+    COALESCE((SELECT string_agg(btrim(x.name),', ' ORDER BY x.ord)
+      FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS x(name,ord)
+      WHERE btrim(x.name)<>'' AND lower(btrim(x.name))<>lower(btrim(m.nickname))),'') AS active_names,
+    COALESCE((SELECT jsonb_agg(COALESCE(t.player_photos->((x.ord-1)::int),'""'::jsonb) ORDER BY x.ord)
+      FROM regexp_split_to_table(COALESCE(t.players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS x(name,ord)
+      WHERE btrim(x.name)<>'' AND lower(btrim(x.name))<>lower(btrim(m.nickname))),'[]'::jsonb) AS active_photos,
+    COALESCE((SELECT string_agg(btrim(x.name),', ' ORDER BY x.ord)
+      FROM regexp_split_to_table(COALESCE(t.reserve_players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS x(name,ord)
+      WHERE btrim(x.name)<>'' AND lower(btrim(x.name))<>lower(btrim(m.nickname))),'') AS reserve_names
+  FROM public.teams t JOIN moved m ON t.id IN (m.source_id,m.target_id)
+), updated_teams AS (
+  UPDATE public.teams t SET
+    players=CASE WHEN t.id=c.target_id AND NOT c.to_reserve THEN concat_ws(', ',NULLIF(c.active_names,''),c.nickname) ELSE c.active_names END,
+    player_photos=CASE WHEN t.id=c.target_id AND NOT c.to_reserve THEN c.active_photos||jsonb_build_array(c.avatar) ELSE c.active_photos END,
+    reserve_players=CASE WHEN t.id=c.target_id AND c.to_reserve THEN concat_ws(', ',NULLIF(c.reserve_names,''),c.nickname) ELSE c.reserve_names END
+  FROM cleaned_slots c WHERE t.id=c.id RETURNING t.id
+)
+SELECT m.id AS player_id,m.target_id AS team_id,m.user_id,m.to_reserve AS is_reserve
+FROM moved m WHERE (SELECT count(*) FROM updated_teams)=2`;
 const steamIdPattern=/^7656119\d{10}$/;
 
 async function readJson(request){
@@ -461,6 +544,15 @@ async function handleApi(request,env,cors,sql){
     if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)||!["player","vice_captain","coach"].includes(role))return fail("Некорректные данные роли.",400,cors);
     const rows=await sql`UPDATE public.mvp_team_memberships m SET role=${role} FROM public.mvp_team_management_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' AND m.role<>'captain' RETURNING m.user_id,m.role`;
     if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
+    return json({ok:true,member:rows[0]},200,cors);
+  }
+  if(path==="/api/teams/academy-transfer"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request);
+    const from=String(p.team_id||""),to=String(p.target_team_id||""),userId=String(p.user_id||""),playerId=String(p.player_id||"");
+    if(!/^\d+$/.test(from)||!/^\d+$/.test(to)||from===to||Boolean(userId)===Boolean(playerId)||
+      (userId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId))||(playerId&&!/^\d+$/.test(playerId)))return fail("Некорректные данные перевода.",400,cors);
+    const rows=await sql.query(ACADEMY_TRANSFER_SQL,[from,to,active.id,userId||null,playerId||null]);
+    if(!rows.length)return fail("Перевод недоступен: проверь права на оба состава, связь академии с основной командой и профиль игрока. Капитана переводить нельзя.",409,cors);
     return json({ok:true,member:rows[0]},200,cors);
   }
   if(path==="/api/teams/member-status"&&method==="POST"){
