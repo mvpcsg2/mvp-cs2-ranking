@@ -18181,6 +18181,7 @@ async function editTeamMatch(team,match=null){
   const savedMaps=Array.isArray(match?.map_series)?match.map_series:[];
   const mapSeriesEditor=Array.from({length:5},(_,i)=>{const item=savedMaps[i]||{};return `<div class="match-map-edit-row"><b>Карта ${i+1}</b><input id="matchSeriesMap${i}" maxlength="40" placeholder="Mirage" value="${esc(item.map_name||(i===0?match?.map_name||'':''))}"><input id="matchSeriesScoreA${i}" type="number" min="0" max="99" placeholder="Счёт ${esc(team.name)}" value="${item.team_score??''}"><input id="matchSeriesScoreB${i}" type="number" min="0" max="99" placeholder="Счёт соперника" value="${item.opponent_score??''}"></div>`}).join('');
   modal(`<h2>${match?'Редактировать бой':'Добавить бой'} · статистика двух команд</h2>
+    <div class="notice" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span id="matchDraftStatus" role="status" aria-live="polite">Черновик сохраняется на этом устройстве при вводе.</span><button type="button" class="btn" id="matchDraftDiscard" disabled>Удалить черновик</button></div>
     <div class="field"><label>Команда-соперник *</label><select id="matchOpponentTeam" required>${opponentOptions}</select></div><div class="field"><label>Турнир (необязательно)</label><select id="matchTournamentId"><option value="">Без турнира</option>${tournamentOptions}</select></div>
     <div class="notice match-points-note">За завершённый бой победитель получает <b>+30 CSTT Points</b>, проигравшая команда получает <b>+15 CSTT Points</b>. При ничьей очки не начисляются.</div>
     <div class="match-score-inputs"><div class="field"><label>${esc(team.name)} — раунды</label><input id="matchOurScore" type="number" min="0" max="99" value="${match?.team_score??13}" required></div><div class="field"><label>Соперник — раунды</label><input id="matchOpponentScore" type="number" min="0" max="99" value="${match?.opponent_score??11}" required></div></div>
@@ -18201,6 +18202,64 @@ async function editTeamMatch(team,match=null){
     document.getElementById('awayLineupRows').innerHTML=makeRows('away',selected);
     bindKD('away');
   });
+  // Drafts are local to the authenticated editor and the specific match/team.
+  const editor=document.querySelector('#modalRoot .modal');
+  const draftKey=currentUser?.id?'cstt.matchDraft.v1:'+encodeURIComponent(String(currentUser.id))+':'+(match?'match:'+String(match.id)+':team:'+String(team.id):'new:team:'+String(team.id)):null;
+  const draftStatus=editor.querySelector('#matchDraftStatus'),discardDraft=editor.querySelector('#matchDraftDiscard');
+  const draftFields=()=>Array.from(editor.querySelectorAll('input[id]:not([type="hidden"]),select[id],textarea[id]'));
+  const captureDraft=()=>Object.fromEntries(draftFields().map(el=>[el.id,el.value]));
+  const originalDraftValues=captureDraft();
+  let draftRestoring=false;
+  function showDraftStatus(message,hasDraft){draftStatus.textContent=message;discardDraft.disabled=!hasDraft}
+  function applyDraftValues(values){
+    draftRestoring=true;
+    try{
+      const opp=editor.querySelector('#matchOpponentTeam');
+      if(typeof values.matchOpponentTeam!=='string'||!Array.from(opp.options).some(o=>o.value===values.matchOpponentTeam))return false;
+      if(opp.value!==values.matchOpponentTeam){opp.value=values.matchOpponentTeam;opp.dispatchEvent(new Event('change',{bubbles:true}));}
+      for(const field of draftFields()){
+        if(typeof values[field.id]!=='string')continue;
+        if(field.tagName==='SELECT'&&!Array.from(field.options).some(o=>o.value===values[field.id]))continue;
+        field.value=values[field.id];
+      }
+      for(const side of ['home','away'])for(let i=0;i<5;i++){
+        editor.querySelector('#'+side+'Player'+i+'Kills').dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      return true;
+    }finally{draftRestoring=false}
+  }
+  function saveLocalMatchDraft(){
+    if(draftRestoring||!draftKey)return;
+    try{
+      localStorage.setItem(draftKey,JSON.stringify({version:1,savedAt:Date.now(),values:captureDraft()}));
+      showDraftStatus('Черновик сохранён на устройстве · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}),true);
+    }catch(error){showDraftStatus('Не удалось сохранить черновик на устройстве. Не обновляй страницу.',!discardDraft.disabled);}
+  }
+  function removeLocalMatchDraft(){
+    if(!draftKey)return false;
+    try{localStorage.removeItem(draftKey);return true;}
+    catch(error){showDraftStatus('Не удалось удалить локальный черновик.',true);return false;}
+  }
+  if(draftKey){
+    try{
+      const raw=localStorage.getItem(draftKey);
+      if(raw){
+        let saved=null;try{saved=JSON.parse(raw)}catch(error){}
+        if(saved?.version===1&&saved.values&&typeof saved.values==='object'&&applyDraftValues(saved.values)){
+          showDraftStatus('Черновик восстановлен · '+(Number.isFinite(saved.savedAt)?new Date(saved.savedAt).toLocaleString():''),true);
+        }else showDraftStatus('Не удалось восстановить черновик. Можно удалить его или начать новый ввод.',true);
+      }
+    }catch(error){showDraftStatus('Локальное автосохранение недоступно. Не обновляй страницу.',false);}
+  }else showDraftStatus('Автосохранение недоступно без аккаунта.',false);
+  editor.addEventListener('input',e=>{if(e.target.matches('input:not([type="hidden"]),select,textarea'))saveLocalMatchDraft()});
+  editor.addEventListener('change',e=>{if(e.target.matches('input:not([type="hidden"]),select,textarea'))saveLocalMatchDraft()});
+  discardDraft.onclick=()=>{
+    if(busy||!confirm('Удалить черновик и вернуть исходные данные матча?'))return;
+    if(removeLocalMatchDraft()){
+      applyDraftValues(originalDraftValues);
+      showDraftStatus('Черновик удалён. Новые изменения сохранятся автоматически.',false);
+    }
+  };
   document.getElementById('saveMatchEdit').onclick=async()=>{
     if(busy)return;
     const opponent_team_id=Number(document.getElementById('matchOpponentTeam').value),opponentTeam=teams.find(x=>Number(x.id)===opponent_team_id);
@@ -18223,7 +18282,9 @@ async function editTeamMatch(team,match=null){
     if(!rowsToSave.some(x=>String(x.team_id)===String(team.id)))return alert('Укажи хотя бы одного игрока первой команды.');
     if(!rowsToSave.some(x=>String(x.team_id)===String(opponentTeam.id)))return alert('Укажи хотя бы одного игрока команды-соперника.');
     const seen=new Set();for(const row of rowsToSave){const key=row.nickname.toLowerCase();if(seen.has(key))return alert(`Игрок «${row.nickname}» указан дважды. Каждый ник должен быть только в одной команде.`);seen.add(key)}
+    saveLocalMatchDraft();
     const btn=document.getElementById('saveMatchEdit');busy=true;btn.disabled=true;btn.textContent='Сохраняю…';
+    const lockedDraftFields=draftFields().filter(field=>!field.disabled);lockedDraftFields.forEach(field=>field.disabled=true);
     let newMatchId=match?.id;
     try{
       const selectedTournament=(tournamentRows||[]).find(t=>String(t.id)===String(document.getElementById('matchTournamentId').value));const map_series=Array.from({length:5},(_,i)=>{const map_name=document.getElementById('matchSeriesMap'+i).value.trim();if(!map_name)return null;const a=document.getElementById('matchSeriesScoreA'+i).value,b=document.getElementById('matchSeriesScoreB'+i).value;const teamScore=a===''?null:Number(a),opponentScore=b===''?null:Number(b);if((teamScore!==null&&(!Number.isInteger(teamScore)||teamScore<0||teamScore>99))||(opponentScore!==null&&(!Number.isInteger(opponentScore)||opponentScore<0||opponentScore>99)))throw new Error('Проверь счёт карты '+map_name+'.');return {map_name,team_score:teamScore,opponent_score:opponentScore,map_order:i+1,winner_team_id:teamScore===null||opponentScore===null||teamScore===opponentScore?null:teamScore>opponentScore?team.id:opponent_team_id};}).filter(Boolean);const veto_data=document.getElementById('matchVetoData').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);const payload={team_id:team.id,opponent_team_id,opponent_name,team_score,opponent_score,map_name:document.getElementById('matchMap').value.trim(),played_at:new Date(playedValue).toISOString(),match_status:'completed',tournament_id:selectedTournament?.id||null,tournament_name:selectedTournament?.name||'',best_of:Number(document.getElementById('matchBestOf').value),map_series,veto_data};
@@ -18240,9 +18301,10 @@ async function editTeamMatch(team,match=null){
       if(error)throw error;
       const statsPayload=resolvedPlayers.map((playerRow,i)=>{const row=rowsToSave[i];return {match_id:newMatchId,team_id:row.team_id,player_id:playerRow.id,kills:row.kills,deaths:row.deaths,assists:row.assists,kd:row.kd,adr:row.adr,kast:row.kast,rating:row.rating,headshots:row.headshots,opening_kills:row.opening_kills,multi_kills:row.multi_kills};});
       await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'match_player_stats',action:'replace_match_stats',match_id:newMatchId,values:statsPayload})});
+      if(removeLocalMatchDraft())showDraftStatus('Матч сохранён. Локальный черновик удалён.',false);
       setStatus('Матч и статистика сохранены. Очки команд автоматически пересчитаны.','success');await loadTeams();await openTeamMatchHistory(team);
     }catch(err){alert('Не удалось сохранить бой и статистику: '+niceError(err))}
-    finally{busy=false;const b=document.getElementById('saveMatchEdit');if(b){b.disabled=false;b.textContent='Сохранить бой и статистику'}}
+    finally{lockedDraftFields.forEach(field=>field.disabled=false);busy=false;const b=document.getElementById('saveMatchEdit');if(b){b.disabled=false;b.textContent='Сохранить бой и статистику'}}
   };
 }
 function stopHelpPolling(){if(helpRefreshTimer){clearInterval(helpRefreshTimer);helpRefreshTimer=null}}
