@@ -15343,14 +15343,14 @@ html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card{
  --rank-color:#88a4cb;--rank-surface:#2a3b52;--rank-border:#475d77;--row-edge:#475d77;
  border:1px solid var(--rank-border)!important;border-left:3px solid var(--row-edge)!important;background:#202c3f!important;box-shadow:0 3px 8px #11192d65!important;
 }
-html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card:nth-child(1 of .team-card){--rank-color:#ffe0a2;--rank-surface:#4f3f32;--rank-border:#7f6442;--row-edge:#dcad6c}
-html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card:nth-child(2 of .team-card){--rank-color:#dcecff;--rank-surface:#33435b;--rank-border:#637895;--row-edge:#99b3d5}
-html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card:nth-child(3 of .team-card){--rank-color:#ffd1b6;--rank-surface:#4c3a3b;--rank-border:#7b554c;--row-edge:#c6947f}
+
+
+
 html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card>.team-main{background:linear-gradient(105deg,#2b3a51,#243145 78%)!important;border-color:transparent!important;color:#f2f6ff!important}
-html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card:nth-child(1 of .team-card)>.team-main{background:linear-gradient(95deg,#463b33,#2e3848 46%,#263245)!important}
-html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card:nth-child(3 of .team-card)>.team-main{background:linear-gradient(95deg,#41333a,#2d3a4e 44%,#243145)!important}
+
+
 html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card>.team-main:is(:hover,[aria-expanded=true]){background:linear-gradient(105deg,#3b4c66,#2d3e53 75%)!important}
-html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card:nth-child(1 of .team-card)>.team-main:is(:hover,[aria-expanded=true]){background:linear-gradient(95deg,#584734,#39475d 48%,#313f52)!important}
+
 html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card>.team-main .rank{display:grid!important;place-items:center!important;min-height:28px!important;border:1px solid var(--rank-border)!important;border-radius:6px!important;background:var(--rank-surface)!important;color:var(--rank-color)!important;-webkit-text-fill-color:currentColor!important}
 html.mvp-esports-2 body[data-theme][data-design] #teams .team-main .name{color:#f6f8ff!important;-webkit-text-fill-color:currentColor!important}
 html.mvp-esports-2 body[data-theme][data-design] #teams .team-name-points .points strong{color:#ffcb98!important;font-weight:850!important}
@@ -15852,10 +15852,45 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-
 
 
 <style id="cstt-academy-tier-style">
-#teams .team-card.tier-1{--cstt-tier:#c5a674}#teams .team-card.tier-2{--cstt-tier:#81b3d3}#teams .team-card.tier-3{--cstt-tier:#80b5a7}#teams .team-card.tier-4{--cstt-tier:#a89ac9}#teams .team-card.tier-5{--cstt-tier:#bd9278}#teams .team-card.tier-6{--cstt-tier:#a0a9b5}
-html body #teams .team-card[class*="tier-"]{border-left:3px solid var(--cstt-tier,#64748b)!important}
-html body #teams .team-card .cstt-tier-rank{color:inherit!important;display:flex;flex-direction:column;align-items:center;gap:3px;background:none!important}
-#teams .cstt-tier-badge{font-size:9px;white-space:nowrap;letter-spacing:.04em;color:var(--cstt-tier,#a0a9b5);border:1px solid currentColor;border-radius:4px;padding:2px 4px;font-weight:700}
+/* Tier group colors are independent of individual positions. */
+#teams [data-ranking-tier="0"]{--tier-accent:#8797ab;--tier-label:#516174}
+#teams [data-ranking-tier="1"]{--tier-accent:#c5a674;--tier-label:#8a6029}
+#teams [data-ranking-tier="2"]{--tier-accent:#81b3d3;--tier-label:#28668e}
+#teams [data-ranking-tier="3"]{--tier-accent:#80b5a7;--tier-label:#397c6b}
+#teams [data-ranking-tier="4"]{--tier-accent:#a89ac9;--tier-label:#705398}
+#teams [data-ranking-tier="5"]{--tier-accent:#bd9278;--tier-label:#90593e}
+#teams [data-ranking-tier="6"]{--tier-accent:#a0a9b5;--tier-label:#626e80}
+html body[data-theme][data-design] #teams > .cstt-ranking-tier-divider{
+ display:flex;align-items:center;gap:12px;margin:12px 0 7px;padding:3px 4px;
+ color:var(--tier-label);font-size:11px;font-weight:850;letter-spacing:1.2px;line-height:1.4
+}
+html body[data-theme][data-design] #teams > .cstt-ranking-tier-divider::after{
+ content:"";height:1px;flex:1;background:currentColor;opacity:.65
+}
+html body[data-theme="night"][data-design] #teams > .cstt-ranking-tier-divider{color:var(--tier-accent)}
+html body[data-theme][data-design] #teams > .team-card.cstt-tier-row[data-ranking-tier]{
+ --tier-base:#f4f6f9;--tier-edge:color-mix(in srgb,var(--tier-accent) 59%,#cbd5e1);
+ --tier-row:color-mix(in srgb,var(--tier-base) 90%,var(--tier-accent));
+ --rank-color:#516071;--rank-surface:transparent;--rank-border:transparent;
+ border:1px solid var(--tier-edge)!important;border-left:3px solid var(--tier-accent)!important;
+ background:var(--tier-row)!important;overflow:hidden
+}
+html body[data-theme="night"][data-design] #teams > .team-card.cstt-tier-row[data-ranking-tier]{
+ --tier-base:#243145;--tier-edge:color-mix(in srgb,var(--tier-accent) 46%,#344256);
+ --tier-row:color-mix(in srgb,var(--tier-base) 89%,var(--tier-accent));
+ --rank-color:#dbe5f1
+}
+html body[data-theme][data-design] #teams > .team-card.cstt-tier-row[data-ranking-tier] > .team-main{
+ background:linear-gradient(100deg,color-mix(in srgb,var(--tier-base) 78%,var(--tier-accent)),var(--tier-row) 65%)!important;
+ border-left:0!important
+}
+html body[data-theme][data-design] #teams > .team-card.cstt-tier-row[data-ranking-tier] > .team-main:is(:hover,:focus-visible,[aria-expanded="true"]){
+ background:linear-gradient(100deg,color-mix(in srgb,var(--tier-base) 68%,var(--tier-accent)),var(--tier-row) 85%)!important
+}
+html body[data-theme][data-design] #teams > .team-card.cstt-tier-row[data-ranking-tier] .cstt-tier-rank{
+ color:var(--rank-color)!important;background:transparent!important;border:0!important;box-shadow:none!important;
+ -webkit-text-fill-color:currentColor!important;display:grid!important;place-items:center!important
+}
 .cstt-academy-label{font-size:9px;letter-spacing:.06em;color:#9ebbd6;border:1px solid #587b9b;border-radius:4px;padding:3px 5px;white-space:nowrap}
 .cstt-academy-switch{padding:12px;margin:10px 0}.cstt-academy-tabs,.cstt-academy-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cstt-academy-tabs{margin-top:8px}.cstt-academy-tabs input{flex:1;min-width:100px}.cstt-academy-card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid #445468;border-radius:9px;padding:12px;margin:8px 0;background:rgba(35,51,70,.23)}.cstt-academy-card .logo{width:50px;height:50px}.cstt-academy-card .logo img{object-fit:contain;width:100%;height:100%}@media(max-width:600px){.cstt-academy-card{grid-template-columns:44px minmax(0,1fr)}.cstt-academy-actions{grid-column:1/-1}}
 </style></head><body data-theme="night" data-design="classic">
@@ -16960,7 +16995,9 @@ function applyInitialTeamExpansion(){
 function render(){
   teams.sort((a,b)=>Number(b.points)-Number(a.points)||Number(a.id)-Number(b.id));
   // Closed teams are hidden by default and only loaded for staff on explicit request.
-  const visibleTeams=(admin||moderator)&&showClosedTeams?teams:teams.filter(team=>!team.is_closed&&getRoster(team).length>0);
+  const rankedTeams=teams.filter(team=>!team.is_closed&&getRoster(team).length>0);
+  const unrankedTeams=(admin||moderator)&&showClosedTeams?teams.filter(team=>team.is_closed||getRoster(team).length===0):[];
+  const visibleTeams=[...rankedTeams,...unrankedTeams];
   const host=document.getElementById('teams'); host.innerHTML='';
   if(admin||moderator){const toggle=document.createElement('label');toggle.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:13px;cursor:pointer';toggle.innerHTML='<input id="showClosedTeamsToggle" type="checkbox" '+(showClosedTeams?'checked':'')+' style="width:17px;height:17px"> Показать закрытые и пустые команды';host.appendChild(toggle);toggle.querySelector('input').addEventListener('change',async event=>{showClosedTeams=event.target.checked;await loadTeams();});}
   renderSeasonRail();
@@ -16980,9 +17017,18 @@ function render(){
   document.getElementById('logoutBtn').classList.toggle('hidden',!currentUser);
   if(isFutureSeason()){host.innerHTML=`<div class="season-empty-state"><strong>Сезон ${selectedSeasonYear} ещё не начался</strong><span>Этот год пока пустой. Он станет активным после завершения сезона ${activeSeasonYear} и годового вайпа в настройках администратора.</span></div>`;return;}
   if(!visibleTeams.length){host.insertAdjacentHTML('beforeend',isViewingPastDay()&&!dailySnapshot&&!isViewingArchivedSeason()?`<div class="season-empty-state"><strong>Снимок за ${esc(formatDailyDate(selectedRankDate,false))} не найден</strong><span>Ежедневная история начинается с установки SQL-миграции. Более ранние дни восстановить задним числом нельзя.</span></div>`:isViewingArchivedSeason()?`<div class="season-empty-state"><strong>Архив ${selectedSeasonYear} года пуст</strong><span>Для этого года пока нет сохранённого рейтинга.</span></div>`:'<div class="empty">Пока нет команд в общей базе данных. Администратор может перенести сохранённые команды или добавить первую команду.</div>');return}
+  let previousTier=null;
   visibleTeams.forEach((t,i)=>{
-    const tierIndex=visibleTeams.filter(x=>!x.is_closed&&getRoster(x).length>0).findIndex(x=>String(x.id)===String(t.id));
+    const tierIndex=i<rankedTeams.length?i:-1;
     const tierClass = tierIndex<0?'0':tierIndex<5?'1':tierIndex<10?'2':tierIndex<20?'3':tierIndex<35?'4':tierIndex<50?'5':'6';
+    if(tierClass!==previousTier){
+      const divider=document.createElement('div');
+      divider.className='cstt-ranking-tier-divider';
+      divider.dataset.rankingTier=tierClass;
+      divider.setAttribute('role','heading');divider.setAttribute('aria-level','3');
+      divider.textContent=tierClass==='0'?'Вне рейтинга':'TIER '+tierClass;
+      host.appendChild(divider);previousTier=tierClass;
+    }
     const isExpanded=String(expandedTeamId)===String(t.id);
     const roster=getRoster(t);
     const teamFaceitPlayers=roster.map(name=>getRosterPlayerMeta(name));
@@ -16992,9 +17038,9 @@ function render(){
     const playerPhotos=getPlayerPhotos(t);
     const movement=Number(teamRankMovements.get(String(t.id))||0);
     const movementMarkup=movement>0?`<span class="rank-movement up" title="Команда поднялась на ${movement} ${movement===1?'позицию':'позиции'}">▲ ${movement}</span>`:movement<0?`<span class="rank-movement down" title="Команда опустилась на ${Math.abs(movement)} ${Math.abs(movement)===1?'позицию':'позиции'}">▼ ${Math.abs(movement)}</span>`:'';
-    const card=document.createElement('div'); card.className=`team-card tier-${tierClass}`;
+    const card=document.createElement('div'); card.className='team-card cstt-tier-row'; card.dataset.rankingTier=tierClass;
     card.innerHTML=`<div class="team-main" data-expand-id="${esc(t.id)}" role="button" tabindex="0" aria-expanded="${isExpanded}" aria-label="${isExpanded?'Свернуть':'Раскрыть'} команду ${esc(t.name)}">
-      <div class="rank cstt-tier-rank"><span>#${i+1}</span>${tierClass!=='0'?`<small class="cstt-tier-badge">TIER ${tierClass}</small>`:''}</div>
+      <div class="rank cstt-tier-rank">${tierIndex<0?'—':'#'+(tierIndex+1)}</div>
       <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name">${esc(t.name)}${t.academy_parent_id?' <span class="cstt-academy-label">ACADEMY</span>':''}${t.is_closed?' <span class="team-ban-tag">ЗАКРЫТА</span>':t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
       <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button>${t.is_closed?'<button class="tiny" title="Вернуть команду в рейтинг" data-act="reopen" data-id="'+esc(t.id)+'">↗</button>':''}<button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
     </div>
