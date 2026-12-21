@@ -442,7 +442,17 @@ export default {
         const rows = await sql`
           SELECT id, name, tag, points, players, reserve_players, logo, created_at,
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,
-                 is_closed, closed_at, academy_parent_id
+                 is_closed, closed_at, academy_parent_id,
+                 COALESCE(
+                   NOT is_closed AND created_at >= now() - interval '30 days' AND created_at <= now()
+                   AND NOT EXISTS (
+                     SELECT 1 FROM public.team_matches m
+                     WHERE m.match_status = 'completed' AND (
+                       m.team_id = teams.id OR m.opponent_team_id = teams.id
+                       OR (m.opponent_team_id IS NULL AND lower(btrim(m.opponent_name)) = lower(btrim(teams.name)))
+                     )
+                   ), false
+                 ) AS is_new_team
           FROM public.teams
           WHERE is_banned = false
             AND (${includeClosed}::boolean = true OR is_closed = false)
