@@ -154,7 +154,10 @@ function buildWhere(filters, orFilters, params, allowed) {
 function writeParameter(table,column,value,params) {
   const matchJson=table==="team_matches"&&["map_series","veto_data"].includes(column);
   if(matchJson&&!Array.isArray(value))throw new Error("Карты и veto должны быть массивами.");
-  params.push(matchJson?JSON.stringify(value):value);
+  // The player-country column uses an empty string for "not specified".
+  // Accept null from older profile forms without violating its NOT NULL constraint.
+  const normalized=table==="cs2_players"&&column==="country_code"&&value===null?"":value;
+  params.push(matchJson?JSON.stringify(normalized):normalized);
   return "$"+params.length+(matchJson?"::jsonb":"");
 }
 function validatePayload(payload, writable) {
