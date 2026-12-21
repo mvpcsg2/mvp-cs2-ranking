@@ -292,18 +292,20 @@ async function runRpc(sql,user,name,args,env){
       const synced=await sql`SELECT public.mvp_sync_team_captain(${id}::bigint,${rows[0].id}::uuid,${user.id}::uuid) AS result`;return {...rows[0],captain_sync:synced[0].result};
     }
     case "captain_get_my_team": {
-      if(!user)throw new Error("Требуется вход.");const rows=await sql`SELECT t.id,t.name,t.tag,t.players,t.logo,t.player_photos FROM public.mvp_team_captains c JOIN public.teams t ON t.id=c.team_id WHERE c.user_id=${user.id}::uuid LIMIT 1`;return rows[0]||null;
+      if(!user)throw new Error("Требуется вход.");const requested=String(p.p_team_id||"");if(requested&&!/^\d+$/.test(requested))throw new Error("Некорректная команда.");const rows=await sql`SELECT t.id,t.name,t.tag,t.players,t.logo,t.player_photos,t.country_code,t.academy_parent_id FROM public.mvp_team_management_captains c JOIN public.teams t ON t.id=c.team_id WHERE c.user_id=${user.id}::uuid AND (${requested||null}::bigint IS NULL OR t.id=${requested||null}::bigint) ORDER BY t.academy_parent_id NULLS FIRST,t.id LIMIT 1`;return rows[0]||null;
     }
     case "captain_save_my_team": {
       if(!user)throw new Error("Требуется вход.");
       const name=String(p.p_name||"").trim(),tag=String(p.p_tag||"").trim().slice(0,12),players=String(p.p_players||""),logo=String(p.p_logo||"").slice(0,2000),photos=Array.isArray(p.p_player_photos)?p.p_player_photos.slice(0,5).map(photo=>typeof photo==="string"?photo:""):[];
       if(name.length<2||name.length>80)throw new Error("Проверь название команды.");
+      const requested=String(p.p_team_id||"");if(requested&&!/^\d+$/.test(requested))throw new Error("Некорректная команда.");
       // Captain profile editor edits appearance only. Membership and reserves belong to their dedicated endpoints.
       const result=await sql`
         WITH target AS MATERIALIZED (
           SELECT t.id,t.players,t.player_photos FROM public.teams t
-          JOIN public.mvp_team_captains c ON c.team_id=t.id
+          JOIN public.mvp_team_management_captains c ON c.team_id=t.id
           WHERE c.user_id=${user.id}::uuid AND COALESCE(t.players,'')=${players}
+            AND (${requested||null}::bigint=t.id OR (${requested||null}::bigint IS NULL AND t.id=(SELECT c2.team_id FROM public.mvp_team_management_captains c2 JOIN public.teams t2 ON t2.id=c2.team_id WHERE c2.user_id=${user.id}::uuid ORDER BY t2.academy_parent_id NULLS FIRST,t2.id LIMIT 1)))
           FOR UPDATE OF t
         ), updated AS (
           UPDATE public.teams t
@@ -328,10 +330,10 @@ async function runRpc(sql,user,name,args,env){
     }
     case "captain_save_my_team_socials": {
       if(!user)throw new Error("Требуется вход.");
-      const own=await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${user.id}::uuid LIMIT 1`;
       const requestedTeamId=String(p.p_team_id||"");
       if(!/^\d+$/.test(requestedTeamId))throw new Error("Не удалось определить команду для сохранения соцсетей.");
-      const isOwnTeam=Boolean(own.length&&String(own[0].team_id)===requestedTeamId);
+      const own=await sql`SELECT team_id FROM public.mvp_team_management_captains WHERE user_id=${user.id}::uuid AND team_id=${requestedTeamId}::bigint LIMIT 1`;
+      const isOwnTeam=Boolean(own.length);
       if(!isOwnTeam&&!hasPermission(user,"manage_teams"))throw new Error("Редактировать ссылки может только капитан этой команды или администратор с правом управления командами.");
       const targetTeamId=isOwnTeam?String(own[0].team_id):requestedTeamId;
       const cleanUrl=value=>{

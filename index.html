@@ -15851,7 +15851,14 @@ html:not(.mvp-esports-2) body[data-theme="day"] #csttProjectNotice .cstt-notice-
 </style>
 
 
-</head><body data-theme="night" data-design="classic">
+<style id="cstt-academy-tier-style">
+#teams .team-card.tier-1{--cstt-tier:#c5a674}#teams .team-card.tier-2{--cstt-tier:#81b3d3}#teams .team-card.tier-3{--cstt-tier:#80b5a7}#teams .team-card.tier-4{--cstt-tier:#a89ac9}#teams .team-card.tier-5{--cstt-tier:#bd9278}#teams .team-card.tier-6{--cstt-tier:#a0a9b5}
+html body #teams .team-card[class*="tier-"]{border-left:3px solid var(--cstt-tier,#64748b)!important}
+html body #teams .team-card .cstt-tier-rank{color:inherit!important;display:flex;flex-direction:column;align-items:center;gap:3px;background:none!important}
+#teams .cstt-tier-badge{font-size:9px;white-space:nowrap;letter-spacing:.04em;color:var(--cstt-tier,#a0a9b5);border:1px solid currentColor;border-radius:4px;padding:2px 4px;font-weight:700}
+.cstt-academy-label{font-size:9px;letter-spacing:.06em;color:#9ebbd6;border:1px solid #587b9b;border-radius:4px;padding:3px 5px;white-space:nowrap}
+.cstt-academy-switch{padding:12px;margin:10px 0}.cstt-academy-tabs,.cstt-academy-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cstt-academy-tabs{margin-top:8px}.cstt-academy-tabs input{flex:1;min-width:100px}.cstt-academy-card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid #445468;border-radius:9px;padding:12px;margin:8px 0;background:rgba(35,51,70,.23)}.cstt-academy-card .logo{width:50px;height:50px}.cstt-academy-card .logo img{object-fit:contain;width:100%;height:100%}@media(max-width:600px){.cstt-academy-card{grid-template-columns:44px minmax(0,1fr)}.cstt-academy-actions{grid-column:1/-1}}
+</style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
   <div class="cstt-boot-lockup">
@@ -15875,7 +15882,7 @@ try{
   <div class="online-presence" id="onlinePresence" aria-live="polite"><span class="online-presence-dot"></span><span>Сейчас на сайте</span><button id="onlinePresenceToggle" type="button" aria-expanded="false" aria-controls="onlineUsersPanel"><strong id="onlineVisitorCount">—</strong></button><section id="onlineUsersPanel" class="online-users-panel" hidden><div class="online-users-heading"><strong>Пользователи на сайте</strong><button type="button" id="onlineUsersClose" aria-label="Закрыть">×</button></div><div class="online-users-meta" id="onlineUsersMeta">Обновление каждые 45 секунд</div><div id="onlineUsersList" class="online-users-list">Загрузка…</div></section></div>
   <nav class="main-nav" aria-label="Основная навигация">
     <button class="nav-btn" type="button" data-main-nav="home">Главная</button>
-    <button class="nav-btn active" type="button" data-main-nav="ranking" aria-current="page">Рейтинг</button>
+    <button class="nav-btn active" type="button" data-main-nav="ranking" aria-current="page">Рейтинг</button><button class="nav-btn" type="button" data-main-nav="academies">Академии</button>
     <button class="nav-btn" type="button" data-main-nav="live">LIVE</button>
     <button class="nav-btn hidden" type="button" id="myhudImportNav" data-main-nav="myhud">MyHUD Matches</button>
     <button class="nav-btn" type="button" data-main-nav="tournament">Турнир</button>
@@ -16974,7 +16981,8 @@ function render(){
   if(isFutureSeason()){host.innerHTML=`<div class="season-empty-state"><strong>Сезон ${selectedSeasonYear} ещё не начался</strong><span>Этот год пока пустой. Он станет активным после завершения сезона ${activeSeasonYear} и годового вайпа в настройках администратора.</span></div>`;return;}
   if(!visibleTeams.length){host.insertAdjacentHTML('beforeend',isViewingPastDay()&&!dailySnapshot&&!isViewingArchivedSeason()?`<div class="season-empty-state"><strong>Снимок за ${esc(formatDailyDate(selectedRankDate,false))} не найден</strong><span>Ежедневная история начинается с установки SQL-миграции. Более ранние дни восстановить задним числом нельзя.</span></div>`:isViewingArchivedSeason()?`<div class="season-empty-state"><strong>Архив ${selectedSeasonYear} года пуст</strong><span>Для этого года пока нет сохранённого рейтинга.</span></div>`:'<div class="empty">Пока нет команд в общей базе данных. Администратор может перенести сохранённые команды или добавить первую команду.</div>');return}
   visibleTeams.forEach((t,i)=>{
-    const tierClass = i<8 ? '1' : i<16 ? '2' : '3';
+    const tierIndex=visibleTeams.filter(x=>!x.is_closed&&getRoster(x).length>0).findIndex(x=>String(x.id)===String(t.id));
+    const tierClass = tierIndex<0?'0':tierIndex<5?'1':tierIndex<10?'2':tierIndex<20?'3':tierIndex<35?'4':tierIndex<50?'5':'6';
     const isExpanded=String(expandedTeamId)===String(t.id);
     const roster=getRoster(t);
     const teamFaceitPlayers=roster.map(name=>getRosterPlayerMeta(name));
@@ -16986,8 +16994,8 @@ function render(){
     const movementMarkup=movement>0?`<span class="rank-movement up" title="Команда поднялась на ${movement} ${movement===1?'позицию':'позиции'}">▲ ${movement}</span>`:movement<0?`<span class="rank-movement down" title="Команда опустилась на ${Math.abs(movement)} ${Math.abs(movement)===1?'позицию':'позиции'}">▼ ${Math.abs(movement)}</span>`:'';
     const card=document.createElement('div'); card.className=`team-card tier-${tierClass}`;
     card.innerHTML=`<div class="team-main" data-expand-id="${esc(t.id)}" role="button" tabindex="0" aria-expanded="${isExpanded}" aria-label="${isExpanded?'Свернуть':'Раскрыть'} команду ${esc(t.name)}">
-      <div class="rank">#${i+1}</div>
-      <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name">${esc(t.name)}${t.is_closed?' <span class="team-ban-tag">ЗАКРЫТА</span>':t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
+      <div class="rank cstt-tier-rank"><span>#${i+1}</span>${tierClass!=='0'?`<small class="cstt-tier-badge">TIER ${tierClass}</small>`:''}</div>
+      <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name">${esc(t.name)}${t.academy_parent_id?' <span class="cstt-academy-label">ACADEMY</span>':''}${t.is_closed?' <span class="team-ban-tag">ЗАКРЫТА</span>':t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
       <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button>${t.is_closed?'<button class="tiny" title="Вернуть команду в рейтинг" data-act="reopen" data-id="'+esc(t.id)+'">↗</button>':''}<button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
     </div>
     ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:''}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
@@ -18307,7 +18315,26 @@ function setupTeamHubCompactLists(host){
   });
 }
 
-async function openTeamHub(){
+async function openAcademyDirectory(){
+  setMainNavActive('academies');
+  showMainWorkspace('<div class="page-head"><div><h2>Академии команд</h2><p class="sub">Найди состав и отправь заявку на вступление.</p></div><button class="btn" id="academyMyTeam">Моя команда</button></div><input id="academySearch" type="search" placeholder="Поиск по названию или тегу" style="width:100%;margin-bottom:12px"><div id="academyDirectory"><div class="stream-empty">Загружаем академии…</div></div>',true);
+  const host=document.getElementById('academyDirectory'),search=document.getElementById('academySearch');
+  document.getElementById('academyMyTeam').onclick=()=>openTeamHub();
+  try{
+    const rows=await mvpApiGet('/api/teams')||[];
+    if(!host.isConnected)return;
+    const academies=rows.filter(t=>t.academy_parent_id&&!t.is_closed&&!t.is_banned&&rows.some(p=>String(p.id)===String(t.academy_parent_id)&&!p.is_closed&&!p.is_banned));
+    function paint(){
+      const q=search.value.trim().toLowerCase();
+      const items=academies.filter(t=>[t.name,t.tag,rows.find(p=>String(p.id)===String(t.academy_parent_id))?.name].some(v=>String(v||'').toLowerCase().includes(q)));
+      host.innerHTML=items.map(t=>'<article class="cstt-academy-card"><div class="logo">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="">':esc(t.tag||'AC'))+'</div><div><b>'+esc(t.name)+'</b> <span class="cstt-academy-label">ACADEMY</span><div class="sub">'+esc(rows.find(p=>String(p.id)===String(t.academy_parent_id))?.name||'')+' · '+esc(t.tag||'')+'</div><div class="sub">'+esc(getRoster(t).length)+' игроков · '+esc(t.points)+' CSTT Points</div></div><div class="cstt-academy-actions"><button class="btn" data-academy-profile="'+esc(t.id)+'">Профиль</button><button class="btn primary" data-academy-apply="'+esc(t.id)+'">Подать заявку</button></div></article>').join('')||'<div class="stream-empty">'+(q?'Ничего не найдено.':'Академий пока нет.')+'</div>';
+      host.querySelectorAll('[data-academy-profile],[data-academy-apply]').forEach(btn=>btn.onclick=()=>{const t=items.find(a=>String(a.id)===(btn.dataset.academyProfile||btn.dataset.academyApply));if(!t)return;if(btn.dataset.academyApply&&!currentUser){authModal('login');return;}openTeamProfile(t);if(btn.dataset.academyApply)document.getElementById('teamJoinFromProfile')?.click();});
+    }
+    search.oninput=paint;paint();
+  }catch(error){if(host.isConnected)host.textContent='Не удалось загрузить академии: '+niceError(error);}
+}
+async function openTeamHub(selectedTeamId=null){
+  if(!['number','string'].includes(typeof selectedTeamId))selectedTeamId=null;
   if(!currentUser){authModal('register');return;}
   navigateAppRoute('/team-hub');
   showMainWorkspace('<div class="page-head"><div><h2>Команды сообщества</h2><div class="page-intro">Создание команд, заявки на вступление и управление составом</div></div><button class="btn" id="teamHubRefresh">Обновить</button></div><div id="teamHubContent"><div class="stream-empty">Загружаем данные…</div></div>',true);
@@ -18325,16 +18352,19 @@ async function openTeamHub(){
   const load=async()=>{
     host.innerHTML='<div class="stream-empty">Загружаем данные…</div>';
     try{
-      const data=await mvpApiRequest('/api/teams/overview',{method:'GET'});
+      const data=await mvpApiRequest('/api/teams/overview'+(selectedTeamId?'?team_id='+encodeURIComponent(selectedTeamId):''),{method:'GET'});
       const steam=data.steam_id64?'<span class="badge">Steam привязан · '+esc(data.steam_id64)+'</span>':'<span class="badge">Steam не привязан</span>';
       const faceit=data.faceit_nickname?'<a href="'+esc(data.faceit_profile_url||('https://www.faceit.com/en/players/'+encodeURIComponent(data.faceit_nickname)))+'" target="_blank" rel="noopener noreferrer">FACEIT: '+esc(data.faceit_nickname)+'</a> · Elo '+esc(data.faceit_elo??'—'):'FACEIT не привязан';
       const myRequests=(data.creation_requests||[]).map(x=>'<div class="notice" style="margin:7px 0"><b>'+esc(x.name)+' ['+esc(x.tag)+']</b> — '+esc(x.status==='pending'?'Ожидает модерацию':x.status==='approved'?'Одобрена':'Отклонена')+(x.moderator_note?' · '+esc(x.moderator_note):'')+'</div>').join('')||'<p class="sub">Заявок на создание команды пока нет.</p>';
       const myApplications=(data.my_applications||[]).map(x=>'<div class="notice" style="margin:7px 0"><b>'+esc(x.team_name||'Команда')+'</b> — '+esc(x.status==='pending'?'Ожидает ответа капитана':x.status==='accepted'?'Заявка принята':x.status==='rejected'?'Заявка отклонена':'Заявка отменена')+'<p class="sub" style="margin:4px 0">'+esc(x.message||'')+'</p></div>').join('')||'<p class="sub">Заявок на вступление пока нет.</p>';
       const membership=data.membership?'<section class="panel" style="display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0"><div class="logo" style="width:54px;height:54px">'+(data.membership.logo?'<img src="'+esc(data.membership.logo)+'" alt="">':'CS2')+'</div><div style="min-width:0;flex:1"><div class="sub" style="margin:0">ТВОЯ КОМАНДА</div><b>'+esc(data.membership.name)+' ['+esc(data.membership.tag||'')+']</b><div class="sub">'+(data.is_captain?'Владелец и капитан · управление командой':'Роль: '+esc(data.membership.role==='vice_captain'?'Вице-капитан':data.membership.role==='coach'?'Тренер':'Игрок')+' · управляет капитан')+'</div></div>'+(data.is_captain?'<button class="btn primary" type="button" id="teamHubManageBtn">Управление</button> <button class="btn" type="button" id="teamHubCloseBtn" style="color:#b42318">Закрыть команду</button>':'')+'</section>':'';
+      const managed=(data.managed_teams||[]);
+      const switcher=managed.length?'<section class="panel cstt-academy-switch"><b>Управление составами</b><div class="cstt-academy-tabs">'+managed.map(t=>'<button type="button" class="btn '+(String(t.id)===String(data.membership?.id)?'primary':'')+'" data-managed-team="'+esc(t.id)+'">'+(t.academy_parent_id?'Академия · ':'Основная · ')+esc(t.name)+'</button>').join('')+'</div></section>':'';
+      const academyCreate=data.is_captain&&!data.membership?.academy_parent_id&&!managed.some(t=>String(t.academy_parent_id)===String(data.membership.id))?'<section class="panel cstt-academy-switch"><h3>Создать академию</h3><p class="sub">Отдельный состав, заявки и профиль команды. Логотип можно изменить после создания.</p><form id="academyCreateForm" class="cstt-academy-tabs"><input name="name" required minlength="2" maxlength="80" placeholder="Название академии" value="'+esc((data.membership.name+' Academy').slice(0,80))+'"><input name="tag" required pattern="[-A-Za-z0-9_]{2,12}" maxlength="12" placeholder="Тег"><button type="submit" class="btn primary">Создать</button></form></section>':'';
       const createForm=data.membership?'':'<section class="panel team-create-panel"><div class="team-create-heading"><div class="team-create-mark" aria-hidden="true">＋</div><div class="team-create-heading-copy"><span class="team-create-eyebrow">СООБЩЕСТВО · НОВАЯ КОМАНДА</span><h3>Регистрация команды</h3><p>Заполните информацию о составе. Заявка будет отправлена администрации на проверку.</p></div></div><form id="teamCreateForm" class="team-create-form"><div class="team-create-fields"><div class="field team-create-field"><label for="teamCreateName">Название команды</label><input id="teamCreateName" maxlength="80" required placeholder="Например, Northern Wolves" autocomplete="organization"><small>От 2 до 80 символов</small></div><div class="field team-create-field"><label for="teamCreateTag">Тег команды</label><input id="teamCreateTag" maxlength="12" required placeholder="NW" pattern="[-A-Za-z0-9_]{2,12}" title="2–12 символов: латинские буквы, цифры, дефис или подчёркивание" style="text-transform:uppercase"><small>2–12 символов · латиница, цифры, _ или -</small></div><div class="field team-create-field"><label for="teamCreateColor">Цвет команды</label><div style="display:flex;align-items:center;gap:10px"><input id="teamCreateColor" type="color" value="#0b2f6f" aria-label="Цвет команды" style="width:64px;height:42px;padding:3px"><span class="sub">Основной цвет профиля команды</span></div></div><div class="field team-create-field"><label for="teamCreateCountry">Страна команды</label><input id="teamCreateCountry" maxlength="2" placeholder="Например, DE" pattern="[A-Za-z]{2}" title="Двухбуквенный код страны ISO 3166-1 alpha-2"><small>Необязательно · код страны из двух букв (например, DE, RU, UA)</small></div><div class="field team-create-field"><label for="teamCreateTelegram">Telegram username</label><input id="teamCreateTelegram" type="text" maxlength="33" required placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}" title="Укажи Telegram username с @, от 5 до 32 символов"><small>Обязательно · чтобы администрация могла связаться с тобой</small></div><div class="field team-create-field team-create-logo-field"><label for="teamCreateLogo">Эмблема команды</label><div class="team-create-upload"><div id="teamCreateLogoPreview" class="logo team-create-preview">CS2</div><div class="team-create-upload-copy"><input id="teamCreateLogo" type="file" accept="image/png,image/jpeg,image/webp" required><small>Рекомендуется квадратное изображение. PNG, JPG или WebP, до 5 МБ.</small><div id="teamCreateLogoName" class="sub team-create-file-name">Файл не выбран</div></div></div></div></div><div class="team-create-footer"><p><span class="team-create-status-dot"></span>После отправки заявка поступит на модерацию</p><button class="btn primary" id="teamCreateSubmit" type="submit">Отправить заявку <span aria-hidden="true">→</span></button></div></form></section>';
       const apps=(data.team_applications||[]).map(a=>'<article class="notice" style="margin:8px 0;padding:12px"><b>'+esc(a.username)+'</b> · Steam '+esc(a.steam_id64||'не указан')+'<p><b>FACEIT:</b> '+(a.faceit_nickname?'<a href="'+esc(a.faceit_profile_url||('https://www.faceit.com/en/players/'+encodeURIComponent(a.faceit_nickname)))+'" target="_blank" rel="noopener noreferrer">'+esc(a.faceit_nickname)+'</a> · Elo '+esc(a.faceit_elo??'—'):'не привязан')+'</p><p><b>Telegram:</b> '+esc(a.telegram)+'</p><p><b>Заявка:</b> '+esc(a.message)+'</p><button class="btn primary" data-join-review="accept" data-application-id="'+esc(a.id)+'">Принять</button> <button class="btn" data-join-review="reject" data-application-id="'+esc(a.id)+'">Отклонить</button></article>').join('');
       const roleNames={captain:'Владелец · Капитан',vice_captain:'Вице-капитан',coach:'Тренер',player:'Игрок'};
-      const mainRosterCount=(data.roster||[]).filter(m=>!m.is_reserve).length;
+      const mainRosterCount=(data.roster||[]).filter(m=>!m.is_reserve&&!m.is_synthetic).length;
       const reserveRosterCount=(data.roster||[]).filter(m=>m.is_reserve).length;
       const roster=(data.roster||[]).map(m=>{
         const playerId=m.is_synthetic?String(m.player_id||''):'';
@@ -18345,7 +18375,7 @@ async function openTeamHub(){
           :'<span class="sub">'+esc(roleNames[m.role]||'Игрок')+(m.is_reserve?' · Резерв':'')+'</span>';
         return '<div class="notice" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0"><div style="display:flex;align-items:center;gap:9px;min-width:0">'+(m.avatar_url?'<img src="'+esc(m.avatar_url)+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover">':'<span class="badge">CS</span>')+'<div><b>'+esc(m.username)+'</b> '+(m.is_reserve?'<span class="badge" style="background:#e5e7eb;color:#374151">RESERVE</span>':'')+'<div class="sub">'+esc(m.steam_id64||'Steam не привязан')+(m.faceit_nickname?' · <a href="'+esc(m.faceit_profile_url||('https://www.faceit.com/en/players/'+encodeURIComponent(m.faceit_nickname)))+'" target="_blank" rel="noopener noreferrer">FACEIT '+esc(m.faceit_nickname)+'</a> · '+esc(m.faceit_elo??'—')+' Elo':'')+'</div></div></div>'+controls+'</div>';
       }).join('');
-      const availableTeams=(data.teams||[]).filter(t=>!data.membership||String(t.id)!==String(data.membership.id));
+      const availableTeams=(data.teams||[]).filter(t=>!t.academy_parent_id&&(!data.membership||String(t.id)!==String(data.membership.id)));
       const teams=availableTeams.map(t=>'<article class="team-join-card" style="display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px;margin:9px 0;background:#fff;border:1px solid #e5e7eb;border-radius:10px"><div class="logo" style="width:60px;height:60px">'+(t.logo?'<img src="'+esc(t.logo)+'" alt="">':'CS2')+'</div><div style="min-width:0"><b style="font-size:16px;border-left:4px solid '+esc(t.profile_color||'#0b2f6f')+';padding-left:7px">'+esc(t.name)+' ['+esc(t.tag||'')+']</b><div class="sub">'+(t.country_code?'Страна: '+esc(t.country_code)+' · ':'')+esc(t.players||'Состав команды')+'</div><button class="btn" type="button" data-team-profile="'+esc(t.id)+'" style="margin-top:7px">Профиль команды</button></div><button class="btn primary" type="button" data-team-select="'+esc(t.id)+'">Выбрать</button></article>').join('');
       const joinFormHost='<div id="teamJoinFormHost"></div>';
       const teamListSection='<section style="margin:10px 0"><button class="btn" type="button" id="toggleTeamList" aria-expanded="false" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px"><span>Посмотреть все команды</span><span id="teamListChevron">＋</span></button><div id="teamListPanel" hidden style="padding-top:8px">'+(teams||'<p class="sub">Пока нет доступных команд.</p>')+joinFormHost+'</div></section>';
@@ -18363,13 +18393,15 @@ async function openTeamHub(){
           joinModerationPanel='<section class="panel cstt-join-section" style="padding:15px;margin:12px 0"><details><summary>Заявки на вступление в команды <span class="cstt-join-count">'+(review.applications||[]).length+'</span></summary><div data-cstt-request-list>'+((review.applications||[]).map(q=>'<article class="notice" style="margin:8px 0;padding:12px"><b>'+esc(q.username)+' → '+esc(q.team_name)+' ['+esc(q.team_tag||'')+']</b><div>Steam: '+esc(q.steam_id64||'не привязан')+' · '+esc(q.email)+'</div><div>Telegram: '+esc(q.telegram||'не указан')+'</div><p style="white-space:pre-wrap">'+esc(q.message||'')+'</p><button class="btn primary" data-team-join-moderate="accept" data-join-application-id="'+esc(q.id)+'">Принять в команду</button> <button class="btn" data-team-join-moderate="reject" data-join-application-id="'+esc(q.id)+'">Отклонить</button></article>').join('')||'<p class="sub">Ожидающих заявок нет.</p>')+'</div></details></section>';
         }catch(error){joinModerationPanel='<div class="notice">Не удалось загрузить заявки на вступление: '+esc(error.message)+'</div>';}
       }
-      host.innerHTML='<section class="panel" style="padding:12px 14px;margin-bottom:10px"><details><summary style="cursor:pointer;font-weight:700">Игровые профили · '+(data.steam_id64?'Steam привязан':'Steam не привязан')+'</summary><div style="padding-top:8px"><p>'+steam+'</p><p>'+faceit+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(!data.steam_id64?'<button class="btn primary" id="linkSteamBtn">Привязать Steam</button>':'')+'<form id="faceitLinkForm" style="display:flex;gap:7px;flex-wrap:wrap"><input id="faceitNicknameInput" maxlength="40" placeholder="Ник FACEIT" value="'+esc(data.faceit_nickname||'')+'"><button class="btn" type="submit">Сохранить FACEIT</button></form></div></div></details></section>'+membership+createForm+(data.membership?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Состав команды · '+mainRosterCount+'/5 · резерв: '+reserveRosterCount+'</summary><div data-cstt-roster-list style="padding-top:8px">'+roster+'</div></details></section>'+(data.is_captain?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Заявки на вступление · '+(data.team_applications||[]).length+'</summary><div data-cstt-request-list style="padding-top:8px">'+(apps||'<p class="sub">Новых заявок нет.</p>')+'</div></details></section>':''):teamListSection)+'<details style="margin:10px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px"><summary style="cursor:pointer;font-weight:700">Мои заявки и история</summary><div style="padding-top:8px"><b>Создание команды</b>'+myRequests+'<b>Вступление в команду</b>'+myApplications+'</div></details>'+adminPanel+joinModerationPanel;
+      host.innerHTML='<section class="panel" style="padding:12px 14px;margin-bottom:10px"><details><summary style="cursor:pointer;font-weight:700">Игровые профили · '+(data.steam_id64?'Steam привязан':'Steam не привязан')+'</summary><div style="padding-top:8px"><p>'+steam+'</p><p>'+faceit+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(!data.steam_id64?'<button class="btn primary" id="linkSteamBtn">Привязать Steam</button>':'')+'<form id="faceitLinkForm" style="display:flex;gap:7px;flex-wrap:wrap"><input id="faceitNicknameInput" maxlength="40" placeholder="Ник FACEIT" value="'+esc(data.faceit_nickname||'')+'"><button class="btn" type="submit">Сохранить FACEIT</button></form></div></div></details></section>'+switcher+membership+academyCreate+createForm+(data.membership?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Состав команды · '+mainRosterCount+'/5 · резерв: '+reserveRosterCount+'</summary><div data-cstt-roster-list style="padding-top:8px">'+roster+'</div></details></section>'+(data.is_captain?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Заявки на вступление · '+(data.team_applications||[]).length+'</summary><div data-cstt-request-list style="padding-top:8px">'+(apps||'<p class="sub">Новых заявок нет.</p>')+'</div></details></section>':''):teamListSection)+'<details style="margin:10px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px"><summary style="cursor:pointer;font-weight:700">Мои заявки и история</summary><div style="padding-top:8px"><b>Создание команды</b>'+myRequests+'<b>Вступление в команду</b>'+myApplications+'</div></details>'+adminPanel+joinModerationPanel;
       setupTeamHubCompactLists(host);
-      document.getElementById('teamHubManageBtn')?.addEventListener('click',openCaptainPanel);
+      host.querySelectorAll('[data-managed-team]').forEach(btn=>btn.onclick=()=>openTeamHub(btn.dataset.managedTeam));
+      document.getElementById('academyCreateForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter,form=new FormData(e.currentTarget);btn.disabled=true;try{const result=await mvpApiRequest('/api/teams/academy',{method:'POST',body:JSON.stringify({parent_team_id:data.membership.id,name:form.get('name'),tag:form.get('tag')})});await loadTeams();await openTeamHub(result.team.id);}catch(error){alert(niceError(error));btn.disabled=false;}});
+      document.getElementById('teamHubManageBtn')?.addEventListener('click',()=>openCaptainPanel(data.membership.id));
       document.getElementById('teamHubCloseBtn')?.addEventListener('click',async()=>{
         if(!confirm('Закрыть команду «'+data.membership.name+'»? Все игроки будут исключены из состава. Команда и история матчей останутся в базе, но исчезнут из публичного рейтинга.'))return;
         const button=document.getElementById('teamHubCloseBtn');button.disabled=true;button.textContent='Закрываем…';
-        try{await mvpApiRequest('/api/teams/close',{method:'POST',body:JSON.stringify({team_id:data.membership.id})});alert('Команда закрыта. Все игроки исключены из состава.');await loadTeams();await load();}
+        try{await mvpApiRequest('/api/teams/close',{method:'POST',body:JSON.stringify({team_id:data.membership.id})});alert('Команда закрыта. Все игроки исключены из состава.');await loadTeams();await openTeamHub();}
         catch(error){alert(niceError(error));button.disabled=false;button.textContent='Закрыть команду';}
       });
       document.getElementById('linkSteamBtn')?.addEventListener('click',async()=>{try{const result=await mvpApiRequest('/api/teams/steam/start',{method:'GET'});window.location.href=result.redirect;}catch(error){alert(error.message);}});
@@ -18413,8 +18445,9 @@ function teamCountrySelectOptions(selected=''){
  const current=String(selected||'').toUpperCase();
  return countries.map(([code,name])=>'<option value="'+code+'" '+(code===current?'selected':'')+'>'+name+(code?' ('+code+')':'')+'</option>').join('');
 }
-async function openCaptainPanel(){
- const r=await client.rpc('captain_get_my_team',{});
+async function openCaptainPanel(teamId=null){
+ if(!['number','string'].includes(typeof teamId))teamId=null;
+ const r=await client.rpc('captain_get_my_team',{p_team_id:teamId});
  if(r.error)return alert(niceError(r.error));
  const t=r.data;
  if(!t)return alert('Администратор ещё не назначил тебе команду.');
@@ -18491,12 +18524,12 @@ async function openCaptainPanel(){
    // Migrate any legacy embedded images to public storage URLs, so base64 never returns to the database.
    if(logo.startsWith('data:image/'))logo=await uploadCaptainImage(logo,'team-logos','team-logo');
    for(let i=0;i<5;i++)if(String(photos[i]||'').startsWith('data:image/'))photos[i]=await uploadCaptainImage(photos[i],'team-players','player-'+(i+1));
-   const saved=await client.rpc('captain_save_my_team',{p_name:document.getElementById('capName').value,p_tag:document.getElementById('capTag').value,p_players:t.players||'',p_logo:logo,p_player_photos:photos.slice(0,5)});
+   const saved=await client.rpc('captain_save_my_team',{p_team_id:t.id,p_name:document.getElementById('capName').value,p_tag:document.getElementById('capTag').value,p_players:t.players||'',p_logo:logo,p_player_photos:photos.slice(0,5)});
    if(saved.error)throw saved.error;
    const countryCode=String(document.getElementById('capCountry').value||'').trim().toUpperCase();
    const countryResult=await mvpApiRequest('/api/teams/country',{method:'POST',body:JSON.stringify({team_id:t.id,country_code:countryCode})});
    if(!countryResult?.ok)throw new Error(countryResult?.error||'Не удалось сохранить страну команды.');
-   closeMainWorkspace();await loadTeams();alert('Команда обновлена.');
+   closeMainWorkspace();await loadTeams();alert('Команда обновлена.');if(t.academy_parent_id)await openTeamHub(t.id);
   }catch(err){alert('Не удалось сохранить команду: '+niceError(err));button.disabled=false;button.textContent='Сохранить'}
  };
 }
@@ -18638,7 +18671,7 @@ function closeMainWorkspace(){
 let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
-  home:'/',ranking:'/ranking',matches:'/matches',results:'/results',live:'/live',myhud:'/myhud-imports',tournament:'/tournaments',
+  home:'/',ranking:'/ranking',academies:'/academies',matches:'/matches',results:'/results',live:'/live',myhud:'/myhud-imports',tournament:'/tournaments',
   streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
 };
 function routeDecodePart(value){
@@ -18702,7 +18735,7 @@ function parseAppRoute(){
   if(parts[0]==='management')return {type:'management'};
   if(parts[0]==='moderation'&&parts[1]==='bans')return {type:'moderation-bans'};
   if(parts[0]==='my-team')return {type:'my-team'};
-  if(parts[0]==='team-hub')return {type:'team-hub'};
+  if(parts[0]==='team-hub')return {type:'team-hub'};if(parts[0]==='academies')return {type:'academies'};
   return {type:'not-found'};
 }
 async function openNewsArticleByRoute(articleId){
@@ -18938,7 +18971,7 @@ async function renderAppRoute(){
   const route=parseAppRoute();
   appRouterApplying=true;
   try{
-    if(route.type==='team-hub'){await openTeamHub();return;}
+    if(route.type==='team-hub'){await openTeamHub();return;}if(route.type==='academies'){await openAcademyDirectory();return;}
     if(route.type==='myhud'){await openMyhudImports();return;}
     if(route.type==='home'){await openCsttHome();return;}
     if(route.type==='ranking'){
@@ -22192,7 +22225,7 @@ document.querySelectorAll('[data-stats-nav]').forEach(btn=>btn.addEventListener(
 document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('click',()=>{
   const page=btn.dataset.mainNav;
   if(page==='home'){navigateAppRoute('/');renderAppRoute();}
-  else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
+  else if(page==='academies')openAcademyDirectory();else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
   else if(page==='matches')openMatchesCenter();
   else if(page==='results')openResultsCenter();
   else if(page==='live')openLiveCenter();

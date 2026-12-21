@@ -419,7 +419,7 @@ export default {
         if (!/^\d+$/.test(teamId)) return json({ ok: false, error: "Некорректная команда." }, 400, cors);
         const rows = await sql`
           SELECT id,name,tag,points,players,reserve_players,logo,created_at,player_photos,
-                 tournament_wins,profile_color,country_code,is_banned,ban_reason,is_closed,closed_at
+                 tournament_wins,profile_color,country_code,is_banned,ban_reason,is_closed,closed_at,academy_parent_id
           FROM public.teams WHERE id=${teamId}::bigint AND is_banned=false LIMIT 1
         `;
         if (!rows.length) return json({ ok: false, error: "Команда не найдена." }, 404, cors);
@@ -442,7 +442,7 @@ export default {
         const rows = await sql`
           SELECT id, name, tag, points, players, reserve_players, logo, created_at,
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,
-                 is_closed, closed_at
+                 is_closed, closed_at, academy_parent_id
           FROM public.teams
           WHERE is_banned = false
             AND (${includeClosed}::boolean = true OR is_closed = false)
