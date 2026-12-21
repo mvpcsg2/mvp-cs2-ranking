@@ -17020,7 +17020,7 @@ function render(){
   let previousTier=null;
   visibleTeams.forEach((t,i)=>{
     const tierIndex=i<rankedTeams.length?i:-1;
-    const tierClass = tierIndex<0?'0':tierIndex<5?'1':tierIndex<10?'2':tierIndex<20?'3':tierIndex<35?'4':tierIndex<50?'5':'6';
+    const tierClass = tierIndex<0?'0':tierIndex<15?'1':tierIndex<40?'2':tierIndex<80?'3':tierIndex<150?'4':tierIndex<250?'5':'6';
     if(tierClass!==previousTier){
       const divider=document.createElement('div');
       divider.className='cstt-ranking-tier-divider';
