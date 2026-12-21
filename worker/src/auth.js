@@ -5,6 +5,8 @@ const json = (data, status = 200, cors = {}) => new Response(JSON.stringify(data
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...cors },
 });
 
+export const USERNAME_RE = /^(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{3,20}$/;
+export const USERNAME_RULE_MESSAGE = "Никнейм: от 3 до 20 символов, только английские буквы и цифры, минимум одна буква.";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Cloudflare Workers Web Crypto supports PBKDF2 up to 100,000 iterations.
 const PBKDF2_ITERATIONS = 100000;
@@ -191,8 +193,8 @@ export async function handleAuthRequest(request, env, cors) {
       if (!(await rateLimit(sql, request, "change-username", 5))) return json({ ok: false, error: "Слишком много попыток. Попробуй позже." }, 429, cors);
       const body = await readBody(request);
       const username = String(body.username || "").trim();
-      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{1,23}$/.test(username)) {
-        return json({ ok: false, error: "Имя должно содержать 2–24 английских буквы, цифры, _ или -. Первый символ — буква или цифра." }, 400, cors);
+      if (!USERNAME_RE.test(username)) {
+        return json({ ok: false, error: USERNAME_RULE_MESSAGE }, 400, cors);
       }
       if (username.toLowerCase() === String(activeUser.username || "").toLowerCase()) {
         return json({ ok: false, error: "Это уже твоё имя пользователя." }, 400, cors);
@@ -298,7 +300,7 @@ export async function handleAuthRequest(request, env, cors) {
       const username = String(body.username || "").trim();
       const password = String(body.password || "");
       if (!EMAIL_RE.test(email) || email.length > 254) return json({ ok: false, error: "Введи корректный email." }, 400, cors);
-      if (username.length < 2 || username.length > 24) return json({ ok: false, error: "Имя пользователя должно содержать от 2 до 24 символов." }, 400, cors);
+      if (!USERNAME_RE.test(username)) return json({ ok: false, error: USERNAME_RULE_MESSAGE }, 400, cors);
       if (password.length < 10 || password.length > 128) return json({ ok: false, error: "Пароль должен содержать от 10 до 128 символов." }, 400, cors);
       const usernameTaken = await sql`
         SELECT 1 FROM public.mvp_auth_users

@@ -1,5 +1,5 @@
 import { getSql } from "./db.js";
-import { getSessionUser } from "./auth.js";
+import { getSessionUser, USERNAME_RE, USERNAME_RULE_MESSAGE } from "./auth.js";
 
 const json=(data,status=200,cors={})=>new Response(JSON.stringify(data),{
   status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}
@@ -304,7 +304,7 @@ export async function handleSocialRequest(request,env,cors){
     if(path==="/api/social/profile"&&request.method==="POST"){
       const blocked=requireUser(user,cors);if(blocked)return blocked;
       const body=await readBody(request);
-      const displayName=text(body.display_name,32);
+      const displayName=String(body.display_name??"").trim();
       const bio=text(body.bio,500);
       const region=text(body.region,40);
       const role=text(body.role,24);
@@ -313,7 +313,12 @@ export async function handleSocialRequest(request,env,cors){
       const avatarUrl=validHttpsUrl(body.avatar_url);
       const steamUrl=validHttpsUrl(body.steam_profile_url,["steamcommunity.com"]);
       const looking=body.looking_for_team===true;
-      if(displayName.length<2)return fail("Имя профиля должно содержать хотя бы 2 символа.",400,cors);
+      if(!USERNAME_RE.test(displayName)){
+        // Grandfather an existing display name; changing it requires the new format.
+        const existing=await sql`SELECT display_name FROM public.mvp_social_profiles WHERE user_id=${user.id}::uuid LIMIT 1`;
+        const legacyName=existing[0]?.display_name??user.username;
+        if(!displayName||displayName!==String(legacyName||""))return fail(USERNAME_RULE_MESSAGE,400,cors);
+      }
       if(region&&!REGIONS.has(region))return fail("Выбери регион из списка.",400,cors);
       if(role&&!ROLES.has(role))return fail("Выбери игровую роль из списка.",400,cors);
       if(skillLevel.length>48)return fail("Слишком длинное описание уровня.",400,cors);
