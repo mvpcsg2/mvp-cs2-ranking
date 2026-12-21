@@ -24999,6 +24999,25 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-tab-panel{padding:7px 0 0!important}
 .cstt-compact-team .cstt-awards-retry{padding:4px 8px!important;min-height:24px!important;font-size:11px!important}
 @media(max-width:650px){html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar .hltv-player-photo{height:72px!important}.cstt-team-ad-space .cstt-team-ad-mark{padding-right:10px}.cstt-team-ad-space strong{font-size:12px}}
+
+/* Archive cards use the team profile palette, not the legacy light --panel fallback. */
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel :is(.team-history-player,.team-history-entry){
+ background:var(--tp-surface)!important;background-image:none!important;
+ border:1px solid var(--tp-border)!important;color:var(--tp-fg)!important;
+ -webkit-text-fill-color:var(--tp-fg)!important;box-shadow:none!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel .team-history-player:is(:hover,:focus-visible){
+ background:var(--tp-raised)!important;border-color:var(--tp-accent)!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel :is(.team-history-player b,.team-history-entry strong){
+ color:var(--tp-fg)!important;-webkit-text-fill-color:var(--tp-fg)!important;opacity:1!important;text-shadow:none!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel :is(.team-history-player span,.team-history-entry time,.team-history-entry span,.team-history-entry small){
+ color:var(--tp-muted)!important;-webkit-text-fill-color:var(--tp-muted)!important;opacity:1!important;text-shadow:none!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel .team-history-entry{padding:9px 12px!important;gap:4px 12px!important;min-height:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel .team-history-player{min-width:0!important;padding:8px 10px!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel .team-history-player b{overflow-wrap:anywhere!important}
 </style>
 </body></html>
 
