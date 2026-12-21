@@ -295,10 +295,36 @@ async function runRpc(sql,user,name,args,env){
       if(!user)throw new Error("Требуется вход.");const rows=await sql`SELECT t.id,t.name,t.tag,t.players,t.logo,t.player_photos FROM public.mvp_team_captains c JOIN public.teams t ON t.id=c.team_id WHERE c.user_id=${user.id}::uuid LIMIT 1`;return rows[0]||null;
     }
     case "captain_save_my_team": {
-      if(!user)throw new Error("Требуется вход.");const name=String(p.p_name||"").trim(),tag=String(p.p_tag||"").trim().slice(0,12),players=String(p.p_players||"").trim(),logo=String(p.p_logo||"").slice(0,2000),photos=Array.isArray(p.p_player_photos)?p.p_player_photos.slice(0,5):[];
-      const roster=players.split(/[,;\n\r·•|]+/).map(x=>x.trim()).filter(Boolean);if(name.length<2||name.length>80||roster.length>5||new Set(roster.map(x=>x.toLowerCase())).size!==roster.length)throw new Error("Проверь название и состав (максимум пять игроков).");
-      const own=await sql`SELECT team_id FROM public.mvp_team_captains WHERE user_id=${user.id}::uuid LIMIT 1`;if(!own.length)throw new Error("Тебе не назначена команда.");
-      const result=await sql`SELECT public.mvp_captain_save_team(${own[0].team_id}::bigint,${name},${tag},${players},${logo},${JSON.stringify(photos)}::jsonb) AS team`;return result[0].team;
+      if(!user)throw new Error("Требуется вход.");
+      const name=String(p.p_name||"").trim(),tag=String(p.p_tag||"").trim().slice(0,12),players=String(p.p_players||""),logo=String(p.p_logo||"").slice(0,2000),photos=Array.isArray(p.p_player_photos)?p.p_player_photos.slice(0,5).map(photo=>typeof photo==="string"?photo:""):[];
+      if(name.length<2||name.length>80)throw new Error("Проверь название команды.");
+      // Captain profile editor edits appearance only. Membership and reserves belong to their dedicated endpoints.
+      const result=await sql`
+        WITH target AS MATERIALIZED (
+          SELECT t.id,t.players,t.player_photos FROM public.teams t
+          JOIN public.mvp_team_captains c ON c.team_id=t.id
+          WHERE c.user_id=${user.id}::uuid AND COALESCE(t.players,'')=${players}
+          FOR UPDATE OF t
+        ), updated AS (
+          UPDATE public.teams t
+          SET name=${name},tag=${tag},logo=${logo},player_photos=${JSON.stringify(photos)}::jsonb
+          FROM target WHERE t.id=target.id
+          RETURNING t.id,t.name,t.tag,t.players,t.logo,t.player_photos
+        ), slots AS (
+          SELECT target.id,lower(btrim(r.nickname)) AS nickname,r.ord,
+            COALESCE(updated.player_photos->>((r.ord-1)::int),'') AS photo
+          FROM target JOIN updated ON updated.id=target.id
+          CROSS JOIN LATERAL regexp_split_to_table(COALESCE(target.players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS r(nickname,ord)
+          WHERE r.ord<=5 AND btrim(r.nickname)<>'' AND updated.player_photos->>((r.ord-1)::int) IS DISTINCT FROM target.player_photos->>((r.ord-1)::int)
+        ), player_updates AS (
+          UPDATE public.cs2_players cp SET photo_url=slots.photo
+          FROM slots WHERE cp.team_id=slots.id AND cp.is_reserve=false AND lower(btrim(cp.nickname))=slots.nickname
+          RETURNING cp.id
+        )
+        SELECT updated.* FROM updated
+      `;
+      if(!result.length)throw new Error("Команда не найдена или состав изменился. Открой редактор заново.");
+      return result[0];
     }
     case "captain_save_my_team_socials": {
       if(!user)throw new Error("Требуется вход.");
