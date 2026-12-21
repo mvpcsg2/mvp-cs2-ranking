@@ -1,0 +1,3 @@
+ALTER TABLE public.teams ADD COLUMN IF NOT EXISTS academy_parent_id bigint REFERENCES public.teams(id) ON DELETE SET NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS teams_one_open_academy ON public.teams(academy_parent_id) WHERE academy_parent_id IS NOT NULL AND is_closed=false;
+CREATE OR REPLACE VIEW public.mvp_team_management_captains AS SELECT c.team_id,c.user_id FROM public.mvp_team_captains c JOIN public.teams t ON t.id=c.team_id WHERE NOT t.is_closed AND NOT t.is_banned UNION SELECT a.id,c.user_id FROM public.mvp_team_captains c JOIN public.teams p ON p.id=c.team_id JOIN public.teams a ON a.academy_parent_id=p.id WHERE NOT p.is_closed AND NOT p.is_banned AND NOT a.is_closed AND NOT a.is_banned;
