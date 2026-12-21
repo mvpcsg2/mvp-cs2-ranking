@@ -17045,7 +17045,7 @@ function render(){
     const playerPhotos=getPlayerPhotos(t);
     const movement=Number(teamRankMovements.get(String(t.id))||0);
     const isNewTeam=tierIndex>=0&&!isViewingHistoricalData()&&t.is_new_team===true;
-    const movementMarkup=isNewTeam?'<span class="cstt-new-team-label" data-no-translate title="Команда создана не более 30 дней назад и ещё не сыграла ни одного матча">NEW TEAM</span>':movement>0?`<span class="rank-movement up" title="Команда поднялась на ${movement} ${movement===1?'позицию':'позиции'}">▲ ${movement}</span>`:movement<0?`<span class="rank-movement down" title="Команда опустилась на ${Math.abs(movement)} ${Math.abs(movement)===1?'позицию':'позиции'}">▼ ${Math.abs(movement)}</span>`:'';
+    const movementMarkup=isNewTeam?'<span class="cstt-new-team-label" data-no-translate title="Команда создана не более 7 дней назад и ещё не сыграла ни одного матча">NEW TEAM</span>':movement>0?`<span class="rank-movement up" title="Команда поднялась на ${movement} ${movement===1?'позицию':'позиции'}">▲ ${movement}</span>`:movement<0?`<span class="rank-movement down" title="Команда опустилась на ${Math.abs(movement)} ${Math.abs(movement)===1?'позицию':'позиции'}">▼ ${Math.abs(movement)}</span>`:'';
     const card=document.createElement('div'); card.className='team-card cstt-tier-row'; card.dataset.rankingTier=tierClass;
     card.innerHTML=`<div class="team-main" data-expand-id="${esc(t.id)}" role="button" tabindex="0" aria-expanded="${isExpanded}" aria-label="${isExpanded?'Свернуть':'Раскрыть'} команду ${esc(t.name)}">
       <div class="rank cstt-tier-rank">${tierIndex<0?'—':'#'+(tierIndex+1)}</div>

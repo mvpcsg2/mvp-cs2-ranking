@@ -444,7 +444,7 @@ export default {
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,
                  is_closed, closed_at, academy_parent_id,
                  COALESCE(
-                   NOT is_closed AND created_at >= now() - interval '30 days' AND created_at <= now()
+                   NOT is_closed AND created_at >= now() - interval '7 days' AND created_at <= now()
                    AND NOT EXISTS (
                      SELECT 1 FROM public.team_matches m
                      WHERE m.match_status = 'completed' AND (
