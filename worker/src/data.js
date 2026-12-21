@@ -14,13 +14,13 @@ const TABLES = {
     permission: "manage_players",
   },
   team_matches: {
-    read: ["id","team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","tournament_id","created_by","ranking_team_delta","ranking_opponent_delta"],
-    write: ["team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","tournament_id","created_by"],
+    read: ["id","team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","tournament_id","created_by","ranking_team_delta","ranking_opponent_delta","best_of","map_series","veto_data"],
+    write: ["team_id","opponent_team_id","opponent_name","team_score","opponent_score","map_name","played_at","match_status","tournament_name","tournament_id","created_by","best_of","map_series","veto_data"],
     permission: "manage_matches",
   },
   match_player_stats: {
-    read: ["id","match_id","team_id","player_id","kills","deaths","assists","kd","created_at"],
-    write: ["match_id","team_id","player_id","kills","deaths","assists","kd","created_at"],
+    read: ["id","match_id","team_id","player_id","kills","deaths","assists","kd","created_at","adr","kast","rating","headshots","opening_kills","multi_kills"],
+    write: ["match_id","team_id","player_id","kills","deaths","assists","kd","created_at","adr","kast","rating","headshots","opening_kills","multi_kills"],
     permission: "manage_matches",
   },
   mvp_tournament_organizers: {
@@ -151,6 +151,12 @@ function buildWhere(filters, orFilters, params, allowed) {
   }
   return clauses.length ? " WHERE "+clauses.join(" AND ") : "";
 }
+function writeParameter(table,column,value,params) {
+  const matchJson=table==="team_matches"&&["map_series","veto_data"].includes(column);
+  if(matchJson&&!Array.isArray(value))throw new Error("Карты и veto должны быть массивами.");
+  params.push(matchJson?JSON.stringify(value):value);
+  return "$"+params.length+(matchJson?"::jsonb":"");
+}
 function validatePayload(payload, writable) {
   const rows=Array.isArray(payload)?payload:[payload];
   if(!rows.length||rows.length>100)throw new Error("Некорректное количество строк.");
@@ -164,7 +170,60 @@ function validatePayload(payload, writable) {
   if(!columns.length)throw new Error("Нет данных для записи.");
   return {rows,columns};
 }
+async function replaceMatchStats(sql,body,user,cors) {
+  if(!user)return fail("Требуется вход в аккаунт.",401,cors);
+  if(!hasPermission(user,"manage_matches"))return fail("Недостаточно прав для изменения данных.",403,cors);
+  const matchId=String(body.match_id||"");
+  const rows=body.values;
+  const validId=value=>/^[1-9][0-9]{0,18}$/.test(String(value||""));
+  if(!validId(matchId)||!Array.isArray(rows)||rows.length<2||rows.length>10)return fail("Некорректный состав матча.",400,cors);
+  const seen=new Set(),normalized=[];
+  for(const row of rows){
+    if(!row||!validId(row.player_id)||!validId(row.team_id)||String(row.match_id)!==matchId||seen.has(String(row.player_id)))return fail("Некорректный или повторяющийся игрок.",400,cors);
+    seen.add(String(row.player_id));
+    const numbers={};
+    for(const key of ["kills","deaths","assists","headshots","opening_kills","multi_kills","adr","kast","rating"]){
+      const value=row[key],optional=!["kills","deaths","assists"].includes(key);
+      if(optional&&value==null){numbers[key]=null;continue;}
+      const max={kills:999,deaths:999,assists:999,headshots:999,opening_kills:99,multi_kills:99,adr:300,kast:100,rating:5}[key];
+      if(typeof value!=="number"||!Number.isFinite(value)||value<0||value>max||(!["adr","kast","rating"].includes(key)&&!Number.isInteger(value)))return fail("Некорректное значение статистики: "+key,400,cors);
+      numbers[key]=value;
+    }
+    const kd=Math.round((numbers.deaths?numbers.kills/numbers.deaths:numbers.kills)*100)/100;
+    normalized.push({player_id:String(row.player_id),team_id:String(row.team_id),...numbers,kd});
+  }
+  const result=await sql.query(`WITH incoming AS MATERIALIZED (
+  SELECT * FROM jsonb_to_recordset($2::jsonb) AS r(player_id bigint,team_id bigint,kills integer,deaths integer,assists integer,kd numeric,adr numeric,kast numeric,rating numeric,headshots integer,opening_kills integer,multi_kills integer)
+), target AS MATERIALIZED (
+  SELECT id,team_id,opponent_team_id FROM public.team_matches WHERE id=$1::bigint FOR UPDATE
+), valid_target AS MATERIALIZED (
+  SELECT t.id FROM target t
+  WHERE t.team_id IS NOT NULL AND t.opponent_team_id IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM incoming i WHERE i.team_id NOT IN (t.team_id,t.opponent_team_id))
+    AND EXISTS (SELECT 1 FROM incoming i WHERE i.team_id=t.team_id)
+    AND EXISTS (SELECT 1 FROM incoming i WHERE i.team_id=t.opponent_team_id)
+), keep AS MATERIALIZED (
+  SELECT min(s.id) AS id,s.player_id FROM public.match_player_stats s
+  JOIN valid_target t ON t.id=s.match_id JOIN incoming i ON i.player_id=s.player_id GROUP BY s.player_id
+), updated AS (
+  UPDATE public.match_player_stats s SET team_id=i.team_id,kills=i.kills,deaths=i.deaths,assists=i.assists,kd=i.kd,adr=i.adr,kast=i.kast,rating=i.rating,headshots=i.headshots,opening_kills=i.opening_kills,multi_kills=i.multi_kills
+  FROM keep k JOIN incoming i ON i.player_id=k.player_id WHERE s.id=k.id RETURNING s.id
+), removed AS (
+  DELETE FROM public.match_player_stats s USING valid_target t WHERE s.match_id=t.id AND NOT EXISTS (SELECT 1 FROM keep k WHERE k.id=s.id) RETURNING s.id
+), inserted AS (
+  INSERT INTO public.match_player_stats (match_id,player_id,team_id,kills,deaths,assists,kd,adr,kast,rating,headshots,opening_kills,multi_kills)
+  SELECT t.id,i.player_id,i.team_id,i.kills,i.deaths,i.assists,i.kd,i.adr,i.kast,i.rating,i.headshots,i.opening_kills,i.multi_kills FROM valid_target t CROSS JOIN incoming i
+  WHERE NOT EXISTS (SELECT 1 FROM keep k WHERE k.player_id=i.player_id) RETURNING id
+)
+SELECT (SELECT count(*)::int FROM valid_target) AS valid,(SELECT count(*)::int FROM updated)+(SELECT count(*)::int FROM inserted) AS saved,(SELECT count(*)::int FROM removed) AS removed`,[matchId,JSON.stringify(normalized)]);
+  if(Number(result[0]?.valid)!==1)return fail("Матч не найден или команды изменились. Обнови редактор.",409,cors);
+  return json({ok:true,data:result[0]},200,cors);
+}
 async function runQuery(sql, body, user, cors) {
+  if(body.action==="replace_match_stats"){
+    if(body.table!=="match_player_stats")return fail("Недопустимая операция.",400,cors);
+    return replaceMatchStats(sql,body,user,cors);
+  }
   const requestedTable=String(body.table||"");
   const config=TABLES[requestedTable];
   if(!config) return fail("Таблица не разрешена для API.",403,cors);
@@ -241,7 +300,7 @@ async function runQuery(sql, body, user, cors) {
     if(body.action==="upsert"&&!Array.isArray(body.conflictColumns))return fail("Для upsert требуется ключ конфликта.",400,cors);
     const params=[];
     const valuesSql=rows.map(row=>"("+columns.map(column=>{
-      params.push(Object.hasOwn(row,column)?row[column]:null);return "$"+params.length;
+      return writeParameter(requestedTable,column,Object.hasOwn(row,column)?row[column]:null,params);
     }).join(", ")+")").join(", ");
     let query="INSERT INTO public."+quoteIdent(table)+" ("+columns.map(quoteIdent).join(", ")+") VALUES "+valuesSql;
     if(body.action==="upsert"){
@@ -304,7 +363,7 @@ async function runQuery(sql, body, user, cors) {
       if(!payload||typeof payload!=="object"||Array.isArray(payload))return fail("Некорректные данные обновления.",400,cors);
       const columns=Object.keys(payload);
       if(!columns.length||columns.some(c=>!config.write.includes(c)))return fail("Запрошено изменение недоступного поля.",403,cors);
-      const set=columns.map(column=>{params.push(payload[column]);return quoteIdent(column)+" = $"+params.length;}).join(", ");
+      const set=columns.map(column=>quoteIdent(column)+" = "+writeParameter(requestedTable,column,payload[column],params)).join(", ");
       query="UPDATE public."+quoteIdent(table)+" SET "+set+where;
     }else{
       query="DELETE FROM public."+quoteIdent(table)+where;
