@@ -18460,17 +18460,19 @@ function openTeamApplication(team){
     try{await mvpApiRequest('/api/teams/join-request',{method:'POST',body:JSON.stringify({team_id:team.id,telegram:form.elements.telegram.value.trim(),message:'О СЕБЕ:\n'+form.elements.about.value.trim()+'\n\nПОЧЕМУ ХОЧУ ВСТУПИТЬ:\n'+form.elements.reason.value.trim()})});if(form.isConnected)closeModal();alert('Заявка отправлена капитану. Статус можно проверить в разделе «Команды».');}catch(error){alert(niceError(error));button.disabled=false;button.textContent='Отправить заявку';}
   };
 }
-function teamHubHeader(view,refresh=false){
+function teamHubHeader(view,refresh=false,editor=false){
   const tabs=[['manage','Регистрация и управление'],['teams','Найти команду'],['academies','Вступить в академию']];
-  return '<header class="cstt-teamhub-header"><div class="page-head"><div><h2>Команды CSTT</h2><p class="sub">Создание команды, поиск состава и управление заявками.</p></div>'+(refresh?'<button class="btn" type="button" id="teamHubRefresh">Обновить</button>':'')+'</div><nav class="cstt-teamhub-nav" aria-label="Командный центр">'+tabs.map(([id,label])=>'<button type="button" class="btn '+(id===view?'primary':'')+'" data-hub-view="'+id+'" '+(id===view?'aria-current="page"':'')+'>'+label+'</button>').join('')+'</nav></header>';
+  const titles={manage:'Командный центр',teams:'Найти команду',academies:'Академии'};
+  const descriptions={manage:'Регистрация команд, составы и заявки на вступление.',teams:'Найди подходящий состав и отправь заявку капитану.',academies:'Выбери академию и подай заявку на вступление.'};
+  return '<header class="cstt-teamhub-header"><div class="cstt-hub-top"><a class="cstt-hub-brand" href="/ranking"><img src="/assets/cstt-logo.svg" alt=""><b>CSTT <span>TEAMS</span></b></a><nav class="cstt-teamhub-nav" aria-label="Командный центр">'+tabs.map(([id,label])=>'<button type="button" class="btn '+(id===view?'primary':'')+'" data-hub-view="'+id+'" '+(id===view?'aria-current="page"':'')+'>'+label+'</button>').join('')+'</nav><a class="cstt-hub-back" href="/ranking">← На CSTT</a></div><div class="cstt-hub-hero"><div class="cstt-hub-hero-inner"><h1>'+esc(editor?'Управление командой':titles[view]||titles.manage)+'</h1><p>'+esc(editor?'Редактирование профиля и изображений команды.':descriptions[view]||descriptions.manage)+'</p>'+(refresh?'<button class="btn" type="button" id="teamHubRefresh">↻ Обновить</button>':'')+'</div></div></header>';
 }
 function wireTeamHubNav(){
-  document.querySelectorAll('[data-hub-view]').forEach(btn=>btn.onclick=()=>btn.dataset.hubView==='manage'?openTeamHub():openTeamHubDirectory(btn.dataset.hubView));
+  document.querySelectorAll('[data-hub-view]').forEach(btn=>btn.onclick=()=>{window.scrollTo(0,0);if(btn.dataset.hubView==='manage')openTeamHub();else openTeamHubDirectory(btn.dataset.hubView);});
 }
 async function openTeamHubDirectory(view){
   const academy=view==='academies';
   setMainNavActive('team-hub','/team-hub/'+(academy?'academies':'teams'));
-  showMainWorkspace(teamHubHeader(view)+'<section class="cstt-teamhub-directory"><div class="page-head"><div><h3>'+(academy?'Академии команд':'Команды сообщества')+'</h3><p class="sub">Выбери состав и отправь заявку капитану.</p></div><span class="badge" id="hubDirectoryCount">—</span></div><input id="hubDirectorySearch" type="search" aria-label="Поиск по названию или тегу" placeholder="Поиск по названию или тегу" style="width:100%;margin-bottom:8px"><div id="hubDirectoryList"><div class="stream-empty">Загружаем составы…</div></div></section>',true);
+  showMainWorkspace(teamHubHeader(view)+'<section class="cstt-teamhub-directory"><div class="page-head"><div><h3>'+(academy?'Академии команд':'Команды сообщества')+'</h3><p class="sub">Выбери состав и отправь заявку капитану.</p></div><span class="badge" id="hubDirectoryCount">—</span></div><input id="hubDirectorySearch" type="search" aria-label="Поиск по названию или тегу" placeholder="Поиск по названию или тегу" style="width:100%;margin-bottom:8px"><div id="hubDirectoryList"><div class="stream-empty">Загружаем составы…</div></div></section>',true,'cstt-teamhub-full');
   wireTeamHubNav();
   const host=document.getElementById('hubDirectoryList'),search=document.getElementById('hubDirectorySearch'),count=document.getElementById('hubDirectoryCount');
   try{
@@ -18494,10 +18496,10 @@ async function openTeamHub(selectedTeamId=null){
   if(!['number','string'].includes(typeof selectedTeamId))selectedTeamId=null;
   setMainNavActive('team-hub');
   if(!currentUser){
-    showMainWorkspace(teamHubHeader('manage')+'<section class="panel cstt-teamhub-guest" id="teamHubGuest"><h3>Вкладка предназначена для капитанов команд</h3><p class="sub">Чтобы зарегистрировать свою команду или управлять составом, войди в аккаунт CSTT.</p><div class="cstt-academy-actions"><button class="btn primary" id="teamHubLogin">Войти</button><button class="btn" id="teamHubRegister">Регистрация</button></div></section>',true);
+    showMainWorkspace(teamHubHeader('manage')+'<section class="panel cstt-teamhub-guest" id="teamHubGuest"><h3>Вкладка предназначена для капитанов команд</h3><p class="sub">Чтобы зарегистрировать свою команду или управлять составом, войди в аккаунт CSTT.</p><div class="cstt-academy-actions"><button class="btn primary" id="teamHubLogin">Войти</button><button class="btn" id="teamHubRegister">Регистрация</button></div></section>',true,'cstt-teamhub-full');
     wireTeamHubNav();document.getElementById('teamHubLogin').onclick=()=>authModal('login');document.getElementById('teamHubRegister').onclick=()=>authModal('register');return;
   }
-  showMainWorkspace(teamHubHeader('manage',true)+'<div id="teamHubContent"><div class="stream-empty">Загружаем данные…</div></div>',true);
+  showMainWorkspace(teamHubHeader('manage',true)+'<div id="teamHubContent"><div class="stream-empty">Загружаем данные…</div></div>',true,'cstt-teamhub-full');
   wireTeamHubNav();
   const host=document.getElementById('teamHubContent');
   const uploadTeamLogo=async (file,prefix='team-request-logos')=>{
@@ -18624,8 +18626,7 @@ async function openCaptainPanel(teamId=null){
    <input id="capPhoto${i}" type="file" accept="image/png,image/jpeg,image/webp">
    <button class="btn" type="button" data-cap-remove-photo="${i}">Убрать</button>
  </div>`).join('');
- showMainWorkspace(`<h2>Управление командой</h2>
- <div class="notice" style="margin:6px 0 12px;padding:8px 10px;font-size:13px">Меняй название, тег и изображения команды. Игроки вступают в команду только по заявке после одобрения капитаном. Очки и результаты турниров недоступны.</div>
+ showMainWorkspace(teamHubHeader("manage",false,true)+`<section class="cstt-hub-captain"><div class="notice" style="margin:6px 0 12px;padding:8px 10px;font-size:13px">Меняй название, тег и изображения команды. Игроки вступают в команду только по заявке после одобрения капитаном. Очки и результаты турниров недоступны.</div>
  <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,1fr);gap:8px">
   <div class="field" style="margin:0"><label>Название команды</label><input id="capName" maxlength="80"></div>
   <div class="field" style="margin:0"><label>Тег</label><input id="capTag" maxlength="12"></div>
@@ -18644,11 +18645,12 @@ async function openCaptainPanel(teamId=null){
    <div class="player-photo-editor">${photoCards}</div>
   </div>
  </details>
- <div class="modalfoot" style="margin-top:10px"><button class="btn" id="capCancel">Отмена</button><button class="btn primary" id="capSave">Сохранить</button></div>`,true);
+ <div class="modalfoot" style="margin-top:10px"><button class="btn" id="capCancel">Отмена</button><button class="btn primary" id="capSave">Сохранить</button></div></section>`,true,'cstt-teamhub-full');
+ wireTeamHubNav();
  document.getElementById('capName').value=t.name||'';
  document.getElementById('capTag').value=t.tag||'';
  document.getElementById('capCountry').value=String(t.country_code||'').toUpperCase();
-  document.getElementById('capCancel').onclick=closeMainWorkspace;
+  document.getElementById('capCancel').onclick=()=>openTeamHub(t.id);
  document.getElementById('capLogoFile').onchange=async ev=>{
    const file=ev.target.files?.[0];if(!file)return;
    if(file.size>2*1024*1024){alert('Логотип должен быть меньше 2 МБ.');ev.target.value='';return}
@@ -18680,7 +18682,7 @@ async function openCaptainPanel(teamId=null){
    const countryCode=String(document.getElementById('capCountry').value||'').trim().toUpperCase();
    const countryResult=await mvpApiRequest('/api/teams/country',{method:'POST',body:JSON.stringify({team_id:t.id,country_code:countryCode})});
    if(!countryResult?.ok)throw new Error(countryResult?.error||'Не удалось сохранить страну команды.');
-   closeMainWorkspace();await loadTeams();alert('Команда обновлена.');if(t.academy_parent_id)await openTeamHub(t.id);
+   await loadTeams();alert('Команда обновлена.');await openTeamHub(t.id);
   }catch(err){alert('Не удалось сохранить команду: '+niceError(err));button.disabled=false;button.textContent='Сохранить'}
  };
 }
@@ -22383,7 +22385,7 @@ document.querySelectorAll('[data-stats-nav]').forEach(btn=>btn.addEventListener(
 document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('click',()=>{
   const page=btn.dataset.mainNav;
   if(page==='home'){navigateAppRoute('/');renderAppRoute();}
-  else if(page==='team-hub')openTeamHub();else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
+  else if(page==='team-hub')window.open('/team-hub','_blank','noopener');else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
   else if(page==='matches')openMatchesCenter();
   else if(page==='results')openResultsCenter();
   else if(page==='live')openLiveCenter();
@@ -25609,4 +25611,56 @@ html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePa
 html body[data-theme][data-design] #modalRoot #teamPointsAuditRows .data-table :is(th,td){color:var(--cstt-fg);border-color:var(--cstt-border)!important;padding:9px 7px;text-align:left}
 html body[data-theme][data-design] #modalRoot #teamPointsAuditRows .data-table th{background:var(--cstt-raised)!important}
 html body[data-theme][data-design] #modalRoot #teamPointsAuditRows .data-table td{background:var(--cstt-panel)!important}
+</style>
+
+<style id="cstt-teamhub-portal-2026">
+/* Full-screen team center uses its own palette, regardless of site theme. */
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-teamhub-full){padding:0!important;margin:0!important;background:#0d1117!important;background-image:none!important;min-height:100vh}
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-teamhub-full)::before,
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-teamhub-full)::after{display:none!important}
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-teamhub-full) :is(header.top,.site-brand-bar,#adminBar,.mvp-season-rail,.mvp-news-rail,.site-footer,#siteAdLeft,#siteAdRight){display:none!important}
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-teamhub-full) main.wrap{margin:0 auto!important;padding:0!important;width:100%!important;max-width:none!important;min-width:0!important}
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-teamhub-full) .ranking-with-news{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+html body[data-theme][data-design]:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-teamhub-full) :is(#rankingPanel,#mainWorkspace){background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important}
+html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full{
+ --hub-bg:#0d1117;--hub-surface:#151c25;--hub-raised:#202a35;--hub-line:#303c49;--hub-ink:#e7edf4;--hub-muted:#a2b0bf;--hub-accent:#d5a77d;
+ --cstt-panel:var(--hub-bg);--cstt-card:var(--hub-surface);--cstt-raised:var(--hub-raised);--cstt-border:var(--hub-line);--cstt-fg:var(--hub-ink);--cstt-secondary:var(--hub-muted);--cstt-link:var(--hub-accent);
+ --ink:var(--hub-ink)!important;--muted:var(--hub-muted)!important;--line:var(--hub-line)!important;--bg:var(--hub-surface)!important;--soft:var(--hub-raised)!important;--panel:var(--hub-surface);
+ color-scheme:dark;display:block!important;background:var(--hub-bg)!important;background-image:none!important;color:var(--hub-ink)!important;max-width:none!important;width:100%!important;min-height:100vh!important;padding:0 0 64px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important
+}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-header{margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-top{display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap;width:100%;padding:14px clamp(18px,4vw,70px);border-bottom:1px solid var(--hub-line);background:#101720;box-sizing:border-box}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-brand{display:flex;align-items:center;gap:10px;color:var(--hub-ink)!important;text-decoration:none!important;white-space:nowrap;letter-spacing:.07em;font-size:15px}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-brand img{width:32px;height:32px;object-fit:contain}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-brand span{color:var(--hub-accent)!important}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px;border:0!important;margin:0!important;padding:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-nav .btn{flex:none!important;min-width:0!important;min-height:38px!important;margin:0!important;padding:9px 13px!important;border-radius:5px!important;border:1px solid transparent!important;box-shadow:none!important;background:transparent!important;color:var(--hub-muted)!important;font-size:13px!important;font-weight:650!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-nav .btn:is([aria-current="page"],:hover){background:var(--hub-raised)!important;border-color:var(--hub-line)!important;color:var(--hub-accent)!important}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-back{color:var(--hub-ink)!important;text-decoration:none!important;font-size:13px;padding:8px 12px;border:1px solid var(--hub-line);border-radius:5px;white-space:nowrap}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-hero{position:relative;background:radial-gradient(ellipse at 87% 5%,#26384977,transparent 58%),repeating-linear-gradient(130deg,transparent 0 47px,#9ab3cd08 47px 48px),#101720;border-bottom:1px solid var(--hub-line)}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-hero-inner{width:min(1200px,100%);box-sizing:border-box;margin:auto;padding:clamp(34px,6vw,82px) clamp(18px,4vw,48px) clamp(28px,5vw,56px)}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-hero h1{font-size:clamp(34px,5.5vw,80px)!important;font-weight:760!important;letter-spacing:-.055em!important;line-height:1.04!important;color:var(--hub-ink)!important;margin:0 0 16px!important;text-shadow:none!important}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-hero h1::after{content:"";display:block;width:60px;height:3px;margin-top:18px;background:var(--hub-accent)}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-hero p{font-size:15px!important;color:var(--hub-muted)!important;margin:0 0 16px!important;line-height:1.55}
+#mainWorkspacePanel.cstt-teamhub-full :is(#teamHubContent,.cstt-teamhub-directory,.cstt-teamhub-guest,.cstt-hub-captain){width:min(1200px,calc(100% - 36px))!important;max-width:1200px!important;margin:24px auto!important;box-sizing:border-box!important;min-width:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full :is(.panel,.notice,.cstt-teamhub-directory,.cstt-teamhub-guest,.cstt-hub-captain,.cstt-academy-card,.team-create-heading,.team-create-upload,.player-photo-edit,.cstt-registration-gate>summary,#teamHubContent>details,.cstt-hub-captain>details){background:var(--hub-surface)!important;background-image:none!important;border-color:var(--hub-line)!important;color:var(--hub-ink)!important;box-shadow:none!important;text-shadow:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full :is(.panel,.cstt-teamhub-directory,.cstt-teamhub-guest,.cstt-hub-captain,.cstt-registration-gate>summary){border:1px solid var(--hub-line)!important;border-radius:8px!important}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-captain{padding:18px!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full :is(h2,h3,b,strong,label,summary){color:var(--hub-ink)!important;text-shadow:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full :is(.sub,small,.stream-empty,.team-create-heading p,.team-create-heading-copy p){color:var(--hub-muted)!important;text-shadow:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full :is(input,textarea,select){background:var(--hub-bg)!important;background-image:none!important;border:1px solid var(--hub-line)!important;color:var(--hub-ink)!important;box-shadow:none!important;min-width:0}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full :is(input,textarea)::placeholder{color:var(--hub-muted)!important;opacity:.8}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .btn{background:var(--hub-raised)!important;background-image:none!important;color:var(--hub-ink)!important;border:1px solid var(--hub-line)!important;border-radius:5px!important;box-shadow:none!important;text-shadow:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .btn.primary:not([data-hub-view]){background:var(--hub-accent)!important;color:#161b21!important;border-color:var(--hub-accent)!important}
+#mainWorkspacePanel.cstt-teamhub-full :is(button,input,select,textarea,a,summary):focus-visible{outline:2px solid var(--hub-accent)!important;outline-offset:3px}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-directory{padding:18px!important}
+#mainWorkspacePanel.cstt-teamhub-full #hubDirectoryList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-academy-card{margin:0!important;grid-template-columns:50px minmax(0,1fr)!important;gap:12px!important;padding:14px!important}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-academy-card .cstt-academy-actions{grid-column:1/-1;justify-content:flex-end;border-top:1px solid var(--hub-line);padding-top:10px}
+#mainWorkspacePanel.cstt-teamhub-full .cstt-academy-card .logo{width:48px!important;height:48px!important}
+#mainWorkspacePanel.cstt-teamhub-full #hubDirectoryList>.stream-empty{grid-column:1/-1}
+#mainWorkspacePanel.cstt-teamhub-full :is(.team-create-heading,.team-create-footer){border-color:var(--hub-line)!important}
+html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .cstt-registration-gate-mark{background:var(--hub-raised)!important;color:var(--hub-accent)!important}
+@media(max-width:850px){#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-top{gap:10px}#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-nav{order:3;flex:1 1 100%;gap:4px}html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-nav .btn{flex:1 1 auto!important;font-size:12px!important;padding:8px!important}#mainWorkspacePanel.cstt-teamhub-full #hubDirectoryList{grid-template-columns:1fr}}
+@media(max-width:500px){#mainWorkspacePanel.cstt-teamhub-full :is(#teamHubContent,.cstt-teamhub-directory,.cstt-teamhub-guest,.cstt-hub-captain){width:calc(100% - 22px)!important;margin:15px auto!important}#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-directory{padding:10px!important}#mainWorkspacePanel.cstt-teamhub-full [data-cstt-roster-list] .notice{grid-template-columns:1fr!important}#mainWorkspacePanel.cstt-teamhub-full [data-cstt-roster-list] .notice>div{justify-content:flex-start!important}#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-captain{padding:10px!important}}
 </style>
