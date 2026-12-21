@@ -5,8 +5,8 @@ const json = (data, status = 200, cors = {}) => new Response(JSON.stringify(data
   headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...cors },
 });
 
-export const USERNAME_RE = /^(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{3,20}$/;
-export const USERNAME_RULE_MESSAGE = "Никнейм: от 3 до 20 символов, только английские буквы и цифры, минимум одна буква.";
+export const USERNAME_RE = /^[A-Za-z0-9]{3,20}$/;
+export const USERNAME_RULE_MESSAGE = "Никнейм: от 3 до 20 символов, только английские буквы и цифры.";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Cloudflare Workers Web Crypto supports PBKDF2 up to 100,000 iterations.
 const PBKDF2_ITERATIONS = 100000;
@@ -241,32 +241,30 @@ export async function handleAuthRequest(request, env, cors) {
             OR (p.auth_user_id IS NULL AND u.steam_id64 IS NOT NULL AND p.steam_id64 = u.steam_id64)
           RETURNING p.id
         ),
+        roster_changes AS MATERIALIZED (
+          SELECT t.id, COALESCE((SELECT string_agg(CASE
+                WHEN lower(regexp_replace(part[1], '^[[:space:]]+|[[:space:]]+$', '', 'g')) = lower(${activeUser.username})
+                  OR EXISTS (SELECT 1 FROM linked_player_names old WHERE old.team_id = t.id AND lower(regexp_replace(part[1], '^[[:space:]]+|[[:space:]]+$', '', 'g')) = lower(old.nickname))
+                THEN substring(part[1] from '^[[:space:]]*') || ${username} || substring(part[1] from '[[:space:]]*$')
+                ELSE part[1] END, '' ORDER BY ord)
+              FROM regexp_matches(t.players, '[^,;\\r\\n·•|]+|[,;\\r\\n·•|]+', 'g') WITH ORDINALITY AS roster(part, ord)), t.players) AS players,
+            COALESCE((SELECT string_agg(CASE
+                WHEN lower(regexp_replace(part[1], '^[[:space:]]+|[[:space:]]+$', '', 'g')) = lower(${activeUser.username})
+                  OR EXISTS (SELECT 1 FROM linked_player_names old WHERE old.team_id = t.id AND lower(regexp_replace(part[1], '^[[:space:]]+|[[:space:]]+$', '', 'g')) = lower(old.nickname))
+                THEN substring(part[1] from '^[[:space:]]*') || ${username} || substring(part[1] from '[[:space:]]*$')
+                ELSE part[1] END, '' ORDER BY ord)
+              FROM regexp_matches(t.reserve_players, '[^,;\\r\\n·•|]+|[,;\\r\\n·•|]+', 'g') WITH ORDINALITY AS roster(part, ord)), t.reserve_players) AS reserve_players
+          FROM public.teams t, updated_user u
+          WHERE EXISTS (
+            SELECT 1 FROM public.mvp_team_memberships m
+            WHERE m.team_id = t.id AND m.user_id = u.id AND m.status = 'active'
+          ) OR EXISTS (SELECT 1 FROM linked_player_names old WHERE old.team_id = t.id)
+        ),
         updated_team_rosters AS (
           UPDATE public.teams t
-          SET players = CASE
-            WHEN EXISTS (SELECT 1 FROM linked_player_names old WHERE old.team_id = t.id) THEN
-              replace(
-                replace(t.players, ${activeUser.username}, ${username}),
-                ${username} || ' ' || COALESCE((SELECT substring(old.nickname from '#[0-9]+') FROM linked_player_names old WHERE old.team_id = t.id LIMIT 1), ''),
-                ${username}
-              )
-            ELSE replace(t.players, ${activeUser.username}, ${username})
-          END
-          FROM updated_user u
-          WHERE (
-            EXISTS (
-              SELECT 1 FROM public.mvp_team_memberships m
-              WHERE m.team_id = t.id AND m.user_id = u.id AND m.status = 'active'
-            )
-            OR EXISTS (SELECT 1 FROM linked_player_names old WHERE old.team_id = t.id)
-          )
-            AND (
-              t.players ILIKE '%' || ${activeUser.username} || '%'
-              OR EXISTS (
-                SELECT 1 FROM linked_player_names old
-                WHERE old.team_id = t.id AND old.nickname <> '' AND position(old.nickname in t.players) > 0
-              )
-            )
+          SET players = r.players, reserve_players = r.reserve_players
+          FROM roster_changes r
+          WHERE t.id = r.id AND (t.players IS DISTINCT FROM r.players OR t.reserve_players IS DISTINCT FROM r.reserve_players)
           RETURNING t.id
         )
         SELECT id, username FROM updated_user
