@@ -219,7 +219,27 @@ SELECT (SELECT count(*)::int FROM valid_target) AS valid,(SELECT count(*)::int F
   if(Number(result[0]?.valid)!==1)return fail("Матч не найден или команды изменились. Обнови редактор.",409,cors);
   return json({ok:true,data:result[0]},200,cors);
 }
+async function resolveMatchPlayer(sql,body,user,cors) {
+  if(!user)return fail("Требуется вход в аккаунт.",401,cors);
+  if(!hasPermission(user,"manage_matches"))return fail("Недостаточно прав для изменения данных.",403,cors);
+  const nickname=typeof body.nickname==="string"?body.nickname.trim():"";
+  if(!nickname||nickname.length>50)return fail("Некорректный ник игрока.",400,cors);
+  const find=()=>sql.query("SELECT id::text AS id,nickname FROM public.cs2_players WHERE lower(btrim(nickname))=lower(btrim($1::text)) LIMIT 1",[nickname]);
+  let rows=await find();
+  if(rows.length)return json({ok:true,data:rows[0]},200,cors);
+  // Creating a new profile still requires the separate player-management permission.
+  if(!hasPermission(user,"manage_players"))return fail("Игрок «"+nickname+"» не найден. Создать новый профиль может администратор или модератор с правом управления игроками.",403,cors);
+  const photo=typeof body.photo_url==="string"?body.photo_url:"";
+  rows=await sql.query("INSERT INTO public.cs2_players (nickname,photo_url) VALUES ($1,$2) ON CONFLICT (lower(btrim(nickname))) DO NOTHING RETURNING id::text AS id,nickname",[nickname,photo]);
+  if(!rows.length)rows=await find();
+  if(!rows.length)return fail("Не удалось найти или создать игрока «"+nickname+"». Повтори попытку.",409,cors);
+  return json({ok:true,data:rows[0]},200,cors);
+}
 async function runQuery(sql, body, user, cors) {
+  if(body.action==="resolve_match_player"){
+    if(body.table!=="cs2_players")return fail("Недопустимая операция.",400,cors);
+    return resolveMatchPlayer(sql,body,user,cors);
+  }
   if(body.action==="replace_match_stats"){
     if(body.table!=="match_player_stats")return fail("Недопустимая операция.",400,cors);
     return replaceMatchStats(sql,body,user,cors);
