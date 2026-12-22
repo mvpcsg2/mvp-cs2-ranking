@@ -16038,7 +16038,7 @@ html:not(.mvp-esports-2) body[data-theme="day"] #mainWorkspacePanel.cstt-squad-w
 <style id="cstt-ambient-motion-v2">
 /* One existing compositor layer, not a canvas or extra animated DOM nodes. */
 html body[data-theme="night"][data-design]:not([data-custom-background="true"])::before,
-html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"])::before{
+html.mvp-esports-2 body[data-theme][data-design]::before{
  inset:-10%;background:radial-gradient(ellipse 42% 48% at 20% 28%,rgba(48,130,236,.31),transparent 75%),radial-gradient(ellipse 34% 50% at 73% 61%,rgba(27,145,179,.20),transparent 75%),linear-gradient(116deg,transparent 27%,rgba(68,160,235,.065) 32%,rgba(102,192,239,.13) 33%,transparent 34%,transparent 61%,rgba(82,163,232,.08) 62%,transparent 64%)!important;
 }
 html:not(.mvp-esports-2) body[data-theme="day"][data-design]:not([data-custom-background="true"])::before{
@@ -16047,10 +16047,10 @@ html:not(.mvp-esports-2) body[data-theme="day"][data-design]:not([data-custom-ba
 @keyframes csttAmbientFlowV2{0%,100%{transform:translate3d(-7%,-3%,0);opacity:.65}35%{transform:translate3d(7%,-1%,0);opacity:1}68%{transform:translate3d(3%,7%,0);opacity:.85}}
 @media(prefers-reduced-motion:no-preference){
  html body[data-theme][data-design]:not([data-custom-background="true"])::before,
- html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"])::before{animation:csttAmbientFlowV2 18s ease-in-out infinite!important}
+ html.mvp-esports-2 body[data-theme][data-design]::before{animation:csttAmbientFlowV2 18s ease-in-out infinite!important}
 }
 html.cstt-background-paused body[data-theme][data-design]::before{animation-play-state:paused!important}
-html body[data-theme][data-design][data-custom-background="true"]::before{animation:none!important}
+html:not(.mvp-esports-2) body[data-theme][data-design][data-custom-background="true"]::before{animation:none!important}
 @media(prefers-reduced-motion:reduce){html body[data-theme][data-design]::before{animation:none!important;transform:none!important}}
 </style>
 </head><body data-theme="night" data-design="classic">
