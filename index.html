@@ -16011,6 +16011,48 @@ html body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt
  #mainWorkspacePanel.cstt-home-workspace .cstt-home-ad-link:hover img{opacity:.92}
 }
 </style>
+<style id="cstt-random-squad-style">
+html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav [data-main-nav=random-squad]{--cstt-nav-glyph:"◇";--nav-marker:#8bd5cf}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-shell{--sq-line:#40536a;--sq-panel:#192637;--sq-raised:#25374d;--sq-text:#eef4fc;--sq-muted:#aabed2;--sq-accent:#f0b77e;display:grid;gap:14px;padding:12px;min-width:0;color:var(--sq-text)}
+html:not(.mvp-esports-2) body[data-theme="day"] #mainWorkspacePanel.cstt-squad-workspace .cstt-squad-shell{--sq-line:#ccd8e5;--sq-panel:#f3f6fa;--sq-raised:#e5edf5;--sq-text:#20364c;--sq-muted:#50677b;--sq-accent:#94531e}
+#mainWorkspacePanel.cstt-squad-workspace :is(.cstt-squad-header,.cstt-squad-bar,.cstt-squad-summary){display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px;border:1px solid var(--sq-line);background:var(--sq-panel);border-radius:10px}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-header h2{margin:0 0 6px;font-size:clamp(23px,3vw,34px);line-height:1.15;color:var(--sq-text)!important}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-header p,.cstt-squad-status{margin:0;color:var(--sq-muted)!important;font-size:13px;line-height:1.5}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-bar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sq-text)!important}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-bar input{width:17px;height:17px;accent-color:var(--sq-accent)}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-card{min-width:0;overflow:hidden;padding:0;border:1px solid var(--sq-line);border-radius:9px;background:var(--sq-panel)}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-player{display:grid;gap:7px;min-width:0;text-align:center;color:var(--sq-text)!important;text-decoration:none;padding:0 0 10px}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-player strong{font-size:15px;overflow-wrap:anywhere;padding:0 6px;color:var(--sq-text)!important}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-player span{font-size:11px;overflow-wrap:anywhere;padding:0 6px;color:var(--sq-muted)!important}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-photo{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center bottom;background:radial-gradient(ellipse at 50% 30%,var(--sq-raised),var(--sq-panel));max-width:100%}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-initials{display:grid;place-items:center;font-size:30px;font-weight:800;color:var(--sq-muted)}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-metrics{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--sq-line);padding:10px 4px;gap:6px;text-align:center}
+#mainWorkspacePanel.cstt-squad-workspace :is(.cstt-squad-metrics,.cstt-squad-summary) small{display:block;color:var(--sq-muted)!important;font-size:10px}
+#mainWorkspacePanel.cstt-squad-workspace :is(.cstt-squad-metrics,.cstt-squad-summary) :is(b,strong){display:block;color:var(--sq-text)!important;font-size:19px;font-variant-numeric:tabular-nums;margin-top:3px}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-summary[hidden]{display:none!important}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-summary>div{flex:1}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-player:focus-visible{outline:2px solid var(--sq-accent);outline-offset:-2px}
+@media(max-width:550px){#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-shell{padding:4px}#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="cstt-ambient-motion-v2">
+/* One existing compositor layer, not a canvas or extra animated DOM nodes. */
+html body[data-theme="night"][data-design]:not([data-custom-background="true"])::before,
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"])::before{
+ inset:-10%;background:radial-gradient(ellipse 42% 48% at 20% 28%,rgba(48,130,236,.31),transparent 75%),radial-gradient(ellipse 34% 50% at 73% 61%,rgba(27,145,179,.20),transparent 75%),linear-gradient(116deg,transparent 27%,rgba(68,160,235,.065) 32%,rgba(102,192,239,.13) 33%,transparent 34%,transparent 61%,rgba(82,163,232,.08) 62%,transparent 64%)!important;
+}
+html:not(.mvp-esports-2) body[data-theme="day"][data-design]:not([data-custom-background="true"])::before{
+ inset:-10%;background:radial-gradient(ellipse 42% 48% at 20% 28%,rgba(65,132,203,.22),transparent 75%),radial-gradient(ellipse 34% 50% at 73% 61%,rgba(44,158,179,.14),transparent 75%),linear-gradient(116deg,transparent 29%,rgba(52,137,205,.10) 33%,transparent 34%,transparent 61%,rgba(76,168,195,.09) 62%,transparent 64%)!important;
+}
+@keyframes csttAmbientFlowV2{0%,100%{transform:translate3d(-7%,-3%,0);opacity:.65}35%{transform:translate3d(7%,-1%,0);opacity:1}68%{transform:translate3d(3%,7%,0);opacity:.85}}
+@media(prefers-reduced-motion:no-preference){
+ html body[data-theme][data-design]:not([data-custom-background="true"])::before,
+ html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"])::before{animation:csttAmbientFlowV2 18s ease-in-out infinite!important}
+}
+html.cstt-background-paused body[data-theme][data-design]::before{animation-play-state:paused!important}
+html body[data-theme][data-design][data-custom-background="true"]::before{animation:none!important}
+@media(prefers-reduced-motion:reduce){html body[data-theme][data-design]::before{animation:none!important;transform:none!important}}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -16043,6 +16085,7 @@ try{
     <button class="nav-btn" type="button" data-main-nav="results">Results</button>
     <button class="nav-btn" type="button" data-main-nav="streams">Трансляции</button>
     <button class="nav-btn" type="button" data-main-nav="players" aria-haspopup="menu" aria-expanded="false" aria-controls="csttPlayerMenu">Игроки</button>
+    <button class="nav-btn" type="button" data-main-nav="random-squad">Random Squad</button>
     <button class="nav-btn" type="button" data-main-nav="news">Новости</button>
     <button class="nav-btn" type="button" data-main-nav="social">CS2 Сообщество</button>
     <button class="nav-btn" type="button" data-main-nav="about">О проектах</button>
@@ -19160,7 +19203,7 @@ let appRouterReady=false;
 let appRouterApplying=false;
 const APP_NAV_ROUTES={
   home:'/',ranking:'/ranking','team-hub':'/team-hub',matches:'/matches',results:'/results',live:'/live',myhud:'/myhud-imports',tournament:'/tournaments',
-  streams:'/streams',players:'/players',news:'/news',social:'/social',about:'/about'
+  streams:'/streams',players:'/players','random-squad':'/random-squad',news:'/news',social:'/social',about:'/about'
 };
 function routeDecodePart(value){
   try{return decodeURIComponent(String(value||''));}catch(_){return String(value||'');}
@@ -19189,6 +19232,7 @@ function parseAppRoute(){
   const parts=String(window.location.pathname||'/').split('/').filter(Boolean).map(routeDecodePart);
   if(!parts.length)return {type:'home'};
   if(parts[0]==='ranking'&&parts.length===1)return {type:'ranking'};
+  if(parts[0]==='random-squad'&&parts.length===1)return {type:'random-squad'};
   if(parts[0]==='teams'&&parts.length>=2){
     if(parts[3]==='matches')return {type:'team-matches',teamId:parts[1]};
     return {type:'team',teamId:parts[1]};
@@ -19489,6 +19533,7 @@ async function renderAppRoute(){
     }
     if(route.type==='player-directory'){await openCsttPlayerDirectory(route.view);return;}
     if(route.type==='players'){await openTopPlayersCenter();return;}
+    if(route.type==='random-squad'){await openCsttRandomSquad();return;}
     if(route.type==='match-detail'){await openMatchDetail(route.matchId);return;}
     if(route.type==='matches'){await openMatchesCenter();return;}
     if(route.type==='results'){await openResultsCenter();return;}
@@ -21323,6 +21368,80 @@ async function openCsttPlayerDirectory(requested='players'){
  }catch(error){if(grid.isConnected){status.textContent='Не удалось загрузить каталог игроков.';console.warn('CSTT player catalog',error)}}
 }
 
+
+/* Read-only virtual team generator. All eligible profiles have equal selection odds,
+   no inventories, rewards, transfers or ranking changes are created. */
+function csttRandomSquadPool(players,stats,teamRows){
+  const key=v=>String(v||'').trim().toLowerCase();
+  const retired=p=>Boolean(p.retired_at)||p.is_retired===true||/^(retired|завершил карьеру|завершена карьера|пенсия|karriere beendet|завершив кар’єру)$/.test(key(p.contract_status||p.career_status));
+  const excluded=new Set(players.filter(p=>p.is_banned||retired(p)).map(p=>key(p.nickname)));
+  const byId=new Map(stats.map(s=>[String(s.player_id),s]));
+  const membership=new Map();
+  for(const team of teamRows.filter(t=>!t.is_closed&&!t.is_banned)){
+    const roster=getRoster(team),photos=getPlayerPhotos(team);
+    roster.forEach((name,i)=>{if(!membership.has(key(name)))membership.set(key(name),{team,photo:photos[i]||''})});
+    getReserveRoster(team).forEach(name=>{if(!membership.has(key(name)))membership.set(key(name),{team,photo:''})});
+  }
+  const seen=new Set(),ids=new Set(),pool=[];
+  for(const p of players){
+    const nickname=String(p.nickname||'').trim(),k=key(nickname),id=String(p.id??'');
+    if(!nickname||!id||excluded.has(k)||seen.has(k)||ids.has(id))continue;
+    seen.add(k);ids.add(id);
+    const m=membership.get(k),st=byId.get(id);
+    const matches=Number(st?.matches)||0,kills=Number(st?.kills),deaths=Number(st?.deaths),assists=Number(st?.assists)||0;
+    const valid=matches>0&&Number.isFinite(kills)&&kills>=0&&Number.isFinite(deaths)&&deaths>=0;
+    const calculated=deaths>0?(kills+assists*.35)/deaths:kills+assists*.35;
+    const actual=st?.rating==null?calculated:Number(st.rating);
+    pool.push({id,nickname,photo:p.photo_url||m?.photo||'',team:m?.team?.name||'',rating:valid&&Number.isFinite(actual)?actual:null,kd:valid?kills/Math.max(deaths,1):null,matches:valid?matches:0});
+  }
+  return pool;
+}
+function csttSelectRandomSquad(pool,random=Math.random){
+  if(pool.length<5)return [];
+  const copy=pool.slice();
+  for(let i=0;i<5;i++){
+    const j=i+Math.floor(random()*(copy.length-i));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy.slice(0,5);
+}
+async function openCsttRandomSquad(){
+  closeModal();setMainNavActive('random-squad');
+  const t=(ru,en,de,uk)=>csttCareerText(ru,en,de,uk);
+  const title='CSTT Random Squad';
+  const notice=t('Виртуальный состав из игроков CSTT. Не влияет на реальные команды и рейтинг.','A virtual squad of CSTT players. Real teams and rankings are not affected.','Virtuelles Team aus CSTT-Spielern. Reale Teams und Ranglisten bleiben unverändert.','Віртуальний склад гравців CSTT. Не впливає на реальні команди та рейтинг.');
+  const panel=showMainWorkspace('<section class="cstt-squad-shell"><header class="cstt-squad-header"><div><h2>'+title+'</h2><p>'+esc(notice)+'</p></div><a class="btn" href="/">'+esc(t('На главную','Home','Startseite','На головну'))+'</a></header><div class="cstt-squad-bar"><label><input id="csttSquadStats" type="checkbox"> '+esc(t('Только игроки со статистикой','Players with match stats only','Nur Spieler mit Statistiken','Лише гравці зі статистикою'))+'</label><button id="csttSquadGenerate" class="btn primary" type="button" disabled>'+esc(t('Сгенерировать состав','Generate squad','Team generieren','Створити склад'))+'</button></div><p id="csttSquadStatus" role="status" class="cstt-squad-status">'+esc(t('Загрузка игроков…','Loading players…','Spieler werden geladen…','Завантаження гравців…'))+'</p><div id="csttSquadCards" class="cstt-squad-grid"></div><div id="csttSquadSummary" class="cstt-squad-summary" hidden></div></section>',true,'cstt-squad-workspace');
+  if(!panel)return;
+  const cards=panel.querySelector('#csttSquadCards'),status=panel.querySelector('#csttSquadStatus'),btn=panel.querySelector('#csttSquadGenerate'),filter=panel.querySelector('#csttSquadStats'),summary=panel.querySelector('#csttSquadSummary');
+  let pool=[],statsAvailable=true;
+  const eligible=()=>filter.checked?pool.filter(p=>p.matches>0):pool;
+  const update=()=>{
+    const n=eligible().length;btn.disabled=n<5;
+    status.textContent=n<5?t('Нужно не менее 5 подходящих игроков.','At least 5 eligible players are required.','Mindestens 5 passende Spieler erforderlich.','Потрібно щонайменше 5 відповідних гравців.'):t('Доступно игроков: ','Eligible players: ','Verfügbare Spieler: ','Доступно гравців: ')+n;
+    if(!statsAvailable)status.textContent+=' · '+t('Статистика временно недоступна','Statistics temporarily unavailable','Statistiken vorübergehend nicht verfügbar','Статистика тимчасово недоступна');
+  };
+  const display=()=>{
+    if(!cards.isConnected)return;
+    const selected=csttSelectRandomSquad(eligible());
+    if(!selected.length){cards.replaceChildren();summary.hidden=true;update();return}
+    const fmt=n=>n===null?'—':n.toFixed(2);
+    cards.innerHTML=selected.map(p=>'<article class="cstt-squad-card"><a class="cstt-squad-player" href="'+esc(playerRoutePath(p.nickname))+'">'+(p.photo?'<img class="cstt-squad-photo" src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async">':'<div class="cstt-squad-photo cstt-squad-initials">'+esc(playerInitials(p.nickname))+'</div>')+'<strong data-no-translate>'+esc(p.nickname)+'</strong><span data-no-translate>'+esc(p.team||t('Без команды','No team','Ohne Team','Без команди'))+'</span></a><div class="cstt-squad-metrics"><div><small>K/D</small><b title="K/D = kills / max(deaths, 1)">'+fmt(p.kd)+'</b></div><div><small>RATING</small><b>'+fmt(p.rating)+'</b></div></div></article>').join('');
+    const known=selected.filter(p=>p.rating!==null),avg=known.length?known.reduce((sum,p)=>sum+p.rating,0)/known.length:null;
+    summary.innerHTML='<div><small>'+esc(t('Средний CSTT Rating','Average CSTT Rating','Durchschnittliches CSTT Rating','Середній CSTT Rating'))+'</small><strong>'+fmt(avg)+'</strong></div><div><small>'+esc(t('Игроки со статистикой','Players with statistics','Spieler mit Statistiken','Гравці зі статистикою'))+'</small><strong>'+known.length+' / 5</strong></div>';
+    summary.hidden=false;update();
+  };
+  btn.onclick=display;
+  filter.onchange=()=>{cards.replaceChildren();summary.hidden=true;update()};
+  try{
+    const [players,stats,teamRows]=await Promise.all([mvpApiGet('/api/players'),mvpApiGet('/api/player-stats').catch(()=>null),mvpApiGet('/api/teams').catch(()=>[])]);
+    if(!cards.isConnected)return;
+    if(!Array.isArray(players))throw Error('Player directory unavailable');
+    statsAvailable=Array.isArray(stats);
+    pool=csttRandomSquadPool(players,statsAvailable?stats:[],Array.isArray(teamRows)?teamRows:[]);
+    update();
+  }catch(error){if(cards.isConnected){status.textContent=t('Не удалось загрузить игроков. Открой раздел заново.','Could not load players. Reopen this section.','Spieler konnten nicht geladen werden. Öffne den Bereich erneut.','Не вдалося завантажити гравців. Відкрий розділ знову.');btn.disabled=true}}
+}
+
 async function openTopPlayersCenter(){
   cleanupLiveCenter();
   setMainNavActive('players');
@@ -22732,6 +22851,7 @@ document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('
   else if(page==='tournament')openTournamentCenter();
   else if(page==='streams')openStreamsCenter();
   else if(page==='players')toggleCsttPlayerMenu(btn);
+  else if(page==='random-squad')openCsttRandomSquad();
   else if(page==='news')openNewsCenter('all');
   else if(page==='social')openSocialHub();
   else if(page==='about')openAboutPage();
@@ -22752,6 +22872,8 @@ function setTeamRankingMode(mode){
 document.querySelectorAll('[data-team-ranking-mode]').forEach(button=>button.addEventListener('click',()=>{
   setTeamRankingMode(button.dataset.teamRankingMode);
 }));
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('cstt-background-paused',document.hidden));
+document.documentElement.classList.toggle('cstt-background-paused',document.hidden);
 document.getElementById('settingsBtn').onclick=openSettingsCenter;
 document.getElementById('adminPanelBtn').onclick=openSettingsCenter;
 document.getElementById('adminUiToggle').onclick=()=>{if(!admin)return;adminUiEnabled=!adminUiEnabled;localStorage.setItem('mvpAdminUiEnabled',adminUiEnabled?'1':'0');render();};
