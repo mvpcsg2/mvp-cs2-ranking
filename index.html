@@ -16844,6 +16844,18 @@ function trophyCatalogCardMarkup(t){
    await loadRows();
  }
 
+
+async function openCsttFairPlayJournal(){
+ if(!admin)return;
+ modal('<div class="page-head"><div><h2>CSTT Fair Play</h2><p class="page-intro">Тестовый журнал проверки связи. TEST — симуляция, не обнаруженный чит и не основание для бана.</p></div><button class="btn" id="fairPlayClose">Закрыть</button></div><div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><b>Тестовые сигналы (последние 30)</b><button class="btn" id="fairPlayRefresh">Обновить</button></div><div id="fairPlayRows" class="notice" role="status">Загрузка…</div>',true);
+ const host=document.getElementById("fairPlayRows");
+ document.getElementById("fairPlayClose").onclick=closeModal;
+ const refresh=async()=>{try{const data=await mvpApiGet("/api/fair-play/tests");if(!host.isConnected)return;const rows=Array.isArray(data?.events)?data.events:[];
+ host.innerHTML=rows.length?rows.map(e=>'<div style="padding:10px;border-bottom:1px solid var(--border,#40536a);display:flex;gap:12px;flex-wrap:wrap;align-items:center"><strong style="color:#e5b977">TEST</strong><span>Тестовый сигнал клиента</span><small>'+esc(new Date(e.received_at).toLocaleString())+' · '+esc(e.id.slice(0,8))+'</small></div>').join(""):'Пока нет полученных тестовых сигналов.';
+ }catch(e){if(host.isConnected)host.textContent="Не удалось загрузить журнал: "+niceError(e)}};
+ document.getElementById("fairPlayRefresh").onclick=refresh;await refresh();
+}
+
 async function openTeamPointsAudit(){
  if(!admin)return;
  modal('<div class="page-head"><div><h2>История изменения очков команд</h2><div class="page-intro">Кто и когда изменил CSTT Points.</div></div><button class="btn" id="closePointsAudit">Закрыть</button></div><div id="teamPointsAuditRows" class="notice">Загружаем историю…</div>',true);
@@ -16947,6 +16959,7 @@ async function openSettingsCenter(){
  ${admin?'<button class="btn" id="adminHubUsers" type="button"><b>Пользователи и доступ</b><small>Аккаунты, роли и модераторы</small></button>':''}
  ${admin?'<button class="btn" id="adminHubVisitorHistory" type="button"><b>История посетителей</b><small>Гости и зарегистрированные</small></button>':''}
  ${admin?'<button class="btn" id="adminHubMyhud" type="button"><b>MyHUD · Матчи</b><small>Импорт статистики и сопоставление SteamID</small></button>':''}
+ ${admin?'<button class="btn" id="adminHubFairPlay" type="button"><b>CSTT Fair Play</b><small>Журнал тестовых сигналов</small></button>':''}
  ${admin?'<button class="btn" id="adminHubPointsAudit" type="button"><b>История очков команд</b><small>Кто менял CSTT Points: system, администратор или модератор</small></button>':''}
  ${can('manage_bans')?'<button class="btn" id="adminHubBans" type="button"><b>Блокировки</b><small>Игроки, команды и email</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="verification" type="button"><b>Верификация CSTT</b><small>Синие галочки аккаунтов</small></button>':''}
@@ -17039,6 +17052,7 @@ if(staffAdmin){
  const hubUsers=document.getElementById('adminHubUsers');if(hubUsers)hubUsers.onclick=()=>openSiteManagement(false);
   const hubVisitorHistory=document.getElementById('adminHubVisitorHistory');if(hubVisitorHistory)hubVisitorHistory.onclick=openVisitorHistoryPanel;
  const hubMyhud=document.getElementById('adminHubMyhud');if(hubMyhud)hubMyhud.onclick=openMyhudImports;
+ const hubFairPlay=document.getElementById('adminHubFairPlay');if(hubFairPlay)hubFairPlay.onclick=openCsttFairPlayJournal;
  const hubPointsAudit=document.getElementById('adminHubPointsAudit');if(hubPointsAudit)hubPointsAudit.onclick=openTeamPointsAudit;
  const adminHubVerifyResults=document.getElementById('adminHubVerifyResults');
  const runAdminHubVerifySearch=async()=>{

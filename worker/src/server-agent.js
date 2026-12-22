@@ -13,6 +13,7 @@ const idOk=s=>/^\d{1,18}$/.test(s);
 const selectedMap=m=>{const x=String(m||"").toLowerCase().trim().replace(/^de_/,"");return maps.has("de_"+x)?"de_"+x:"de_mirage"};
 export async function handleServerAgent(request,env,cors){
  const path=new URL(request.url).pathname;
+ if(path==="/api/fair-play/tests")return handleFairPlayTests(request,env,cors);
  if(!["/api/server-manager","/api/server-agent/poll"].includes(path))return null;
  try{
   const sql=getSql(env);
@@ -111,4 +112,41 @@ export async function handleServerAgent(request,env,cors){
   }
   return ok({active,next,server_time:new Date().toISOString()},cors);
  }catch(e){console.error("CSTT Server Manager",e?.message||e);return fail("Ошибка Server Manager.",503,cors);}
+}
+
+/* Explicit synthetic events only. No player identification, no verdicts. */
+const FAIR_TEST_KEY="cstt_fairplay_tests_v1";
+async function handleFairPlayTests(request,env,cors){
+ try{
+  const sql=getSql(env);
+  if(request.method==="GET"){
+   const user=await getSessionUser(sql,request);
+   if(user?.role!=="admin")return fail("Только администратор.",403,cors);
+   const rows=await sql`SELECT setting_value FROM public.mvp_site_settings WHERE setting_key=${FAIR_TEST_KEY}`;
+   const parsed=parse(rows[0]?.setting_value);
+   const events=Array.isArray(parsed)?parsed.filter(e=>e?.kind==="test"&&/^[a-f0-9]{32}$/.test(e.id||"")).slice(0,30):[];
+   return ok({events},cors);
+  }
+  if(request.method!=="POST")return fail("Method not allowed",405,cors);
+  const token=(request.headers.get("authorization")||"").replace(/^Bearer /i,"");
+  if(!/^cstt_[a-f0-9]{64}$/.test(token))return fail("Недействительный ключ.",401,cors);
+  const tokenHash=await hash(token);
+  const keys=await sql`SELECT setting_value FROM public.mvp_site_settings WHERE setting_key=${KEY}`;
+  if(!same(keys[0]?.setting_value,tokenHash))return fail("Ключ отключён или заменён.",401,cors);
+  if(Number(request.headers.get("content-length")||0)>512)return fail("Invalid event",400,cors);
+  let p;try{const raw=await request.text();if(raw.length>512)return fail("Invalid event",400,cors);p=JSON.parse(raw)}catch{return fail("Invalid event",400,cors)}
+  if(!p||p.kind!=="test"||typeof p.id!=="string"||!/^[a-f0-9]{32}$/.test(p.id)||Object.keys(p).some(k=>!["kind","id"].includes(k)))return fail("Invalid event",400,cors);
+  const event={id:p.id,kind:"test",received_at:new Date().toISOString()};
+  const entry=JSON.stringify([event]);
+  const written=await sql`INSERT INTO public.mvp_site_settings(setting_key,setting_value,updated_at)
+   SELECT ${FAIR_TEST_KEY},${entry},now() WHERE EXISTS(SELECT 1 FROM public.mvp_site_settings WHERE setting_key=${KEY} AND setting_value=${tokenHash})
+   ON CONFLICT(setting_key) DO UPDATE SET
+   setting_value=(SELECT jsonb_agg(x.value ORDER BY x.ordinality)::text FROM jsonb_array_elements(excluded.setting_value::jsonb||mvp_site_settings.setting_value::jsonb) WITH ORDINALITY AS x(value,ordinality) WHERE x.ordinality<=30),
+   updated_at=now()
+   WHERE mvp_site_settings.updated_at<=now()-interval '10 seconds'
+   AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(mvp_site_settings.setting_value::jsonb) x WHERE x->>'id'=${p.id})
+   RETURNING setting_key`;
+  if(!written.length)return fail("Событие уже принято или требуется пауза.",409,cors);
+  return ok({event},cors);
+ }catch(e){console.error("Fair Play test journal",e?.message||e);return fail("Журнал временно недоступен.",503,cors)}
 }
