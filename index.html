@@ -26444,3 +26444,205 @@ html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-t
 @media(max-width:850px){#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-top{gap:10px}#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-nav{order:3;flex:1 1 100%;gap:4px}html body[data-theme][data-design] #mainWorkspacePanel#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-nav .btn{flex:1 1 auto!important;font-size:12px!important;padding:8px!important}#mainWorkspacePanel.cstt-teamhub-full #hubDirectoryList{grid-template-columns:1fr}}
 @media(max-width:500px){#mainWorkspacePanel.cstt-teamhub-full :is(#teamHubContent,.cstt-teamhub-directory,.cstt-teamhub-guest,.cstt-hub-captain){width:calc(100% - 22px)!important;margin:15px auto!important}#mainWorkspacePanel.cstt-teamhub-full .cstt-teamhub-directory{padding:10px!important}#mainWorkspacePanel.cstt-teamhub-full [data-cstt-roster-list] .notice{grid-template-columns:1fr!important}#mainWorkspacePanel.cstt-teamhub-full [data-cstt-roster-list] .notice>div{justify-content:flex-start!important}#mainWorkspacePanel.cstt-teamhub-full .cstt-hub-captain{padding:10px!important}}
 </style>
+
+<style id="cstt-arena-editorial-v3">
+/* CSTT / arena editorial refresh. Only the opt-in Esports 2.0 appearance. */
+html.mvp-esports-2 body[data-theme][data-design]{
+ --arena-bg:#0d141e;--arena-panel:#131e2b;--arena-card:#192636;--arena-raised:#203147;
+ --arena-line:#2b3d51;--arena-text:#f0f5fc;--arena-muted:#aabbd0;--arena-accent:#f0ad72;--arena-teal:#68d6c6;
+}
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"]){
+ background-color:var(--arena-bg)!important;background-image:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"])::before{
+ inset:0!important;background:radial-gradient(ellipse at 18% 0%,#19304b88,transparent 58%),radial-gradient(ellipse at 88% 40%,#153a3c55,transparent 55%)!important;
+ animation:none!important;transform:none!important;opacity:1!important;will-change:auto!important;
+}
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background="true"])::after{opacity:.22!important}
+html.mvp-esports-2 body[data-theme][data-design] :is(#rankingPanelContent,.mvp-season-rail,.mvp-news-rail,#mainWorkspacePanel.cstt-home-workspace,.team-profile-view){
+ --cstt-card:var(--arena-card);--cstt-panel:var(--arena-panel);--cstt-raised:var(--arena-raised);
+ --cstt-border:var(--arena-line);--cstt-fg:var(--arena-text);--cstt-secondary:var(--arena-muted);
+}
+@media(min-width:981px){
+ html.mvp-esports-2 body[data-theme][data-design]{--cstt-esports-nav:0px}
+ html.mvp-esports-2 body[data-theme][data-design] header.top{
+  position:relative!important;inset:auto!important;margin:0 auto 20px!important;
+  width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+  display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand online actions" "nav nav nav";
+  align-items:center!important;justify-content:stretch!important;gap:12px 24px!important;
+  padding:15px max(24px,calc((100% - 1320px)/2)) 0!important;overflow:visible!important;
+  border:0!important;border-bottom:1px solid var(--arena-line)!important;border-radius:0!important;
+  background:#101a27!important;box-shadow:none!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] header.top .cstt-esports-brand{
+  grid-area:brand;padding:0!important;border:0!important;gap:11px!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] header.top .cstt-esports-brand img{width:42px;height:42px;box-shadow:none!important}
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.online-presence{
+  grid-area:online;justify-self:start;width:auto!important;max-width:none!important;background:#14302f!important;border-color:#28504a!important;padding:5px 9px!important;border-radius:6px!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.topright{
+  grid-area:actions;justify-content:flex-end!important;flex-wrap:nowrap!important;width:auto!important;
+  background:transparent!important;border:0!important;padding:0!important;gap:8px!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] header.top #adminState{width:auto!important;white-space:nowrap!important;color:var(--arena-muted)!important}
+ html.mvp-esports-2 body[data-theme][data-design] header.top #loginBtn{flex:0 0 auto!important;background:#203449!important;border-color:#354b64!important;white-space:nowrap!important}
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav{
+  grid-area:nav;display:flex!important;flex-flow:row wrap!important;align-items:center!important;justify-content:flex-start!important;
+  gap:2px!important;overflow:visible!important;margin:0!important;padding:0!important;border-top:1px solid var(--arena-line)!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn:not(.hidden){
+  display:flex!important;width:auto!important;max-width:none!important;min-height:43px!important;margin:0!important;
+  padding:9px 10px!important;gap:5px!important;white-space:nowrap!important;font-size:12px!important;font-weight:650!important;
+  color:var(--arena-muted)!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn::before{display:none!important}
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn:not(.hidden):is(.active,[aria-current=page]){
+  color:var(--arena-accent)!important;background:#f0ad7210!important;border-bottom-color:var(--arena-accent)!important;box-shadow:none!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn:not(.hidden):hover{background:#223347!important;color:var(--arena-text)!important}
+ html.mvp-esports-2 body[data-theme][data-design] main.wrap{
+  width:calc(100% - 48px)!important;max-width:1320px!important;margin:0 auto 24px!important;padding:0 0 24px!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .wrap>.site-brand-bar{display:none!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news{
+  grid-template-columns:minmax(0,1fr) 210px!important;gap:14px!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail{
+  grid-column:1/-1;grid-row:1;width:100%!important;position:static!important;height:auto!important;align-self:start!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-rail-section{
+  display:flex!important;align-items:center!important;gap:12px!important;padding:8px 12px!important;min-height:0!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .mvp-season-rail .season-rail-head{
+  background:transparent!important;border:0!important;padding:0!important;white-space:nowrap!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .mvp-season-rail .season-rail-list{
+  display:flex!important;flex-flow:row wrap!important;gap:5px!important;margin:0!important;padding:0!important;width:auto!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .mvp-season-rail .season-year-button{
+  min-width:90px!important;width:auto!important;height:auto!important;min-height:30px!important;padding:5px 9px!important;
+  display:flex!important;align-items:center!important;gap:7px!important;margin:0!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .mvp-season-rail #seasonRailNote{
+  margin:0 0 0 auto!important;padding:0!important;background:transparent!important;border:0!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>#rankingPanel{grid-column:1;grid-row:2;min-width:0!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-news-rail{grid-column:2;grid-row:2;width:210px!important;position:sticky!important;top:16px!important}
+ /* The home dashboard already has its own columns, so avoid a fourth rail. */
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace){
+  grid-template-columns:minmax(0,1fr)!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace)>.mvp-news-rail{
+  grid-column:1;grid-row:3;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%!important;position:static!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] .wrap #rankingHeading:not(.hidden){
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(300px, .87fr);gap:10px 24px!important;align-items:center;
+  padding:0!important;margin:0 0 14px!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] #rankingHeading>div:last-child{grid-column:1/-1;justify-content:flex-end}
+ html.mvp-esports-2 body[data-theme][data-design] #rankingHeading h1{font-size:clamp(28px,3vw,42px)!important;letter-spacing:-.045em!important;line-height:1.07!important}
+ html.mvp-esports-2 body[data-theme][data-design] #rankingCrumb:not(.hidden){margin:0 0 6px!important;padding:0!important;color:var(--arena-teal)!important}
+}
+@media(min-width:981px) and (max-width:1150px){
+ html.mvp-esports-2 body[data-theme][data-design] header.top{padding-inline:20px!important;gap:10px 14px!important}
+ html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn:not(.hidden){padding-inline:8px!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news{grid-template-columns:minmax(0,1fr) 175px!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-news-rail{width:175px!important}
+}
+/* Advertising: keep the actual creative uncropped; neutral empty slot. */
+html.mvp-esports-2 body[data-theme][data-design] #rankingTopAd{
+ border:1px solid var(--arena-line)!important;border-radius:8px!important;min-height:68px!important;height:auto!important;
+ background:#172535!important;background-image:none!important;box-shadow:none!important;color:var(--arena-muted)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingTopAd::before,
+html.mvp-esports-2 body[data-theme][data-design] #rankingTopAd::after{display:none!important}
+html.mvp-esports-2 body[data-theme][data-design] #rankingTopAd img[hidden]{display:none!important}
+html.mvp-esports-2 body[data-theme][data-design] #rankingTopAd img:not([hidden]){object-fit:contain!important;max-width:100%!important}
+html.mvp-esports-2 body[data-theme][data-design] #rankingTopAd:not(:has(img:not([hidden]))) :is(strong,small,.ranking-heading-ad-copy){
+ background:none!important;color:var(--arena-muted)!important;transform:none!important;text-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(.season-rail-section,.news-rail-section,#rankingPanel:has(>#rankingPanelContent:not(.hidden))){
+ background:var(--arena-panel)!important;border-color:var(--arena-line)!important;box-shadow:none!important;border-radius:9px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] .mvp-news-rail .news-rail-head{
+ background:#1b2b3e!important;color:var(--arena-text)!important;border-color:var(--arena-line)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent :is(.team-ranking-source-switch,.daily-date-nav,.tablehead){
+ background:var(--arena-panel)!important;border-color:var(--arena-line)!important;box-shadow:none!important;color:var(--arena-text)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card.cstt-tier-row[data-ranking-tier]{
+ border:1px solid var(--arena-line)!important;border-inline-start:3px solid var(--tier-accent)!important;
+ background:var(--arena-panel)!important;border-radius:7px!important;box-shadow:none!important;margin-bottom:5px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card.cstt-tier-row[data-ranking-tier]>.team-main{
+ background:color-mix(in srgb,var(--arena-card) 94%,var(--tier-accent))!important;border:0!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card.cstt-tier-row[data-ranking-tier]>.team-main:is(:hover,:focus-visible,[aria-expanded="true"]){
+ background:color-mix(in srgb,var(--arena-raised) 88%,var(--tier-accent))!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card .roster-expanded{
+ background:var(--arena-panel)!important;border-color:var(--arena-line)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #teams>.team-card .roster-expanded .roster-player{
+ background:var(--arena-card)!important;border-color:var(--arena-line)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #teams .cstt-tier-rank{color:var(--arena-muted)!important;font-variant-numeric:tabular-nums}
+html.mvp-esports-2 body[data-theme][data-design] #teams .team-name{color:var(--arena-text)!important;font-weight:750!important}
+html.mvp-esports-2 body[data-theme][data-design] #teams .points{color:var(--arena-accent)!important;font-variant-numeric:tabular-nums}
+/* Home: spotlight match + intact advertisements, quiet secondary rails. */
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace{
+ --home-bg:var(--arena-bg);--home-card:var(--arena-panel);--home-line:var(--arena-line);--home-ink:var(--arena-text);--home-muted:var(--arena-muted);--home-accent:var(--arena-teal);--home-ad-bg:#141e2a;
+ color:var(--arena-text)!important;background:transparent!important;box-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-side-box,.cstt-hltv-newslist,.cstt-hltv-major,.cstt-hltv-featured){
+ background:var(--arena-panel)!important;border-color:var(--arena-line)!important;box-shadow:none!important;border-radius:9px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-side-box h3{
+ background:#1c2b3d!important;color:var(--arena-text)!important;border-color:var(--arena-line)!important;padding:11px 12px!important;font-size:11px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo{
+ background:linear-gradient(112deg,#183346,#19273a 72%)!important;border-color:#31536a!important;padding:15px 18px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo b{
+ font-size:clamp(15px,1.8vw,25px)!important;letter-spacing:-.035em!important;line-height:1.2!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo small{color:var(--arena-teal)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-newslist h2{
+ font-size:21px!important;letter-spacing:-.025em;padding:13px 15px!important;color:var(--arena-text)!important;background:transparent!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-home-news-link{color:#c6e1f3!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-tall-ad img{object-fit:contain!important}
+@media(min-width:981px){
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspace.cstt-home-overlay #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-grid{
+  grid-template-columns:minmax(160px, .95fr) minmax(0,3.35fr) minmax(182px,1.05fr)!important;gap:14px!important;
+ }
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad{margin-bottom:14px!important}
+}
+/* Team profiles share the arena palette without changing profile data or controls. */
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team{
+ --tp-base:var(--arena-bg);--tp-surface:var(--arena-panel);--tp-raised:var(--arena-card);--tp-border:var(--arena-line);
+ --tp-fg:var(--arena-text);--tp-muted:var(--arena-muted);--tp-accent:var(--arena-accent);
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .team-profile-view :is(.hltv-team-overview,.hltv-team-ranking,.hltv-profile-rosterbar){
+ border-color:var(--arena-line)!important;box-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .hltv-team-name{letter-spacing:-.035em!important}
+html.mvp-esports-2 body[data-theme][data-design] :is(header.top,#rankingPanelContent,#mainWorkspacePanel.cstt-home-workspace,.team-profile-view) :is(button,a):focus-visible{
+ outline:2px solid var(--arena-teal)!important;outline-offset:2px!important;
+}
+@media(max-width:980px){
+ html.mvp-esports-2 body[data-theme][data-design] #rankingHeading h1{letter-spacing:-.035em!important;line-height:1.1!important}
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo{padding:10px 12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html.mvp-esports-2 body[data-theme][data-design] :is(#mainWorkspacePanel.cstt-home-workspace,#rankingPanelContent) *,
+ html.mvp-esports-2 body[data-theme][data-design] header.top *{animation:none!important;transition:none!important}
+}
+
+html.mvp-esports-2 body[data-theme][data-design] #teams>.cstt-ranking-tier-divider{
+ color:var(--tier-accent)!important;letter-spacing:.13em!important;margin:13px 0 7px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #teams>.cstt-ranking-tier-divider::after{background:var(--tier-accent)!important;opacity:.38!important}
+html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn.hidden{display:none!important}
+</style>
