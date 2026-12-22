@@ -25624,7 +25624,7 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
 
   function mount() {
     const select = document.getElementById('csttDraftPlayer');
-    if (!select || !select.csttPlayers || !select.csttPlayers.length) return;
+    if (!select || !select.csttPlayers || !select.csttPlayers.some(p => p.kd > 0)) return;
     if (document.getElementById('csttRoulette')) return;
 
     const box = document.createElement('section');
@@ -25640,7 +25640,7 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
     const q = s => box.querySelector(s);
     const win = q('.rl-win'), strip = q('.rl-strip'), res = q('.rl-res');
     const go = q('.go'), take = q('.take'), snd = q('.snd');
-    const list = () => (select.isConnected && !select.disabled && select.csttPlayers) || [];
+    const list = () => ((select.isConnected && !select.disabled && select.csttPlayers) || []).filter(p => p.kd > 0);
     const random = a => a[Math.floor(Math.random() * a.length)];
     let winner = null;
 
@@ -25650,7 +25650,7 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
       muted = !muted; label();
       try { localStorage.setItem('cstt-rl-muted', muted ? '1' : '0'); } catch (_) {}
     };
-    strip.replaceChildren(...Array.from({ length: 16 }, () => card(random(select.csttPlayers))));
+    strip.replaceChildren(...Array.from({ length: 16 }, () => card(random(select.csttPlayers.filter(p => p.kd > 0)))));
     strip.style.transform = `translateX(${win.clientWidth / 2 - 7 * W - W / 2}px)`;
 
     function finish() {
@@ -25677,7 +25677,7 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
 
     go.onclick = () => {
       const players = list();
-      if (!players.length) { res.textContent = 'Состав полный или нет доступных игроков.'; return; }
+      if (!players.length) { res.textContent = 'Состав полный или нет игроков со статистикой.'; return; }
       try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (_) {}
       winner = random(players);
       box.classList.remove('done');
