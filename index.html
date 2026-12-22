@@ -15937,6 +15937,76 @@ html body .player-hltv-awards-strip-full .player-trophy .player-trophy-rank b{fo
 .cstt-evp-event:hover{background:#2c4257}
 .cstt-evp-event b{color:#83c8ed;white-space:nowrap}
 </style>
+<style id="cstt-home-polish-v1">
+/* Only the homepage: adaptive banners and quiet, finite motion. */
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-page{--home-surface:#eef3f8;--home-head:#e3eaf2;--home-line:#cbd6e2;--home-accent:#ab622b;--home-hover:#dce7f1;--home-ink:#263949;--home-ad-bg:#e6edf4}
+body[data-theme="night"] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-page,html.mvp-esports-2 #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-page{--home-surface:#192534;--home-head:#243449;--home-line:#394b60;--home-accent:#edab70;--home-hover:#30445b;--home-ink:#e7edf5;--home-ad-bg:#121b27}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-layout{container:home-dashboard / inline-size;min-width:0}
+html body #mainWorkspace.cstt-home-overlay #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-grid{grid-template-columns:minmax(135px,1fr) minmax(0,3.15fr) minmax(145px,1fr)!important;grid-template-areas:"left center right"!important;gap:12px!important;align-items:start}
+#mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-left,.cstt-hltv-right,.cstt-hltv-center){display:grid;align-content:start;gap:12px;min-width:0}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-left{grid-area:left}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-center{grid-area:center}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-right{grid-area:right}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-side-box,.cstt-hltv-newslist,.cstt-hltv-topad,.cstt-hltv-major,.cstt-hltv-featured,.cstt-hltv-promo){border:1px solid var(--home-line)!important;border-radius:10px!important;overflow:hidden;box-sizing:border-box;min-width:0}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-side-box,.cstt-hltv-newslist){background:var(--home-surface)!important}
+html body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-side-box h3{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:33px;padding:9px 10px!important;box-sizing:border-box;background:linear-gradient(100deg,var(--home-head),var(--home-surface))!important;border-bottom:1px solid var(--home-line)!important;border-left:2px solid var(--home-accent)!important;font-size:10px!important;letter-spacing:.045em;line-height:1.35;color:var(--home-ink)!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-side-box h3 a{float:none;flex-shrink:0}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad{height:auto!important;min-height:74px;padding:0!important;margin:0 0 12px!important;background:var(--home-ad-bg)!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad:not(:has(img)){padding:14px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-tall-ad{height:auto!important;min-height:120px;background:var(--home-ad-bg)!important;padding:0!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-right-ad .cstt-hltv-tall-ad{min-height:120px}
+#mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-topad,.cstt-hltv-tall-ad) .cstt-home-ad-link{width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;min-width:0;align-self:stretch}
+#mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-topad,.cstt-hltv-tall-ad,.cstt-hltv-featured.has-image) img{display:block;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;object-fit:contain!important;object-position:center!important;margin:auto!important;background:transparent!important;box-sizing:border-box}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad img{max-height:160px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-tall-ad img{max-height:330px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-featured{margin:0!important;position:relative}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-featured.has-image{height:auto!important;min-height:0!important;background:var(--home-ad-bg)!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-featured.has-image .cstt-hltv-featured-image{width:100%!important;height:auto!important;min-height:0!important;background:var(--home-ad-bg)!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-featured.has-image img{max-height:420px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo{height:auto!important;min-height:64px;margin:0!important;padding:12px 14px!important;position:relative}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo b{font-size:clamp(13px,1.3vw,19px);line-height:1.3}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo strong{border-radius:6px;letter-spacing:.08em;padding:8px 10px;display:flex;align-items:center;gap:6px}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo strong:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;flex:none}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-match-event{height:clamp(188px,22cqw,248px)!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-tabs a{padding:10px 4px!important;font-size:11px!important;line-height:1.2}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-newsbar{margin:0 0 -12px!important;padding:10px 12px;border:1px solid var(--home-line)!important;border-radius:10px 10px 0 0;font-size:10px;overflow:hidden}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-newslist{border-radius:0 0 10px 10px!important;border-top:0!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-newslist h2{padding:12px!important;font-size:16px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-home-news-link{padding:12px 13px!important;font-size:13px!important;line-height:1.4}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-fixture{padding:9px 8px!important;gap:5px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-fixture-team{font-size:11px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-fixture-meta,#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-fixture-meta time{font-size:9px!important}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-rank-row{grid-template-columns:16px 22px minmax(0,1fr)!important;padding:8px 4px!important;font-size:10px!important}
+#mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-events a,.cstt-hltv-activity a,.cstt-hltv-more,.cstt-hltv-side-link){font-size:11px!important;line-height:1.3}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-footer{padding:12px 0;gap:12px;flex-wrap:wrap}
+#mainWorkspacePanel.cstt-home-workspace a:focus-visible{outline:2px solid var(--home-accent)!important;outline-offset:-3px}
+@container home-dashboard (max-width:739px){
+ html body #mainWorkspace.cstt-home-overlay #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"center center" "left right"!important}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-match-event{height:clamp(185px,42cqw,250px)!important}
+}
+@container home-dashboard (max-width:479px){
+ html body #mainWorkspace.cstt-home-overlay #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-grid{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"center" "right" "left"!important}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad img{max-height:128px!important}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-tall-ad img{max-height:300px!important}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-promo{padding:10px!important}
+}
+@keyframes cstt-home-enter-v1{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cstt-home-live-v1{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:no-preference){
+ #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-topad,.cstt-hltv-grid>*){animation:cstt-home-enter-v1 320ms ease-out both}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-left{animation-delay:65ms}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-right{animation-delay:130ms}
+ #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-promo strong:before,.cstt-hltv-live-dot){animation:cstt-home-live-v1 1.2s ease-in-out 3}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-promo,.cstt-hltv-featured,.cstt-hltv-major){transition:transform 180ms ease,border-color 180ms ease}
+ #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-promo,.cstt-hltv-featured,.cstt-hltv-major):hover{transform:translateY(-2px);border-color:var(--home-accent)!important}
+ #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-rank-row,.cstt-hltv-fixture,.cstt-home-news-link,.cstt-hltv-activity a,.cstt-hltv-events a,.cstt-hltv-tabs a,.cstt-hltv-more,.cstt-hltv-side-link){transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease}
+ #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-rank-row,.cstt-hltv-fixture,.cstt-home-news-link,.cstt-hltv-activity a,.cstt-hltv-events a,.cstt-hltv-tabs a,.cstt-hltv-more,.cstt-hltv-side-link):hover{background:var(--home-hover)!important;box-shadow:inset 2px 0 var(--home-accent)}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-home-ad-link img{transition:opacity 180ms ease}
+ #mainWorkspacePanel.cstt-home-workspace .cstt-home-ad-link:hover img{opacity:.92}
+}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
