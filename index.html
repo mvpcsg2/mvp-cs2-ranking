@@ -25555,15 +25555,15 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
 </style>
 <script id="cstt-draft-roulette">
 (() => {
-  const W = 150, WIN = 44, TOTAL = 52;
+  const W = 132, WIN = 44, TOTAL = 52;
   const css = document.createElement('style');
   css.textContent = `
-  .rl{margin:14px 0;padding:16px;border:1px solid #40536a;background:#172235;color:#fff;text-align:center;--c:#8a94a6}
-  .rl-win{position:relative;overflow:hidden;height:206px;background:#0b1220;transition:box-shadow .3s}
+  .rl{box-sizing:border-box;width:100%;min-width:0;max-width:100%;overflow:hidden;margin:14px 0;padding:16px;border:1px solid #40536a;background:#172235;color:#fff;text-align:center;--c:#8a94a6}
+  .rl-win{position:relative;overflow:hidden;height:184px;background:#0b1220;transition:box-shadow .3s}
   .rl-win:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#e99a55;box-shadow:0 0 12px #e99a55;z-index:2}
-  .rl-strip{display:flex;height:100%;will-change:transform}
+  .rl-strip{position:absolute;left:0;top:0;display:flex;height:100%;will-change:transform}
   .rl-card{flex:0 0 ${W-8}px;margin:8px 4px;display:flex;flex-direction:column;background:linear-gradient(#1b2942,var(--k) 260%);border-bottom:5px solid var(--k);overflow:hidden;transition:transform .35s,opacity .35s}
-  .rl-pic{height:128px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#8fa0bb}
+  .rl-pic{flex:none;height:104px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#8fa0bb}
   .rl-pic img{width:100%;height:100%;object-fit:contain;object-position:bottom}
   .rl-card b,.rl-card small{display:block;padding:2px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
   .rl-card small{font-size:11px;opacity:.75}
@@ -25575,6 +25575,12 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
   .rl button.go{background:#e99a55;border-color:#e99a55;color:#17120c}
   .rl button:disabled{opacity:.45;cursor:default}
   .rl-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;background:var(--c);z-index:3;pointer-events:none}`;
+  css.textContent += `
+  #mainWorkspacePanel .cstt-squad-shell>*{min-width:0;max-width:100%;box-sizing:border-box}
+  #mainWorkspacePanel .cstt-squad-shell .cstt-squad-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+  #mainWorkspacePanel .cstt-squad-shell .cstt-squad-card{min-width:0!important}
+  #mainWorkspacePanel .cstt-squad-shell .cstt-squad-photo{width:100%!important;height:150px!important;min-height:0!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center bottom!important}
+  @media(max-width:700px){#mainWorkspacePanel .cstt-squad-shell .cstt-squad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}`;
   document.head.appendChild(css);
 
   const tier = p => p.kd === null || p.kd === undefined ? 0 : p.kd < .8 ? 1 : p.kd < 1 ? 2 : p.kd < 1.3 ? 3 : 4;
@@ -25644,7 +25650,8 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
       muted = !muted; label();
       try { localStorage.setItem('cstt-rl-muted', muted ? '1' : '0'); } catch (_) {}
     };
-    strip.replaceChildren(...Array.from({ length: 10 }, () => card(random(select.csttPlayers))));
+    strip.replaceChildren(...Array.from({ length: 16 }, () => card(random(select.csttPlayers))));
+    strip.style.transform = `translateX(${win.clientWidth / 2 - 7 * W - W / 2}px)`;
 
     function finish() {
       const t = tier(winner);
@@ -25679,7 +25686,7 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
       go.disabled = take.disabled = true;
       strip.replaceChildren(...Array.from({ length: TOTAL }, (_, i) => card(i === WIN ? winner : random(players))));
 
-      const end = WIN * W + W / 2 - win.clientWidth / 2 + (Math.random() - .5) * W * .6;
+      const end = WIN * W + W / 2 - win.clientWidth / 2 + (Math.random() - .5) * W * .4;
       const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 6000;
       const start = performance.now();
       let passed = -1;
