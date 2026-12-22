@@ -16699,6 +16699,41 @@ async function openMyhudImports(){
   }catch(e){if(host.isConnected)host.textContent=niceError(e);}
 }
 
+
+async function closeTeamAsStaff(team,button,after){
+  if(!can('manage_teams')||!team||team.is_closed)return;
+  if(!confirm('Закрыть команду «'+team.name+'»? Основной состав и резерв будут распущены, ожидающие заявки отменены. Команда, матчи и награды останутся в архиве. Состав не восстановится автоматически.'))return;
+  const previous=button.textContent;button.disabled=true;button.textContent='Закрываем…';
+  try{
+    await mvpApiRequest('/api/teams/close',{method:'POST',body:JSON.stringify({team_id:team.id})});
+    if(String(expandedTeamId)===String(team.id))expandedTeamId=null;
+    await loadTeams();
+    if(after)await after();
+    alert('Команда закрыта. Все игроки исключены из состава.');
+  }catch(error){alert('Не удалось закрыть команду: '+niceError(error));button.disabled=false;button.textContent=previous;}
+}
+async function openAdminCloseTeamPanel(){
+  if(!can('manage_teams'))return;
+  modal('<div class="page-head"><div><h2>Закрытие команд</h2><p class="page-intro">Распуск состава без удаления истории, матчей и наград.</p></div><button class="btn" id="adminCloseTeamsBack" type="button">← В админку</button></div><div class="field"><label for="adminCloseTeamSearch">Поиск команды</label><input id="adminCloseTeamSearch" type="search" placeholder="Название или тег"></div><div id="adminCloseTeamsRows" style="max-height:55vh;overflow:auto"><div class="notice">Загрузка…</div></div>',true);
+  const host=document.getElementById('adminCloseTeamsRows'),search=document.getElementById('adminCloseTeamSearch');
+  document.getElementById('adminCloseTeamsBack').onclick=()=>openSettingsCenter();
+  let rows=[];
+  const renderRows=()=>{
+    if(!host.isConnected)return;
+    const q=search.value.trim().toLowerCase();
+    const filtered=rows.filter(t=>!q||[t.name,t.tag].some(v=>String(v||'').toLowerCase().includes(q)));
+    host.innerHTML=filtered.length?filtered.map(t=>`<article class="notice" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0"><div style="display:flex;align-items:center;gap:10px;min-width:0">${t.logo?`<img src="${esc(t.logo)}" alt="" style="width:36px;height:36px;object-fit:contain">`:''}<span><b>${esc(t.name)}</b><br><small>${esc(t.tag||'')} · ${t.is_closed?'Закрыта':(getRoster(t).length+getReserveRoster(t).length)+' игроков'}</small></span></div>${t.is_closed?'<span class="sub">В архиве</span>':`<button class="btn" type="button" style="color:#f3a5a5" data-admin-close-team-id="${esc(t.id)}">Закрыть команду</button>`}</article>`).join(''):'<div class="notice">Команды не найдены.</div>';
+    host.querySelectorAll('[data-admin-close-team-id]').forEach(btn=>btn.onclick=()=>closeTeamAsStaff(rows.find(t=>String(t.id)===btn.dataset.adminCloseTeamId),btn,refresh));
+  };
+  const refresh=async()=>{
+    rows=await mvpApiGet('/api/teams?include_closed=1')||[];
+    rows.sort((a,b)=>Number(Boolean(a.is_closed))-Number(Boolean(b.is_closed))||String(a.name).localeCompare(String(b.name)));
+    renderRows();
+  };
+  search.addEventListener('input',renderRows);
+  try{await refresh()}catch(e){if(host.isConnected)host.textContent='Не удалось загрузить команды: '+niceError(e);}
+}
+
 async function openSettingsCenter(){
  const current=getThemeMode();
  let trophyCatalogRows=[],trophyCatalogLoadError='';
@@ -16718,7 +16753,7 @@ async function openSettingsCenter(){
  ${can('manage_trophies')?'<button class="btn" data-admin-open="trophies" type="button"><b>Конструктор кубков</b><small>Шаблоны наград и MVP</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="synthetic" type="button"><b>Искусственные профили</b><small>Связать профиль с аккаунтом</small></button>':''}
  ${admin?'<button class="btn" data-admin-open="season" type="button"><b>Сезон и архив</b><small>Архив и годовой вайп</small></button>':''}
- ${can('manage_teams')?'<button class="btn primary" id="adminHubAddTeam" type="button">＋ Добавить команду</button>':''}
+ ${can('manage_teams')?'<button class="btn primary" id="adminHubAddTeam" type="button">＋ Добавить команду</button><button class="btn" id="adminHubCloseTeams" type="button"><b>Закрытие команд</b><small>Распустить состав и перенести команду в архив</small></button>':''}
  <button class="btn" id="adminHubToggleUi" type="button">${adminUiEnabled?'Скрыть быстрые кнопки':'Показать быстрые кнопки'}</button>
 </div><div class="notice">Выбери инструмент выше. Каждый раздел открывается отдельно.</div></section>`:'';
  const adminVerification=admin?'<section class="site-logo-admin admin-tool-screen" id="adminToolVerification" style="display:none"><div class="roster-heading">ВЕРИФИКАЦИЯ CSTT</div><p class="page-intro">Найди аккаунт по нику или отображаемому имени и выдай либо сними синюю галочку подтверждения.</p><div class="social-verify-search"><input id="adminHubVerifySearch" type="search" maxlength="48" placeholder="Поиск пользователя по нику или имени"><button class="btn primary" id="adminHubVerifySearchBtn" type="button">Найти</button></div><div id="adminHubVerifyResults" class="social-verify-results"><small>Загружаем пользователей…</small></div></section>':'';
@@ -16826,6 +16861,7 @@ if(staffAdmin){
  if(adminHubVerifyResults)runAdminHubVerifySearch();
  const hubBans=document.getElementById('adminHubBans');if(hubBans)hubBans.onclick=()=>openSiteManagement(true);
  const hubAddTeam=document.getElementById('adminHubAddTeam');if(hubAddTeam)hubAddTeam.onclick=()=>{closeModal();editTeam();};
+ document.getElementById('adminHubCloseTeams')?.addEventListener('click',()=>openAdminCloseTeamPanel());
  const hubToggle=document.getElementById('adminHubToggleUi');if(hubToggle)hubToggle.onclick=()=>{if(!admin)return;adminUiEnabled=!adminUiEnabled;localStorage.setItem('mvpAdminUiEnabled',adminUiEnabled?'1':'0');closeModal();render();};
 
  const languageSelect=document.getElementById('siteLanguageSelect');
@@ -17087,7 +17123,7 @@ function render(){
     card.innerHTML=`<div class="team-main" data-expand-id="${esc(t.id)}" role="button" tabindex="0" aria-expanded="${isExpanded}" aria-label="${isExpanded?'Свернуть':'Раскрыть'} команду ${esc(t.name)}">
       <div class="rank cstt-tier-rank">${tierIndex<0?'—':'#'+(tierIndex+1)}</div>
       <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name">${esc(t.name)}${t.academy_parent_id?' <span class="cstt-academy-label">ACADEMY</span>':''}${t.is_closed?' <span class="team-ban-tag">ЗАКРЫТА</span>':t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
-      <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button>${t.is_closed?'<button class="tiny" title="Вернуть команду в рейтинг" data-act="reopen" data-id="'+esc(t.id)+'">↗</button>':''}<button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
+      <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button>${t.is_closed?'<button class="tiny" title="Вернуть команду в рейтинг" data-act="reopen" data-id="'+esc(t.id)+'">↗</button>':'<button class="tiny" title="Закрыть команду (распустить состав)" aria-label="Закрыть команду" data-act="close" data-id="'+esc(t.id)+'">⏹</button>'}<button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
     </div>
     ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:''}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
     host.appendChild(card);
@@ -22661,6 +22697,7 @@ document.getElementById('teams').addEventListener('click',async e=>{
     if(actionButton.dataset.act==='plus')return updatePoints(t,100);
     if(actionButton.dataset.act==='minus')return updatePoints(t,-100);
     if(actionButton.dataset.act==='edit')return editTeam(t);
+    if(actionButton.dataset.act==='close')return closeTeamAsStaff(t,actionButton);
     if(actionButton.dataset.act==='reopen'){
       if(!confirm('Вернуть команду «'+t.name+'» в публичный рейтинг? Состав не восстановится автоматически.'))return;
       actionButton.disabled=true;

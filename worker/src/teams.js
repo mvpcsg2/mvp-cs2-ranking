@@ -315,8 +315,11 @@ async function handleApi(request,env,cors,sql){
             players='',reserve_players='',player_photos='[]'::jsonb
         WHERE t.id=${teamId}::bigint AND t.is_closed=false
           AND NOT EXISTS(SELECT 1 FROM public.teams academy WHERE academy.academy_parent_id=t.id AND academy.is_closed=false)
-          AND EXISTS(SELECT 1 FROM public.mvp_team_management_captains c WHERE c.team_id=t.id AND c.user_id=${active.id}::uuid)
+          AND (${canReview(active)}::boolean OR EXISTS(SELECT 1 FROM public.mvp_team_management_captains c WHERE c.team_id=t.id AND c.user_id=${active.id}::uuid))
         RETURNING t.id
+      ), cancelled_applications AS (
+        UPDATE public.mvp_team_join_applications a SET status='rejected',reviewed_at=now(),reviewed_by=${active.id}::uuid
+        FROM closed c WHERE a.team_id=c.id AND a.status='pending' RETURNING a.id
       ), removed_members AS (
         UPDATE public.mvp_team_memberships m SET status='removed'
         FROM closed c WHERE m.team_id=c.id AND m.status='active' RETURNING m.user_id
@@ -328,7 +331,7 @@ async function handleApi(request,env,cors,sql){
       )
       SELECT id FROM closed
     `;
-    if(!rows.length)return fail("Команда не найдена, уже закрыта, нет прав капитана или сначала нужно закрыть активную академию.",403,cors);
+    if(!rows.length)return fail("Команда не найдена, уже закрыта, недостаточно прав или сначала нужно закрыть активную академию.",403,cors);
     return json({ok:true,closed:true,team_id:teamId},200,cors);
   }
   if(path==="/api/teams/admin/restore"&&method==="POST"){
@@ -463,6 +466,7 @@ async function handleApi(request,env,cors,sql){
         FROM public.mvp_team_management_captains c
         WHERE a.id=${id}::bigint AND c.team_id=a.team_id
           AND c.user_id=${active.id}::uuid AND a.status='pending'
+          AND EXISTS(SELECT 1 FROM public.teams t WHERE t.id=a.team_id AND t.is_closed=false)
           AND EXISTS(
             SELECT 1 FROM public.mvp_auth_users au
             WHERE au.id=a.user_id AND au.email_verified_at IS NOT NULL AND au.is_banned=false
@@ -762,7 +766,7 @@ async function handleApi(request,env,cors,sql){
           (SELECT count(*)::int FROM public.mvp_team_memberships m WHERE m.team_id=a.team_id AND m.status='active' AND m.is_reserve=false) AS member_count
         FROM public.mvp_team_join_applications a
         JOIN public.mvp_auth_users u ON u.id=a.user_id
-        JOIN public.teams t ON t.id=a.team_id AND t.is_banned=false
+        JOIN public.teams t ON t.id=a.team_id AND t.is_banned=false AND t.is_closed=false
         WHERE a.id=${id}::bigint AND a.status='pending'
           AND u.email_verified_at IS NOT NULL AND u.is_banned=false
         FOR UPDATE OF a
