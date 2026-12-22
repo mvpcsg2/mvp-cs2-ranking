@@ -16053,6 +16053,26 @@ html.cstt-background-paused body[data-theme][data-design]::before{animation-play
 html:not(.mvp-esports-2) body[data-theme][data-design][data-custom-background="true"]::before{animation:none!important}
 @media(prefers-reduced-motion:reduce){html body[data-theme][data-design]::before{animation:none!important;transform:none!important}}
 </style>
+
+<style id="cstt-draft-style">
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-pick{background:var(--sq-panel);border:1px solid var(--sq-line);padding:12px;border-radius:8px;display:grid;gap:8px}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-pick>div{display:flex;gap:8px;flex-wrap:wrap}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-pick select{flex:1;min-width:180px;padding:8px;color:var(--sq-text);background:var(--sq-raised);border:1px solid var(--sq-line);border-radius:5px}
+#mainWorkspacePanel.cstt-squad-workspace [data-kd]{--kd-color:#9caabe}
+#mainWorkspacePanel.cstt-squad-workspace [data-kd=low]{--kd-color:#f08083}
+#mainWorkspacePanel.cstt-squad-workspace [data-kd=mid]{--kd-color:#b7c5d5}
+#mainWorkspacePanel.cstt-squad-workspace [data-kd=good]{--kd-color:#77d6a5}
+#mainWorkspacePanel.cstt-squad-workspace [data-kd=high]{--kd-color:#f2c976}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-card[data-kd]{border-color:var(--kd-color);border-top:3px solid var(--kd-color)}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-squad-card .cstt-draft-kd{color:var(--kd-color)!important}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-legend{display:flex;gap:8px;flex-wrap:wrap}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-legend span{font-size:11px;color:var(--kd-color)!important;border-bottom:2px solid var(--kd-color);padding:4px 8px}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-empty{border:1px dashed var(--sq-line);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;gap:10px;color:var(--sq-muted)}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-placeholder{width:42px;height:42px;border:1px solid var(--sq-line);border-radius:50%;display:grid;place-items:center;font-size:26px}
+#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-remove{display:block;width:calc(100% - 12px);margin:0 6px 6px;font-size:11px}
+@keyframes csttDraftEnter{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){#mainWorkspacePanel.cstt-squad-workspace .cstt-draft-enter{animation:csttDraftEnter .23s ease-out}}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -16085,7 +16105,7 @@ try{
     <button class="nav-btn" type="button" data-main-nav="results">Results</button>
     <button class="nav-btn" type="button" data-main-nav="streams">Трансляции</button>
     <button class="nav-btn" type="button" data-main-nav="players" aria-haspopup="menu" aria-expanded="false" aria-controls="csttPlayerMenu">Игроки</button>
-    <button class="nav-btn" type="button" data-main-nav="random-squad">Random Squad</button>
+    <button class="nav-btn" type="button" data-main-nav="random-squad">CSTT Draft</button>
     <button class="nav-btn" type="button" data-main-nav="news">Новости</button>
     <button class="nav-btn" type="button" data-main-nav="social">CS2 Сообщество</button>
     <button class="nav-btn" type="button" data-main-nav="about">О проектах</button>
@@ -21405,40 +21425,72 @@ function csttSelectRandomSquad(pool,random=Math.random){
   }
   return copy.slice(0,5);
 }
+
+function csttDraftKdColor(kd){
+  if(kd===null||!Number.isFinite(kd))return 'unknown';
+  const rounded=Math.round(kd*100)/100;
+  return rounded<.8?'low':rounded<1?'mid':rounded<1.3?'good':'high';
+}
+function csttDraftRestore(ids,pool){
+  if(!Array.isArray(ids))return [];
+  const byId=new Map(pool.map(p=>[p.id,p]));
+  return [...new Set(ids.map(String))].map(id=>byId.get(id)).filter(Boolean).slice(0,5);
+}
 async function openCsttRandomSquad(){
   closeModal();setMainNavActive('random-squad');
   const t=(ru,en,de,uk)=>csttCareerText(ru,en,de,uk);
-  const title='CSTT Random Squad';
-  const notice=t('Виртуальный состав из игроков CSTT. Не влияет на реальные команды и рейтинг.','A virtual squad of CSTT players. Real teams and rankings are not affected.','Virtuelles Team aus CSTT-Spielern. Reale Teams und Ranglisten bleiben unverändert.','Віртуальний склад гравців CSTT. Не впливає на реальні команди та рейтинг.');
-  const panel=showMainWorkspace('<section class="cstt-squad-shell"><header class="cstt-squad-header"><div><h2>'+title+'</h2><p>'+esc(notice)+'</p></div><a class="btn" href="/">'+esc(t('На главную','Home','Startseite','На головну'))+'</a></header><div class="cstt-squad-bar"><label><input id="csttSquadStats" type="checkbox"> '+esc(t('Только игроки со статистикой','Players with match stats only','Nur Spieler mit Statistiken','Лише гравці зі статистикою'))+'</label><button id="csttSquadGenerate" class="btn primary" type="button" disabled>'+esc(t('Сгенерировать состав','Generate squad','Team generieren','Створити склад'))+'</button></div><p id="csttSquadStatus" role="status" class="cstt-squad-status">'+esc(t('Загрузка игроков…','Loading players…','Spieler werden geladen…','Завантаження гравців…'))+'</p><div id="csttSquadCards" class="cstt-squad-grid"></div><div id="csttSquadSummary" class="cstt-squad-summary" hidden></div></section>',true,'cstt-squad-workspace');
+  const title='CSTT Draft',notice=t('Собери виртуальную пятёрку из игроков CSTT. Цвет карточки показывает K/D, а не редкость. Реальные команды и рейтинг не изменяются.','Build a virtual five from CSTT players. Card colors indicate K/D, not rarity. Real teams and rankings are unchanged.','Stelle ein virtuelles Team aus CSTT-Spielern zusammen. Kartenfarben zeigen K/D, keine Seltenheit.','Збери віртуальний склад із гравців CSTT. Колір картки показує K/D, а не рідкість.');
+  const addLabel=t('Добавить игрока','Add player','Spieler hinzufügen','Додати гравця');
+  const fillLabel=t('Заполнить свободные слоты случайно','Fill empty slots randomly','Freie Plätze zufällig füllen','Заповнити вільні слоти випадково');
+  const resetLabel=t('Очистить состав','Clear squad','Team leeren','Очистити склад');
+  const panel=showMainWorkspace('<section class="cstt-squad-shell"><header class="cstt-squad-header"><div><h2>'+title+'</h2><p>'+esc(notice)+'</p></div><a class="btn" href="/">'+esc(t('На главную','Home','Startseite','На головну'))+'</a></header><div class="cstt-squad-bar"><label><input id="csttSquadStats" type="checkbox"> '+esc(t('Только игроки со статистикой','Players with match stats only','Nur Spieler mit Statistiken','Лише гравці зі статистикою'))+'</label><button id="csttSquadGenerate" class="btn" type="button" disabled>'+esc(fillLabel)+'</button><button id="csttSquadReset" class="btn" type="button" disabled>'+esc(resetLabel)+'</button></div><div class="cstt-draft-pick"><label for="csttDraftPlayer">'+esc(t('Игрок для свободного слота','Player for an empty slot','Spieler für einen freien Platz','Гравець для вільного слота'))+'</label><div><select id="csttDraftPlayer" disabled></select><button id="csttDraftAdd" class="btn primary" disabled>'+esc(addLabel)+'</button></div></div><div class="cstt-draft-legend" aria-label="K/D"><span data-kd="low">K/D &lt; 0.80</span><span data-kd="mid">0.80–0.99</span><span data-kd="good">1.00–1.29</span><span data-kd="high">1.30+</span><span data-kd="unknown">—</span></div><p id="csttSquadStatus" role="status" class="cstt-squad-status">'+esc(t('Загрузка игроков…','Loading players…','Spieler werden geladen…','Завантаження гравців…'))+'</p><div id="csttSquadCards" class="cstt-squad-grid"></div><div id="csttSquadSummary" class="cstt-squad-summary"></div></section>',true,'cstt-squad-workspace');
   if(!panel)return;
-  const cards=panel.querySelector('#csttSquadCards'),status=panel.querySelector('#csttSquadStatus'),btn=panel.querySelector('#csttSquadGenerate'),filter=panel.querySelector('#csttSquadStats'),summary=panel.querySelector('#csttSquadSummary');
-  let pool=[],statsAvailable=true;
-  const eligible=()=>filter.checked?pool.filter(p=>p.matches>0):pool;
+  const $=id=>panel.querySelector('#'+id),cards=$('csttSquadCards'),status=$('csttSquadStatus'),btn=$('csttSquadGenerate'),filter=$('csttSquadStats'),summary=$('csttSquadSummary'),picker=$('csttDraftPlayer'),add=$('csttDraftAdd'),reset=$('csttSquadReset');
+  const storageKey='cstt-draft-v1:'+String(currentUser?.id||'guest');
+  let pool=[],selected=[],statsAvailable=true,ready=false;
+  const eligible=()=>pool.filter(p=>(!filter.checked||p.matches>0)&&!selected.some(s=>s.id===p.id));
+  const fmt=n=>n===null?'—':n.toFixed(2);
+  const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(selected.map(p=>p.id)))}catch(_){}};
   const update=()=>{
-    const n=eligible().length;btn.disabled=n<5;
-    status.textContent=n<5?t('Нужно не менее 5 подходящих игроков.','At least 5 eligible players are required.','Mindestens 5 passende Spieler erforderlich.','Потрібно щонайменше 5 відповідних гравців.'):t('Доступно игроков: ','Eligible players: ','Verfügbare Spieler: ','Доступно гравців: ')+n;
-    if(!statsAvailable)status.textContent+=' · '+t('Статистика временно недоступна','Statistics temporarily unavailable','Statistiken vorübergehend nicht verfügbar','Статистика тимчасово недоступна');
+    const available=eligible(),previous=picker.value;
+    btn.disabled=!ready||selected.length===5||available.length<5-selected.length;
+    reset.disabled=!ready||!selected.length;
+    picker.disabled=!ready||selected.length===5||!available.length;
+    picker.replaceChildren();
+    for(const p of available.slice().sort((a,b)=>a.nickname.localeCompare(b.nickname))){
+      const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.nickname+' · K/D '+fmt(p.kd);picker.append(opt);
+    }
+    if(available.some(p=>p.id===previous))picker.value=previous;
+    add.disabled=picker.disabled||!picker.value;
+    status.textContent=ready?(selected.length===5?t('Состав готов · 5 / 5','Squad complete · 5 / 5','Team komplett · 5 / 5','Склад готовий · 5 / 5'):t('Свободных мест: ','Empty slots: ','Freie Plätze: ','Вільних слотів: ')+(5-selected.length)+' · '+t('Доступно игроков: ','Eligible players: ','Verfügbare Spieler: ','Доступно гравців: ')+available.length):t('Загрузка игроков…','Loading players…','Spieler werden geladen…','Завантаження гравців…');
+    if(ready&&!statsAvailable)status.textContent+=' · '+t('Статистика временно недоступна','Statistics temporarily unavailable','Statistiken vorübergehend nicht verfügbar','Статистика тимчасово недоступна');
   };
-  const display=()=>{
+  const display=(newIds=[])=>{
     if(!cards.isConnected)return;
-    const selected=csttSelectRandomSquad(eligible());
-    if(!selected.length){cards.replaceChildren();summary.hidden=true;update();return}
-    const fmt=n=>n===null?'—':n.toFixed(2);
-    cards.innerHTML=selected.map(p=>'<article class="cstt-squad-card"><a class="cstt-squad-player" href="'+esc(playerRoutePath(p.nickname))+'">'+(p.photo?'<img class="cstt-squad-photo" src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async">':'<div class="cstt-squad-photo cstt-squad-initials">'+esc(playerInitials(p.nickname))+'</div>')+'<strong data-no-translate>'+esc(p.nickname)+'</strong><span data-no-translate>'+esc(p.team||t('Без команды','No team','Ohne Team','Без команди'))+'</span></a><div class="cstt-squad-metrics"><div><small>K/D</small><b title="K/D = kills / max(deaths, 1)">'+fmt(p.kd)+'</b></div><div><small>RATING</small><b>'+fmt(p.rating)+'</b></div></div></article>').join('');
+    const empty=t('Свободный слот','Empty slot','Freier Platz','Вільний слот');
+    cards.innerHTML=Array.from({length:5},(_,i)=>{
+      const p=selected[i];if(!p)return '<article class="cstt-squad-card cstt-draft-empty"><div class="cstt-draft-placeholder" aria-hidden="true">+</div><strong>'+esc(empty)+'</strong></article>';
+      return '<article class="cstt-squad-card '+(newIds.includes(p.id)?'cstt-draft-enter':'')+'" data-kd="'+csttDraftKdColor(p.kd)+'"><a class="cstt-squad-player" href="'+esc(playerRoutePath(p.nickname))+'">'+(p.photo?'<img class="cstt-squad-photo" src="'+esc(p.photo)+'" alt="" loading="lazy" decoding="async">':'<div class="cstt-squad-photo cstt-squad-initials">'+esc(playerInitials(p.nickname))+'</div>')+'<strong data-no-translate>'+esc(p.nickname)+'</strong><span data-no-translate>'+esc(p.team||t('Без команды','No team','Ohne Team','Без команди'))+'</span></a><div class="cstt-squad-metrics"><div><small>K/D</small><b class="cstt-draft-kd">'+fmt(p.kd)+'</b></div><div><small>RATING</small><b>'+fmt(p.rating)+'</b></div></div><button class="btn cstt-draft-remove" data-remove="'+esc(p.id)+'" type="button">'+esc(t('Убрать','Remove','Entfernen','Прибрати'))+'</button></article>'
+    }).join('');
+    cards.querySelectorAll('[data-remove]').forEach(button=>button.onclick=()=>{selected=selected.filter(p=>p.id!==button.dataset.remove);save();display()});
     const known=selected.filter(p=>p.rating!==null),avg=known.length?known.reduce((sum,p)=>sum+p.rating,0)/known.length:null;
-    summary.innerHTML='<div><small>'+esc(t('Средний CSTT Rating','Average CSTT Rating','Durchschnittliches CSTT Rating','Середній CSTT Rating'))+'</small><strong>'+fmt(avg)+'</strong></div><div><small>'+esc(t('Игроки со статистикой','Players with statistics','Spieler mit Statistiken','Гравці зі статистикою'))+'</small><strong>'+known.length+' / 5</strong></div>';
-    summary.hidden=false;update();
+    summary.innerHTML='<div><small>'+esc(t('Средний CSTT Rating','Average CSTT Rating','Durchschnittliches CSTT Rating','Середній CSTT Rating'))+'</small><strong>'+fmt(avg)+'</strong></div><div><small>'+esc(t('Игроки со статистикой','Players with statistics','Spieler mit Statistiken','Гравці зі статистикою'))+'</small><strong>'+known.length+' / '+selected.length+'</strong></div><div><small>'+esc(t('Состав','Squad','Team','Склад'))+'</small><strong>'+selected.length+' / 5</strong></div>';
+    update();
   };
-  btn.onclick=display;
-  filter.onchange=()=>{cards.replaceChildren();summary.hidden=true;update()};
+  add.onclick=()=>{if(!ready||selected.length>=5)return;const p=eligible().find(p=>p.id===picker.value);if(p){selected.push(p);save();display([p.id])}};
+  picker.onchange=()=>{add.disabled=picker.disabled||!picker.value};
+  btn.onclick=()=>{if(!ready)return;const open=5-selected.length,available=eligible();if(open<=0||available.length<open)return;for(let i=available.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[available[i],available[j]]=[available[j],available[i]]}const next=available.slice(0,open);selected.push(...next);save();display(next.map(p=>p.id))};
+  reset.onclick=()=>{selected=[];save();display()};
+  filter.onchange=update;
+  display();
   try{
     const [players,stats,teamRows]=await Promise.all([mvpApiGet('/api/players'),mvpApiGet('/api/player-stats').catch(()=>null),mvpApiGet('/api/teams').catch(()=>[])]);
     if(!cards.isConnected)return;
     if(!Array.isArray(players))throw Error('Player directory unavailable');
     statsAvailable=Array.isArray(stats);
     pool=csttRandomSquadPool(players,statsAvailable?stats:[],Array.isArray(teamRows)?teamRows:[]);
-    update();
+    try{selected=csttDraftRestore(JSON.parse(localStorage.getItem(storageKey)||'[]'),pool)}catch(_){}
+    ready=true;display();
   }catch(error){if(cards.isConnected){status.textContent=t('Не удалось загрузить игроков. Открой раздел заново.','Could not load players. Reopen this section.','Spieler konnten nicht geladen werden. Öffne den Bereich erneut.','Не вдалося завантажити гравців. Відкрий розділ знову.');btn.disabled=true}}
 }
 
