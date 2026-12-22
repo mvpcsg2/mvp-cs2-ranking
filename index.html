@@ -21456,7 +21456,7 @@ async function openCsttRandomSquad(){
     btn.disabled=!ready||selected.length===5||available.length<5-selected.length;
     reset.disabled=!ready||!selected.length;
     picker.disabled=!ready||selected.length===5||!available.length;
-    picker.replaceChildren();
+    picker.replaceChildren();picker.csttPlayers=available;
     for(const p of available.slice().sort((a,b)=>a.nickname.localeCompare(b.nickname))){
       const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.nickname+' · K/D '+fmt(p.kd);picker.append(opt);
     }
@@ -25554,125 +25554,163 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamH
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamHistoryPanel .team-history-player b{overflow-wrap:anywhere!important}
 </style>
 <script id="cstt-draft-roulette">
-/* CSTT Draft: бесплатная рулетка игроков (виртуальная, только для веселья).
-   Берёт игроков из списка на странице и добавляет выпавшего обычной кнопкой. */
 (() => {
-  const CARD = 132, WIN = 40;
-  const addButton = () => document.getElementById('csttDraftAdd');
-  const playerSelect = () => document.getElementById('csttDraftPlayer');
-  const color = text => {
-    const kd = parseFloat((text.split('K/D')[1] || '').replace(',', '.'));
-    if (isNaN(kd)) return '#8a94a6';
-    return kd < 0.8 ? '#e5646e' : kd < 1 ? '#c5cddb' : kd < 1.3 ? '#5fd39a' : '#f0c24b';
-  };
-
+  const W = 150, WIN = 44, TOTAL = 52;
   const css = document.createElement('style');
   css.textContent = `
-  .rl-open{width:100%;margin:10px 0 0;padding:12px;border:0;border-radius:6px;background:#e99a55;color:#17120c;font-weight:800;cursor:pointer}
-  .rl-back{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(5,9,18,.88)}
-  .rl-box{width:min(760px,94vw);padding:20px;border:1px solid #3a4a66;border-radius:10px;background:#172235;color:#fff;text-align:center}
-  .rl-window{position:relative;overflow:hidden;height:120px;margin:16px 0;background:#0d1524}
-  .rl-window:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#e99a55}
-  .rl-strip{display:flex;height:100%}
-  .rl-card{flex:0 0 ${CARD - 8}px;margin:8px 4px;display:flex;flex-direction:column;justify-content:center;border-bottom:5px solid;background:#22314b;overflow:hidden;font-weight:700;font-size:14px}
-  .rl-card small{margin-top:6px;font-weight:400;opacity:.8}
-  .rl-result{min-height:26px;font-size:18px;font-weight:800}
-  .rl-box button{margin:10px 6px 0;padding:10px 20px;border:1px solid #3a4a66;border-radius:6px;background:#22314b;color:#fff;font-weight:700;cursor:pointer}
-  .rl-box button.rl-main{background:#e99a55;border-color:#e99a55;color:#17120c}
-  .rl-box button:disabled{opacity:.45;cursor:default}`;
+  .rl{margin:14px 0;padding:16px;border:1px solid #40536a;background:#172235;color:#fff;text-align:center;--c:#8a94a6}
+  .rl-win{position:relative;overflow:hidden;height:206px;background:#0b1220;transition:box-shadow .3s}
+  .rl-win:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:#e99a55;box-shadow:0 0 12px #e99a55;z-index:2}
+  .rl-strip{display:flex;height:100%;will-change:transform}
+  .rl-card{flex:0 0 ${W-8}px;margin:8px 4px;display:flex;flex-direction:column;background:linear-gradient(#1b2942,var(--k) 260%);border-bottom:5px solid var(--k);overflow:hidden;transition:transform .35s,opacity .35s}
+  .rl-pic{height:128px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800;color:#8fa0bb}
+  .rl-pic img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+  .rl-card b,.rl-card small{display:block;padding:2px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+  .rl-card small{font-size:11px;opacity:.75}
+  .rl.done .rl-card{opacity:.3}
+  .rl.done .rl-card.hit{opacity:1;transform:scale(1.07);box-shadow:0 0 26px var(--k)}
+  .rl.done .rl-win{box-shadow:inset 0 0 50px var(--c)}
+  .rl-res{min-height:28px;margin:10px 0;font-size:19px;font-weight:800;color:var(--c)}
+  .rl button{margin:4px;padding:11px 24px;border:1px solid #40536a;border-radius:6px;background:#22314b;color:#fff;font-weight:800;cursor:pointer}
+  .rl button.go{background:#e99a55;border-color:#e99a55;color:#17120c}
+  .rl button:disabled{opacity:.45;cursor:default}
+  .rl-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;background:var(--c);z-index:3;pointer-events:none}`;
   document.head.appendChild(css);
 
-  function card(text) {
-    const [name, kd] = text.split(' · ');
+  const tier = p => p.kd === null || p.kd === undefined ? 0 : p.kd < .8 ? 1 : p.kd < 1 ? 2 : p.kd < 1.3 ? 3 : 4;
+  const COLOR = ['#8a94a6', '#e5646e', '#c5cddb', '#5fd39a', '#f0c24b'];
+  const LABEL = ['Без статистики', 'Новичок', 'Крепкий игрок', 'Сильный игрок', 'Легенда'];
+  const TUNES = [[440], [330, 247, 175], [392, 523], [523, 659, 784, 1047], [523, 659, 784, 1047, 784, 1047, 1319, 1568]];
+
+  let ctx, muted = false;
+  try { muted = localStorage.getItem('cstt-rl-muted') === '1'; } catch (_) {}
+  function tone(freq, delay, length, type, volume) {
+    if (muted || !ctx) return;
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + delay;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(volume, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + length);
+    o.connect(g).connect(ctx.destination);
+    o.start(t); o.stop(t + length);
+  }
+
+  function card(p) {
     const el = document.createElement('div');
     el.className = 'rl-card';
-    el.style.borderColor = color(text);
-    el.textContent = name;
-    const small = document.createElement('small');
-    small.textContent = kd || '';
-    el.appendChild(small);
+    el.style.setProperty('--k', COLOR[tier(p)]);
+    const pic = document.createElement('div');
+    pic.className = 'rl-pic';
+    const initials = p.nickname.slice(0, 2).toUpperCase();
+    if (p.photo) {
+      const img = new Image();
+      img.alt = '';
+      img.onerror = () => { pic.textContent = initials; };
+      img.src = p.photo;
+      pic.appendChild(img);
+    } else pic.textContent = initials;
+    const name = document.createElement('b'), team = document.createElement('small'), kd = document.createElement('small');
+    name.textContent = p.nickname;
+    team.textContent = p.team || 'Без команды';
+    kd.textContent = 'K/D ' + (tier(p) ? p.kd.toFixed(2) : '—');
+    el.append(pic, name, team, kd);
     return el;
   }
 
-  function open() {
-    const back = document.createElement('div');
-    back.className = 'rl-back';
-    back.innerHTML = `<div class="rl-box" role="dialog" aria-modal="true" aria-label="Рулетка игроков">
-      <h3>Рулетка игроков CSTT</h3>
-      <div class="rl-window"><div class="rl-strip"></div></div>
-      <div class="rl-result" aria-live="polite"></div>
-      <button class="rl-main rl-spin">Крутить</button>
-      <button class="rl-take" disabled>Взять в состав</button>
-      <button class="rl-close">Закрыть</button></div>`;
-    document.body.appendChild(back);
-    const q = s => back.querySelector(s);
-    const strip = q('.rl-strip'), result = q('.rl-result');
-    const spin = q('.rl-spin'), take = q('.rl-take');
+  function mount() {
+    const select = document.getElementById('csttDraftPlayer');
+    if (!select || !select.csttPlayers || !select.csttPlayers.length) return;
+    if (document.getElementById('csttRoulette')) return;
+
+    const box = document.createElement('section');
+    box.id = 'csttRoulette';
+    box.className = 'rl';
+    box.innerHTML = `<div class="rl-win"><div class="rl-strip"></div></div>
+      <div class="rl-res" aria-live="polite">Крутите и соберите свою пятёрку</div>
+      <button type="button" class="go">Крутить рулетку</button>
+      <button type="button" class="take" disabled>Взять в состав</button>
+      <button type="button" class="snd"></button>`;
+    select.closest('.cstt-draft-pick').after(box);
+
+    const q = s => box.querySelector(s);
+    const win = q('.rl-win'), strip = q('.rl-strip'), res = q('.rl-res');
+    const go = q('.go'), take = q('.take'), snd = q('.snd');
+    const list = () => (select.isConnected && !select.disabled && select.csttPlayers) || [];
+    const random = a => a[Math.floor(Math.random() * a.length)];
     let winner = null;
 
-    q('.rl-close').onclick = () => back.remove();
+    const label = () => { snd.textContent = muted ? 'Включить звук' : 'Выключить звук'; };
+    label();
+    snd.onclick = () => {
+      muted = !muted; label();
+      try { localStorage.setItem('cstt-rl-muted', muted ? '1' : '0'); } catch (_) {}
+    };
+    strip.replaceChildren(...Array.from({ length: 10 }, () => card(random(select.csttPlayers))));
 
-    spin.onclick = () => {
-      const select = playerSelect();
-      const list = select && !select.disabled ? [...select.options].filter(o => o.value && !o.disabled) : [];
-      if (!list.length) return void (result.textContent = 'Состав уже полный или нет доступных игроков.');
+    function finish() {
+      const t = tier(winner);
+      box.classList.add('done');
+      strip.children[WIN].classList.add('hit');
+      box.style.setProperty('--c', COLOR[t]);
+      res.textContent = LABEL[t] + ': ' + winner.nickname;
+      TUNES[t].forEach((f, i) => tone(f, i * .11, t === 4 ? .5 : .3, t === 1 ? 'sawtooth' : 'triangle', .14));
+      if (t >= 3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        for (let i = 0; i < (t === 4 ? 70 : 30); i++) {
+          const s = document.createElement('i');
+          s.className = 'rl-spark';
+          win.appendChild(s);
+          const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 300;
+          s.animate([{ transform: 'none', opacity: 1 },
+            { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d * .5}px) rotate(400deg)`, opacity: 0 }],
+            { duration: 800 + Math.random() * 700, easing: 'ease-out', fill: 'forwards' }).onfinish = () => s.remove();
+        }
+      }
+      go.disabled = take.disabled = false;
+      go.textContent = 'Крутить ещё';
+    }
 
-      const random = () => list[Math.floor(Math.random() * list.length)];
-      winner = random();
-      strip.style.transition = 'none';
-      strip.style.transform = 'translateX(0)';
-      strip.replaceChildren(...Array.from({ length: WIN + 6 }, (_, i) =>
-        card((i === WIN ? winner : random()).text)));
-      strip.offsetWidth; // применить начальную позицию до анимации
+    go.onclick = () => {
+      const players = list();
+      if (!players.length) { res.textContent = 'Состав полный или нет доступных игроков.'; return; }
+      try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (_) {}
+      winner = random(players);
+      box.classList.remove('done');
+      box.style.setProperty('--c', '#fff');
+      res.textContent = 'Крутим…';
+      go.disabled = take.disabled = true;
+      strip.replaceChildren(...Array.from({ length: TOTAL }, (_, i) => card(i === WIN ? winner : random(players))));
 
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const ms = calm ? 0 : 4500;
-      const shift = WIN * CARD + CARD / 2 - q('.rl-window').clientWidth / 2;
-      strip.style.transition = `transform ${ms}ms cubic-bezier(.12,.7,.1,1)`;
-      strip.style.transform = `translateX(${-shift}px)`;
-      spin.disabled = take.disabled = true;
-      result.textContent = '';
-
-      setTimeout(() => {
-        result.textContent = 'Выпал: ' + winner.text;
-        result.style.color = color(winner.text);
-        spin.disabled = take.disabled = false;
-        spin.textContent = 'Крутить ещё';
-      }, ms + 100);
+      const end = WIN * W + W / 2 - win.clientWidth / 2 + (Math.random() - .5) * W * .6;
+      const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 6000;
+      const start = performance.now();
+      let passed = -1;
+      const frame = now => {
+        if (!box.isConnected) return;
+        const k = Math.min(1, Math.max(0, (now - start) / ms));
+        const x = end * (1 - Math.pow(1 - k, 4));
+        strip.style.transform = `translateX(${-x}px)`;
+        const index = Math.floor((x + win.clientWidth / 2) / W);
+        if (index !== passed) { passed = index; tone(700, 0, .04, 'square', .05); }
+        k < 1 ? requestAnimationFrame(frame) : finish();
+      };
+      requestAnimationFrame(frame);
     };
 
     take.onclick = () => {
-      const select = playerSelect();
-      if (!select || !winner) return;
-      // такой способ установки значения замечают и React, и обычный JS
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, winner.value);
-      select.dispatchEvent(new Event('input', { bubbles: true }));
-      select.dispatchEvent(new Event('change', { bubbles: true }));
+      const add = document.getElementById('csttDraftAdd');
+      if (!winner || !list().some(p => p.id === winner.id)) {
+        res.textContent = 'Этого игрока уже нельзя добавить. Крутите ещё.';
+        return;
+      }
+      select.value = winner.id;
+      add.disabled = false;
+      add.click();
+      res.textContent = winner.nickname + ' в составе!';
+      tone(880, 0, .15, 'sine', .15); tone(1320, .1, .2, 'sine', .15);
       take.disabled = true;
-      setTimeout(() => {
-        const add = addButton();
-        if (add && !add.disabled) {
-          add.click();
-          result.textContent = 'Игрок добавлен в состав.';
-          winner = null;
-        } else {
-          result.textContent = 'Не получилось добавить игрока.';
-        }
-      }, 50);
+      winner = null;
     };
   }
 
-  // Страницы переключаются без перезагрузки, поэтому следим за появлением раздела Draft
-  function mount() {
-    const add = addButton();
-    if (!add || !playerSelect() || document.querySelector('.rl-open')) return;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'rl-open';
-    button.textContent = '🎰 Крутить рулетку (бесплатно)';
-    button.onclick = open;
-    add.parentElement.insertAdjacentElement('afterend', button);
-  }
   new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
   mount();
 })();
