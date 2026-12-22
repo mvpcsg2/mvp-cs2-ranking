@@ -433,12 +433,7 @@ export default {
     if (url.pathname === "/api/teams") {
       try {
         const includeClosed = url.searchParams.get("include_closed") === "1";
-        let canSeeClosed = false;
-        if (includeClosed) {
-          const viewer = await getSessionUser(sql, request);
-          canSeeClosed = Boolean(viewer && (viewer.role === "admin" || viewer.role === "moderator"));
-          if (!canSeeClosed) return json({ ok: false, error: "Доступ к закрытым командам есть только у администрации и модераторов." }, 403, cors);
-        }
+        // Opt-in public archive listing; the query still excludes banned teams and exposes only public profile fields.
         const rows = await sql`
           SELECT id, name, tag, points, players, reserve_players, logo, created_at,
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,

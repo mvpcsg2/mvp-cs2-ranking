@@ -17038,12 +17038,12 @@ function applyInitialTeamExpansion(){
 }
 function render(){
   teams.sort((a,b)=>Number(b.points)-Number(a.points)||Number(a.id)-Number(b.id));
-  // Closed teams are hidden by default and only loaded for staff on explicit request.
+  // Closed and empty teams are hidden by default; every visitor may opt in.
   const rankedTeams=teams.filter(team=>!team.is_closed&&getRoster(team).length>0);
-  const unrankedTeams=(admin||moderator)&&showClosedTeams?teams.filter(team=>team.is_closed||getRoster(team).length===0):[];
+  const unrankedTeams=showClosedTeams?teams.filter(team=>!team.is_banned&&(team.is_closed||getRoster(team).length===0)):[];
   const visibleTeams=[...rankedTeams,...unrankedTeams];
   const host=document.getElementById('teams'); host.innerHTML='';
-  if(admin||moderator){const toggle=document.createElement('label');toggle.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:13px;cursor:pointer';toggle.innerHTML='<input id="showClosedTeamsToggle" type="checkbox" '+(showClosedTeams?'checked':'')+' style="width:17px;height:17px"> Показать закрытые и пустые команды';host.appendChild(toggle);toggle.querySelector('input').addEventListener('change',async event=>{showClosedTeams=event.target.checked;await loadTeams();});}
+  {const toggle=document.createElement('label');toggle.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:13px;cursor:pointer';toggle.innerHTML='<input id="showClosedTeamsToggle" type="checkbox" '+(showClosedTeams?'checked':'')+' style="width:17px;height:17px"> Показать закрытые и пустые команды';host.appendChild(toggle);toggle.querySelector('input').addEventListener('change',async event=>{showClosedTeams=event.target.checked;await loadTeams();});}
   renderSeasonRail();
   renderDailyDateNavigator();
   const readOnlySeason=isSeasonReadOnly();
@@ -18508,11 +18508,12 @@ async function loadTeams(){
   const previousTeams=teams.slice();
   let loadedTeams;
   try{
-    loadedTeams=await mvpApiGet('/api/teams'+((admin||moderator)&&showClosedTeams?'?include_closed=1':''))||[];
+    loadedTeams=await mvpApiGet('/api/teams'+(showClosedTeams?'?include_closed=1':''))||[];
   }catch(error){
     teams=[];render();setStatus('Не удалось загрузить команды из Neon API: '+niceError(error),'error');return;
   }
-  const locallyObservedMovement=calculateTeamRankMovement(previousTeams,loadedTeams);
+  const ranksOnly=list=>list.filter(t=>!t.is_closed&&getRoster(t).length>0);
+  const locallyObservedMovement=calculateTeamRankMovement(ranksOnly(previousTeams),ranksOnly(loadedTeams));
   teams=loadedTeams;
   if(!teams.length && admin){const imported=await migrateLocalTeamsIfNeeded();if(imported){await loadRosterPlayerDirectory();await loadTeamRankMovements();applyInitialTeamExpansion();render();return}}
   await loadRosterPlayerDirectory();
