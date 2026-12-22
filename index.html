@@ -15980,7 +15980,11 @@ html body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt
 #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-events a,.cstt-hltv-activity a,.cstt-hltv-more,.cstt-hltv-side-link){font-size:11px!important;line-height:1.3}
 #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-footer{padding:12px 0;gap:12px;flex-wrap:wrap}
 #mainWorkspacePanel.cstt-home-workspace a:focus-visible{outline:2px solid var(--home-accent)!important;outline-offset:-3px}
-@container home-dashboard (max-width:739px){
+@container home-dashboard (min-width:650px) and (max-width:799px){
+ html body #mainWorkspace.cstt-home-overlay #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-grid{grid-template-columns:minmax(112px,1fr) minmax(0,3.05fr) minmax(118px,1fr)!important;gap:8px!important}
+ #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-left,.cstt-hltv-right,.cstt-hltv-center){gap:9px}
+}
+@container home-dashboard (max-width:649px){
  html body #mainWorkspace.cstt-home-overlay #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"center center" "left right"!important}
  #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-match-event{height:clamp(185px,42cqw,250px)!important}
 }
