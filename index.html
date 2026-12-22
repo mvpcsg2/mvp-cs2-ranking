@@ -23554,7 +23554,16 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
         }
       }catch(_){/* External images without CORS remain unchanged; uploaded data URLs are processed. */}
     };
-    probe.src=src;
+    // Do not reuse a pre-fix immutable response cached without CORS headers.
+    let probeSrc=src;
+    try{
+      const assetUrl=new URL(src,location.href);
+      if(assetUrl.origin==='https://mvp-cs2-api.mvpcsgo2.workers.dev'&&assetUrl.pathname.startsWith('/assets/')){
+        assetUrl.searchParams.set('cstt_image_cors','2');
+        probeSrc=assetUrl.href;
+      }
+    }catch(_){}
+    probe.src=probeSrc;
   }
   function scan(root){
     if(!root)return;

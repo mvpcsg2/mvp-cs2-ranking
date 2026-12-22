@@ -166,13 +166,17 @@ export async function handleStorageRequest(request,env,cors){
     return json({ok:true,data:{path:key}},201,cors);
   }
   if(url.pathname.startsWith("/assets/")&&request.method==="GET"){
-    if(!env.MVP_ASSETS)return fail("Cloudflare R2 binding MVP_ASSETS is not configured.",503,cors);
+    // Public, unauthenticated assets must send a consistent CORS header even when
+    // initially requested without Origin by a normal <img> tag (immutable caches).
+    const publicCors={...cors,"access-control-allow-origin":"*"};
+    if(!env.MVP_ASSETS)return fail("Cloudflare R2 binding MVP_ASSETS is not configured.",503,publicCors);
     const key=decodeAssetPath(url.pathname.slice("/assets/".length));
-    if(!key)return fail("Not found",404,cors);
+    if(!key)return fail("Not found",404,publicCors);
     const object=await env.MVP_ASSETS.get(key);
-    if(!object)return fail("Not found",404,cors);
-    const headers=new Headers(cors);
+    if(!object)return fail("Not found",404,publicCors);
+    const headers=new Headers(publicCors);
     object.writeHttpMetadata(headers);
+    headers.set("access-control-allow-origin","*");
     headers.set("etag",object.httpEtag);
     headers.set("cache-control","public, max-age=31536000, immutable");
     headers.set("x-content-type-options","nosniff");
