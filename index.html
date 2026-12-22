@@ -15918,6 +15918,23 @@ html body[data-theme][data-design] #teams > .team-card.cstt-tier-row[data-rankin
 .cstt-game-link-feedback{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .cstt-game-link-feedback:empty{display:none}
 </style>
+<style id="cstt-evp-awards">
+.player-hltv-awards-strip .cstt-evp-trophy{cursor:pointer!important;appearance:none!important;position:relative!important;border-color:#6295b3!important;padding:2px!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+.player-hltv-awards-strip .cstt-evp-trophy>img{object-fit:contain!important;width:85%!important;height:85%!important}
+.player-hltv-awards-strip .cstt-evp-trophy .player-trophy-rank{min-width:16px!important;width:auto!important;height:16px!important;padding:0 3px!important;right:1px!important;bottom:1px!important;border:1px solid #cfe8ff!important;font-size:10px!important;background:#1767a2!important;color:white!important}
+.player-hltv-awards-strip .cstt-evp-trophy:hover,.player-hltv-awards-strip .cstt-evp-trophy:focus-visible{outline:2px solid #69b8e3!important;outline-offset:-2px!important}
+.cstt-evp-dialog{color:#e8f1fb!important;background:#1a2939!important;border:1px solid #50677d!important;border-radius:12px;padding:16px;box-shadow:0 18px 80px #0009;width:min(480px,calc(100vw - 28px));max-height:80vh;margin:auto;overflow:auto;z-index:100000}
+.cstt-evp-dialog::backdrop{background:#050a12b8}
+.cstt-evp-dialog header{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.cstt-evp-dialog header img{width:55px;height:55px;object-fit:contain}
+.cstt-evp-dialog header h2{margin:0 0 3px;font-size:18px;color:inherit}
+.cstt-evp-dialog header small,.cstt-evp-event small{color:#aabed2;display:block;margin-top:3px}
+.cstt-evp-dialog header button{margin-left:auto;align-self:flex-start}
+.cstt-evp-event-list{display:grid;gap:6px}
+.cstt-evp-event{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:12px;padding:10px;border:1px solid #40566b;border-radius:6px;color:#e8f1fb;background:#223447;cursor:pointer;font:inherit}
+.cstt-evp-event:hover{background:#2c4257}
+.cstt-evp-event b{color:#83c8ed;white-space:nowrap}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -17608,6 +17625,69 @@ async function loadPlayerCareerTeams(nickname,player,panel){
     }));
   }catch(error){panel.dataset.loaded='1';host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю команд: '+esc(niceError(error))+'</div>';}
 }
+
+const CSTT_EVP_MEDAL_URL='/assets/cstt-evp.webp';
+const csttEvpResultCache=new Map();
+function csttEvpLimit(teamCount){
+  return teamCount<=0?0:teamCount<=4?1:teamCount<=8?3:teamCount<=16?5:teamCount<=32?8:12;
+}
+function csttEvpStandings(result){
+  const t=result?.tournament;
+  if(!t||t.event_status!=='completed'||!Array.isArray(result.stats))return [];
+  const bracket=t.bracket_data||{};
+  const teamIds=new Set([...(Array.isArray(bracket.placements)?bracket.placements:[]).map(x=>x.team_id),...(Array.isArray(result.rosters)?result.rosters:[]).map(x=>x.team_id)].filter(x=>x!=null&&String(x).trim()).map(String));
+  const size=teamIds.size||Number(t.team_count)||0;
+  const limit=csttEvpLimit(size);
+  const seen=new Set();
+  return result.stats.flatMap((p,index)=>{
+    const rank=index+1;
+    const key=p.player_id!=null?'id:'+String(p.player_id):'nick:'+String(p.nickname||'').trim().toLowerCase();
+    if(seen.has(key))return [];
+    seen.add(key);
+    if(rank<2||rank>limit+1||!String(p.nickname||'').trim()||!(Number(p.maps)>0))return [];
+    return [{player:p,rank}];
+  });
+}
+async function csttEvpEventResult(t){
+  const id=String(t.id),cached=csttEvpResultCache.get(id);
+  if(cached&&Date.now()-cached.time<30000)return cached.promise;
+  const promise=mvpApiGet('/api/tournament-results?tournament_id='+encodeURIComponent(id)+'&tournament_name='+encodeURIComponent(t.name||'')).catch(error=>{csttEvpResultCache.delete(id);console.warn('EVP tournament results unavailable',error);return null});
+  csttEvpResultCache.set(id,{time:Date.now(),promise});
+  return promise;
+}
+async function csttLoadPlayerEvp(player,nickname,mvpAwards){
+  if(!player||isFutureSeason()||isViewingHistoricalData())return [];
+  try{
+    const rows=await mvpApiGet('/api/tournaments');
+    const events=[...new Map((Array.isArray(rows)?rows:[]).filter(t=>t.id&&t.event_status==='completed').map(t=>[String(t.id),t])).values()];
+    const awarded=[];
+    for(let i=0;i<events.length;i+=4){
+      const batch=events.slice(i,i+4);
+      const results=await Promise.all(batch.map(csttEvpEventResult));
+      results.forEach((result,j)=>{
+        const t=batch[j],key=String(t.name||'').trim().toLowerCase();
+        if(mvpAwards.some(a=>a.tournament_id?String(a.tournament_id)===String(t.id):key&&String(a.tournament_name||'').trim().toLowerCase()===key))return;
+        const entry=csttEvpStandings(result).find(({player:p})=>p.player_id!=null?String(p.player_id)===String(player.id):String(p.nickname||'').trim().toLowerCase()===nickname.trim().toLowerCase());
+        if(entry)awarded.push({id:String(t.id),name:t.name||'Турнир',rank:entry.rank,date:t.end_date||t.start_date||''});
+      });
+    }
+    return awarded.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.name.localeCompare(b.name));
+  }catch(error){console.warn('Не удалось загрузить EVP',error);return []}
+}
+function csttOpenEvpAwards(awards,nickname){
+  document.getElementById('csttEvpDialog')?.remove();
+  const dialog=document.createElement('dialog');
+  dialog.id='csttEvpDialog';
+  dialog.className='cstt-evp-dialog';
+  dialog.setAttribute('aria-labelledby','csttEvpDialogTitle');
+  dialog.innerHTML=`<header><img src="${CSTT_EVP_MEDAL_URL}" alt=""><div><h2 id="csttEvpDialogTitle">EVP · ${esc(nickname)}</h2><small>Exceptional Valuable Player · ${awards.length} наград</small></div><button class="btn" type="button" data-evp-close aria-label="Закрыть">×</button></header><div class="cstt-evp-event-list">${awards.map(a=>`<button class="cstt-evp-event" type="button" data-evp-id="${esc(a.id)}"><span><strong>${esc(a.name)}</strong>${a.date?`<small>${esc(fmtDate(a.date))}</small>`:''}</span><b>TOP ${a.rank}</b></button>`).join('')}</div>`;
+  document.body.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.querySelector('[data-evp-close]').onclick=()=>dialog.close();
+  dialog.querySelectorAll('[data-evp-id]').forEach(btn=>btn.onclick=()=>{const award=awards.find(a=>a.id===btn.dataset.evpId);dialog.close();if(award)openTournamentResultsPage(award.id,award.name)});
+  dialog.showModal();
+}
+
 async function openPlayerProfile(nickname,fallbackPhoto=''){
   nickname=String(nickname||'').trim();if(!nickname||nickname==='Игрок не указан')return;
   setMainNavActive('players',playerRoutePath(nickname));
@@ -17639,6 +17719,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       }
     }
     if(player){const mvpResult=await client.from('mvp_player_mvp_awards').select('id,award_year,tournament_name,tournament_id,trophy_name,trophy_image_url,description,awarded_at').eq('player_id',player.id).order('award_year',{ascending:false}).limit(20);if(mvpResult.error)throw mvpResult.error;mvpAwards=mvpResult.data||[];}
+    const evpAwards=await csttLoadPlayerEvp(player,nickname,mvpAwards);
     const tournamentPlaceByTrophyId=new Map(),tournamentPlayerRankByTrophyId=new Map();
     if(player&&trophies.length&&!isViewingHistoricalData()&&!isFutureSeason()){
       try{
@@ -17665,7 +17746,8 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const teamLine=team?`<div class="player-hltv-detail-row"><span>Current team${player?.contract_status?` <small>(${esc(player.contract_status)})</small>`:''}</span><strong class="player-profile-teamline">${countryFlagMarkup(team.country_code,'team-country-flag')}${team.logo?`<img src="${esc(team.logo)}" alt="">`:`<span class="player-team-tag">${esc(team.tag||'CS2')}</span>`}<span>${esc(team.name)}</span>${isPlayerReserve(nickname,team)?'<small class="player-reserve-tag">RESERVE</small>':''}</strong></div>`:'<div class="player-hltv-detail-row"><span>Current team</span><strong>No team</strong></div>';
     // Роль показывается только графическим значком поверх фотографии, без текстовых ярлыков.
     const roleLine='';
-    const trophyHtml=trophies.length?`<div class="player-trophies">${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';const mvpForThisCup=mvpAwards.some(a=>(t.tournament_id&&a.tournament_id&&String(a.tournament_id)===String(t.tournament_id))||(!a.tournament_id&&String(a.tournament_name||'').trim().toLocaleLowerCase()===String(t.tournament_name||'').trim().toLocaleLowerCase()));const teamTournamentRank=tournamentPlaceByTrophyId.get(String(t.id))||null;const tournamentRank=tournamentPlayerRankByTrophyId.get(String(t.id))||null;const isFeaturedTrophy=!!t.custom_trophy_is_featured;const isTournamentWinner=teamTournamentRank===1;const trophyLabel=[label,isTournamentWinner?'Победитель турнира':'',teamTournamentRank?'Команда: '+teamTournamentRank+' место':'',tournamentRank?'Игрок: TOP '+tournamentRank:'',mvpForThisCup?'MVP турнира':''].filter(Boolean).join(' · ');return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(trophyLabel)}" aria-label="${esc(trophyLabel)}" title="${esc(trophyLabel)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${isFeaturedTrophy?`<img class="player-trophy-award-badge player-trophy-featured-badge" src="${TROPHY_WINNER_BADGE_IMAGE}" alt="Главный кубок профиля">`:''}${tournamentRank===1?`<img class="player-trophy-rank-image" src="${TROPHY_MVP_BADGE_IMAGE}" alt="TOP 1 MVP турнира">`:tournamentRank?`<span class="player-trophy-rank" aria-label="TOP ${tournamentRank} турнира"><b>${tournamentRank}</b></span>`:''}${mvpForThisCup&&tournamentRank!==1?`<img class="player-trophy-award-badge player-trophy-mvp-badge" src="${TROPHY_MVP_BADGE_IMAGE}" alt="MVP турнира">`:''}${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
+    const evpCard=evpAwards.length?`<button type="button" class="player-trophy cstt-evp-trophy" data-open-evp title="EVP · ${evpAwards.length} наград · Нажми для просмотра турниров" aria-label="EVP: ${evpAwards.length} наград"><img src="${CSTT_EVP_MEDAL_URL}" alt="EVP"><span class="player-trophy-rank"><b>${evpAwards.length}</b></span></button>`:'';
+    const trophyHtml=(trophies.length||evpAwards.length)?`<div class="player-trophies">${evpCard}${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';const mvpForThisCup=mvpAwards.some(a=>(t.tournament_id&&a.tournament_id&&String(a.tournament_id)===String(t.tournament_id))||(!a.tournament_id&&String(a.tournament_name||'').trim().toLocaleLowerCase()===String(t.tournament_name||'').trim().toLocaleLowerCase()));const teamTournamentRank=tournamentPlaceByTrophyId.get(String(t.id))||null;const tournamentRank=tournamentPlayerRankByTrophyId.get(String(t.id))||null;const isFeaturedTrophy=!!t.custom_trophy_is_featured;const isTournamentWinner=teamTournamentRank===1;const trophyLabel=[label,isTournamentWinner?'Победитель турнира':'',teamTournamentRank?'Команда: '+teamTournamentRank+' место':'',tournamentRank?'Игрок: TOP '+tournamentRank:'',mvpForThisCup?'MVP турнира':''].filter(Boolean).join(' · ');return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(trophyLabel)}" aria-label="${esc(trophyLabel)}" title="${esc(trophyLabel)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${isFeaturedTrophy?`<img class="player-trophy-award-badge player-trophy-featured-badge" src="${TROPHY_WINNER_BADGE_IMAGE}" alt="Главный кубок профиля">`:''}${tournamentRank===1?`<img class="player-trophy-rank-image" src="${TROPHY_MVP_BADGE_IMAGE}" alt="TOP 1 MVP турнира">`:tournamentRank?`<span class="player-trophy-rank" aria-label="TOP ${tournamentRank} турнира"><b>${tournamentRank}</b></span>`:''}${mvpForThisCup&&tournamentRank!==1?`<img class="player-trophy-award-badge player-trophy-mvp-badge" src="${TROPHY_MVP_BADGE_IMAGE}" alt="MVP турнира">`:''}${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
     const playerAwardsListHtml=trophies.length?`<section class="player-awards-list" aria-label="Награды игрока">
       <div class="player-awards-list-head"><strong>Награды и достижения</strong><span>${trophies.length} ${trophies.length===1?'награда':trophies.length<5?'награды':'наград'}</span></div>
       <div class="player-awards-list-items">${trophies.map(t=>{
@@ -17980,6 +18062,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       await loadRosterPlayerDirectory();await loadTeams();await openPlayerProfile(nickname,photo);
     }}
     if(can('manage_bans')&&document.getElementById('togglePlayerBan')){document.getElementById('togglePlayerBan').onclick=async()=>{const next=!player.is_banned;const reason=next?(prompt('Причина блокировки игрока:','Подозрение на использование читов')||''):'';if(next&&!reason)return;const {error}=await client.rpc('admin_set_player_ban',{p_player_id:player.id,p_banned:next,p_reason:reason});if(error){alert('Не удалось изменить блокировку: '+niceError(error));return}await loadTeams();openPlayerProfile(nickname,photo)}}
+    document.querySelector('[data-open-evp]')?.addEventListener('click',()=>csttOpenEvpAwards(evpAwards,nickname));
     document.querySelectorAll('[data-open-trophy-event]').forEach(el=>{
       const open=async()=>{
         let id=String(el.dataset.openTrophyEvent||'').trim();
