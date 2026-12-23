@@ -25384,12 +25384,13 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
     }
 
     const rect=shell.getBoundingClientRect();
-    const viewportWidth=document.documentElement.clientWidth||window.innerWidth;
+    const siteZoom=parseFloat(getComputedStyle(document.body).zoom)||1;
+    const viewportWidth=(document.documentElement.clientWidth||window.innerWidth)/siteZoom;
     const center=viewportWidth/2;
 
     // Use the shell's measured width but center the whole composition on the viewport.
     // Both slots get a mirrored x-coordinate, identical dimensions and one shared y-coordinate.
-    const halfShell=rect.width/2;
+    const halfShell=rect.width/(2*siteZoom);
     const available=((viewportWidth/2)-halfShell)-GAP-EDGE;
     if(available<MIN_WIDTH){
       left.style.display='none';
@@ -25400,8 +25401,8 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
     const width=Math.min(MAX_WIDTH,Math.floor(available));
     // Tall HLTV-style skyscrapers: fill the viewport below the navigation bar.
     const nav=document.querySelector('header.top');
-    const top=nav?Math.max(0,Math.round(nav.getBoundingClientRect().bottom)):0;
-    const height=Math.max(0,(window.innerHeight||document.documentElement.clientHeight)-top);
+    const top=nav?Math.max(0,Math.round(nav.getBoundingClientRect().bottom/siteZoom)):0;
+    const height=Math.max(0,(window.innerHeight||document.documentElement.clientHeight)/siteZoom-top);
 
     // Keep the inner edges flush to the central layout; the image width extends toward screen edges.
     const leftX=Math.round(center-halfShell-GAP-width);
@@ -27347,5 +27348,12 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player
 #mainWorkspacePanel .modalfoot:has(> #closeAllTransfers:only-child),
 #mainWorkspacePanel .modalfoot:has(> #closeTourneyApplications:only-child){
   display:none!important;
+}
+</style>
+
+<style id="cstt-default-desktop-zoom">
+/* Default compact site scale for computers; leave touch/mobile layout readable. */
+@media (min-width:981px) and (hover:hover) and (pointer:fine){
+  body{zoom:0.5!important;min-height:200vh!important}
 }
 </style>
