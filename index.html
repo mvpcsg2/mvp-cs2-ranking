@@ -27283,7 +27283,7 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player
 </style>
 
 <style id="cstt-home-match-animated-texture">
-/* Lightweight texture layers, below portraits, team names and match information. */
+/* Battle atmosphere: soft drifting smoke and floating embers behind both teams. */
 .cstt-hltv-match-content::before,
 .cstt-hltv-match-content::after{
   content:"";
@@ -27292,26 +27292,47 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player
 }
 .cstt-hltv-match-content::before{
   z-index:0;
-  inset:0;
+  inset:-18% -12%;
   background:
-    repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 1px,transparent 1px 9px),
-    repeating-linear-gradient(45deg,transparent 0 46px,rgba(255,255,255,.055) 46px 47px),
-    linear-gradient(180deg,rgba(2,8,18,.08),transparent 40%,rgba(2,8,18,.35));
-  opacity:.75;
+    radial-gradient(ellipse at 9% 85%,rgba(9,12,19,.78),transparent 40%),
+    radial-gradient(ellipse at 93% 85%,rgba(9,12,19,.78),transparent 42%),
+    radial-gradient(ellipse at 30% 52%,rgba(246,192,132,.18),transparent 36%),
+    radial-gradient(ellipse at 70% 40%,rgba(214,221,238,.15),transparent 35%),
+    radial-gradient(ellipse at 50% 95%,rgba(255,131,43,.32),transparent 49%),
+    radial-gradient(ellipse at 50% 53%,rgba(12,13,22,.55),transparent 52%),
+    linear-gradient(180deg,rgba(8,10,18,.24),transparent 48%,rgba(8,10,18,.35));
+  opacity:.88;
+  animation:csttBattleSmoke 12s ease-in-out infinite alternate;
+  will-change:transform,opacity;
 }
 .cstt-hltv-match-content::after{
   z-index:1;
-  inset:-15% -30%;
-  background:linear-gradient(112deg,transparent 25%,rgba(255,222,174,.035) 39%,rgba(255,235,202,.13) 49%,rgba(255,222,174,.035) 59%,transparent 73%);
-  opacity:.8;
-  animation:csttMatchTextureSweep 9s ease-in-out infinite alternate;
-  will-change:transform;
+  inset:-12% 0;
+  background:
+    radial-gradient(circle at 8% 62%,#ffe8b5 0 1px,#ff9b463d 2px,transparent 4px),
+    radial-gradient(circle at 21% 30%,#ffc178 0 1px,transparent 2.5px),
+    radial-gradient(circle at 31% 73%,#ffb05d 0 1px,#ff7c352e 2px,transparent 5px),
+    radial-gradient(circle at 43% 18%,#ffe5b6 0 .8px,transparent 2px),
+    radial-gradient(circle at 57% 77%,#ffcc7b 0 1px,transparent 4px),
+    radial-gradient(circle at 68% 28%,#ffb765 0 1px,#ff913b33 2px,transparent 4px),
+    radial-gradient(circle at 84% 47%,#ffe8bb 0 1px,transparent 3px),
+    radial-gradient(circle at 93% 66%,#ffbd79 0 1px,transparent 3px),
+    radial-gradient(circle at 15% 89%,#ff9752 0 1px,transparent 3px),
+    radial-gradient(circle at 76% 88%,#ff9752 0 1px,transparent 3px);
+  opacity:.72;
+  animation:csttBattleEmbers 7s ease-in-out infinite alternate;
+  will-change:transform,opacity;
 }
-@keyframes csttMatchTextureSweep{
-  from{transform:translateX(-22%)}
-  to{transform:translateX(22%)}
+@keyframes csttBattleSmoke{
+  from{transform:translate3d(-2%,2%,0) scale(1.02);opacity:.73}
+  to{transform:translate3d(2%,-2%,0) scale(1.08);opacity:1}
+}
+@keyframes csttBattleEmbers{
+  from{transform:translate3d(-1%,4%,0);opacity:.4}
+  to{transform:translate3d(1%,-5%,0);opacity:.9}
 }
 @media(prefers-reduced-motion:reduce),(max-width:600px){
-  .cstt-hltv-match-content::after{animation:none;will-change:auto;opacity:.45}
+  .cstt-hltv-match-content::before,.cstt-hltv-match-content::after{animation:none;will-change:auto}
+  .cstt-hltv-match-content::after{opacity:.55}
 }
 </style>
