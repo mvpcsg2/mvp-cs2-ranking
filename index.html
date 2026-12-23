@@ -27336,3 +27336,13 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player
   .cstt-hltv-match-content::after{opacity:.55}
 }
 </style>
+
+<style id="cstt-route-page-close-cleanup">
+/* Full pages have browser history and main navigation. Keep close controls in dialogs and in-page views. */
+#mainWorkspacePanel :is(#closeStreams,#closeTopPlayers,#closeMatches,#aboutClose,#closeSiteManagement,#closeNewsCenter,#closeEditorialArticle,#closeAllTransfers,#closeTourneyApplications),
+#mainWorkspacePanel.cstt-tourney-directory #closeTournamentCenter,
+#mainWorkspacePanel .modalfoot:has(> #closeAllTransfers:only-child),
+#mainWorkspacePanel .modalfoot:has(> #closeTourneyApplications:only-child){
+  display:none!important;
+}
+</style>
