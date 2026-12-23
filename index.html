@@ -19357,6 +19357,8 @@ function parseAppRoute(){
   const parts=String(window.location.pathname||'/').split('/').filter(Boolean).map(routeDecodePart);
   if(!parts.length)return {type:'home'};
   if(parts[0]==='ranking'&&parts.length===1)return {type:'ranking'};
+  if(parts[0]==='awards'&&parts.length===1)return {type:'arena-awards'};
+  if(parts[0]==='analytics'&&parts.length===1)return {type:'arena-analytics'};
   if(parts[0]==='random-squad'&&parts.length===1)return {type:'random-squad'};
   if(parts[0]==='teams'&&parts.length>=2){
     if(parts[3]==='matches')return {type:'team-matches',teamId:parts[1]};
@@ -19420,6 +19422,118 @@ const DEFAULT_HOME_CONFIG={headline:'Новости и события Counter-St
 let currentHomeConfig={...DEFAULT_HOME_CONFIG};
 function homeAdBlock(label,side){const image=String(currentHomeConfig['ad_'+side+'_image']||'').trim();const href=String(currentHomeConfig['ad_'+side+'_url']||'').trim();const inner=image?'<img src="'+esc(image)+'" alt="'+esc(label)+'">':'<b>'+esc(label)+'</b><small>Рекламное место CSTT · партнёр проекта</small>';return href&&/^https:\/\//i.test(href)?'<a class="cstt-home-ad" href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>':'<div class="cstt-home-ad">'+inner+'</div>';}
 
+function csttArenaText(ru,en,de,uk){return csttCareerText(ru,en,de,uk)}
+
+function csttArenaActiveTeams(){return (Array.isArray(teams)?teams:[]).filter(t=>!t.is_closed&&!t.is_banned).slice().sort((a,b)=>(Number(b.points)||0)-(Number(a.points)||0)||Number(a.id)-Number(b.id))}
+
+function csttArenaHomeIntro(matchRows){
+  const tr=csttArenaText;
+  const ranked=csttArenaActiveTeams();
+  let dismissed=false;try{dismissed=localStorage.getItem('cstt-arena-intro-dismissed')==='1'}catch(_){}
+  const logos=ranked.slice(0,5).map(t=>`<a href="${esc(teamRoutePath(t))}" title="${esc(t.name)}">${safeTournamentLogo(t.logo)?`<img src="${esc(t.logo)}" alt="${esc(t.name)}" loading="lazy">`:`<b>${esc(t.tag||t.name.slice(0,3))}</b>`}</a>`).join('');
+  const completed=Array.isArray(matchRows)?matchRows.filter(m=>m.match_status==='completed').length:null;
+  return `<section class="cstt-arena-intro" ${dismissed?'hidden':''} data-no-translate><div class="cstt-arena-intro-main"><div class="cstt-arena-kicker">CSTT / COUNTER-STRIKE TOP TEAM</div><h1>${tr('Твой путь в','Your path to','Dein Weg zum','Твій шлях до')}<br><em>ESPORTS</em></h1><p>${tr('Собери команду, участвуй в турнирах и следи за своим прогрессом.','Build your team, compete in tournaments and track your progress.','Gründe dein Team, spiele Turniere und verfolge deinen Fortschritt.','Збери команду, грай у турнірах і відстежуй свій прогрес.')}</p><div class="cstt-arena-buttons"><a class="arena-solid" href="/team-hub">${tr('Создать или найти команду','Create or find a team','Team gründen oder finden','Створити або знайти команду')}</a><a href="/ranking">${tr('Рейтинг команд','Team ranking','Team-Rangliste','Рейтинг команд')} →</a></div></div><div class="cstt-arena-intro-side"><div class="cstt-arena-intro-mark" aria-hidden="true">CSTT<span>ESPORTS</span></div><div class="cstt-arena-intro-logos">${logos}</div><div class="cstt-arena-intro-stats"><div><strong>${ranked.length}</strong><span>${tr('Команд','Teams','Teams','Команд')}</span></div>${completed===null?'':`<div><strong>${completed}</strong><span>${tr('Матчей завершено','Completed matches','Spiele beendet','Матчів завершено')}</span></div>`}<div><strong>${esc(selectedSeasonYear)}</strong><span>${tr('Сезон','Season','Saison','Сезон')}</span></div></div></div><button type="button" class="cstt-arena-intro-dismiss" aria-label="${tr('Скрыть вступление','Hide introduction','Einführung ausblenden','Приховати вступ')}">×</button></section><nav class="cstt-arena-shortcuts" data-no-translate><a href="/awards"><img src="${CSTT_MVP_MEDAL_URL}" alt=""><span><strong>CSTT Awards</strong><small>${tr('Награды сезона','Season awards','Saisonauszeichnungen','Нагороди сезону')}</small></span><b>→</b></a><a href="/analytics"><span class="arena-chart-icon" aria-hidden="true">▂▅▃▇</span><span><strong>CSTT Analytics</strong><small>${tr('Сравнение команд и игроков','Compare teams and players','Teams und Spieler vergleichen','Порівняння команд і гравців')}</small></span><b>→</b></a><button type="button" class="cstt-arena-intro-reopen" ${dismissed?'':'hidden'}>${tr('О CSTT','About CSTT','Über CSTT','Про CSTT')} ↗</button></nav>`;
+}
+
+function csttArenaBindIntro(){
+  const intro=document.querySelector('.cstt-arena-intro'),reopen=document.querySelector('.cstt-arena-intro-reopen');
+  if(!intro||!reopen)return;
+  const change=hide=>{intro.hidden=hide;reopen.hidden=!hide;try{localStorage.setItem('cstt-arena-intro-dismissed',hide?'1':'0')}catch(_){}};
+  intro.querySelector('.cstt-arena-intro-dismiss').onclick=()=>change(true);
+  reopen.onclick=()=>change(false);
+}
+
+function csttArenaHeader(title,description){
+  return `<header class="cstt-arena-page-head"><div><a href="/" class="cstt-arena-back">← CSTT</a><h1>${title}</h1><p>${description}</p></div><div class="cstt-arena-season">${csttArenaText('Сезон','Season','Saison','Сезон')} <strong>${esc(selectedSeasonYear)}</strong></div></header>`;
+}
+
+function csttArenaAwardLeaders(awards,year){
+  const members=new Map();
+  (awards||[]).forEach(a=>{
+    if(!a.date||Number(String(a.date).slice(0,4))!==Number(year)||!a.player?.nickname||!['MVP','EVP'].includes(a.type))return;
+    const key=a.player.player_id!=null?'id:'+a.player.player_id:'nick:'+String(a.player.nickname).trim().toLowerCase();
+    let row=members.get(key);if(!row){row={name:a.player.nickname,mvp:0,evp:0,events:new Set()};members.set(key,row)}
+    if(row.events.has(String(a.id)))return;row.events.add(String(a.id));
+    if(a.type==='MVP')row.mvp++;else row.evp++;
+  });
+  return [...members.values()].sort((a,b)=>b.mvp-a.mvp||b.evp-a.evp||a.name.localeCompare(b.name));
+}
+
+async function openCsttArenaAwards(){
+  const tr=csttArenaText,year=Number(selectedSeasonYear);
+  setMainNavActive('players','/awards');
+  showMainWorkspace(`<section class="cstt-arena-page" data-no-translate>${csttArenaHeader('CSTT <em>Awards</em>',tr('Подтверждённые достижения игроков и команд за выбранный сезон.','Confirmed player and team achievements for the selected season.','Bestätigte Erfolge von Spielern und Teams der gewählten Saison.','Підтверджені досягнення гравців і команд за обраний сезон.'))}<div class="arena-award-hero"><div><img src="${CSTT_MVP_MEDAL_URL}" alt="MVP"><strong>MVP</strong><span>${tr('Лучший игрок турнира','Best player of an event','Bester Spieler eines Turniers','Найкращий гравець турніру')}</span></div><div><img src="${CSTT_EVP_MEDAL_URL}" alt="EVP"><strong>EVP</strong><span>${tr('Места 2–5 в рейтинге турнира','Places 2–5 in event rankings','Plätze 2–5 der Turnierwertung','Місця 2–5 у рейтингу турніру')}</span></div></div><div class="arena-section-heading"><h2>${tr('Лидеры сезона по наградам','Season medal leaders','Medaillenrangliste','Лідери сезону за нагородами')}</h2><a href="/players">${tr('Рейтинг игроков','Player ranking','Spielerrangliste','Рейтинг гравців')} →</a></div><div id="arenaAwardRows" class="arena-loading">${tr('Загрузка результатов турниров…','Loading tournament results…','Turnierergebnisse werden geladen…','Завантаження результатів турнірів…')}</div><div class="arena-section-heading"><h2>${tr('Команды по числу титулов','Teams by titles won','Teams nach Titeln','Команди за кількістю титулів')}</h2><a href="/ranking">${tr('Рейтинг','Ranking','Rangliste','Рейтинг')} →</a></div><div id="arenaAwardTeams" class="arena-award-list"></div></section>`,true,'cstt-arena-workspace');
+  const host=document.getElementById('arenaAwardRows'),teamHost=document.getElementById('arenaAwardTeams');
+  const top=csttArenaActiveTeams().filter(t=>Number(t.tournament_wins)>0).sort((a,b)=>Number(b.tournament_wins)-Number(a.tournament_wins)||Number(b.points)-Number(a.points)).slice(0,10);
+  teamHost.innerHTML=top.length?top.map((t,i)=>`<a class="arena-award-row" href="${esc(teamRoutePath(t))}"><span>#${i+1}</span>${safeTournamentLogo(t.logo)?`<img src="${esc(t.logo)}" alt="" loading="lazy">`:'<span></span>'}<strong>${esc(t.name)}</strong><b>${Number(t.tournament_wins)} ${tr('титулов','titles','Titel','титулів')}</b></a>`).join(''):`<p class="arena-loading">${tr('Нет записанных титулов.','No recorded titles.','Keine erfassten Titel.','Немає записаних титулів.')}</p>`;
+  if(isViewingHistoricalData()||isFutureSeason()){host.textContent=tr('Турнирные медали пока доступны для текущего сезона.','Tournament medals are currently available for the active season.','Turniermedaillen sind derzeit für die aktuelle Saison verfügbar.','Турнірні медалі поки доступні для поточного сезону.');return;}
+  const rows=csttArenaAwardLeaders(await csttLoadTournamentAwards(),year);
+  if(!host.isConnected)return;
+  host.className='arena-award-list';
+  host.innerHTML=rows.length?rows.slice(0,20).map((p,i)=>`<a class="arena-award-row arena-player-award" href="${esc(playerRoutePath(p.name))}"><span>#${i+1}</span><strong>${esc(p.name)}</strong><b class="arena-medal-mvp">${p.mvp} MVP</b><b class="arena-medal-evp">${p.evp} EVP</b></a>`).join(''):`<p class="arena-loading">${tr('Нет подтверждённых наград или результаты пока недоступны.','No confirmed awards or results not yet available.','Keine bestätigten Auszeichnungen oder Ergebnisse verfügbar.','Немає підтверджених нагород або результати поки недоступні.')}</p>`;
+}
+
+function csttArenaTeamMetrics(team,matches){
+  let wins=0,losses=0,draws=0,scored=0,conceded=0;
+  const seen=new Set(),recent=[];
+  (matches||[]).filter(m=>m.match_status==='completed'&&m.team_score!=null&&m.opponent_score!=null&&Number.isFinite(Number(m.team_score))&&Number.isFinite(Number(m.opponent_score))).sort((a,b)=>new Date(b.played_at||0)-new Date(a.played_at||0)).forEach(m=>{
+    const home=String(m.team_id)===String(team.id),away=String(m.opponent_team_id)===String(team.id);
+    if(!home&&!away)return;if(m.id!=null&&seen.has(String(m.id)))return;if(m.id!=null)seen.add(String(m.id));
+    const a=Number(home?m.team_score:m.opponent_score),b=Number(home?m.opponent_score:m.team_score);
+    scored+=a;conceded+=b;const res=a>b?'W':a<b?'L':'D';if(res==='W')wins++;else if(res==='L')losses++;else draws++;recent.push(res);
+  });
+  const count=wins+losses+draws;return {count,wins,losses,draws,scored,conceded,winrate:count?100*wins/count:null,recent:recent.slice(0,5)};
+}
+
+async function openCsttArenaAnalytics(){
+  const tr=csttArenaText;
+  setMainNavActive('ranking','/analytics');
+  showMainWorkspace(`<section class="cstt-arena-page" data-no-translate>${csttArenaHeader('CSTT <em>Analytics</em>',tr('Сравнение по реальным результатам и статистике CSTT.','Compare real CSTT match results and player statistics.','Vergleiche echte CSTT-Ergebnisse und Spielerstatistiken.','Порівняй реальні результати й статистику CSTT.'))}<div class="arena-analytics-switch"><button type="button" data-arena-mode="teams" aria-pressed="true">${tr('Команды','Teams','Teams','Команди')}</button><button type="button" data-arena-mode="players" aria-pressed="false">${tr('Игроки','Players','Spieler','Гравці')}</button></div><div id="arenaCompareHost" class="arena-loading">${tr('Загрузка…','Loading…','Laden…','Завантаження…')}</div></section>`,true,'cstt-arena-workspace');
+  const host=document.getElementById('arenaCompareHost'),buttons=[...document.querySelectorAll('[data-arena-mode]')];let mode='teams',sequence=0;
+  let matchPromise=null,playerPromise=null;
+  const teamsList=csttArenaActiveTeams();
+  const labels={points:'CSTT POINTS',count:tr('Матчи','Matches','Spiele','Матчі'),wins:tr('Победы','Wins','Siege','Перемоги'),losses:tr('Поражения','Losses','Niederlagen','Поразки'),draws:tr('Ничьи','Draws','Unentschieden','Нічиї'),rate:'Win rate',titles:tr('Титулы','Titles','Titel','Титули')};
+  const getMatches=()=>matchPromise||(matchPromise=isFutureSeason()?Promise.resolve([]):isViewingHistoricalData()?Promise.resolve(snapshotRows('team_matches')):mvpApiGet('/api/team-matches'));
+  const getPlayers=()=>playerPromise||(playerPromise=Promise.all([mvpApiGet('/api/players'),mvpApiGet('/api/player-stats')]).then(([players,stats])=>{
+    const statsMap=new Map((stats||[]).filter(s=>Number(s.matches)>0).map(s=>[String(s.player_id),s]));return (players||[]).filter(p=>!p.is_banned&&statsMap.has(String(p.id))).map(p=>({...p,stat:statsMap.get(String(p.id))})).sort((a,b)=>Number(b.stat.rating)-Number(a.stat.rating)||String(a.nickname).localeCompare(String(b.nickname)));
+  }));
+  function mount(items,metricsFor){
+    if(!Array.isArray(items)||!items.length){host.textContent=tr('Данных для сравнения пока нет.','No data available for comparison.','Keine Vergleichsdaten verfügbar.','Даних для порівняння поки немає.');return;}
+    const name=p=>mode==='teams'?p.name:p.nickname;
+    const link=p=>mode==='teams'?teamRoutePath(p):playerRoutePath(p.nickname);
+    const photo=p=>mode==='teams'?safeTournamentLogo(p.logo):p.photo_url;
+    const opts=items.map((p,i)=>`<option value="${i}">${esc(name(p))}</option>`).join('');
+    host.className='arena-compare';
+    host.innerHTML=`<div class="arena-compare-selects"><label>${tr('Первый участник','First participant','Erster Teilnehmer','Перший учасник')}<select id="arenaCompareA">${opts}</select></label><span>VS</span><label>${tr('Второй участник','Second participant','Zweiter Teilnehmer','Другий учасник')}<select id="arenaCompareB">${opts}</select></label></div><div id="arenaCompareResult"></div>`;
+    const a=host.querySelector('#arenaCompareA'),b=host.querySelector('#arenaCompareB'),result=host.querySelector('#arenaCompareResult');b.selectedIndex=Math.min(1,items.length-1);
+    function render(){
+      const left=items[Number(a.value)],right=items[Number(b.value)];if(!left||!right)return;
+      const ma=metricsFor(left),mb=metricsFor(right);
+      const identity=p=>`<a href="${esc(link(p))}">${photo(p)?`<img src="${esc(photo(p))}" alt="" loading="lazy">`:'<span class="arena-compare-initial">'+esc(String(name(p)).slice(0,3))+'</span>'}<strong>${esc(name(p))}</strong></a>`;
+      const value=v=>v==null?'—':typeof v==='number'?v.toLocaleString(undefined,{maximumFractionDigits:2}):esc(v);
+      const form=p=>p?.length?`<div class="arena-form">${p.map(x=>`<span class="arena-form-${x}">${x}</span>`).join('')}</div>`:'—';
+      result.innerHTML=`<div class="arena-compare-identities">${identity(left)}${identity(right)}</div><div class="arena-compare-metrics">${ma.map((row,i)=>{
+        const other=mb[i];const numeric=typeof row[1]==='number'&&typeof other[1]==='number';const max=numeric?Math.max(Math.abs(row[1]),Math.abs(other[1]),1):1;
+        return `<div class="arena-stat-row"><strong>${value(row[1])}</strong><div><span>${esc(row[0])}</span>${numeric?`<div class="arena-metric-bars"><i style="width:${Math.max(0,Math.abs(row[1])/max*100)}%"></i><i style="width:${Math.max(0,Math.abs(other[1])/max*100)}%"></i></div>`:''}</div><strong>${value(other[1])}</strong></div>`;
+      }).join('')}${mode==='teams'?`<div class="arena-stat-row">${form(ma.recent)}<span>${tr('Последние 5','Last 5','Letzte 5','Останні 5')}</span>${form(mb.recent)}</div>`:''}</div>`;
+    }a.onchange=render;b.onchange=render;render();
+  }
+  async function load(next){
+    const token=++sequence;mode=next;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arenaMode===next)));host.className='arena-loading';host.textContent=tr('Загрузка…','Loading…','Laden…','Завантаження…');
+    try{
+      if(next==='teams'){
+        const rows=await getMatches();if(!host.isConnected||token!==sequence)return;if(!Array.isArray(rows))throw Error('Missing match data');
+        const year=Number(selectedSeasonYear),matches=rows.filter(m=>!m.played_at||Number(String(m.played_at).slice(0,4))===year);
+        mount(teamsList,p=>{const x=csttArenaTeamMetrics(p,matches),v=[[labels.points,Number(p.points)||0],[labels.count,x.count],[labels.wins,x.wins],[labels.losses,x.losses],[labels.draws,x.draws],[labels.rate,x.winrate==null?null:x.winrate.toFixed(1)+'%'],[labels.titles,Number(p.tournament_wins)||0]];v.recent=x.recent;return v});
+      }else{
+        if(isViewingHistoricalData()||isFutureSeason()){host.textContent=tr('Сравнение игроков доступно в активном сезоне.','Player comparisons are available in the active season.','Spielervergleiche sind in der aktiven Saison verfügbar.','Порівняння гравців доступне в активному сезоні.');return;}
+        const players=await getPlayers();if(!host.isConnected||token!==sequence)return;
+        mount(players,p=>{const s=p.stat,k=Number(s.kills)||0,d=Number(s.deaths)||0,assists=Number(s.assists)||0;return [['CSTT Rating',s.rating==null?null:Number(s.rating)],['K/D',d?k/d:k],[tr('Убийства','Kills','Kills','Вбивства'),k],[tr('Смерти','Deaths','Tode','Смерті'),d],[tr('Помощь','Assists','Assists','Допомога'),assists],[tr('Матчи','Matches','Spiele','Матчі'),Number(s.matches)||0]]});
+      }
+    }catch(error){if(host.isConnected&&token===sequence){host.textContent=tr('Не удалось загрузить данные. Попробуй снова.','Could not load data. Try again.','Daten konnten nicht geladen werden. Erneut versuchen.','Не вдалося завантажити дані. Спробуй ще раз.');matchPromise=null;playerPromise=null;}}
+  }buttons.forEach(b=>b.onclick=()=>load(b.dataset.arenaMode));await load('teams');
+}
+
 async function openCsttHome(){
  closeModal();
  const pathAtOpen=location.pathname;
@@ -19447,7 +19561,8 @@ async function openCsttHome(){
  const scheduledHomeMatches=(Array.isArray(matchData)?matchData:[]).filter(m=>String(m.match_status||'').toLowerCase()==='scheduled'&&m.played_at&&Number.isFinite(new Date(m.played_at).getTime()));
  // Sort every scheduled match by its actual scheduled start time, not by whether its timestamp is already past.
  // A match still marked scheduled for earlier today must appear before a match scheduled for tomorrow.
- const homeScheduledMatches=scheduledHomeMatches.sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
+ const todayStart=new Date();todayStart.setHours(0,0,0,0);
+ const homeScheduledMatches=scheduledHomeMatches.filter(m=>isViewingHistoricalData()||new Date(m.played_at)>=todayStart).sort((a,b)=>new Date(a.played_at)-new Date(b.played_at));
  const nextMatch=homeScheduledMatches[0]||null;
  const homeTeamMap=new Map((Array.isArray(teams)?teams:[]).map(t=>[String(t.id),t]));
  const recentHomeResults=Array.isArray(completedResults)?completedResults.filter(m=>String(m.match_status||'').toLowerCase()==='completed'&&m.team_score!=null&&m.opponent_score!=null&&Number.isFinite(Number(m.team_score))&&Number.isFinite(Number(m.opponent_score))).sort((a,b)=>(Date.parse(b.played_at)||0)-(Date.parse(a.played_at)||0)).slice(0,5).map(m=>{
@@ -19503,6 +19618,7 @@ async function openCsttHome(){
      '</div>';
  }
  const html='<div class="cstt-hltv-page"><div class="cstt-hltv-layout">'+
+ (document.documentElement.classList.contains('mvp-esports-2')?csttArenaHomeIntro(completedResults):'')+
  '<div class="cstt-hltv-topad">'+topImage+'</div>'+
  '<div class="cstt-hltv-grid">'+
  '<aside class="cstt-hltv-left">'+
@@ -19525,7 +19641,7 @@ async function openCsttHome(){
  '<section class="cstt-hltv-side-box"><h3>РЕЗУЛЬТАТЫ</h3><div class="cstt-home-results">'+homeResultsPanel+'</div><a class="cstt-hltv-side-link" href="/results">Все результаты →</a></section>'+
  '</aside>'+
  '</div><footer class="cstt-hltv-footer"><span>© CSTT · Counter-Strike Top Team</span><a href="/about">О проекте</a><a href="/ranking">Рейтинг</a></footer></div></div>';
- showMainWorkspace(html,true,'cstt-home-workspace');setMainNavActive('home','/');
+ showMainWorkspace(html,true,'cstt-home-workspace');setMainNavActive('home','/');csttArenaBindIntro();
 }
 async function uploadHomeFeaturedImage(file){
   if(!can('manage_site_settings'))throw new Error('Нет разрешения на изменение главной страницы.');
@@ -19631,6 +19747,8 @@ async function renderAppRoute(){
     if(route.type==='team-hub'){if(route.legacy)history.replaceState({csttRoute:true},'','/team-hub/academies');if(route.view==='manage')await openTeamHub();else await openTeamHubDirectory(route.view);return;}
     if(route.type==='myhud'){await openMyhudImports();return;}
     if(route.type==='home'){await openCsttHome();return;}
+    if(route.type==='arena-awards'){await openCsttArenaAwards();return;}
+    if(route.type==='arena-analytics'){await openCsttArenaAnalytics();return;}
     if(route.type==='ranking'){
       closeModal();closeMainWorkspace();
       if(window.location.pathname!=='/ranking')window.history.replaceState({csttRoute:true},'','/ranking');
@@ -27006,4 +27124,34 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player
  html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card{min-height:100px!important}
  html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card-copy>strong{font-size:12px!important}
 }
+</style>
+
+<style id="cstt-arena-discovery-v6">
+.cstt-arena-intro,.cstt-arena-shortcuts,.cstt-arena-page{--arena-ink:#eef3f8;--arena-sub:#a8bbce;--arena-base:#101d2b;--arena-line:#344a60;--arena-gold:#e5ae72;--arena-mint:#81d1c7;color:var(--arena-ink);color-scheme:dark;box-sizing:border-box}
+.cstt-arena-intro[hidden],.cstt-arena-intro-reopen[hidden]{display:none!important}
+.cstt-arena-intro{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:24px;position:relative;overflow:hidden;padding:clamp(22px,3vw,42px);border:1px solid #3b536d;border-radius:10px;margin-bottom:12px;background:radial-gradient(ellipse at 87% 30%,#2c4965 0,transparent 58%),linear-gradient(125deg,#101d2e,#172a3d);isolation:isolate}
+.cstt-arena-intro:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 59px,#6489b00e 59px 60px),repeating-linear-gradient(0deg,transparent 0 59px,#6489b00e 59px 60px)}
+.cstt-arena-kicker{font-size:10px;letter-spacing:.13em;color:var(--arena-gold);font-weight:750;margin-bottom:13px}
+.cstt-arena-intro h1,.cstt-arena-page h1{font-size:clamp(36px,4.7vw,72px)!important;letter-spacing:-.055em;line-height:1.02!important;margin:0!important;color:var(--arena-ink)!important;font-weight:800!important}
+.cstt-arena-intro h1 em,.cstt-arena-page h1 em{font-style:normal;color:var(--arena-gold)!important}
+.cstt-arena-intro p,.cstt-arena-page-head p{margin:14px 0!important;line-height:1.55;color:var(--arena-sub)!important;font-size:14px;max-width:470px}
+.cstt-arena-buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.cstt-arena-buttons a,.cstt-arena-shortcuts button{display:inline-flex;align-items:center;text-decoration:none!important;padding:10px 15px;border:1px solid #4a637d;border-radius:6px;color:var(--arena-ink)!important;background:#1a2c3f;font-size:13px;font-weight:750}
+.cstt-arena-buttons a.arena-solid{color:#172130!important;background:var(--arena-gold);border-color:var(--arena-gold)}.cstt-arena-buttons a:hover,.cstt-arena-shortcuts a:hover{border-color:var(--arena-mint)!important}
+.cstt-arena-intro-dismiss{position:absolute;right:10px;top:10px;width:32px;height:32px;border:1px solid #466078;border-radius:6px;font-size:20px;background:#17283a;color:#c1d3e2;cursor:pointer}
+.cstt-arena-intro-side{display:grid;justify-items:center;gap:15px;min-width:0}
+.cstt-arena-intro-mark{font-size:clamp(49px,7vw,112px);font-weight:900;letter-spacing:-.08em;line-height:.96;color:#d9e7f3;text-shadow:0 12px 30px #070d18;transform:skewX(-8deg)}
+.cstt-arena-intro-mark span{display:block;font-size:10px;letter-spacing:.55em;text-align:center;margin-top:8px;color:var(--arena-gold)}
+.cstt-arena-intro-logos{display:flex;justify-content:center;gap:8px;max-width:100%;flex-wrap:wrap}.cstt-arena-intro-logos a{display:grid;place-items:center;width:44px;height:44px;border:1px solid #405872;border-radius:7px;background:#101d2a;color:#d1e1ed;text-decoration:none}
+.cstt-arena-intro-logos img{width:32px;height:32px;object-fit:contain}
+.cstt-arena-intro-stats{display:flex;width:100%;gap:8px;justify-content:center}.cstt-arena-intro-stats>div{flex:1;min-width:0;text-align:center;background:#101d2b99;padding:9px 5px;border:1px solid #3e526a;border-radius:6px}.cstt-arena-intro-stats strong{display:block;font-size:clamp(18px,2.1vw,30px);color:var(--arena-gold);font-variant-numeric:tabular-nums}.cstt-arena-intro-stats span{font-size:10px;color:var(--arena-sub)}
+.cstt-arena-shortcuts{display:flex;gap:10px;align-items:stretch;margin-bottom:12px;flex-wrap:wrap}.cstt-arena-shortcuts a{display:flex;align-items:center;min-width:0;flex:1;gap:12px;border:1px solid var(--arena-line);border-radius:8px;padding:12px;background:#152537;color:var(--arena-ink)!important;text-decoration:none!important}.cstt-arena-shortcuts img,.arena-chart-icon{width:38px;height:38px;flex:0 0 38px;object-fit:contain}.arena-chart-icon{display:grid;place-items:center;color:var(--arena-mint);font-size:16px;background:#0d1d2b;border-radius:6px;letter-spacing:-2px}.cstt-arena-shortcuts a span:not(.arena-chart-icon){display:grid;gap:3px;flex:1;min-width:0}.cstt-arena-shortcuts strong{font-size:14px}.cstt-arena-shortcuts small{font-size:11px;color:var(--arena-sub)}.cstt-arena-shortcuts a>b{color:var(--arena-gold);font-size:20px}
+.cstt-arena-page{background:linear-gradient(135deg,#102033,#142537 55%,#111d2a);border:1px solid #354c63;border-radius:10px;padding:clamp(14px,2.4vw,27px);min-width:0}.cstt-arena-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:25px;border-bottom:1px solid var(--arena-line);padding-bottom:18px}.cstt-arena-page h1{font-size:clamp(32px,4vw,58px)!important;margin:10px 0 0!important}.cstt-arena-back,.arena-section-heading a{color:var(--arena-mint)!important;text-decoration:none!important;font-size:12px;font-weight:700}.cstt-arena-season{padding:10px 15px;background:#0e1b29;border:1px solid var(--arena-line);border-radius:7px;white-space:nowrap;color:var(--arena-sub);font-size:12px}.cstt-arena-season strong{color:var(--arena-gold);font-size:18px;margin-left:5px}
+.arena-award-hero{display:grid;grid-template-columns:1fr 1fr;gap:12px}.arena-award-hero>div{display:grid;grid-template-columns:76px 1fr;grid-template-rows:auto auto;gap:2px 15px;align-items:center;border:1px solid #4a6279;padding:18px;background:radial-gradient(ellipse at 0 50%,#354e68,#172838 65%);border-radius:8px}.arena-award-hero img{grid-row:span 2;width:76px;height:76px;object-fit:contain}.arena-award-hero strong{font-size:28px;align-self:end;color:var(--arena-gold)}.arena-award-hero>div:nth-child(2) strong{color:#a7d6f1}.arena-award-hero span{font-size:12px;color:var(--arena-sub);align-self:start}
+.arena-section-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:26px 0 10px}.arena-section-heading h2{color:var(--arena-ink)!important;font-size:18px!important;margin:0!important}.arena-award-list{display:grid;gap:5px}.arena-award-row{display:grid;grid-template-columns:38px 35px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;background:#0e1e2d;border:1px solid #35495e;border-radius:6px;color:var(--arena-ink)!important;text-decoration:none!important}.arena-award-row:hover{border-color:var(--arena-mint)}.arena-award-row img{width:32px;height:32px;object-fit:contain}.arena-award-row span{color:var(--arena-sub)}.arena-award-row b{color:var(--arena-gold);font-size:12px}.arena-award-row.arena-player-award{grid-template-columns:38px minmax(0,1fr) 70px 70px}.arena-award-row .arena-medal-evp{color:#a7d6f1}
+.arena-loading{padding:20px;background:#0d1c2a;border:1px solid var(--arena-line);border-radius:7px;color:var(--arena-sub);font-size:13px}
+.arena-analytics-switch{display:flex;gap:6px;margin-bottom:15px}.arena-analytics-switch button{cursor:pointer;min-width:110px;padding:10px;border:1px solid var(--arena-line);border-radius:6px;color:var(--arena-ink);background:#172a3d;font-weight:700}.arena-analytics-switch button[aria-pressed=true]{background:var(--arena-gold);color:#152130;border-color:var(--arena-gold)}
+.arena-compare-selects,.arena-compare-identities{display:grid;grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);align-items:end;gap:12px}.arena-compare-selects label{display:grid;gap:5px;font-size:12px;color:var(--arena-sub)}.arena-compare-selects select{min-width:0;width:100%;background:#102030!important;color:var(--arena-ink)!important;border:1px solid var(--arena-line)!important;border-radius:6px;padding:10px!important}.arena-compare-selects>span{padding-bottom:10px;text-align:center;font-weight:800;color:var(--arena-gold)}.arena-compare-identities{grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}.arena-compare-identities a{display:grid;justify-items:center;gap:8px;padding:18px;background:#122335;border:1px solid var(--arena-line);border-radius:8px;color:var(--arena-ink)!important;text-decoration:none!important}.arena-compare-identities img,.arena-compare-initial{width:78px;height:78px;object-fit:contain;border-radius:7px}.arena-compare-initial{display:grid;place-items:center;background:#23384d;font-size:22px}
+.arena-compare-metrics{display:grid;gap:5px}.arena-stat-row{display:grid;grid-template-columns:minmax(0,1fr) 1.5fr minmax(0,1fr);align-items:center;gap:8px;text-align:center;border:1px solid var(--arena-line);background:#0d1c2a;border-radius:6px;padding:10px 12px;min-height:45px}.arena-stat-row>strong{font-size:18px;font-variant-numeric:tabular-nums;color:var(--arena-gold)}.arena-stat-row>strong:last-child{color:var(--arena-mint)}.arena-stat-row>div>span,.arena-stat-row>span{color:var(--arena-sub);font-size:12px}.arena-metric-bars{display:grid;grid-template-columns:1fr 1fr;height:5px;margin:7px auto 0;gap:4px;background:#2c3c4b;border-radius:4px;overflow:hidden}.arena-metric-bars i{display:block;background:var(--arena-gold);justify-self:end;border-radius:3px}.arena-metric-bars i:last-child{background:var(--arena-mint);justify-self:start}
+.arena-form{display:flex;justify-content:center;gap:3px;flex-wrap:wrap}.arena-form span{font-size:10px!important;font-weight:900;border-radius:3px;background:#344357;padding:5px;color:#dce7ef!important}.arena-form span.arena-form-W{background:#215c51;color:#bbf6d5!important}.arena-form span.arena-form-L{background:#633846;color:#ffd9e0!important}
+@media(max-width:700px){.cstt-arena-intro{grid-template-columns:1fr;padding:20px 16px;gap:18px}.cstt-arena-intro-mark{display:none}.cstt-arena-intro-side{justify-items:stretch}.cstt-arena-intro-logos{justify-content:flex-start}.cstt-arena-shortcuts a{flex-basis:100%}.cstt-arena-page-head{gap:7px}.cstt-arena-season{padding:7px;font-size:10px}.cstt-arena-season strong{font-size:13px}.arena-award-hero>div{grid-template-columns:42px minmax(0,1fr);padding:10px;gap:3px 6px}.arena-award-hero img{width:42px;height:42px}.arena-award-hero strong{font-size:19px}.arena-award-hero span{font-size:10px}.arena-section-heading h2{font-size:15px!important}.arena-award-row.arena-player-award{grid-template-columns:27px minmax(0,1fr) 48px 48px;gap:4px}.arena-award-row b{font-size:10px}.arena-compare-selects{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:5px}.arena-stat-row{padding:8px 4px;gap:4px}.arena-stat-row>strong{font-size:14px}.arena-stat-row>div>span,.arena-stat-row>span{font-size:10px}}
 </style>
