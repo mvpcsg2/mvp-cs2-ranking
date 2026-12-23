@@ -16190,6 +16190,74 @@ html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.te
  }
 }
 </style>
+<style id="cstt-standard-page-palette">
+/* Preserve the independent ranking, team, tournament and other special workspaces. */
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette]{
+ --cstt-page:#101d2b;--cstt-panel:#152638;--cstt-card:#1a2e42;--cstt-raised:#233b51;
+ --cstt-hover:#28445d;--cstt-border:#38536c;--cstt-fg:#edf4fc;--cstt-secondary:#b3c5d8;
+ --cstt-link:#a7d2fa;--cstt-primary:#e7ad73;--cstt-primary-ink:#17202b;
+ --cstt-selected:#403326;--cstt-selected-ink:#f4c88e;--cstt-selected-border:#906b46;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #rankingPanel:has(>#mainWorkspace:not(.hidden)){
+ background:#101e2d!important;border-color:#314a62!important;color:var(--cstt-fg)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel{
+ --arena-panel:#192d40;--arena-card:#20364b;--arena-raised:#29465e;
+ --arena-line:#3b536b;--arena-text:#edf4fc;--arena-muted:#b3c5d8;--arena-teal:#81d9c6;--arena-accent:#e7ad73;
+ background:var(--cstt-panel)!important;border-color:var(--cstt-border)!important;color:var(--cstt-fg)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog,.hltv-match-workspace):not(.tourney-results-page),
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel:has(>#globalMatchesList){
+ background:transparent!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(.page-head,.help-header,.myhud-import-header,.news-hub-hero,.social-page-head){
+ background:#1b3045!important;border-color:#38536c!important;color:#edf4fc!important;box-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(.page-intro,.sub,.notice,.help-empty,.stream-empty){color:#b3c5d8!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(.panel,.top-player-row,.stream-card,.news-hub-card,.news-card,.player-profile-stat,.player-match-rail-card,.player-career-team-card,.social-player-card,.social-team-card,.social-side-card,.social-chat-panel,.social-post,.moderation-card,.cstt-metric-card,.hltv-map-card,.hltv-info-card,.global-match-card,.match-card){
+ background:#1a2e42!important;border-color:#38536c!important;color:#edf4fc!important;box-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(.match-card-head,.global-match-head,.cstt-player-table-head,.player-rating-summary-head,.cstt-hltv-newsbar){
+ background:#233b51!important;border-color:#38536c!important;color:#edf4fc!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(.top-player-row,.stream-card,.news-hub-card,.global-match-card,.match-card):is(:hover,:focus-visible){
+ background:#243e55!important;border-color:#52728c!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select){
+ background-color:#101e2e!important;color:#edf4fc!important;border-color:#405e77!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(input,textarea)::placeholder{color:#9aaec3!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel select option{background:#152638;color:#edf4fc}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel .btn:not(.primary):not(.danger):not(.tourney-danger-btn):not(.active){
+ background:#233b51!important;border-color:#405e77!important;color:#edf4fc!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(.btn.primary,#resultsRefresh){background:#e7ad73!important;border-color:#e7ad73!important;color:#17202b!important;-webkit-text-fill-color:currentColor!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace :is(.cstt-results-filters,.cstt-result-row){
+ background:#1a2e42!important;border-color:#38536c!important;color:#edf4fc!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace .cstt-result-day h3{
+ background:#1d344a!important;border-color:#3c566d!important;color:#c6d9eb!important;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace .cstt-result-row:is(:hover,:focus-visible){background:#29445c!important;border-color:#58758b!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score{background:#101f30!important;color:#e5eff9!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score>b.is-win{color:#8ce4ba!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score>b.is-loss{color:#f3a5ab!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace :is(.cstt-result-event,.cstt-result-bo,.cstt-results-filters label){color:#b3c5d8!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-results-workspace .cstt-result-team{color:#edf4fc!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-page{
+ --home-surface:#192c3f;--home-head:#233b51;--home-line:#38536c;--home-hover:#28445d;--home-ink:#edf4fc;--home-ad-bg:#142537;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-side-box,.cstt-hltv-newslist,.cstt-home-news-panel){background:#192c3f!important;border-color:#38536c!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-side-box h3,.cstt-hltv-newsbar){background:#233b51!important;border-color:#38536c!important;color:#edf4fc!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #rankingPanel #mainWorkspacePanel.cstt-live-workspace .mvp-live-hub{
+ background:#152638!important;border-color:#38536c!important;box-shadow:none!important;
+ --live-bg:#101d2b;--live-panel:#1a2e42;--live-line:#38536c;--live-text:#edf4fc;--live-muted:#b3c5d8;
+}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel :is(.mvp-live-card,.mvp-live-empty,.mvp-live-no-cards,.mvp-live-admin){background:#1a2e42!important;border-color:#38536c!important;color:#edf4fc!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel .mvp-live-card.is-selected{background:#28445d!important;border-color:#e7ad73!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card{background:#1a2e42!important;border-color:#38536c!important}
+html.mvp-esports-2 body[data-theme][data-design][data-cstt-standard-palette] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card:is(:hover,:focus-visible){background:#28445d!important;border-color:#6dafa9!important}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -19397,6 +19465,11 @@ function teamRoutePath(team,suffix=''){
 function playerRoutePath(nickname){
   return '/players/'+encodeURIComponent(String(nickname||'').trim());
 }
+function csttSyncWorkspacePalette(){
+  const section=window.location.pathname.split('/').filter(Boolean)[0]||'home';
+  const standard=['home','results','matches','live','myhud-imports','streams','players','player-directory','news','social','about','awards','analytics','transfers','management'];
+  document.body.toggleAttribute('data-cstt-standard-palette',standard.includes(section));
+}
 function navigateAppRoute(path,{replace=false}={}){
   if(!appRouterReady||appRouterApplying||!path)return;
   let next=String(path);
@@ -19404,6 +19477,7 @@ function navigateAppRoute(path,{replace=false}={}){
   next=next.replace(/\/{2,}/g,'/').replace(/\/+$/,'')||'/';
   if(window.location.pathname===next&&!window.location.search)return;
   window.history[replace?'replaceState':'pushState']({csttRoute:true},'',next);
+  csttSyncWorkspacePalette();
 }
 function parseAppRoute(){
   const parts=String(window.location.pathname||'/').split('/').filter(Boolean).map(routeDecodePart);
@@ -19792,6 +19866,7 @@ function openHomePageEditor(){
  };
 }
 async function renderAppRoute(){
+  csttSyncWorkspacePalette();
   const route=parseAppRoute();
   appRouterApplying=true;
   try{
