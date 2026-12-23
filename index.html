@@ -16164,6 +16164,32 @@ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news:has(#mainWor
   html body[data-theme][data-design] .mvp-news-rail .news-rail-section>:is(#transferNews,#banNews){max-height:300px!important}
 }
 </style>
+<style id="cstt-ranking-edge-logos">
+/* Only ranking rows: remove the decorative backing and use almost the full row height. */
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .teaminfo>.logo{
+ --cstt-ranking-logo-size:45px;
+ width:var(--cstt-ranking-logo-size)!important;height:var(--cstt-ranking-logo-size)!important;
+ min-width:var(--cstt-ranking-logo-size)!important;max-width:var(--cstt-ranking-logo-size)!important;
+ min-height:var(--cstt-ranking-logo-size)!important;max-height:var(--cstt-ranking-logo-size)!important;
+ flex:0 0 var(--cstt-ranking-logo-size)!important;aspect-ratio:1/1;box-sizing:border-box!important;
+ padding:0!important;margin-block:-5px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .teaminfo>.logo>img{
+ width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+ display:block!important;object-fit:contain!important;object-position:center!important;
+ background:transparent!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+@media(min-width:1120px){
+ html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .teaminfo>.logo{
+ --cstt-ranking-logo-size:54px;margin-block:-8px!important;
+ }
+}
+@media(max-width:650px){
+ html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .teaminfo>.logo{
+ --cstt-ranking-logo-size:38px;margin-block:-3px!important;
+ }
+}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
