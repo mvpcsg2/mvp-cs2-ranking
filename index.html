@@ -17624,7 +17624,7 @@ function openTeamProfile(t){
       <div id="teamTournamentAwards" class="player-hltv-awards-strip player-hltv-awards-strip-full team-profile-awards-strip" data-team-id="${esc(t.id)}"><div class="player-trophies"><div class="player-trophies-empty">Загружаем награды команды…</div></div></div>
     </section>
     <aside class="cstt-team-ad-space" aria-label="Рекламное место CSTT"><div class="cstt-team-ad-mark" aria-hidden="true">CSTT</div><div><strong>Рекламное место</strong><small>Партнёры CSTT</small></div></aside>
-    <div class="hltv-profile-tabs team-profile-tabs"><button type="button" class="active" data-team-tab="info">Info</button><button type="button" data-team-tab="teams">Teams</button><button id="openTeamMatchHistory" type="button">История боёв</button></div>
+    <div class="hltv-profile-tabs team-profile-tabs"><button type="button" data-team-tab="info">Info</button><button type="button" class="active" data-team-tab="teams">Teams</button><button id="openTeamMatchHistory" type="button">История боёв</button></div>
     ${archived?'':'<div class="hltv-roster-caption">СОСТАВ КОМАНДЫ <span>Нажми на игрока, чтобы открыть профиль</span></div>'}
     ${archived?'':'<div class="hltv-roster-list">'+Array.from({length:5},(_,n)=>{
       const player=roster[n];
@@ -17686,10 +17686,10 @@ function setupTeamProfileTabs(team,archived){
   if(!root||!tabs)return;
   const oldCaption=root.querySelector(":scope > .hltv-roster-caption");
   const oldRoster=root.querySelector(":scope > .hltv-roster-list");
-  const info=document.createElement("section");info.className="team-profile-tab-panel";info.dataset.teamPanel="info";
+  const info=document.createElement("section");info.className="team-profile-tab-panel";info.dataset.teamPanel="info";info.hidden=true;
   const created=team.created_at?new Date(team.created_at).toLocaleDateString("ru-RU"):"—";
   info.innerHTML='<div class="team-profile-info-grid"><div><small>СТАТУС КОМАНДЫ</small><strong>'+(archived?"Распущена":"Действующая")+'</strong></div><div><small>ДАТА СОЗДАНИЯ</small><strong>'+esc(created)+'</strong></div></div>'+(archived?'<p class="team-profile-info-note">Команда сохранена в архиве. Логотип, достижения и история доступны всем посетителям.</p>':'');
-  const panel=document.createElement("section");panel.className="team-profile-tab-panel";panel.dataset.teamPanel="teams";panel.hidden=true;
+  const panel=document.createElement("section");panel.className="team-profile-tab-panel";panel.dataset.teamPanel="teams";panel.hidden=false;
   if(oldCaption)panel.appendChild(oldCaption);if(oldRoster)panel.appendChild(oldRoster);
   const registered=root.querySelector(".registered-team-members");if(registered)panel.appendChild(registered);
   const historyBlock=document.createElement("div");historyBlock.id="teamHistoryPanel";historyBlock.className="team-history-panel";historyBlock.innerHTML='<div class="player-trophies-empty">Загружаем историю состава…</div>';
