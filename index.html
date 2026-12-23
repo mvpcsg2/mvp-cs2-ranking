@@ -22083,13 +22083,21 @@ async function loadGlobalMatches(){
   const teamMap=new Map(teams.map(t=>[String(t.id),t]));
   const sorted=[...data].sort((a,b)=>{const as=a.match_status==='scheduled'?0:1,bs=b.match_status==='scheduled'?0:1;return as-bs||(as===0?new Date(a.played_at)-new Date(b.played_at):new Date(b.played_at)-new Date(a.played_at))});
   host.className='match-list';
+  let arenaPreviousGroup=null;
   host.innerHTML=sorted.map(m=>{
     const home=teamMap.get(String(m.team_id)),away=teamMap.get(String(m.opponent_team_id));
     const homeName=home?.name||'Команда';const awayName=away?.name||m.opponent_name||'Соперник';
     const badge=t=>t?.logo?`<img src="${esc(t.logo)}" alt="">`:`<span style="width:34px;height:34px;display:grid;place-items:center;border:1px solid #e3e7eb;border-radius:6px;font-size:10px">${esc(t?.tag||t?.name?.slice(0,3)||'CS2')}</span>`;
     const scheduled=m.match_status==='scheduled';
+    const group=scheduled?'scheduled':'completed';
+    const groupLabels={ru:['Запланированные матчи','Завершённые матчи'],en:['Upcoming matches','Completed matches'],de:['Anstehende Matches','Abgeschlossene Matches'],uk:['Майбутні матчі','Завершені матчі']};
+    const labels=groupLabels[document.documentElement.lang]||groupLabels.en;
+    const groupHeading=arenaPreviousGroup===group?'':`<h3 class="arena-match-group" data-arena-match-state="${group}">${esc(labels[scheduled?0:1])}</h3>`;
+    arenaPreviousGroup=group;
+    const scored=!scheduled&&m.team_score!=null&&m.opponent_score!=null;
+    const homeWon=scored&&Number(m.team_score)>Number(m.opponent_score),awayWon=scored&&Number(m.team_score)<Number(m.opponent_score);
     const when=m.played_at?new Date(m.played_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'Время не указано';
-    return `<article class="global-match-card global-match-card-clickable" data-open-match="${esc(m.id)}" tabindex="0" role="link" aria-label="Открыть матч ${esc(homeName)} против ${esc(awayName)}"><div class="global-match-head"><div class="global-match-team">${badge(home)}<span class="global-match-team-name">${esc(homeName)}</span></div><div class="global-match-vs">${scheduled?'VS':`<span class="global-match-score">${Number(m.team_score)} : ${Number(m.opponent_score)}</span>`}</div><div class="global-match-team">${badge(away)}<span class="global-match-team-name">${esc(awayName)}</span></div></div><div class="global-match-info"><span class="global-match-status">${scheduled?'Запланирован':'Завершён'}${m.ranking_team_delta!=null?' <span class="cstt-match-deltas" title="Изменение CSTT Points">CSTT '+csttRatingDeltaMarkup(m.ranking_team_delta)+' / '+csttRatingDeltaMarkup(m.ranking_opponent_delta)+'</span>':''}</span><span>${esc(when)}${m.map_name?' · '+esc(m.map_name):''}${m.tournament_name?' · '+esc(m.tournament_name):''}${m.bracket_match_key?' · '+esc('Сетка '+m.bracket_match_key+' · BO'+m.best_of):''}${m.has_bots?' · BOT':''}</span></div>${can('manage_matches')?`<div class="global-match-actions"><button class="btn" type="button" data-edit-global-match="${m.id}">Редактировать</button>${!scheduled?`<button class="btn" type="button" data-edit-match-stats="${m.id}">Статистика игроков</button>`:''}<button class="btn" type="button" data-delete-global-match="${m.id}">Удалить</button></div>`:''}</article>`;
+    return groupHeading+`<article class="global-match-card global-match-card-clickable" data-arena-match-state="${group}" data-open-match="${esc(m.id)}" tabindex="0" role="link" aria-label="Открыть матч ${esc(homeName)} против ${esc(awayName)}"><div class="global-match-head"><div class="global-match-team${homeWon?' arena-match-winner':''}">${badge(home)}<span class="global-match-team-name">${esc(homeName)}</span></div><div class="global-match-vs">${scheduled?'VS':`<span class="global-match-score">${Number(m.team_score)} : ${Number(m.opponent_score)}</span>`}</div><div class="global-match-team${awayWon?' arena-match-winner':''}">${badge(away)}<span class="global-match-team-name">${esc(awayName)}</span></div></div><div class="global-match-info"><span class="global-match-status">${scheduled?'Запланирован':'Завершён'}${m.ranking_team_delta!=null?' <span class="cstt-match-deltas" title="Изменение CSTT Points">CSTT '+csttRatingDeltaMarkup(m.ranking_team_delta)+' / '+csttRatingDeltaMarkup(m.ranking_opponent_delta)+'</span>':''}</span><span>${esc(when)}${m.map_name?' · '+esc(m.map_name):''}${m.tournament_name?' · '+esc(m.tournament_name):''}${m.bracket_match_key?' · '+esc('Сетка '+m.bracket_match_key+' · BO'+m.best_of):''}${m.has_bots?' · BOT':''}</span></div>${can('manage_matches')?`<div class="global-match-actions"><button class="btn" type="button" data-edit-global-match="${m.id}">Редактировать</button>${!scheduled?`<button class="btn" type="button" data-edit-match-stats="${m.id}">Статистика игроков</button>`:''}<button class="btn" type="button" data-delete-global-match="${m.id}">Удалить</button></div>`:''}</article>`;
   }).join('');
   host.querySelectorAll('[data-open-match]').forEach(card=>{const open=()=>openMatchDetail(card.dataset.openMatch);card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
   if(can('manage_matches')){host.querySelectorAll('[data-edit-global-match]').forEach(b=>b.onclick=()=>editGlobalMatch(data.find(m=>String(m.id)===b.dataset.editGlobalMatch)));host.querySelectorAll('[data-edit-match-stats]').forEach(b=>b.onclick=()=>{const m=data.find(x=>String(x.id)===b.dataset.editMatchStats);const home=teams.find(t=>String(t.id)===String(m?.team_id));if(home)editTeamMatch(home,m)});host.querySelectorAll('[data-delete-global-match]').forEach(b=>b.onclick=async()=>{if(!confirm('Удалить этот матч и связанную статистику? Если он привязан к сетке, его слот освободится; зависимые результаты защищены.'))return;const {error}=await client.from('team_matches').delete().eq('id',b.dataset.deleteGlobalMatch);if(error){alert('Не удалось удалить матч: '+niceError(error));return}clForgetMatch(b.dataset.deleteGlobalMatch,true);refreshLobbyNotifications();await loadGlobalMatches()})}
@@ -26863,4 +26871,139 @@ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .cstt-compa
 }
 
 html:not(.mvp-esports-2) #arenaRankEmpty{display:none!important}
+</style>
+
+<style id="cstt-arena-match-catalog-v5">
+
+/* Arena 5: match hub, result archive and player catalog. */
+.arena-match-group{display:none}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog,.hltv-match-workspace),
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:has(>#globalMatchesList){
+ --arena-panel:#111e2c;--arena-card:#172638;--arena-raised:#20334a;
+ --arena-line:#2c4054;--arena-text:#f0f5fc;--arena-muted:#a8bbce;--arena-teal:#68d6c6;--arena-accent:#f0ad72;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog),
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:has(>#globalMatchesList){
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog)>.page-head,
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:has(>#globalMatchesList)>.page-head{
+ background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0 15px!important;margin:0!important;gap:12px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog)>.page-head h2,
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:has(>#globalMatchesList)>.page-head h2{
+ font-size:clamp(23px,2.4vw,36px)!important;font-weight:800!important;letter-spacing:-.04em!important;line-height:1.15!important;color:var(--arena-text)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog)>.page-head .page-intro,
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:has(>#globalMatchesList)>.page-head .page-intro{color:var(--arena-muted)!important;font-size:12px!important;margin-top:5px!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList>.arena-match-group{
+ display:flex;align-items:center;gap:12px;margin:12px 0 3px;padding:0;font-size:12px;font-weight:750;color:var(--arena-muted);letter-spacing:.045em;
+}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList>.arena-match-group:after{content:"";height:1px;flex:1;background:var(--arena-line)}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList>.arena-match-group[data-arena-match-state=scheduled]{color:var(--arena-accent)}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList>.global-match-card{
+ background:var(--arena-panel)!important;border:1px solid var(--arena-line)!important;border-radius:8px!important;box-shadow:none!important;overflow:hidden!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList>.global-match-card[data-arena-match-state=scheduled]{border-inline-start:3px solid var(--arena-accent)!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList>.global-match-card:is(:hover,:focus-visible){border-color:#5b8299!important;background:var(--arena-card)!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-head{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(70px,100px) minmax(0,1fr)!important;
+ background:var(--arena-card)!important;box-shadow:none!important;border:0!important;align-items:center!important;padding:12px 14px!important;gap:8px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team{min-width:0!important;gap:9px!important;align-items:center!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team:last-child{justify-content:flex-end!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team img{width:34px!important;height:34px!important;object-fit:contain!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team-name{font-size:14px!important;line-height:1.2!important;overflow-wrap:anywhere!important;color:var(--arena-text)!important;font-weight:700!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team.arena-match-winner .global-match-team-name{color:var(--arena-teal)!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-vs{
+ justify-self:stretch!important;text-align:center!important;padding:8px 4px!important;border-radius:6px!important;background:#0d1926!important;color:var(--arena-muted)!important;font-weight:700!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-score{font-variant-numeric:tabular-nums;font-size:19px!important;color:var(--arena-text)!important;font-weight:800!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-info{
+ display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px 12px!important;padding:7px 12px!important;background:var(--arena-panel)!important;
+ color:var(--arena-muted)!important;border-top:1px solid var(--arena-line)!important;font-size:11px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-status{
+ color:var(--arena-teal)!important;font-size:10px!important;letter-spacing:.025em!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList [data-arena-match-state=scheduled] .global-match-status{color:var(--arena-accent)!important}
+html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-actions{padding:5px 10px 8px!important;background:var(--arena-panel)!important;border:0!important;gap:5px!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:has(>#globalMatchesList)>.matches-admin-tools{padding:0 0 8px!important;gap:5px!important;background:transparent!important;border:0!important}
+/* Match details: clear scoreboard, neutral stats and high contrast. */
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.hltv-match-workspace .hltv-match-page-v2{
+ --m-card:var(--arena-panel);--m-line:var(--arena-line);--m-muted:var(--arena-muted);--m-soft:var(--arena-card);--m-text:var(--arena-text);color:var(--arena-text)!important;background:transparent!important;padding:0!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-match-topline{
+ border:1px solid var(--arena-line)!important;border-radius:8px 8px 0 0!important;background:#142234!important;color:var(--arena-muted)!important;padding:12px 14px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-scoreboard{
+ background:radial-gradient(ellipse at 50% 0%,#263d55,#101e2d 80%)!important;border-color:var(--arena-line)!important;padding:26px 18px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-country-bg{opacity:.55!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-country-bg.home::after{background:linear-gradient(90deg,transparent,#142334 96%)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-country-bg.away::after{background:linear-gradient(270deg,transparent,#142334 96%)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-name{color:var(--arena-text)!important;font-size:clamp(15px,2.1vw,25px)!important;letter-spacing:-.02em!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-value{font-size:clamp(32px,5vw,62px)!important;color:var(--arena-text)!important;letter-spacing:-.05em!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 :is(.hltv-score-date,.hltv-score-event,.hltv-score-team>small){color:var(--arena-muted)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-status.finished{color:var(--arena-teal)!important;background:#153e39!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-status.upcoming{color:var(--arena-accent)!important;background:#483722!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-match-anchor-nav{
+ background:var(--arena-panel)!important;border:1px solid var(--arena-line)!important;border-radius:0 0 8px 8px!important;margin-bottom:12px!important;gap:4px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-match-anchor-nav a{color:var(--arena-muted)!important;border-radius:5px!important;font-weight:650!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-match-anchor-nav a:hover{color:var(--arena-teal)!important;background:#23384a!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 :is(.hltv-match-section,.hltv-info-card,.hltv-mvp-card,.hltv-lineup-team){
+ background:var(--arena-panel)!important;border-color:var(--arena-line)!important;border-radius:8px!important;box-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-section-heading h3{color:var(--arena-text)!important;font-size:18px!important;letter-spacing:-.025em!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 :is(.hltv-section-kicker,.hltv-section-meta){color:var(--arena-teal)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 :is(.hltv-overview-tiles>div,.hltv-lineup-team>header,.hltv-mvp-numbers>div){background:var(--arena-card)!important;border-color:var(--arena-line)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 #matchStats table{border-collapse:collapse!important;font-variant-numeric:tabular-nums}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 #matchStats :is(td,th){border-color:var(--arena-line)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 #matchStats th{background:#203348!important;color:var(--arena-muted)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 #matchStats tbody tr:nth-child(2n) td{background:#172637!important}
+/* Results and directory: use existing filters and keep data intact. */
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog) :is(.cstt-results-filters,.cstt-directory-controls){
+ background:var(--arena-panel)!important;border:1px solid var(--arena-line)!important;border-radius:8px!important;box-shadow:none!important;padding:12px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel:is(.cstt-results-workspace,.cstt-player-catalog) :is(.cstt-results-filters,.cstt-directory-controls) :is(input,select){
+ background:#0d1926!important;border:1px solid #34495c!important;border-radius:6px!important;color:var(--arena-text)!important;min-height:36px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-day{gap:4px!important;margin:14px 0 20px!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-day h3{
+ background:transparent!important;border:0!important;border-bottom:1px solid var(--arena-line)!important;border-radius:0!important;font-size:12px!important;color:var(--arena-muted)!important;padding:8px 2px!important;margin-bottom:3px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-row{
+ background:var(--arena-panel)!important;border:1px solid var(--arena-line)!important;border-radius:6px!important;box-shadow:none!important;min-height:49px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-row:is(:hover,:focus-visible){background:var(--arena-raised)!important;border-color:#58758b!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score{background:#0d1926!important;padding:7px 3px!important;font-size:17px!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score>b.is-win{color:var(--arena-teal)!important;-webkit-text-fill-color:currentColor!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .cstt-result-score>b.is-loss{color:#e998a0!important;-webkit-text-fill-color:currentColor!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-grid{gap:9px!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card{
+ background:linear-gradient(110deg,#142335 45%,#21364a)!important;border:1px solid var(--arena-line)!important;border-radius:8px!important;box-shadow:none!important;min-height:118px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card:is(:hover,:focus-visible){
+ background:linear-gradient(110deg,#20364a 45%,#274657)!important;border-color:var(--arena-teal)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card-copy{gap:5px!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card-copy>strong{font-size:15px!important;letter-spacing:-.02em!important;color:var(--arena-text)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card-copy .cstt-directory-team{color:var(--arena-teal)!important;font-weight:650!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-alphabet button{background:#132235!important;border-color:var(--arena-line)!important;color:var(--arena-muted)!important;min-height:32px!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-alphabet button.active{background:var(--arena-teal)!important;color:#10242a!important;border-color:var(--arena-teal)!important}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-status{color:var(--arena-muted)!important;margin:11px 0!important}
+@media(max-width:640px){
+ html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-head{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr)!important;padding:9px 5px!important;gap:4px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team{gap:4px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team img{width:24px!important;height:24px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-team-name{font-size:11px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #globalMatchesList .global-match-score{font-size:14px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-scoreboard{padding:15px 7px!important;gap:6px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-name{font-size:12px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .hltv-match-page-v2 .hltv-score-value{font-size:30px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card{min-height:100px!important}
+ html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card-copy>strong{font-size:12px!important}
+}
 </style>
