@@ -16261,6 +16261,19 @@ html.mvp-esports-2 body[data-theme][data-design]:where(:has(#mainWorkspace:not(.
 html.mvp-esports-2 body[data-theme][data-design]:where(:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace))[data-cstt-standard-palette] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card{background:#1a2e42!important;border-color:#38536c!important}
 html.mvp-esports-2 body[data-theme][data-design]:where(:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace))[data-cstt-standard-palette] #mainWorkspacePanel.cstt-player-catalog .cstt-directory-card:is(:hover,:focus-visible){background:#28445d!important;border-color:#6dafa9!important}
 </style>
+
+<style id="cstt-transfer-ban-readable-type">
+@media (min-width:981px) and (hover:hover) and (pointer:fine){
+  .news-rail-section:has(> :is(#transferNews,#banNews)) .news-rail-head{font-size:13px!important}
+  #transferNews .news-rail-item,#banNews .news-rail-item,#banNews .news-rail-item strong{font-size:14px!important;line-height:1.35!important}
+  :is(#transferNews,#banNews) :is(.news-player-chip,.news-team-chip,.news-no-team-chip) span:last-child{font-size:12px!important;max-width:100%!important;line-height:1.25!important}
+  #transferNews .news-player-chip{width:72px!important}
+  #transferNews .news-transfer-visual{grid-template-columns:74px minmax(0,1fr)!important}
+  #banNews .news-ban-visual :is(.news-player-chip,.news-team-chip){width:76px!important;flex-basis:76px!important}
+  :is(#transferNews,#banNews) :is(.news-rail-meta,.news-rail-reason,.news-transfer-status,.news-banned-label,.news-transfer-admin button){font-size:12px!important;line-height:1.3!important}
+  #allTransfersBtn{font-size:13px!important}
+}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
