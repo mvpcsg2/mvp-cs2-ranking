@@ -10254,12 +10254,12 @@ html body #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .
 }
 </style>
 <style id="mvp-match-banner-avatar-position-fix">
-/* Enlarge and lift portraits slightly, staying behind the team-name strip. */
+/* Keep portrait size and anchor the images flush to the lower edge of the match banner. */
 .cstt-hltv-match-playerline{bottom:0!important}
-.cstt-hltv-match-player img{height:106.48%!important;bottom:8%!important}
+.cstt-hltv-match-player img{height:106.48%!important;bottom:0!important}
 @media(max-width:600px){
   .cstt-hltv-match-playerline{bottom:0!important}
-  .cstt-hltv-match-player img{height:106.48%!important;bottom:8%!important}
+  .cstt-hltv-match-player img{height:106.48%!important;bottom:0!important}
 }
 </style>
 <style id="mvp-match-center-transparent-background">
@@ -18233,7 +18233,6 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             ${ageHtml}
             ${careerRetired?'<div class="player-hltv-detail-row"><span>Статус карьеры</span><strong>Карьера завершена</strong></div>':''}
             ${teamLine}
-            <section class="cstt-game-links" id="csttPlayerGameLinks" hidden></section><div class="cstt-career-control" id="csttPlayerCareerPanel" hidden></div>
             <div class="player-hltv-detail-row"><span>Prize money (?)</span><strong>${formatPrizeMoney(profilePrizeMoney)}</strong></div>
             <div class="player-hltv-detail-row player-hltv-achievements-row player-hltv-achievements-row-compact"><span>Player achievements</span><strong>${playerAchievementsHtml}</strong></div>
             ${top20Html}
@@ -18280,7 +18279,6 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Назад к рейтингу</button></div>`,true,'hltv-player-profile-page');
     document.getElementById('mainWorkspacePanel').classList.add('player-profile-modal');
     setupPlayerCareerTabs(nickname,player);
-    if(player?.id&&!isViewingHistoricalData()){csttMountCareerPanel(document.getElementById('csttPlayerCareerPanel'),player.id);csttMountGameLinks(document.getElementById('csttPlayerGameLinks'),player.id,data=>{Object.assign(player,{faceit_nickname:data.faceit_nickname,faceit_elo:data.faceit_elo,faceit_profile_url:data.faceit_profile_url});});}
     document.querySelectorAll('#mainWorkspacePanel [data-open-match]').forEach(card=>{const open=()=>{const id=card.dataset.openMatch,m=data.find(x=>String(x.id)===id);if(!isViewingHistoricalData()&&m?.match_status==='scheduled'&&currentUser&&(admin||csttLobbyMatches.some(x=>x.id===id)))openCsttLobby(id);else openMatchDetail(id);};card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
     // The HLTV-style profile header keeps the portrait aligned with the identity block.
     document.getElementById('closePlayerProfile').onclick=closeMainWorkspace;
@@ -19348,7 +19346,7 @@ function authModal(mode='login',forceLogin=false){
   if(currentUser&&!forceLogin&&mode!=='register'){
     const usernameAvailableAt=currentUser.username_changed_at?new Date(new Date(currentUser.username_changed_at).getTime()+30*24*60*60*1000):null;
     const usernameLocked=Boolean(usernameAvailableAt&&usernameAvailableAt>Date.now());
-    modal(`<h2>Профиль</h2><p><b>${esc(currentUser.username)}</b></p><p>${esc(currentUser.email||'')}</p><form id="profileUsernameForm" class="social-account-username-form"><h4>Изменить никнейм</h4><p>Никнейм можно менять один раз в 30 дней. 3–20 символов: только английские буквы и цифры.</p><input id="profileUsernameInput" maxlength="20" minlength="3" pattern="[A-Za-z0-9]{3,20}" title="Никнейм: от 3 до 20 символов, только английские буквы и цифры." required value="${esc(currentUser.username||'')}"><small id="profileUsernameCooldown">${usernameLocked?'Следующая смена доступна: '+usernameAvailableAt.toLocaleString('ru-RU'):'Смена никнейма доступна сейчас.'}</small><button class="btn" id="profileUsernameSave" type="submit" ${usernameLocked?'disabled':''}>Изменить никнейм</button></form><section class="cstt-game-links" id="csttAccountGameLinks"></section><p style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0">Роль: <b>${admin?'Администратор':moderator?'Модератор':'Пользователь'}</b>${!admin?'<button class="btn" id="openCaptainPanel" style="margin-left:4px;white-space:nowrap">Управление командой</button>':''}</p>${moderator?`<p class="notice">Разрешения: ${Object.keys(MOD_PERMISSION_LABELS).filter(k=>userPermissions[k]).map(k=>MOD_PERMISSION_LABELS[k]).join(' · ')||'нет выданных разрешений'}</p>`:admin?'<p class="notice">У тебя полный доступ к управлению проектом.</p>':'<p class="notice">Ты можешь просматривать общий рейтинг и пользоваться чатом помощи.</p>'}<div class="cstt-career-control" id="csttAccountCareerPanel" hidden></div><div class="modalfoot"><button class="btn" id="profileClose">Закрыть</button><button class="btn" id="profileAccounts">Сменить аккаунт</button><button class="btn primary" id="profileLogout">Выйти из аккаунта</button></div>`);document.getElementById('profileClose').onclick=closeModal;document.getElementById('profileAccounts').onclick=openAccountSwitcher;const captainBtn=document.getElementById('openCaptainPanel');if(captainBtn)captainBtn.onclick=openCaptainPanel;document.getElementById('profileLogout').onclick=signOut;csttMountCareerPanel(document.getElementById('csttAccountCareerPanel'));csttMountGameLinks(document.getElementById('csttAccountGameLinks'));
+    modal(`<h2>Профиль</h2><p><b>${esc(currentUser.username)}</b></p><p>${esc(currentUser.email||'')}</p><form id="profileUsernameForm" class="social-account-username-form"><h4>Изменить никнейм</h4><p>Никнейм можно менять один раз в 30 дней. 3–20 символов: только английские буквы и цифры.</p><input id="profileUsernameInput" maxlength="20" minlength="3" pattern="[A-Za-z0-9]{3,20}" title="Никнейм: от 3 до 20 символов, только английские буквы и цифры." required value="${esc(currentUser.username||'')}"><small id="profileUsernameCooldown">${usernameLocked?'Следующая смена доступна: '+usernameAvailableAt.toLocaleString('ru-RU'):'Смена никнейма доступна сейчас.'}</small><button class="btn" id="profileUsernameSave" type="submit" ${usernameLocked?'disabled':''}>Изменить никнейм</button></form><section class="cstt-game-links" id="csttAccountGameLinks"></section><p style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:10px 0">Роль: <b>${admin?'Администратор':moderator?'Модератор':'Пользователь'}</b>${!admin?'<button class="btn" id="openCaptainPanel" style="margin-left:4px;white-space:nowrap">Управление командой</button>':''}</p>${moderator?`<p class="notice">Разрешения: ${Object.keys(MOD_PERMISSION_LABELS).filter(k=>userPermissions[k]).map(k=>MOD_PERMISSION_LABELS[k]).join(' · ')||'нет выданных разрешений'}</p>`:admin?'<p class="notice">У тебя полный доступ к управлению проектом.</p>':'<p class="notice">Ты можешь просматривать общий рейтинг и пользоваться чатом помощи.</p>'}<div class="modalfoot"><button class="btn" id="profileClose">Закрыть</button><button class="btn" id="profileAccounts">Сменить аккаунт</button><button class="btn primary" id="profileLogout">Выйти из аккаунта</button></div>`);document.getElementById('profileClose').onclick=closeModal;document.getElementById('profileAccounts').onclick=openAccountSwitcher;const captainBtn=document.getElementById('openCaptainPanel');if(captainBtn)captainBtn.onclick=openCaptainPanel;document.getElementById('profileLogout').onclick=signOut;csttMountGameLinks(document.getElementById('csttAccountGameLinks'));
     document.getElementById('profileUsernameForm').addEventListener('submit',async event=>{
       event.preventDefault();
       const button=document.getElementById('profileUsernameSave'),username=document.getElementById('profileUsernameInput').value.trim();
@@ -23934,6 +23932,24 @@ async function deleteTransferNews(id,host){
   else if(host?.id==='newsHubContent')await loadNewsHubItems(newsCenterFilter);
   else await loadNewsRail();
 }
+function banAdminAction(row){
+  if(!can('manage_news')||!row.id||!['player_banned','team_banned'].includes(row.event_type)||isViewingHistoricalData())return '';
+  return '<div class="news-transfer-admin news-ban-admin"><button type="button" data-delete-ban="'+esc(row.id)+'" data-ban-type="'+esc(row.event_type)+'" title="Удалить запись о блокировке (не снимает бан)">Удалить</button></div>';
+}
+async function deleteBanNews(id,eventType,host,button){
+  if(!can('manage_news')||!id||!['player_banned','team_banned'].includes(eventType)||isViewingHistoricalData())return;
+  if(!confirm('Удалить эту запись из истории блокировок? Сама блокировка останется в силе.'))return;
+  if(button)button.disabled=true;
+  try{
+    const {error}=await client.from('mvp_site_news').delete().eq('id',id).eq('event_type',eventType);
+    if(error)throw error;
+    await loadNewsRail();
+    if(host?.id==='newsHubContent')await loadNewsHubItems(newsCenterFilter);
+  }catch(error){
+    alert('Не удалось удалить запись: '+niceError(error));
+    if(button)button.disabled=false;
+  }
+}
 function banHeadline(row){
   if(row.event_type==='team_banned'){
     const id=row.team_id||row.team_snapshot_id||'';
@@ -23944,6 +23960,7 @@ function banHeadline(row){
 function wireNewsActions(host){
   if(!host)return;
   host.querySelectorAll('[data-delete-transfer]').forEach(btn=>{btn.onclick=()=>deleteTransferNews(btn.dataset.deleteTransfer,host);});
+  host.querySelectorAll('[data-delete-ban]').forEach(btn=>{btn.onclick=()=>deleteBanNews(btn.dataset.deleteBan,btn.dataset.banType,host,btn);});
   host.querySelectorAll('[data-news-player]').forEach(btn=>{
     btn.onclick=()=>openPlayerProfile(btn.dataset.newsPlayer||'',btn.dataset.newsPhoto||'');
     const img=btn.querySelector('.news-player-avatar');
@@ -23988,7 +24005,7 @@ async function loadNewsRail(){
   syncNewsTransferAvatars(rows);
   const transferRows=rows.filter(x=>['player_released','player_transfer','player_rejoined','player_joined'].includes(x.event_type)),banRows=rows.filter(x=>['player_banned','team_banned'].includes(x.event_type));
   transfersHost.innerHTML=transferRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-transfer">${transferHeadline(row)}${transferAdminAction(row)}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Трансферных новостей пока нет.</div>';
-  bansHost.innerHTML=banRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-ban">${banHeadline(row)}${row.reason?`<span class="news-rail-reason">${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Блокировок пока нет.</div>';
+  bansHost.innerHTML=banRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-ban">${banHeadline(row)}${banAdminAction(row)}${row.reason?`<span class="news-rail-reason">${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Блокировок пока нет.</div>';
   wireNewsActions(transfersHost);wireNewsActions(bansHost);
 }
 async function openAllTransfers(){
@@ -24035,7 +24052,7 @@ function newsEditorialCard(row){
 function newsAutomaticCard(row){
   const isTransfer=['player_released','player_transfer','player_rejoined','player_joined'].includes(row.event_type);
   const heading=isTransfer?transferHeadline(row):banHeadline(row);
-  return `<article class="news-hub-event ${isTransfer?'news-kind-transfer':'news-kind-ban'}">${heading}${isTransfer?transferAdminAction(row):''}${row.reason?`<span class="news-rail-reason">Причина: ${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))} · ${isTransfer?'ТРАНСФЕР':'БЛОКИРОВКА'}</span></article>`;
+  return `<article class="news-hub-event ${isTransfer?'news-kind-transfer':'news-kind-ban'}">${heading}${isTransfer?transferAdminAction(row):banAdminAction(row)}${row.reason?`<span class="news-rail-reason">Причина: ${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))} · ${isTransfer?'ТРАНСФЕР':'БЛОКИРОВКА'}</span></article>`;
 }
 function newsPageCard(item){return item.kind==='editorial'?newsEditorialCard(item.row):newsAutomaticCard(item.row)}
 async function openNewsCenter(filter='all'){
