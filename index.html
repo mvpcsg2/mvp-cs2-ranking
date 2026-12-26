@@ -27866,3 +27866,24 @@ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-
 @media(max-width:1100px){.cstt-team-summary-grid[data-archived="false"],.cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:520px){.cstt-leader-settings{grid-template-columns:1fr}.cstt-team-summary-grid[data-archived="false"],.cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
+<style id="cstt-team-summary-layout-v2">
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team{container-type:inline-size}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-ranking.cstt-team-summary-grid[data-archived="false"]{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:5px!important;padding:7px!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-ranking.cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;padding:7px!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid[data-archived]>div{align-items:flex-start!important;justify-content:flex-start!important;min-height:62px!important;padding:9px 8px!important;border:1px solid var(--tp-border,var(--line))!important;border-radius:6px!important;background:var(--tp-surface,var(--panel))!important;gap:5px!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid[data-archived]>div>span{min-height:2.4em!important;display:flex!important;align-items:center!important;overflow-wrap:anywhere!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid[data-archived]>div>strong{font-size:18px!important;font-variant-numeric:tabular-nums}
+.cstt-team-summary-grid [data-cstt-winrate] small{white-space:normal!important;overflow-wrap:anywhere}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-leadership{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px;margin:7px 0}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-leader-card{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px}
+@container (max-width:760px){
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-ranking.cstt-team-summary-grid[data-archived="false"]{grid-template-columns:repeat(12,minmax(0,1fr))!important}
+.cstt-team-summary-grid[data-archived="false"]>div{grid-column:span 3}
+.cstt-team-summary-grid[data-archived="false"]>div:nth-child(n+5){grid-column:span 4}
+}
+@container (max-width:420px){
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-ranking.cstt-team-summary-grid[data-archived]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.cstt-team-summary-grid[data-archived]>div:nth-child(n){grid-column:auto}
+.cstt-team-summary-grid[data-archived]>div:last-child{grid-column:1/-1}
+}
+</style>
