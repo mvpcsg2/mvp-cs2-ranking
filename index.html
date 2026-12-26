@@ -16263,7 +16263,7 @@ html.mvp-esports-2 body[data-theme][data-design]:where(:has(#mainWorkspace:not(.
 </style>
 
 
-<style id="cstt-prize-admin-visibility">body.admin-ui-hidden .player-prize-money{display:none!important}</style>
+<style id="cstt-prize-admin-visibility">body.admin-ui-hidden .player-prize-money,html body.admin-ui-hidden #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-money,html body[data-theme][data-design].admin-ui-hidden .player-profile-modal .player-prize-money{display:none!important}</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -18298,7 +18298,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     document.getElementById('openPlayerFullStats')?.addEventListener('click',()=>setPlayerStatsTab(true));
     if(can('manage_trophies')&&document.getElementById('givePlayerTrophy')){document.getElementById('givePlayerTrophy').onclick=()=>openAwardTrophy(nickname,photo,team?.id||null)}
     if(can('manage_trophies')&&document.getElementById('givePlayerMvp')){document.getElementById('givePlayerMvp').onclick=()=>openAwardMvp(player,nickname,photo)}
-    if(admin&&!isSeasonReadOnly()&&document.getElementById('addPlayerPrizeMoney')){document.getElementById('addPlayerPrizeMoney').onclick=()=>openAwardPrizeMoney(nickname,photo,team?.id||null)}
+    if(admin&&adminUiEnabled&&!isSeasonReadOnly()&&document.getElementById('addPlayerPrizeMoney')){document.getElementById('addPlayerPrizeMoney').onclick=()=>openAwardPrizeMoney(nickname,photo,team?.id||null)}
     if(can('manage_players')&&document.getElementById('savePlayerRole')){
       document.getElementById('savePlayerRole').onclick=async()=>{
         const newRole=Array.from(document.querySelectorAll('input[name="playerRoleOption"]:checked')).map(input=>input.value).join(',');
@@ -18498,7 +18498,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       openMvpTopTenPanel();
     });
     document.querySelectorAll('[data-delete-trophy]').forEach(btn=>btn.onclick=async()=>{if(!can('manage_trophies')||!confirm('Убрать эту награду?'))return;const {error}=await client.from('player_trophies').delete().eq('id',btn.dataset.deleteTrophy);if(error){alert('Не удалось удалить награду: '+niceError(error));return}openPlayerProfile(nickname,photo)});
-    document.querySelectorAll('[data-delete-prize-money]').forEach(btn=>btn.onclick=async()=>{if(!admin||isSeasonReadOnly()||!confirm('Удалить эту запись о призовых?'))return;btn.disabled=true;const {error}=await client.from('player_prize_money').delete().eq('id',btn.dataset.deletePrizeMoney);if(error){alert('Не удалось удалить запись о призовых: '+niceError(error));btn.disabled=false;return}await openPlayerProfile(nickname,photo)});
+    document.querySelectorAll('[data-delete-prize-money]').forEach(btn=>btn.onclick=async()=>{if(!admin||!adminUiEnabled||isSeasonReadOnly()||!confirm('Удалить эту запись о призовых?'))return;btn.disabled=true;const {error}=await client.from('player_prize_money').delete().eq('id',btn.dataset.deletePrizeMoney);if(error){alert('Не удалось удалить запись о призовых: '+niceError(error));btn.disabled=false;return}await openPlayerProfile(nickname,photo)});
   }catch(err){showMainWorkspace(`<h2>Профиль игрока</h2><div class="help-empty">Не удалось загрузить профиль, статистику или награды. Проверь SQL-миграции игрока и матчей. Ошибка: ${esc(niceError(err))}</div><div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть</button></div>`,true);document.getElementById('closePlayerProfile').onclick=closeModal;}
 }
 async function openMvpTopTenPanel(){
@@ -18605,13 +18605,14 @@ function formatPrizeMoney(value){
   return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(amount);
 }
 async function openAwardPrizeMoney(nickname,photo,teamId){
-  if(!admin||isSeasonReadOnly())return;
+  if(!admin||!adminUiEnabled||isSeasonReadOnly())return;
   const teamOptions=teams.map(t=>`<option value="${t.id}" ${String(t.id)===String(teamId)?'selected':''}>${esc(t.name)}</option>`).join('');
   const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
   modal(`<h2>Добавить призовые деньги</h2><div class="notice">Игрок: <b>${esc(nickname)}</b></div><div class="field"><label for="prizeTournamentName">Название турнира</label><input id="prizeTournamentName" maxlength="100" placeholder="Например, MVP Winter Cup" required></div><div class="formrow"><div class="field"><label for="prizeAmount">Сумма призовых ($)</label><input id="prizeAmount" type="number" min="0.01" max="999999999" step="0.01" inputmode="decimal" placeholder="250.00" required></div><div class="field"><label for="prizeAwardedAt">Дата получения</label><input id="prizeAwardedAt" type="date" value="${today}" required></div></div><div class="field"><label for="prizeTeam">Команда</label><select id="prizeTeam"><option value="">Не указана</option>${teamOptions}</select></div><div class="notice">Сумма записывается в долларах США (USD). В профиле игрока она прибавится к общему заработку.</div><div class="modalfoot"><button class="btn" id="cancelPrizeMoney">Отмена</button><button class="btn primary" id="savePrizeMoney">Сохранить призовые</button></div>`,true);
   document.querySelector('#modalRoot .modal').classList.add('modal-page');
   document.getElementById('cancelPrizeMoney').onclick=()=>openPlayerProfile(nickname,photo);
   document.getElementById('savePrizeMoney').onclick=async()=>{
+    if(!admin||!adminUiEnabled||isSeasonReadOnly())return;
     const tournament_name=document.getElementById('prizeTournamentName').value.trim();
     const amountRaw=String(document.getElementById('prizeAmount').value||'').replace(',','.');
     const amount=Number(amountRaw),dateValue=document.getElementById('prizeAwardedAt').value,teamValue=document.getElementById('prizeTeam').value;
