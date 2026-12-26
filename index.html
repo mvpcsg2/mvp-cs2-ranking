@@ -19194,6 +19194,17 @@ async function uploadCsttJerseyImage(dataUrl){
   if(!data?.publicUrl)throw new Error('Не удалось получить ссылку на форму.');
   return data.publicUrl;
 }
+// Upload identical designs once; individual jersey prints use their own immutable URLs.
+async function uploadCsttJerseyBatch(indices,images){
+  const urls={},cache=new Map();
+  for(const i of indices){
+    const dataUrl=typeof images==='string'?images:images[i];
+    if(!/^data:image\/(?:webp|png);base64,/.test(String(dataUrl||'')))throw new Error('Не удалось создать изображение игрока.');
+    if(!cache.has(dataUrl))cache.set(dataUrl,await uploadCsttJerseyImage(dataUrl));
+    urls[i]=cache.get(dataUrl);
+  }
+  return urls;
+}
 function bindCsttJerseyStudio(hostId,buttonId,config){
   const host=document.getElementById(hostId),button=document.getElementById(buttonId);
   if(!host||!button)return ()=>{};
@@ -19202,7 +19213,7 @@ function bindCsttJerseyStudio(hostId,buttonId,config){
     if(!window.CSTTJersey){alert('Конструктор пока не загрузился. Обнови страницу.');return;}
     host.hidden=!host.hidden;button.setAttribute('aria-expanded',String(!host.hidden));
     if(!host.hidden){
-      if(host.dataset.jerseyMounted!=='true')window.CSTTJersey.mount(host,{...config,getProfilePhoto:name=>getRosterPlayerMeta(name).photo_url,getFlagSvg:csttJerseyFlagSvg,getEctLogo:csttJerseyEctLogo});
+      if(host.dataset.jerseyMounted!=='true')window.CSTTJersey.mount(host,{...config,draftKey:'cstt-jersey-v2:'+String(currentUser?.id||'user')+':'+String(config.getTeam().id||config.getTeam().tag||'new'),getProfilePhoto:name=>getRosterPlayerMeta(name).photo_url,getFlagSvg:csttJerseyFlagSvg,getEctLogo:csttJerseyEctLogo});
       else host.csttRefreshJersey?.();
     }
   };
@@ -19276,9 +19287,9 @@ async function openCaptainPanel(teamId=null){
     onApply:async(indices,dataUrl)=>{
       const save=document.getElementById('capSave');if(save.disabled)throw new Error('Дождись завершения сохранения.');
       save.disabled=true;
-      try{const url=await uploadCsttJerseyImage(dataUrl);
+      try{const urls=await uploadCsttJerseyBatch(indices,dataUrl);
         if(!save.isConnected)return;
-        for(const i of indices){photos[i]=url;document.getElementById('capPhoto'+i).value='';document.getElementById('capPhotoPreview'+i).innerHTML='<img src="'+esc(url)+'" alt="Форма игрока '+(i+1)+'">';}
+        for(const i of indices){const url=urls[i];photos[i]=url;document.getElementById('capPhoto'+i).value='';document.getElementById('capPhotoPreview'+i).innerHTML='<img src="'+esc(url)+'" alt="Форма игрока '+(i+1)+'">';}
       }finally{save.disabled=false;}
     }
   });
@@ -23482,15 +23493,15 @@ async function editTeam(t=null){
   const initialFormState=formState();
   const adminJerseyRoster=()=>getRoster({players:document.getElementById('teamPlayers').value});
   const refreshJersey=bindCsttJerseyStudio('adminJerseyStudio','adminJerseyToggle',{
-    getTeam:()=>({name:document.getElementById('teamName').value,tag:document.getElementById('teamTag').value,profile_color:document.getElementById('teamProfileColor').value,country_code:document.getElementById('teamCountryCode').value,logo}),
+    getTeam:()=>({id:t?.id,name:document.getElementById('teamName').value,tag:document.getElementById('teamTag').value,profile_color:document.getElementById('teamProfileColor').value,country_code:document.getElementById('teamCountryCode').value,logo}),
     getRoster:adminJerseyRoster,getPhotos:()=>playerPhotos,
     onApply:async(indices,dataUrl)=>{
       if(busy||logoUploadPending)throw new Error('Дождись завершения сохранения.');
       const save=document.getElementById('saveTeam'),names=adminJerseyRoster();busy=true;save.disabled=true;
-      try{const url=await uploadCsttJerseyImage(dataUrl);
+      try{const urls=await uploadCsttJerseyBatch(indices,dataUrl);
         if(!save.isConnected)return;
         if(indices.some(i=>names[i]!==adminJerseyRoster()[i]))throw new Error('Состав изменился. Выбери игроков заново.');
-        for(const i of indices){playerPhotos[i]=url;document.getElementById('playerPhoto'+i).value='';document.getElementById('playerPhotoPreview'+i).innerHTML='<img src="'+esc(url)+'" alt="Форма игрока '+(i+1)+'">';}
+        for(const i of indices){const url=urls[i];playerPhotos[i]=url;document.getElementById('playerPhoto'+i).value='';document.getElementById('playerPhotoPreview'+i).innerHTML='<img src="'+esc(url)+'" alt="Форма игрока '+(i+1)+'">';}
       }finally{busy=false;save.disabled=false;}
     }
   });
@@ -27659,23 +27670,76 @@ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-
 </style>
 
 <style id="cstt-jersey-studio-style">
-.cstt-jersey-studio[hidden]{display:none!important}
-.cstt-jersey-studio{margin:12px 0;padding:14px;background:#142335;color:#eef4fc;border:1px solid #415572;border-radius:12px;min-width:0;box-sizing:border-box}
-.cstt-jersey-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.cstt-jersey-top strong{display:block;font-size:17px;font-weight:800}.cstt-jersey-top small{display:block;color:#aabed2;margin-top:3px}
-.cstt-jersey-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
-.cstt-jersey-display{min-width:0;background:radial-gradient(ellipse at 50% 28%,#344b63,#152233 75%);border:1px solid #42556d;border-radius:9px;overflow:hidden}
-.cstt-jersey-display canvas{width:100%;height:auto;max-width:100%;aspect-ratio:1;display:block}
-.cstt-jersey-preview-caption{padding:10px 12px;color:#e8f0fa;font-size:12px;font-weight:700;text-align:center;background:#101b29;overflow-wrap:anywhere}
-.cstt-jersey-controls{display:grid;gap:9px;min-width:0}.cstt-jersey-controls>label{display:flex;align-items:center;justify-content:space-between;gap:9px;color:#dbe7f3;font-weight:700;font-size:13px}
-.cstt-jersey-controls input[type=color]{width:60px!important;min-width:60px!important;height:32px!important;padding:2px!important;flex:0 0 auto}
-.cstt-jersey-controls select{max-width:60%;min-width:0;flex:1}
-.cstt-jersey-switches,.cstt-jersey-slots{display:grid;gap:8px;background:#192a3d;border:1px solid #364b63;padding:10px;border-radius:8px;min-width:0}
-.cstt-jersey-switches label,.cstt-jersey-slot{display:flex;align-items:center;gap:7px;min-width:0;color:#e0e9f4;font-size:12px}
-.cstt-jersey-studio input[type=checkbox]{width:14px!important;height:14px!important;flex:0 0 14px!important;margin:0!important;accent-color:#e4ad6f}
-.cstt-jersey-slot{padding:5px 0;border-bottom:1px solid #34465b}.cstt-jersey-slot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.cstt-jersey-slot small{flex:0 0 auto}
-.cstt-jersey-studio small{color:#a7bacd;font-size:11px}.cstt-jersey-slots strong{font-size:12px}.cstt-jersey-actions{display:flex;gap:7px;flex-wrap:wrap}.cstt-jersey-actions .btn{flex:1 1 110px;white-space:normal}
-.cstt-jersey-controls [role=status]{font-size:12px;color:#edc58e;overflow-wrap:anywhere;min-height:14px}
-@media(max-width:680px){.cstt-jersey-studio{padding:10px}.cstt-jersey-layout{grid-template-columns:minmax(0,1fr)}.cstt-jersey-display{max-width:380px;width:100%;margin:auto}}
+.cstt-jersey-studio[hidden],.cstt-jersey-v2 [hidden]{display:none!important}
+.cstt-jersey-v2{--j2-bg:#111b29;--j2-panel:#19283b;--j2-line:#354960;--j2-ink:#edf3fa;--j2-muted:#99afc4;--j2-gold:#e5b174;margin:12px 0;padding:14px;background:var(--j2-bg);color:var(--j2-ink);border:1px solid var(--j2-line);border-radius:12px;min-width:0;box-sizing:border-box;font-size:13px}
+.cstt-jersey-v2 *{box-sizing:border-box}
+.cstt-jersey-v2 button,.cstt-jersey-v2 select,.cstt-jersey-v2 input{font-family:inherit}
+.cstt-jersey-v2 button:not(.btn){color:inherit;cursor:pointer}
+.j2-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.j2-title{font-size:clamp(17px,2vw,22px);font-weight:850;letter-spacing:-.4px}
+.cstt-jersey-v2 small{color:var(--j2-muted);font-size:11px;line-height:1.45}
+.j2-head-actions,.j2-preview-actions,.j2-template-actions,.j2-layer-align,.j2-section-head>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cstt-jersey-v2 .btn{min-height:30px;font-size:12px;line-height:1.2;padding:7px 10px;white-space:normal}
+.j2-shell{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;align-items:start}
+.j2-preview,.j2-panel{min-width:0;border:1px solid var(--j2-line);border-radius:10px;background:var(--j2-panel);overflow:hidden}
+.j2-preview{position:sticky;top:8px}
+.j2-preview-bar,.j2-stage-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px}
+.j2-preview-bar strong{font-size:12px;letter-spacing:.1px}
+.cstt-jersey-v2 select,.cstt-jersey-v2 input[type=text]{min-width:0;width:100%;max-width:100%;height:34px;border:1px solid #405671;border-radius:6px;background:#0e1b2b;color:#e9f1fb;padding:5px 8px;font-size:12px}
+.j2-preview-bar select{width:auto;max-width:58%}
+.j2-stage{position:relative;display:block;width:100%;aspect-ratio:1;background:radial-gradient(ellipse at 50% 25%,#3b536b,#142132 69%,#0d1623);overflow:hidden}
+.j2-stage[data-backdrop=light]{background:radial-gradient(ellipse at 50% 30%,#fff,#aabacc)}
+.j2-stage[data-backdrop=checker]{background-color:#dbe1e6;background-image:conic-gradient(#a7b3bd 25%,transparent 0 50%,#a7b3bd 0 75%,transparent 0);background-size:22px 22px}
+.j2-stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.j2-stage canvas:active{cursor:grabbing}
+.j2-selection{position:absolute;border:1.5px dashed #ffd192;box-shadow:0 0 0 1px #18233066;pointer-events:none;border-radius:2px}
+.j2-selection:before,.j2-selection:after{content:'';position:absolute;width:6px;height:6px;border:1px solid #fff;background:#d8944d;top:-3px}
+.j2-selection:before{left:-3px}.j2-selection:after{right:-3px}
+.j2-stage-footer{font-size:12px;color:#d0dfec;background:#132032}
+.j2-stage-footer>span{min-width:0;overflow-wrap:anywhere}
+.j2-backdrops{display:flex;gap:5px;flex:0 0 auto}
+.j2-backdrops button{width:20px;height:20px;border-radius:5px;border:1px solid #6f8397;padding:0}
+.j2-backdrops [data-j2-bg=dark]{background:#152336}.j2-backdrops [data-j2-bg=light]{background:#dce7f1}.j2-backdrops [data-j2-bg=checker]{background:conic-gradient(#c0c6ce 25%,#eff2f5 0 50%,#c0c6ce 0 75%,#eff2f5 0);background-size:8px 8px}
+.j2-preview-actions{padding:10px}.j2-preview-actions button:first-child{flex:1}
+.j2-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--j2-line);background:#121f30}
+.j2-tabs button{font-weight:700;font-size:12px;background:none;border:0;border-bottom:2px solid transparent;padding:12px 4px;white-space:nowrap;color:var(--j2-muted)!important}
+.j2-tabs button[aria-selected=true]{border-color:var(--j2-gold);color:var(--j2-ink)!important;background:#233348}
+.j2-panel>section{padding:12px;min-width:0}
+.j2-section-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.j2-section-head strong{font-size:13px}
+.j2-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px}
+.j2-presets button{border:1px solid #40546b;border-radius:7px;overflow:hidden;background:#142236;padding:0;min-width:0}
+.j2-presets button:hover,.j2-layer-list button:hover{border-color:var(--j2-gold)}
+.j2-presets i{display:block;height:35px;background:linear-gradient(137deg,var(--preset-base) 0 43%,var(--preset-accent) 43% 51%,var(--preset-base) 51% 63%,var(--preset-accent) 63% 65%,var(--preset-base) 65%);border-bottom:1px solid #ffffff20}
+.j2-presets span{display:block;font-size:11px;font-weight:650;padding:5px 2px}
+.j2-panel h4{margin:12px 0 7px;font-size:12px;color:#c5d4e4;font-weight:800}
+.j2-colorgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.j2-field{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:6px 0;font-size:12px;color:#dce7f2;min-width:0}
+.j2-field>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.j2-field select,.j2-field input[type=text]{flex:1 1 50%;max-width:60%}
+.j2-colorgrid .j2-field{border:1px solid #35495e;background:#142235;border-radius:6px;padding:5px 6px;margin:0}
+.cstt-jersey-v2 input[type=color]{width:34px!important;min-width:34px!important;height:27px!important;padding:1px!important;flex:0 0 34px;border:1px solid #4d627b;border-radius:4px;background:#263a51}
+.cstt-jersey-v2 input[type=checkbox]{width:16px!important;height:16px!important;min-width:16px!important;flex:0 0 16px!important;margin:0!important;accent-color:var(--j2-gold)}
+.j2-range{display:block;margin:10px 0;min-width:0;font-size:12px;color:#dce7f2}
+.j2-range>span{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.j2-range output{color:var(--j2-gold);font-size:11px;font-variant-numeric:tabular-nums}
+.cstt-jersey-v2 input[type=range]{width:100%!important;min-width:0!important;max-width:100%;margin:7px 0 1px!important;height:15px!important;accent-color:#e5b174;padding:0!important;border:0!important;background:transparent!important;cursor:pointer}
+.j2-layer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.j2-layer-list button{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;min-height:36px;border:1px solid #3b5068;background:#142235;border-radius:6px;padding:6px;font-size:11px;text-align:left}
+.j2-layer-list button span{min-width:0;overflow-wrap:anywhere}
+.j2-layer-list button[aria-pressed=true]{border-color:#e4b47e;background:#324052}
+.j2-layer-list small{font-size:9px;white-space:nowrap}
+.j2-layout-fields{margin-top:8px}
+.j2-player{display:flex;align-items:center;gap:8px;padding:10px 8px;border:1px solid #35495e;background:#142235;border-radius:6px;margin-bottom:5px;font-size:12px}
+.j2-player span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.j2-player small{white-space:nowrap}
+.j2-footer{padding:10px 12px;border-top:1px solid var(--j2-line);background:#132033}
+.j2-template-actions button{flex:1 1 65px}
+.j2-apply-row{margin-top:9px;display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.j2-apply-row span{color:#bdcee0;font-size:11px;white-space:nowrap}
+.j2-apply-row button{flex:1 1 120px}
+.j2-status{font-size:11px;line-height:1.4;margin-top:8px;overflow-wrap:anywhere;color:#edc58e;min-height:14px}
+@media(max-width:750px){.j2-shell{grid-template-columns:minmax(0,1fr)}.j2-preview{position:relative;top:auto;width:100%;max-width:460px;margin:0 auto}.j2-panel{width:100%}}
+@media(max-width:420px){.cstt-jersey-v2{padding:8px}.j2-panel>section{padding:8px}.j2-colorgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="/assets/cstt-jersey.js" defer></script>
+<script src="/assets/cstt-jersey.js?v=2" defer></script>
