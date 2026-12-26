@@ -17642,6 +17642,50 @@ function csttApplyTeamRosterPattern(team){
   img.src=csttPortraitCorsUrl(url);
 }
 
+function csttMembershipRoleMarkup(meta){
+  const roles=parsePlayerRoles(meta?.role);
+  const leadership=meta?.membership_role;
+  if(leadership==='captain'||leadership==='vice_captain'){
+    const other=roles.filter(r=>r!=='captain');
+    const title=leadership==='vice_captain'?'Заместитель капитана':meta?.is_leader_only?'Руководитель команды':'Капитан команды';
+    return '<img class="player-role-marker" src="'+PLAYER_ROLE_ICONS.captain+'" alt="'+esc(title)+'" title="'+esc(title)+'">'+playerRoleMarkup(other);
+  }
+  return playerRoleMarkup(roles);
+}
+function csttCalculateWinStats(matches,team){
+  let wins=0,total=0,draws=0;
+  for(const m of matches){
+    const home=String(m.team_id)===String(team.id),away=String(m.opponent_team_id)===String(team.id)||(m.opponent_team_id==null&&String(m.opponent_name||'').trim().toLowerCase()===String(team.name||'').trim().toLowerCase());
+    if(m.match_status!=='completed'||(!home&&!away)||m.team_score==null||m.opponent_score==null)continue;
+    const a=Number(m.team_score),b=Number(m.opponent_score);
+    if(!Number.isFinite(a)||!Number.isFinite(b))continue;
+    total++;if(a===b)draws++;else if(home?a>b:b>a)wins++;
+  }
+  return {matches:total,wins,draws};
+}
+async function csttLoadTeamWinrate(team,root){
+  const el=root?.querySelector('[data-cstt-winrate]');if(!el)return;
+  try{
+    let data;
+    if(isViewingHistoricalData())data=csttCalculateWinStats(snapshotRows('team_matches'),team);
+    else if(isFutureSeason())data={matches:0,wins:0,draws:0};
+    else data=await mvpApiGet('/api/teams/match-winrate?team_id='+encodeURIComponent(team.id));
+    if(!el.isConnected||!data)return;
+    const n=Number(data.matches)||0,w=Number(data.wins)||0,d=Number(data.draws)||0,l=n-w-d;
+    el.querySelector('strong').textContent=n?(100*w/n).toFixed(1).replace(/\.0$/,'')+'%':'—';
+    el.querySelector('small').textContent=n?w+'В · '+l+'П'+(d?' · '+d+'Н':''):'Нет матчей';
+    el.title=n?'Победы: '+w+' из '+n+' завершённых матчей':'Нет завершённых матчей';
+  }catch(error){if(el.isConnected)el.querySelector('small').textContent='Нет данных';console.warn('Winrate:',error);}
+}
+function csttTeamLeadershipMarkup(members){
+  const leaders=members.filter(m=>m.role==='captain'||m.role==='vice_captain'||m.role==='coach');
+  return leaders.map(m=>{
+    const name=String(m.player_nickname||m.username||''),meta=getRosterPlayerMeta(name);
+    const label=m.role==='captain'?(m.is_leader_only?'РУКОВОДИТЕЛЬ':'РУКОВОДИТЕЛЬ · ИГРОК'):m.role==='vice_captain'?'ЗАМЕСТИТЕЛЬ':'ТРЕНЕР';
+    const badge=m.role==='coach'?'':csttMembershipRoleMarkup({membership_role:m.role,is_leader_only:m.is_leader_only});
+    return '<article class="cstt-team-leader-card"><small>'+esc(label)+'</small><div>'+countryFlagMarkup(m.country_code||meta.country_code,'roster-player-country-flag')+(m.player_id?'<button type="button" class="player-profile-link" data-player-profile-name="'+esc(name)+'" data-player-profile-photo="'+esc(m.player_photo_url||m.avatar_url||'')+'">'+esc(name)+'</button>':'<b>'+esc(name)+'</b>')+badge+'</div></article>';
+  }).join('');
+}
 function openTeamProfile(t){
   if(!t)return;
   setMainNavActive('ranking',teamRoutePath(t));
@@ -17662,7 +17706,7 @@ function openTeamProfile(t){
     const photo=meta.photo_url||playerPhotos[n]||'';
     return `<div class="hltv-player-card">
       <div class="hltv-player-photo"><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"></div>
-      <div class="hltv-player-role-overlay">${playerRoleMarkup(meta.role)}</div>
+      <div class="hltv-player-role-overlay">${csttMembershipRoleMarkup(meta)}</div>
       <div class="hltv-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button></div>
     </div>`;
   }).join('');
@@ -17685,8 +17729,10 @@ function openTeamProfile(t){
       <div><span>CSTT POINTS</span><strong>${Number(t.points).toLocaleString('ru-RU')}</strong></div>
       <div><span>ИГРОКОВ</span><strong>${roster.length}</strong></div>
       <div><span>ПОБЕДЫ В ТУРНИРАХ</span><strong>${wins}</strong></div>
+      <div data-cstt-winrate><span>WIN RATE</span><strong>—</strong><small>Загрузка…</small></div>
       ${archived?'':`<div><span title="Средний FACEIT ELO игроков с известным рейтингом">FACEIT ELO</span><strong>${knownFaceitAvg==null?'—':knownFaceitAvg.toLocaleString('ru-RU')} <small data-no-translate>${knownFaceit.length}/${faceitPlayers.length}</small></strong></div><div><span>K/D СОСТАВА</span><strong id="csttTeamRosterKd" title="K/D по сумме убийств и смертей игроков текущего состава; число справа — покрытие статистики">—</strong></div>`}
     </div>
+    ${archived?'':'<section class="cstt-team-leadership" data-cstt-leadership hidden aria-label="Руководство команды"></section>'}
     <section class="team-profile-awards" aria-label="Награды команды">
       <h3 class="cstt-team-awards-title">Награды</h3>
       <div id="teamTournamentAwards" class="player-hltv-awards-strip player-hltv-awards-strip-full team-profile-awards-strip" data-team-id="${esc(t.id)}"><div class="player-trophies"><div class="player-trophies-empty">Загружаем награды команды…</div></div></div>
@@ -17699,16 +17745,18 @@ function openTeamProfile(t){
       if(!player)return `<div class="hltv-roster-row hltv-roster-row-empty"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><span class="hltv-roster-placeholder hltv-roster-empty-avatar"><img src="${DEFAULT_PLAYER_AVATAR}" alt=""><b>?</b></span><div class="hltv-roster-player-name"><span class="hltv-empty-player-name">?</span></div></div>`;
       const meta=getRosterPlayerMeta(player,playerPhotos[n]);
       const photo=meta.photo_url||playerPhotos[n]||'';
-      return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"><div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button>${playerRoleMarkup(meta.role)}</div><div class="cstt-roster-row-metrics"><span>FACEIT <b data-no-translate>${Number(meta.faceit_elo)>0?Number(meta.faceit_elo):'—'}</b></span><span>K/D <b data-cstt-roster-kd="${esc(meta.id||'')}" data-no-translate>—</b></span></div></div>`;
+      return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"><div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button>${csttMembershipRoleMarkup(meta)}</div><div class="cstt-roster-row-metrics"><span>FACEIT <b data-no-translate>${Number(meta.faceit_elo)>0?Number(meta.faceit_elo):'—'}</b></span><span>K/D <b data-cstt-roster-kd="${esc(meta.id||'')}" data-no-translate>—</b></span></div></div>`;
     }).join('')+'</div>'}
   </section>`,true,'team-profile-workspace');
   if(!archived)csttApplyTeamRosterPattern(t);
   setupTeamProfileTabs(t,archived);
+  const profileRoot=document.querySelector('#mainWorkspacePanel .team-profile-view');
+  csttLoadTeamWinrate(t,profileRoot);
   if(!archived)csttLoadTeamRosterMetrics(document.querySelector('#mainWorkspacePanel .team-profile-view'),faceitPlayers);
   if(teamFaceitLevel){const social=document.querySelector('.hltv-team-social');if(social){const badge=document.createElement('div');badge.className='hltv-team-faceit-rank';badge.innerHTML=faceitBadgeMarkup(teamFaceitLevel)+'<span>AVG '+averageFaceitElo.toLocaleString('ru-RU')+' ELO'+(knownFaceit.length<faceitPlayers.length?' ≈':'')+'</span>';social.appendChild(badge);}}
   loadTeamSocialsAndEditor(t);
   loadTeamTournamentAwards(t);
-  if(reserveRoster.length){const teamProfile=document.querySelector('.team-profile-view');const primaryList=teamProfile?.querySelector('.hltv-roster-list');if(primaryList){const caption=document.createElement('div');caption.className='hltv-roster-caption reserve-roster-caption';caption.textContent='РЕЗЕРВНЫЕ ИГРОКИ · '+reserveRoster.length;const list=document.createElement('div');list.className='hltv-roster-list reserve-roster-list';reserveRoster.forEach((player,n)=>{const meta=getRosterPlayerMeta(player),photo=meta.photo_url||'',row=document.createElement('div');row.className='hltv-roster-row reserve-roster-row';const number=document.createElement('span');number.className='hltv-roster-number';number.textContent=String(n+1).padStart(2,'0');const pic=document.createElement(photo?'img':'span');if(photo){pic.src=photo;pic.alt='Фото '+player;}else{pic.className='hltv-roster-placeholder';pic.textContent='CS';}const name=document.createElement('div');name.className='hltv-roster-player-name';name.innerHTML=countryFlagMarkup(meta.country_code,'roster-player-country-flag');const link=document.createElement('button');link.type='button';link.className='player-profile-link';link.dataset.playerProfileName=player;link.dataset.playerProfilePhoto=photo;link.textContent=player;const tag=document.createElement('small');tag.className='player-reserve-tag';tag.textContent='RESERVE';name.append(link,tag);name.insertAdjacentHTML('beforeend',playerRoleMarkup(meta.role));row.append(number,pic,name);list.appendChild(row);});primaryList.insertAdjacentElement('afterend',caption);caption.insertAdjacentElement('afterend',list);}}
+  if(reserveRoster.length){const teamProfile=document.querySelector('.team-profile-view');const primaryList=teamProfile?.querySelector('.hltv-roster-list');if(primaryList){const caption=document.createElement('div');caption.className='hltv-roster-caption reserve-roster-caption';caption.textContent='РЕЗЕРВНЫЕ ИГРОКИ · '+reserveRoster.length;const list=document.createElement('div');list.className='hltv-roster-list reserve-roster-list';reserveRoster.forEach((player,n)=>{const meta=getRosterPlayerMeta(player),photo=meta.photo_url||'',row=document.createElement('div');row.className='hltv-roster-row reserve-roster-row';const number=document.createElement('span');number.className='hltv-roster-number';number.textContent=String(n+1).padStart(2,'0');const pic=document.createElement(photo?'img':'span');if(photo){pic.src=photo;pic.alt='Фото '+player;}else{pic.className='hltv-roster-placeholder';pic.textContent='CS';}const name=document.createElement('div');name.className='hltv-roster-player-name';name.innerHTML=countryFlagMarkup(meta.country_code,'roster-player-country-flag');const link=document.createElement('button');link.type='button';link.className='player-profile-link';link.dataset.playerProfileName=player;link.dataset.playerProfilePhoto=photo;link.textContent=player;const tag=document.createElement('small');tag.className='player-reserve-tag';tag.textContent='RESERVE';name.append(link,tag);name.insertAdjacentHTML('beforeend',csttMembershipRoleMarkup(meta));row.append(number,pic,name);list.appendChild(row);});primaryList.insertAdjacentElement('afterend',caption);caption.insertAdjacentElement('afterend',list);}}
   document.getElementById('openTeamMatchHistory').onclick=()=>openTeamMatchHistory(t);
   wirePlayerProfileLinks();
   if(!archived&&currentUser){
@@ -17732,15 +17780,18 @@ function openTeamProfile(t){
       (host.querySelector('.cstt-team-join-row')||host).appendChild(button);
     }).catch(error=>console.warn('Не удалось проверить членство в команде:',error));
   }
-  if(!archived)mvpApiRequest('/api/teams/public-roster?team_id='+encodeURIComponent(t.id),{method:'GET'}).then(result=>{
+  if(!archived&&!isViewingHistoricalData()&&!isFutureSeason())mvpApiRequest('/api/teams/public-roster?team_id='+encodeURIComponent(t.id),{method:'GET'}).then(result=>{
+    if(!profileRoot?.isConnected)return;
     const members=result.roster||[];
-    const list=document.querySelector('#mainWorkspacePanel .hltv-roster-list');if(!list)return;
-    const uniqueNames=new Set([...roster,...members.map(member=>member.player_nickname||member.username||'')].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
+    const leadership=profileRoot.querySelector('[data-cstt-leadership]');
+    if(leadership){leadership.innerHTML=csttTeamLeadershipMarkup(members);leadership.hidden=!leadership.innerHTML;wirePlayerProfileLinks();}
+    const list=profileRoot.querySelector('.hltv-roster-list');if(!list)return;
+    const uniqueNames=new Set([...roster,...members.filter(member=>!member.is_leader_only).map(member=>member.player_nickname||member.username||'')].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
     const memberCount=uniqueNames.size;
     const rankingCount=document.querySelector('#mainWorkspacePanel .hltv-team-ranking > div:nth-child(3) strong');
     if(rankingCount)rankingCount.textContent=String(memberCount);
     const rosterNames=new Set([...roster,...reserveRoster].map(name=>String(name||'').trim().toLocaleLowerCase()).filter(Boolean));
-    const displayedMembers=members.filter(member=>member.is_reserve!==true&&!rosterNames.has(String(member.player_nickname||member.username||'').trim().toLocaleLowerCase()));
+    const displayedMembers=members.filter(member=>!member.is_leader_only&&member.is_reserve!==true&&!rosterNames.has(String(member.player_nickname||member.username||'').trim().toLocaleLowerCase()));
     if(!displayedMembers.length)return;
     const section=document.createElement('section');section.className='registered-team-members';
     const roleNames={captain:'Капитан',vice_captain:'Вице-капитан',coach:'Тренер',player:'Игрок'};
@@ -18203,9 +18254,10 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const team=careerRetired?null:player?(player.team_id!=null&&String(player.team_id).trim()?teams.find(t=>String(t.id)===String(player.team_id))||null:null):findPlayerTeam(nickname);
     const profileColor=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
     const avatar=`<img class="player-main-avatar" src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+nickname:'Стандартный аватар')}">`;
-    const hasRoleBadge=role.length>0;
+    const hasRoleBadge=role.length>0||['captain','vice_captain'].includes(getRosterPlayerMeta(nickname).membership_role);
     const teamMarker=team?.logo?`<img class="player-team-marker${hasRoleBadge?' has-role':' no-role'}" src="${esc(team.logo)}" alt="Логотип команды ${esc(team.name)}" title="${esc(team.name)}">`:'';
-    const roleMarker=playerRoleMarkup(role);
+    const membershipMeta=getRosterPlayerMeta(nickname);
+    const roleMarker=csttMembershipRoleMarkup({...player,role,membership_role:membershipMeta.membership_role,is_leader_only:membershipMeta.is_leader_only});
     const countryMarker=countryFlagMarkup(player?.country_code,'player-country-marker');
     const teamLine=team?`<div class="player-hltv-detail-row"><span>Current team${player?.contract_status?` <small>(${esc(player.contract_status)})</small>`:''}</span><strong class="player-profile-teamline">${countryFlagMarkup(team.country_code,'team-country-flag')}${team.logo?`<img src="${esc(team.logo)}" alt="">`:`<span class="player-team-tag">${esc(team.tag||'CS2')}</span>`}<span>${esc(team.name)}</span>${isPlayerReserve(nickname,team)?'<small class="player-reserve-tag">RESERVE</small>':''}</strong></div>`:'<div class="player-hltv-detail-row"><span>Current team</span><strong>No team</strong></div>';
     // Роль показывается только графическим значком поверх фотографии, без текстовых ярлыков.
@@ -19092,17 +19144,19 @@ async function openTeamHub(selectedTeamId=null){
       const academyCreate=data.is_captain&&!data.membership?.academy_parent_id&&!managed.some(t=>String(t.academy_parent_id)===String(data.membership.id))?'<section class="panel cstt-academy-switch"><h3>Создать академию</h3><p class="sub">Отдельный состав, заявки и профиль команды. Логотип можно изменить после создания.</p><form id="academyCreateForm" class="cstt-academy-tabs"><input name="name" required minlength="2" maxlength="80" placeholder="Название академии" value="'+esc((data.membership.name+' Academy').slice(0,80))+'"><input name="tag" required pattern="[-A-Za-z0-9_]{2,12}" maxlength="12" placeholder="Тег"><button type="submit" class="btn primary">Создать</button></form></section>':'';
       const createForm=data.membership?'':'<details class="cstt-registration-gate"><summary><span class="cstt-registration-gate-mark" aria-hidden="true">＋</span><span class="cstt-registration-gate-copy"><strong>Вкладка предназначена для капитанов команд</strong><span>Если вы хотите зарегистрировать свою команду, <b>нажмите здесь.</b></span></span><span class="cstt-registration-gate-arrow" aria-hidden="true">⌄</span></summary><section class="panel team-create-panel"><div class="team-create-heading"><div class="team-create-mark" aria-hidden="true">＋</div><div class="team-create-heading-copy"><span class="team-create-eyebrow">СООБЩЕСТВО · НОВАЯ КОМАНДА</span><h3>Регистрация команды</h3><p>Заполните информацию о составе. Заявка будет отправлена администрации на проверку.</p></div></div><form id="teamCreateForm" class="team-create-form"><div class="team-create-fields"><div class="field team-create-field"><label for="teamCreateName">Название команды</label><input id="teamCreateName" maxlength="80" required placeholder="Например, Northern Wolves" autocomplete="organization"><small>От 2 до 80 символов</small></div><div class="field team-create-field"><label for="teamCreateTag">Тег команды</label><input id="teamCreateTag" maxlength="12" required placeholder="NW" pattern="[-A-Za-z0-9_]{2,12}" title="2–12 символов: латинские буквы, цифры, дефис или подчёркивание" style="text-transform:uppercase"><small>2–12 символов · латиница, цифры, _ или -</small></div><div class="field team-create-field"><label for="teamCreateColor">Цвет команды</label><div style="display:flex;align-items:center;gap:10px"><input id="teamCreateColor" type="color" value="#0b2f6f" aria-label="Цвет команды" style="width:64px;height:42px;padding:3px"><span class="sub">Основной цвет профиля команды</span></div></div><div class="field team-create-field"><label for="teamCreateCountry">Страна команды</label><input id="teamCreateCountry" maxlength="2" placeholder="Например, DE" pattern="[A-Za-z]{2}" title="Двухбуквенный код страны ISO 3166-1 alpha-2"><small>Необязательно · код страны из двух букв (например, DE, RU, UA)</small></div><div class="field team-create-field"><label for="teamCreateTelegram">Telegram username</label><input id="teamCreateTelegram" type="text" maxlength="33" required placeholder="@username" pattern="@[A-Za-z0-9_]{5,32}" title="Укажи Telegram username с @, от 5 до 32 символов"><small>Обязательно · чтобы администрация могла связаться с тобой</small></div><div class="field team-create-field team-create-logo-field"><label for="teamCreateLogo">Эмблема команды</label><div class="team-create-upload"><div id="teamCreateLogoPreview" class="logo team-create-preview">CS2</div><div class="team-create-upload-copy"><input id="teamCreateLogo" type="file" accept="image/png,image/jpeg,image/webp" required><small>Рекомендуется квадратное изображение. PNG, JPG или WebP, до 5 МБ.</small><div id="teamCreateLogoName" class="sub team-create-file-name">Файл не выбран</div></div></div></div></div><div class="team-create-footer"><p><span class="team-create-status-dot"></span>После отправки заявка поступит на модерацию</p><button class="btn primary" id="teamCreateSubmit" type="submit">Отправить заявку <span aria-hidden="true">→</span></button></div></form></section></details>';
       const apps=(data.team_applications||[]).map(a=>'<article class="notice" style="margin:8px 0;padding:12px"><b>'+esc(a.username)+'</b> · Steam '+esc(a.steam_id64||'не указан')+'<p><b>FACEIT:</b> '+(a.faceit_nickname?'<a href="'+esc(a.faceit_profile_url||('https://www.faceit.com/en/players/'+encodeURIComponent(a.faceit_nickname)))+'" target="_blank" rel="noopener noreferrer">'+esc(a.faceit_nickname)+'</a> · Elo '+esc(a.faceit_elo??'—'):'не привязан')+'</p><p><b>Telegram:</b> '+esc(a.telegram)+'</p><p><b>Заявка:</b> '+esc(a.message)+'</p><button class="btn primary" data-join-review="accept" data-application-id="'+esc(a.id)+'">Принять</button> <button class="btn" data-join-review="reject" data-application-id="'+esc(a.id)+'">Отклонить</button></article>').join('');
-      const roleNames={captain:'Владелец · Капитан',vice_captain:'Вице-капитан',coach:'Тренер',player:'Игрок'};
-      const mainRosterCount=(data.roster||[]).filter(m=>!m.is_reserve&&!m.is_synthetic).length;
-      const reserveRosterCount=(data.roster||[]).filter(m=>m.is_reserve).length;
-      const roster=(data.roster||[]).map(m=>{
+      const roleNames={captain:'Руководитель · капитан',vice_captain:'Заместитель капитана',coach:'Тренер',player:'Игрок'};
+      const myCaptain=(data.roster||[]).find(m=>m.role==='captain'&&String(m.user_id)===String(currentUser.id));
+      const leadershipSettings=data.is_captain&&myCaptain?'<section class="panel cstt-leader-settings"><div><h3>Роль руководителя · '+esc(myCaptain.username)+'</h3><p class="sub">Руководитель без игровой роли не занимает место в основной пятёрке и сохраняет управление командой.</p></div><label><span>Моя роль</span><select id="csttLeaderMode"><option value="playing" '+(!myCaptain.is_leader_only?'selected':'')+'>Руководитель и игрок</option><option value="leader" '+(myCaptain.is_leader_only?'selected':'')+'>Только руководитель</option></select></label></section>':'';
+      const mainRosterCount=(data.roster||[]).filter(m=>!m.is_reserve&&!m.is_synthetic&&!m.is_leader_only).length;
+      const reserveRosterCount=(data.roster||[]).filter(m=>m.is_reserve&&!m.is_leader_only).length;
+      const roster=(data.roster||[]).filter(m=>!m.is_leader_only).map(m=>{
         const playerId=m.is_synthetic?String(m.player_id||''):'';
         const userId=m.user_id||'';
         const identity=playerId?'data-player-id="'+esc(playerId)+'"':'data-user-id="'+esc(userId)+'"';
         const controls=data.is_captain&&m.role!=='captain'
-          ?'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(!m.is_synthetic?'<select data-member-role data-user-id="'+esc(userId)+'"><option value="player" '+(m.role==='player'?'selected':'')+'>Игрок</option><option value="vice_captain" '+(m.role==='vice_captain'?'selected':'')+'>Вице-капитан</option><option value="coach" '+(m.role==='coach'?'selected':'')+'>Тренер</option></select>':'<span class="badge">Искусственный игрок</span>')+'<button class="btn" type="button" data-member-action="'+(m.is_reserve?'active':'reserve')+'" '+identity+'>'+(m.is_reserve?'Вернуть в состав':'В резерв')+'</button>'+(transferTarget?'<button class="btn cstt-academy-transfer-btn" type="button" data-member-transfer '+identity+' title="'+esc(transferTarget.name)+'">'+(data.membership.academy_parent_id?'В основную команду':'В академию')+' ↗</button>':'')+'<button class="btn" type="button" data-member-action="kick" '+identity+' style="color:#b42318">Кикнуть</button><input data-member-avatar '+identity+' type="file" accept="image/png,image/jpeg,image/webp" title="Загрузить аватар игрока" style="max-width:180px"></div>'
-          :'<span class="sub">'+esc(roleNames[m.role]||'Игрок')+(m.is_reserve?' · Резерв':'')+'</span>';
-        return '<div class="notice" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0"><div style="display:flex;align-items:center;gap:9px;min-width:0">'+(m.avatar_url?'<img src="'+esc(m.avatar_url)+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover">':'<span class="badge">CS</span>')+'<div><b>'+esc(m.username)+'</b> '+(m.is_reserve?'<span class="badge" style="background:#e5e7eb;color:#374151">RESERVE</span>':'')+'<div class="sub">'+esc(m.steam_id64||'Steam не привязан')+(m.faceit_nickname?' · <a href="'+esc(m.faceit_profile_url||('https://www.faceit.com/en/players/'+encodeURIComponent(m.faceit_nickname)))+'" target="_blank" rel="noopener noreferrer">FACEIT '+esc(m.faceit_nickname)+'</a> · '+esc(m.faceit_elo??'—')+' Elo':'')+'</div></div></div>'+controls+'</div>';
+          ?'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+(!m.is_synthetic?'<select data-member-role data-user-id="'+esc(userId)+'"><option value="player" '+(m.role==='player'?'selected':'')+'>Игрок</option><option value="vice_captain" '+(m.role==='vice_captain'?'selected':'')+'>Заместитель капитана</option><option value="coach" '+(m.role==='coach'?'selected':'')+'>Тренер</option></select>':'<span class="badge">Искусственный игрок</span>')+'<button class="btn" type="button" data-member-action="'+(m.is_reserve?'active':'reserve')+'" '+identity+'>'+(m.is_reserve?'Вернуть в состав':'В резерв')+'</button>'+(transferTarget?'<button class="btn cstt-academy-transfer-btn" type="button" data-member-transfer '+identity+' title="'+esc(transferTarget.name)+'">'+(data.membership.academy_parent_id?'В основную команду':'В академию')+' ↗</button>':'')+'<button class="btn" type="button" data-member-action="kick" '+identity+' style="color:#b42318">Кикнуть</button><input data-member-avatar '+identity+' type="file" accept="image/png,image/jpeg,image/webp" title="Загрузить аватар игрока" style="max-width:180px"></div>'
+          :'<span class="sub">'+esc(m.is_leader_only?'Только руководитель':roleNames[m.role]||'Игрок')+(m.is_reserve&&!m.is_leader_only?' · Резерв':'')+'</span>';
+        return '<div class="notice" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0"><div style="display:flex;align-items:center;gap:9px;min-width:0">'+(m.avatar_url?'<img src="'+esc(m.avatar_url)+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover">':'<span class="badge">CS</span>')+'<div><b>'+esc(m.username)+'</b> '+csttMembershipRoleMarkup({membership_role:m.role,is_leader_only:m.is_leader_only})+(m.is_leader_only?'<span class="badge">LEADER</span>':m.is_reserve?'<span class="badge" style="background:#e5e7eb;color:#374151">RESERVE</span>':'')+'<div class="sub">'+esc(m.steam_id64||'Steam не привязан')+(m.faceit_nickname?' · <a href="'+esc(m.faceit_profile_url||('https://www.faceit.com/en/players/'+encodeURIComponent(m.faceit_nickname)))+'" target="_blank" rel="noopener noreferrer">FACEIT '+esc(m.faceit_nickname)+'</a> · '+esc(m.faceit_elo??'—')+' Elo':'')+'</div></div></div>'+controls+'</div>';
       }).join('');
       let adminPanel='';
       if(admin||userPermissions.manage_teams){
@@ -19119,10 +19173,17 @@ async function openTeamHub(selectedTeamId=null){
         }catch(error){joinModerationPanel='<div class="notice">Не удалось загрузить заявки на вступление: '+esc(error.message)+'</div>';}
       }
       if(!host.isConnected)return;
-      host.innerHTML='<section class="panel" style="padding:12px 14px;margin-bottom:10px"><details><summary style="cursor:pointer;font-weight:700">Игровые профили · '+(data.steam_id64?'Steam привязан':'Steam не привязан')+'</summary><div style="padding-top:8px"><p>'+steam+'</p><p>'+faceit+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(!data.steam_id64?'<button class="btn primary" id="linkSteamBtn">Привязать Steam</button>':'')+'<form id="faceitLinkForm" style="display:flex;gap:7px;flex-wrap:wrap"><input id="faceitNicknameInput" maxlength="40" placeholder="Ник FACEIT" value="'+esc(data.faceit_nickname||'')+'"><button class="btn" type="submit">Сохранить FACEIT</button></form></div></div></details></section>'+switcher+membership+academyCreate+createForm+(data.membership?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Состав команды · '+mainRosterCount+'/5 · резерв: '+reserveRosterCount+'</summary><div data-cstt-roster-list style="padding-top:8px">'+roster+'</div></details></section>'+(data.is_captain?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Заявки на вступление · '+(data.team_applications||[]).length+'</summary><div data-cstt-request-list style="padding-top:8px">'+(apps||'<p class="sub">Новых заявок нет.</p>')+'</div></details></section>':''):'' )+'<details style="margin:10px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px"><summary style="cursor:pointer;font-weight:700">Мои заявки и история</summary><div style="padding-top:8px"><b>Создание команды</b>'+myRequests+'<b>Вступление в команду</b>'+myApplications+'</div></details>'+adminPanel+joinModerationPanel;
+      host.innerHTML='<section class="panel" style="padding:12px 14px;margin-bottom:10px"><details><summary style="cursor:pointer;font-weight:700">Игровые профили · '+(data.steam_id64?'Steam привязан':'Steam не привязан')+'</summary><div style="padding-top:8px"><p>'+steam+'</p><p>'+faceit+'</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+(!data.steam_id64?'<button class="btn primary" id="linkSteamBtn">Привязать Steam</button>':'')+'<form id="faceitLinkForm" style="display:flex;gap:7px;flex-wrap:wrap"><input id="faceitNicknameInput" maxlength="40" placeholder="Ник FACEIT" value="'+esc(data.faceit_nickname||'')+'"><button class="btn" type="submit">Сохранить FACEIT</button></form></div></div></details></section>'+switcher+membership+leadershipSettings+academyCreate+createForm+(data.membership?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Состав команды · '+mainRosterCount+'/5 · резерв: '+reserveRosterCount+'</summary><div data-cstt-roster-list style="padding-top:8px">'+roster+'</div></details></section>'+(data.is_captain?'<section class="panel" style="padding:12px;margin:10px 0"><details><summary style="cursor:pointer;font-weight:700">Заявки на вступление · '+(data.team_applications||[]).length+'</summary><div data-cstt-request-list style="padding-top:8px">'+(apps||'<p class="sub">Новых заявок нет.</p>')+'</div></details></section>':''):'' )+'<details style="margin:10px 0;padding:10px 12px;border:1px solid #e5e7eb;border-radius:8px"><summary style="cursor:pointer;font-weight:700">Мои заявки и история</summary><div style="padding-top:8px"><b>Создание команды</b>'+myRequests+'<b>Вступление в команду</b>'+myApplications+'</div></details>'+adminPanel+joinModerationPanel;
       setupTeamHubCompactLists(host);
       host.querySelectorAll('[data-managed-team]').forEach(btn=>btn.onclick=()=>openTeamHub(btn.dataset.managedTeam));
       document.getElementById('academyCreateForm')?.addEventListener('submit',async e=>{e.preventDefault();const btn=e.submitter,form=new FormData(e.currentTarget);btn.disabled=true;try{const result=await mvpApiRequest('/api/teams/academy',{method:'POST',body:JSON.stringify({parent_team_id:data.membership.id,name:form.get('name'),tag:form.get('tag')})});await loadTeams();await openTeamHub(result.team.id);}catch(error){alert(niceError(error));btn.disabled=false;}});
+      document.getElementById('csttLeaderMode')?.addEventListener('change',async e=>{
+        const select=e.currentTarget,leader_only=select.value==='leader';
+        if(!confirm(leader_only?'Перейти в руководство? Ты освободишь место в игровой пятёрке, сохранив права капитана.':'Вернуться в основную пятёрку? В ней должно быть свободное место.')){select.value=myCaptain.is_leader_only?'leader':'playing';return;}
+        select.disabled=true;
+        try{await mvpApiRequest('/api/teams/leader-mode',{method:'POST',body:JSON.stringify({team_id:data.membership.id,leader_only})});await loadTeams();await load();}
+        catch(error){alert(niceError(error));select.value=myCaptain.is_leader_only?'leader':'playing';select.disabled=false;}
+      });
       document.getElementById('teamHubManageBtn')?.addEventListener('click',()=>openCaptainPanel(data.membership.id));
       document.getElementById('teamHubCloseBtn')?.addEventListener('click',async()=>{
         if(!confirm('Закрыть команду «'+data.membership.name+'»? Все игроки будут исключены из состава. Команда и история матчей останутся в базе, но исчезнут из публичного рейтинга.'))return;
@@ -19136,7 +19197,14 @@ async function openTeamHub(selectedTeamId=null){
       host.querySelectorAll('[data-join-review]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await mvpApiRequest('/api/teams/review-join',{method:'POST',body:JSON.stringify({application_id:button.dataset.applicationId,decision:button.dataset.joinReview})});await load();}catch(error){alert(error.message);button.disabled=false;}}));
       host.querySelectorAll('[data-create-review]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await mvpApiRequest('/api/teams/admin/review',{method:'POST',body:JSON.stringify({request_id:button.dataset.requestId,decision:button.dataset.createReview})});await load();}catch(error){alert(error.message);button.disabled=false;}}));
       host.querySelectorAll('[data-team-join-moderate]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;try{await mvpApiRequest('/api/teams/admin/review-join',{method:'POST',body:JSON.stringify({application_id:button.dataset.joinApplicationId,decision:button.dataset.teamJoinModerate})});await load();}catch(error){alert(error.message);button.disabled=false;}}));
-      host.querySelectorAll('[data-member-role]').forEach(select=>select.addEventListener('change',async()=>{try{await mvpApiRequest('/api/teams/member-role',{method:'POST',body:JSON.stringify({team_id:data.membership.id,user_id:select.dataset.userId,role:select.value})});}catch(error){alert(error.message);await load();}}));
+      host.querySelectorAll('[data-member-role]').forEach(select=>select.addEventListener('change',async()=>{
+        const old=(data.roster||[]).find(m=>String(m.user_id)===String(select.dataset.userId));
+        const other=(data.roster||[]).find(m=>m.role==='vice_captain'&&String(m.user_id)!==String(select.dataset.userId));
+        if(select.value==='vice_captain'&&other&&!confirm('Назначить нового заместителя вместо '+other.username+'?')){select.value=old?.role||'player';return;}
+        select.disabled=true;
+        try{await mvpApiRequest('/api/teams/member-role',{method:'POST',body:JSON.stringify({team_id:data.membership.id,user_id:select.dataset.userId,role:select.value})});await loadRosterPlayerDirectory();await load();}
+        catch(error){alert(niceError(error));await load();}
+      }));
       host.querySelectorAll('[data-member-action]').forEach(button=>button.addEventListener('click',async()=>{const action=button.dataset.memberAction;const label=action==='kick'?'навсегда исключить игрока из команды':action==='reserve'?'переместить игрока в резерв':'вернуть игрока в основной состав';if(!confirm('Подтвердить: '+label+'?'))return;button.disabled=true;try{const identity=button.dataset.playerId?{player_id:button.dataset.playerId}:{user_id:button.dataset.userId};await mvpApiRequest('/api/teams/member-status',{method:'POST',body:JSON.stringify({team_id:data.membership.id,...identity,action})});await load();}catch(error){alert(error.message);button.disabled=false;}}));
       host.querySelectorAll('[data-member-transfer]').forEach(button=>button.addEventListener('click',async()=>{
         if(!transferTarget)return;
@@ -27778,3 +27846,23 @@ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-
 @media(max-width:420px){.cstt-jersey-v2{padding:8px}.j2-panel>section{padding:8px}.j2-colorgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script src="/assets/cstt-jersey.js?v=3" defer></script>
+
+<style id="cstt-team-leadership-v1">
+.cstt-team-leadership{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:9px 0}
+.cstt-team-leadership[hidden]{display:none!important}
+.cstt-team-leader-card{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0;padding:10px 12px;border:1px solid var(--tp-border,var(--line));border-radius:7px;background:var(--tp-surface,var(--panel));color:var(--tp-fg,var(--text))}
+.cstt-team-leader-card>small{font-size:10px;letter-spacing:.045em;font-weight:800;color:var(--tp-muted,var(--muted))}
+.cstt-team-leader-card>div{display:flex;align-items:center;gap:8px;min-width:0}
+.cstt-team-leader-card .player-profile-link{font-size:14px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.cstt-team-leader-card .player-role-marker{width:20px;height:20px;object-fit:contain;flex:0 0 20px}
+.cstt-team-summary-grid[data-archived="false"]{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.cstt-team-summary-grid [data-cstt-winrate] small{font-size:10px;white-space:nowrap;color:var(--tp-muted,var(--muted))}
+.cstt-leader-settings{padding:14px;margin:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);align-items:center;gap:12px}
+.cstt-leader-settings h3{margin:0 0 5px}
+.cstt-leader-settings p{margin:0}
+.cstt-leader-settings label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.cstt-leader-settings select{width:100%;min-width:0}
+@media(max-width:1100px){.cstt-team-summary-grid[data-archived="false"],.cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:520px){.cstt-leader-settings{grid-template-columns:1fr}.cstt-team-summary-grid[data-archived="false"],.cstt-team-summary-grid[data-archived="true"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
