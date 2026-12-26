@@ -17759,7 +17759,7 @@ function openTeamProfile(t){
     </div>
     ${archived?'':'<section class="cstt-team-leadership" data-cstt-leadership hidden aria-label="Руководство команды"></section>'}
     <section class="team-profile-awards" aria-label="Награды команды">
-      <h3 class="cstt-team-awards-title">Награды</h3>
+
       <div id="teamTournamentAwards" class="player-hltv-awards-strip player-hltv-awards-strip-full team-profile-awards-strip" data-team-id="${esc(t.id)}"><div class="player-trophies"><div class="player-trophies-empty">Загружаем награды команды…</div></div></div>
     </section>
     <aside class="cstt-team-ad-space" aria-label="Рекламное место CSTT"><div class="cstt-team-ad-mark" aria-hidden="true">CSTT</div><div><strong>Рекламное место</strong><small>Партнёры CSTT</small></div></aside>
@@ -17902,6 +17902,13 @@ async function loadTeamTournamentAwards(team){
       const imageMarkup=image?'<img src="'+esc(image)+'" alt="'+esc(name)+'" loading="lazy">':'<span aria-hidden="true">🏆</span>';
       return '<div class="player-trophy is-linked" tabindex="0" role="link" data-open-trophy-event="'+esc(award.tournament_id||'')+'" data-trophy-tournament-name="'+esc(tournament)+'" data-tooltip="'+esc(details)+'" aria-label="'+esc(details)+'" title="'+esc(details)+'">'+imageMarkup+'</div>';
     }).join('')+'</div>';
+    const strip=host.querySelector('.player-trophies');
+    strip.addEventListener('wheel',event=>{
+      if(event.ctrlKey||event.shiftKey||event.deltaX||!event.deltaY||!event.cancelable)return;
+      const before=strip.scrollLeft;
+      strip.scrollLeft+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?strip.clientWidth:1);
+      if(strip.scrollLeft!==before)event.preventDefault();
+    },{passive:false});
   }catch(error){
     console.warn('Не удалось загрузить награды команды:',error);
     if(isCurrent()){
@@ -26254,9 +26261,9 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-name{width:100%!important;box-sizing:border-box!important;min-width:0!important;height:27px!important;min-height:27px!important;max-height:27px!important;padding:4px!important;gap:4px!important;margin:0!important;border:0!important;border-top:1px solid var(--tp-border)!important;background:var(--tp-surface)!important;color:var(--tp-fg)!important;box-shadow:none!important;border-radius:3px!important;overflow:hidden!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-profile-rosterbar .hltv-player-name .player-profile-link{font-size:11px!important;color:var(--tp-fg)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;max-width:100%!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-awards{display:flex!important;align-items:center!important;gap:12px!important;padding:7px 10px!important;margin:0!important;border:1px solid var(--tp-border)!important;border-radius:7px!important;background:var(--tp-surface)!important;min-height:0!important;box-sizing:border-box!important}
-html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-awards-title{margin:0!important;flex:0 0 auto!important;font-size:12px!important;color:var(--tp-muted)!important;font-weight:700!important}
+
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards{flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:100%!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;min-height:0!important}
-html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophies{min-height:0!important;display:flex!important;gap:5px!important;flex-wrap:wrap!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:flex-start!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophies{min-height:0!important;display:flex!important;gap:0!important;flex-wrap:nowrap!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:auto!important;scrollbar-color:#8194aa var(--tp-base)!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:flex-start!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophy{width:42px!important;height:42px!important;min-height:0!important;min-width:0!important;flex:0 0 42px!important;padding:3px!important;border:1px solid var(--tp-border)!important;background:var(--tp-base)!important;border-radius:5px!important;box-shadow:none!important;box-sizing:border-box!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophy img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .player-trophies-empty{font-size:11px!important;color:var(--tp-muted)!important;padding:5px 0!important;text-align:left!important}
@@ -26301,8 +26308,8 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-team-ranking.cstt-team-summary-grid{border-radius:0!important;border-top:0!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid>div{min-height:42px!important;padding:7px 9px!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-summary-grid strong{font-size:17px!important}
-html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-awards{border-radius:0 0 8px 8px!important;border-top:0!important;padding:5px 9px!important;gap:8px!important}
-html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophy{--cup-size:clamp(54px,8vw,72px);width:var(--cup-size)!important;height:var(--cup-size)!important;flex-basis:var(--cup-size)!important;max-width:none!important;max-height:none!important;border-radius:4px!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .team-profile-awards{border-radius:0 0 8px 8px!important;border-top:0!important;padding:0!important;min-width:0!important;max-width:100%!important;gap:0!important}
+html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team #teamTournamentAwards .player-trophy{--cup-size:clamp(54px,8vw,72px);width:var(--cup-size)!important;height:var(--cup-size)!important;flex-basis:var(--cup-size)!important;max-width:none!important;max-height:none!important;border:0!important;border-right:1px solid var(--tp-border)!important;border-radius:0!important}
 html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .cstt-team-ad-space{display:flex!important;position:relative;align-items:center;justify-content:center;gap:18px;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;aspect-ratio:5.4/1;min-height:72px;margin:12px 0 10px;padding:12px;border:1px solid var(--tp-border);border-radius:6px;color:var(--tp-fg);background:repeating-linear-gradient(130deg,transparent 0 14px,#819db90a 14px 15px),linear-gradient(100deg,var(--tp-base),var(--tp-raised),var(--tp-base))}
 .cstt-team-ad-space::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--tp-accent)}
 .cstt-team-ad-space .cstt-team-ad-mark{font-size:clamp(18px,3vw,34px);font-weight:900;letter-spacing:.08em;color:var(--tp-accent);padding-right:18px;border-right:1px solid var(--tp-border)}
