@@ -16264,6 +16264,31 @@ html.mvp-esports-2 body[data-theme][data-design]:where(:has(#mainWorkspace:not(.
 
 
 <style id="cstt-prize-admin-visibility">body.admin-ui-hidden .player-prize-money,html body.admin-ui-hidden #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-prize-money,html body[data-theme][data-design].admin-ui-hidden .player-profile-modal .player-prize-money{display:none!important}</style>
+<style id="cstt-player-brand">
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > img.player-team-marker{
+  width:21%!important;height:auto!important;aspect-ratio:1!important;object-fit:contain!important;
+  min-width:0!important;min-height:0!important;max-width:68px!important;max-height:68px!important;
+  z-index:4!important;
+}
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo:has(>.portrait-pattern){
+  isolation:isolate!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--team-profile-color) 45%,#131825),#101522 95%)!important;
+}
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern{
+  position:absolute;inset:-5%;display:grid;grid-template:repeat(7,1fr)/repeat(5,1fr);
+  pointer-events:none;z-index:-1;opacity:.16;filter:brightness(0) invert(1);
+}
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img{
+  position:static!important;place-self:center;width:45%!important;height:auto!important;
+  min-height:0!important;aspect-ratio:1;object-fit:contain!important;transform:rotate(-22deg);
+}
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+6),
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+7),
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+8),
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+9),
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+10){translate:110% 0}
+html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern ~ img.player-main-avatar{background:transparent!important}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -18255,6 +18280,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const profileColor=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
     const avatar=`<img class="player-main-avatar" src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+nickname:'Стандартный аватар')}">`;
     const hasRoleBadge=role.length>0||['captain','vice_captain'].includes(getRosterPlayerMeta(nickname).membership_role);
+    const portraitPattern=team?.logo?`<span class="portrait-pattern" aria-hidden="true">${`<img alt="" src="${esc(team.logo)}">`.repeat(35)}</span>`:'';
     const teamMarker=team?.logo?`<img class="player-team-marker${hasRoleBadge?' has-role':' no-role'}" src="${esc(team.logo)}" alt="Логотип команды ${esc(team.name)}" title="${esc(team.name)}">`:'';
     const membershipMeta=getRosterPlayerMeta(nickname);
     const roleMarker=csttMembershipRoleMarkup({...player,role,membership_role:membershipMeta.membership_role,is_leader_only:membershipMeta.is_leader_only});
@@ -18336,7 +18362,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     showMainWorkspace(`<div class="player-profile-content-grid">
       <div class="player-profile-main-column">
         <div class="player-profile-layout player-profile-layout-hltv">
-          <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo" style="--team-profile-color:${profileColor}">${countryMarker}${teamMarker}${avatar}${careerRetired?'<span class="cstt-career-retired-portrait" title="Карьера завершена">RETIRED</span>':''}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div></div>
+          <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo" style="--team-profile-color:${profileColor}">${portraitPattern}${countryMarker}${teamMarker}${avatar}${careerRetired?'<span class="cstt-career-retired-portrait" title="Карьера завершена">RETIRED</span>':''}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div></div>
           <div class="player-profile-info">
             <div class="player-hltv-identity"><div><div class="player-profile-name">${esc(player?.nickname||nickname)} ${csttCareerBadge(careerRetired?'retired':player?'player':'user')}</div>${realNameHtml}</div>${playerExternalLinks}</div>
             ${ageHtml}
