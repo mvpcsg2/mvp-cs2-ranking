@@ -19162,6 +19162,53 @@ function teamCountrySelectOptions(selected=''){
  const current=String(selected||'').toUpperCase();
  return countries.map(([code,name])=>'<option value="'+code+'" '+(code===current?'selected':'')+'>'+name+(code?' ('+code+')':'')+'</option>').join('');
 }
+// CSTT Jersey Studio: generated avatar images are opt-in and saved through the existing team editor.
+function csttJerseyFlagSvg(code){
+  code=String(code||'').toUpperCase();
+  if(!/^[A-Z]{2}$/.test(code))return '';
+  const temp=document.createElement('template');temp.innerHTML=countryFlagMarkup(code);
+  const original=temp.content.querySelector('svg');
+  if(original){original.setAttribute('width','30');original.setAttribute('height','20');return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(original));}
+  const h=(...colors)=>colors.map((c,i)=>'<rect y="'+(20*i/colors.length)+'" width="30" height="'+(20/colors.length+.01)+'" fill="'+c+'"/>').join('');
+  const v=(...colors)=>colors.map((c,i)=>'<rect x="'+(30*i/colors.length)+'" width="'+(30/colors.length+.01)+'" height="20" fill="'+c+'"/>').join('');
+  const cross=(background,ink,outline='')=>'<rect width="30" height="20" fill="'+background+'"/>'+ (outline?'<path d="M10 0v20M0 10h30" stroke="'+outline+'" stroke-width="5"/>':'')+'<path d="M10 0v20M0 10h30" stroke="'+ink+'" stroke-width="'+(outline?2.5:3.3)+'"/>';
+  const flags={PL:h('#fff','#dc143c'),FR:v('#0055a4','#fff','#ef4135'),IT:v('#009246','#fff','#ce2b37'),IE:v('#169b62','#fff','#ff883e'),BE:v('#191919','#fdda24','#ef3340'),NL:h('#ae1c28','#fff','#21468b'),AT:h('#ed2939','#fff','#ed2939'),RO:v('#002b7f','#fcd116','#ce1126'),HU:h('#ce2939','#fff','#477050'),EE:h('#4891d9','#111','#fff'),LV:'<rect width="30" height="20" fill="#9e3039"/><rect y="8" width="30" height="4" fill="white"/>',AM:h('#d90012','#0033a0','#f2a800'),SE:cross('#006aa7','#fecc00'),DK:cross('#c60c30','#fff'),FI:cross('#fff','#003580'),NO:cross('#ba0c2f','#00205b','#fff'),IS:cross('#02529c','#dc1e35','#fff'),CZ:'<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#d7141a"/><path d="M0 0L15 10 0 20z" fill="#11457e"/>',CH:'<rect width="30" height="20" fill="#d52b1e"/><path d="M15 4v12M9 10h12" stroke="white" stroke-width="4"/>',GB:'<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4.3"/><path d="M0 0l30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.5"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="7"/><path d="M15 0v20M0 10h30" stroke="#c8102e" stroke-width="4"/>',US:'<rect width="30" height="20" fill="#fff"/>'+Array.from({length:7},(_,i)=>'<rect y="'+(i*40/13)+'" width="30" height="'+(20/13)+'" fill="#b31942"/>').join('')+'<rect width="12" height="10.77" fill="#0a3161"/>'+Array.from({length:50},(_,i)=>'<circle cx="'+(.7+(i%6)*1.95)+'" cy="'+(.65+Math.floor(i/6)*1.19)+'" r=".27" fill="#fff"/>').join('')};
+  if(flags[code])return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="20" viewBox="0 0 30 20">'+flags[code]+'</svg>');
+  return '';
+}
+let csttJerseyEctLogoPromise=null;
+function csttJerseyEctLogo(){
+  if(!csttJerseyEctLogoPromise)csttJerseyEctLogoPromise=Promise.resolve().then(()=>mvpApiGet('/api/tournament-organizers')).then(rows=>{
+    const ect=(Array.isArray(rows)?rows:[]).find(org=>/^ect(?:[\s_-]|$)/i.test(String(org.slug||''))||/^ect(?:[\s_-]|$)/i.test(String(org.name||'')));
+    return ect?.logo_url||'';
+  }).catch(()=>{csttJerseyEctLogoPromise=null;return '';});
+  return csttJerseyEctLogoPromise;
+}
+async function uploadCsttJerseyImage(dataUrl){
+  const blob=await(await fetch(dataUrl)).blob();
+  const ext=blob.type==='image/png'?'png':'webp';
+  const path='team-players/'+Date.now()+'-cstt-jersey-'+Math.random().toString(36).slice(2,10)+'.'+ext;
+  const {error}=await client.storage.from('mvp-cs2-assets').upload(path,blob,{upsert:false,contentType:blob.type});
+  if(error)throw error;
+  const {data}=client.storage.from('mvp-cs2-assets').getPublicUrl(path);
+  if(!data?.publicUrl)throw new Error('Не удалось получить ссылку на форму.');
+  return data.publicUrl;
+}
+function bindCsttJerseyStudio(hostId,buttonId,config){
+  const host=document.getElementById(hostId),button=document.getElementById(buttonId);
+  if(!host||!button)return ()=>{};
+  button.setAttribute('aria-expanded','false');
+  button.onclick=()=>{
+    if(!window.CSTTJersey){alert('Конструктор пока не загрузился. Обнови страницу.');return;}
+    host.hidden=!host.hidden;button.setAttribute('aria-expanded',String(!host.hidden));
+    if(!host.hidden){
+      if(host.dataset.jerseyMounted!=='true')window.CSTTJersey.mount(host,{...config,getProfilePhoto:name=>getRosterPlayerMeta(name).photo_url,getFlagSvg:csttJerseyFlagSvg,getEctLogo:csttJerseyEctLogo});
+      else host.csttRefreshJersey?.();
+    }
+  };
+  return (syncColor=false)=>{if(!host.hidden)host.csttRefreshJersey?.(syncColor);};
+}
+
 async function openCaptainPanel(teamId=null){
  if(!['number','string'].includes(typeof teamId))teamId=null;
  const r=await client.rpc('captain_get_my_team',{p_team_id:teamId});
@@ -19169,6 +19216,7 @@ async function openCaptainPanel(teamId=null){
  const t=r.data;
  if(!t)return alert('Администратор ещё не назначил тебе команду.');
  navigateAppRoute('/my-team');
+ t.profile_color=t.profile_color||teams.find(item=>String(item.id)===String(t.id))?.profile_color||'#8295b4';
  const roster=getRoster(t),photos=Array.isArray(t.player_photos)?[...t.player_photos]:[];
  while(photos.length<5)photos.push('');
  let logo=String(t.logo||'');
@@ -19196,7 +19244,8 @@ async function openCaptainPanel(teamId=null){
   <div class="field" style="margin:0"><label>Тег</label><input id="capTag" maxlength="12"></div>
  </div>
  <div class="field" style="margin:8px 0"><label for="capCountry">🌍 Страна команды</label><select id="capCountry">${teamCountrySelectOptions(t.country_code||'')}</select><small>Страна команды, а не гражданство отдельных игроков. Флаг будет отображаться рядом с названием команды.</small></div>
- <div class="field" style="margin:8px 0"><label>Оформление и социальные сети</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="capEditSocials" type="button">Настроить соцсети</button><button class="btn" id="capEditColor" type="button">Цвет фона игроков</button></div></div>
+ <div class="field" style="margin:8px 0"><label>Оформление и социальные сети</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="capEditSocials" type="button">Настроить соцсети</button><button class="btn" id="capEditColor" type="button">Цвет фона игроков</button><button class="btn primary" id="capJerseyToggle" type="button">Конструктор формы</button></div></div>
+ <div id="capJerseyStudio" hidden></div>
  <details style="margin:8px 0;padding:8px 10px;border:1px solid #ccd0d6;border-radius:8px">
   <summary style="cursor:pointer;font-weight:600">Изображения команды</summary>
   <div class="field" style="margin:8px 0"><label>Логотип команды</label>
@@ -19221,17 +19270,31 @@ async function openCaptainPanel(teamId=null){
     catch(error){alert('Не удалось загрузить соцсети: '+niceError(error));}
     finally{button.disabled=false;}
   };
-  document.getElementById('capEditColor').onclick=()=>openTeamColorEditor(t,()=>{});
+  const refreshJersey=bindCsttJerseyStudio('capJerseyStudio','capJerseyToggle',{
+    getTeam:()=>({...t,name:document.getElementById('capName').value,tag:document.getElementById('capTag').value,country_code:document.getElementById('capCountry').value,logo}),
+    getRoster:()=>roster,getPhotos:()=>photos,
+    onApply:async(indices,dataUrl)=>{
+      const save=document.getElementById('capSave');if(save.disabled)throw new Error('Дождись завершения сохранения.');
+      save.disabled=true;
+      try{const url=await uploadCsttJerseyImage(dataUrl);
+        if(!save.isConnected)return;
+        for(const i of indices){photos[i]=url;document.getElementById('capPhoto'+i).value='';document.getElementById('capPhotoPreview'+i).innerHTML='<img src="'+esc(url)+'" alt="Форма игрока '+(i+1)+'">';}
+      }finally{save.disabled=false;}
+    }
+  });
+  document.getElementById('capCountry').addEventListener('change',()=>refreshJersey());
+  for(const id of ['capName','capTag'])document.getElementById(id).addEventListener('change',()=>refreshJersey());
+  document.getElementById('capEditColor').onclick=()=>openTeamColorEditor(t,()=>refreshJersey(true));
   document.getElementById('capCancel').onclick=()=>openTeamHub(t.id);
  document.getElementById('capLogoFile').onchange=async ev=>{
    const file=ev.target.files?.[0];if(!file)return;
    if(file.size>2*1024*1024){alert('Логотип должен быть меньше 2 МБ.');ev.target.value='';return}
    if(!['image/png','image/jpeg','image/webp'].includes(file.type)){alert('Выбери PNG, JPG или WebP.');ev.target.value='';return}
    const preview=document.getElementById('capLogoPreview');preview.textContent='Загрузка…';
-   try{const compressed=await compressLogoImage(file,512);logo=await uploadCaptainImage(compressed,'team-logos',file.name);preview.innerHTML='<img src="'+esc(logo)+'" alt="Логотип">'}
+   try{const compressed=await compressLogoImage(file,512);logo=await uploadCaptainImage(compressed,'team-logos',file.name);preview.innerHTML='<img src="'+esc(logo)+'" alt="Логотип">';refreshJersey()}
    catch(err){preview.innerHTML=logo?'<img src="'+esc(logo)+'" alt="Логотип">':'Лого';alert('Не удалось загрузить логотип: '+niceError(err));ev.target.value=''}
  };
- document.getElementById('capRemoveLogo').onclick=()=>{logo='';document.getElementById('capLogoFile').value='';document.getElementById('capLogoPreview').textContent='Лого'};
+ document.getElementById('capRemoveLogo').onclick=()=>{logo='';document.getElementById('capLogoFile').value='';document.getElementById('capLogoPreview').textContent='Лого';refreshJersey()};
  for(let i=0;i<5;i++){
   document.getElementById('capPhoto'+i).onchange=async ev=>{
    const file=ev.target.files?.[0];if(!file)return;
@@ -23408,7 +23471,7 @@ async function editTeam(t=null){
   let knownPlayers=[];if(oldRoster.length){const {data,error}=await client.from('cs2_players').select('id,nickname').in('nickname',oldRoster);if(!error)knownPlayers=data||[]}
   const idInfo=oldRoster.map(n=>{const p=knownPlayers.find(x=>x.nickname.toLowerCase()===n.toLowerCase());return `<span class="player-id-chip">${esc(n)} · ID ${p?'#'+p.id:'будет создан'}</span>`}).join('');
   const playerPhotoRows=Array.from({length:5},(_,i)=>`<div class="player-photo-edit"><label for="playerPhoto${i}">Фото игрока ${i+1}</label><div class="player-photo-preview" id="playerPhotoPreview${i}">${oldPlayerPhotos[i]?`<img src="${esc(oldPlayerPhotos[i])}" alt="Фото игрока ${i+1}">`:esc(playerInitials(oldRoster[i]))}</div><input id="playerPhoto${i}" type="file" accept="image/png,image/jpeg,image/webp"><button class="btn remove-player-photo" type="button" data-remove-player-photo="${i}">Убрать фото</button></div>`).join('');
-  modal(`<h2>${t?'Редактировать команду':'Добавить команду'}</h2>${can('manage_teams')?`<div class="field"><label>Email капитана (только подтверждённый аккаунт)</label><input id="teamCaptainEmail" type="email" maxlength="254" value="${esc(assignedCaptainEmail)}" placeholder="captain@example.com"><small>Пустое поле снимает назначение.</small></div>`:'' }<div class="field"><label>Название команды *</label><input id="teamName" maxlength="70" value="${esc(old.name)}" placeholder="Например, MVP Academy"></div><div class="formrow"><div class="field"><label>Тег команды</label><input id="teamTag" maxlength="12" value="${esc(old.tag)}" placeholder="MVP"></div><div class="field"><label>CSTT Points</label><input id="teamPoints" type="number" min="0" max="1000000" value="${Number(old.points)}"></div></div><div class="field"><label for="teamCountryCode">🌍 Страна команды</label><select id="teamCountryCode">${teamCountrySelectOptions(old.country_code||'')}</select><small>Выбери страну, от которой команда выступает. Флаг будет показан в рейтинге, профиле и матчах.</small></div><div class="field"><label>Победы в турнирах</label><input id="teamTournamentWins" type="number" min="0" max="9999" value="${Number(old.tournament_wins)||0}"></div><div class="field"><label>Цвет фона профилей игроков</label><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><input id="teamProfileColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(String(old.profile_color||''))?old.profile_color:'#8295b4'}" style="width:64px;height:42px;padding:3px"><button class="btn" type="button" id="saveTeamProfileColor" ${t?'':'disabled'}>Сохранить цвет</button><span class="notice">Цвет будет применяться только за фотографией каждого игрока команды.</span></div><small id="teamProfileColorSaveStatus" role="status"></small></div><div class="field"><label>Игроки основного состава (до 5 зарегистрированных)</label><textarea id="teamPlayers" maxlength="4000" placeholder="Игрок1, Игрок2, Игрок3, Игрок4, Игрок5">${esc(old.players)}</textarea><div class="notice">До пяти зарегистрированных игроков. Искусственные профили и резерв не занимают эти места.</div><div class="player-id-list">${idInfo||'Постоянные ID появятся после первого сохранения игроков. Переименовывай через профиль игрока — K/D и матчи сохранятся.'}</div></div><div class="field"><label>Резервные игроки (через запятую)</label><textarea id="teamReservePlayers" maxlength="1200" placeholder="Reserve1, Reserve2">${esc(old.reserve_players||'')}</textarea><div class="notice">Резервисты отображаются отдельно в профиле команды и получают серую отметку RESERVE в профиле игрока.</div></div><div class="field"><label>Фотографии игроков</label><div class="notice">Загрузи фото для каждого игрока. Изображения автоматически уменьшаются и сохраняются в общей базе, так что их увидят все посетители. Разрешены PNG, JPG и WEBP; исходный файл до 4 МБ.</div><div class="player-photo-editor">${playerPhotoRows}</div></div>${can('manage_bans')?`<div class="field ban-team-field"><label><input type="checkbox" id="teamIsBanned" ${old.is_banned?'checked':''}> Заблокировать команду и скрыть её из публичного рейтинга</label><input id="teamBanReason" maxlength=200 value="${esc(old.ban_reason||'')}" placeholder="Причина блокировки"></div>`:''}<div class="field"><label>Логотип команды (PNG, JPG, WEBP)</label><input id="teamLogo" type="file" accept="image/png,image/jpeg,image/webp"><div class="notice">Логотип сохранится в общей базе для всех посетителей. Файл — до 2 МБ.</div><div id="logoPreview" class="logo" style="margin-top:6px">${old.logo?`<img src="${esc(old.logo)}" alt="Лого">`:'Лого'}</div><button class="btn" type="button" id="removeLogo" style="margin-top:8px">Убрать логотип</button>${t?'<button class="btn primary" type="button" id="saveTeamLogoOnly" style="margin-top:8px">Сохранить только логотип</button>':''}</div><div class="modalfoot"><button class="btn" id="cancelTeam">Отмена</button><button class="btn primary" id="saveTeam">Сохранить</button></div>`,true);
+  modal(`<h2>${t?'Редактировать команду':'Добавить команду'}</h2>${can('manage_teams')?`<div class="field"><label>Email капитана (только подтверждённый аккаунт)</label><input id="teamCaptainEmail" type="email" maxlength="254" value="${esc(assignedCaptainEmail)}" placeholder="captain@example.com"><small>Пустое поле снимает назначение.</small></div>`:'' }<div class="field"><label>Название команды *</label><input id="teamName" maxlength="70" value="${esc(old.name)}" placeholder="Например, MVP Academy"></div><div class="formrow"><div class="field"><label>Тег команды</label><input id="teamTag" maxlength="12" value="${esc(old.tag)}" placeholder="MVP"></div><div class="field"><label>CSTT Points</label><input id="teamPoints" type="number" min="0" max="1000000" value="${Number(old.points)}"></div></div><div class="field"><label for="teamCountryCode">🌍 Страна команды</label><select id="teamCountryCode">${teamCountrySelectOptions(old.country_code||'')}</select><small>Выбери страну, от которой команда выступает. Флаг будет показан в рейтинге, профиле и матчах.</small></div><div class="field"><label>Победы в турнирах</label><input id="teamTournamentWins" type="number" min="0" max="9999" value="${Number(old.tournament_wins)||0}"></div><div class="field"><label>Цвет фона профилей игроков</label><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><input id="teamProfileColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(String(old.profile_color||''))?old.profile_color:'#8295b4'}" style="width:64px;height:42px;padding:3px"><button class="btn" type="button" id="saveTeamProfileColor" ${t?'':'disabled'}>Сохранить цвет</button><span class="notice">Цвет будет применяться только за фотографией каждого игрока команды.</span></div><small id="teamProfileColorSaveStatus" role="status"></small></div><div class="field"><label>Игроки основного состава (до 5 зарегистрированных)</label><textarea id="teamPlayers" maxlength="4000" placeholder="Игрок1, Игрок2, Игрок3, Игрок4, Игрок5">${esc(old.players)}</textarea><div class="notice">До пяти зарегистрированных игроков. Искусственные профили и резерв не занимают эти места.</div><div class="player-id-list">${idInfo||'Постоянные ID появятся после первого сохранения игроков. Переименовывай через профиль игрока — K/D и матчи сохранятся.'}</div></div><div class="field"><label>Резервные игроки (через запятую)</label><textarea id="teamReservePlayers" maxlength="1200" placeholder="Reserve1, Reserve2">${esc(old.reserve_players||'')}</textarea><div class="notice">Резервисты отображаются отдельно в профиле команды и получают серую отметку RESERVE в профиле игрока.</div></div><div class="field"><label>Фотографии игроков</label><div class="notice">Загрузи фото для каждого игрока. Изображения автоматически уменьшаются и сохраняются в общей базе, так что их увидят все посетители. Разрешены PNG, JPG и WEBP; исходный файл до 4 МБ.</div><div class="player-photo-editor">${playerPhotoRows}</div><button class="btn primary" id="adminJerseyToggle" type="button" style="margin-top:8px">Конструктор формы</button><div id="adminJerseyStudio" hidden></div></div>${can('manage_bans')?`<div class="field ban-team-field"><label><input type="checkbox" id="teamIsBanned" ${old.is_banned?'checked':''}> Заблокировать команду и скрыть её из публичного рейтинга</label><input id="teamBanReason" maxlength=200 value="${esc(old.ban_reason||'')}" placeholder="Причина блокировки"></div>`:''}<div class="field"><label>Логотип команды (PNG, JPG, WEBP)</label><input id="teamLogo" type="file" accept="image/png,image/jpeg,image/webp"><div class="notice">Логотип сохранится в общей базе для всех посетителей. Файл — до 2 МБ.</div><div id="logoPreview" class="logo" style="margin-top:6px">${old.logo?`<img src="${esc(old.logo)}" alt="Лого">`:'Лого'}</div><button class="btn" type="button" id="removeLogo" style="margin-top:8px">Убрать логотип</button>${t?'<button class="btn primary" type="button" id="saveTeamLogoOnly" style="margin-top:8px">Сохранить только логотип</button>':''}</div><div class="modalfoot"><button class="btn" id="cancelTeam">Отмена</button><button class="btn primary" id="saveTeam">Сохранить</button></div>`,true);
   let logo=old.logo||'';
   let playerPhotos=[...oldPlayerPhotos];
   let logoUploadPending=false;
@@ -23417,6 +23480,22 @@ async function editTeam(t=null){
     banned:document.getElementById('teamIsBanned')?.checked,photos:playerPhotos
   });
   const initialFormState=formState();
+  const adminJerseyRoster=()=>getRoster({players:document.getElementById('teamPlayers').value});
+  const refreshJersey=bindCsttJerseyStudio('adminJerseyStudio','adminJerseyToggle',{
+    getTeam:()=>({name:document.getElementById('teamName').value,tag:document.getElementById('teamTag').value,profile_color:document.getElementById('teamProfileColor').value,country_code:document.getElementById('teamCountryCode').value,logo}),
+    getRoster:adminJerseyRoster,getPhotos:()=>playerPhotos,
+    onApply:async(indices,dataUrl)=>{
+      if(busy||logoUploadPending)throw new Error('Дождись завершения сохранения.');
+      const save=document.getElementById('saveTeam'),names=adminJerseyRoster();busy=true;save.disabled=true;
+      try{const url=await uploadCsttJerseyImage(dataUrl);
+        if(!save.isConnected)return;
+        if(indices.some(i=>names[i]!==adminJerseyRoster()[i]))throw new Error('Состав изменился. Выбери игроков заново.');
+        for(const i of indices){playerPhotos[i]=url;document.getElementById('playerPhoto'+i).value='';document.getElementById('playerPhotoPreview'+i).innerHTML='<img src="'+esc(url)+'" alt="Форма игрока '+(i+1)+'">';}
+      }finally{busy=false;save.disabled=false;}
+    }
+  });
+  for(const id of ['teamName','teamTag','teamCountryCode','teamPlayers'])document.getElementById(id).addEventListener('change',()=>refreshJersey());
+  document.getElementById('teamProfileColor').addEventListener('change',()=>refreshJersey(true));
   const saveLogoOnly=async()=>{
     if(!t?.id||busy||logoUploadPending)return;
     const buttons=[document.getElementById('saveTeam'),document.getElementById('saveTeamLogoOnly')].filter(Boolean);
@@ -23469,7 +23548,7 @@ async function editTeam(t=null){
       const {data}=client.storage.from('mvp-cs2-assets').getPublicUrl(path);
       if(!data?.publicUrl)throw new Error('Не удалось получить ссылку на логотип.');
       logo=data.publicUrl;
-      document.getElementById('logoPreview').innerHTML=`<img src="${logo}" alt="Лого">`;
+      document.getElementById('logoPreview').innerHTML=`<img src="${logo}" alt="Лого">`;refreshJersey();
     }catch(err){alert('Не получилось загрузить логотип: '+niceError(err));ev.target.value='';}finally{logoUploadPending=false;}
   };
   for(let i=0;i<5;i++){
@@ -23484,7 +23563,7 @@ async function editTeam(t=null){
   }
   document.querySelectorAll('[data-remove-player-photo]').forEach(btn=>btn.onclick=()=>{const i=Number(btn.dataset.removePlayerPhoto);playerPhotos[i]='';document.getElementById('playerPhoto'+i).value='';document.getElementById('playerPhotoPreview'+i).textContent=playerInitials(getRoster({players:document.getElementById('teamPlayers').value})[i])});
   document.getElementById('teamPlayers').addEventListener('input',()=>{const names=getRoster({players:document.getElementById('teamPlayers').value});for(let i=0;i<5;i++){const preview=document.getElementById('playerPhotoPreview'+i);if(!playerPhotos[i])preview.textContent=playerInitials(names[i]);}});
-  document.getElementById('removeLogo').onclick=()=>{logo='';document.getElementById('logoPreview').textContent='Лого';document.getElementById('teamLogo').value=''};
+  document.getElementById('removeLogo').onclick=()=>{logo='';document.getElementById('logoPreview').textContent='Лого';document.getElementById('teamLogo').value='';refreshJersey()};
   document.getElementById('saveTeam').onclick=async()=>{
     if(busy||logoUploadPending)return;
     if(t&&String(logo||'')!==String(old.logo||'')&&formState()===initialFormState)return saveLogoOnly();
@@ -23652,12 +23731,12 @@ function compressImage(file,maxSide=320,quality=0.88){
     reader.onload=()=>{
       const image=new Image();image.onerror=()=>reject(new Error('Файл не является корректным изображением.'));
       image.onload=()=>{
-        const side=Math.min(maxSide,Math.max(1,Math.min(image.naturalWidth,image.naturalHeight)));
-        const canvas=document.createElement('canvas');canvas.width=side;canvas.height=side;
-        const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return reject(new Error('Браузер не поддерживает обработку изображений.'));
-        const crop=Math.min(image.naturalWidth,image.naturalHeight),sx=(image.naturalWidth-crop)/2,sy=(image.naturalHeight-crop)/2;
-        ctx.clearRect(0,0,side,side);ctx.drawImage(image,sx,sy,crop,crop,0,0,side,side);
-        try{removeEdgeWhiteBackground(ctx,side,side);resolve(canvasToTransparentImage(canvas,quality))}catch(e){reject(e)}
+        const scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+        const width=Math.max(1,Math.round(image.naturalWidth*scale)),height=Math.max(1,Math.round(image.naturalHeight*scale));
+        const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+        const ctx=canvas.getContext('2d');if(!ctx)return reject(new Error('Браузер не поддерживает обработку изображений.'));
+        ctx.drawImage(image,0,0,width,height);
+        try{resolve(canvasToTransparentImage(canvas,quality))}catch(e){reject(e)}
       };
       image.src=reader.result;
     };
@@ -24332,15 +24411,14 @@ init();
 </script>
 <script>
 if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorized domain'); }
-/* Automatic portrait background cleanup for both existing and newly uploaded images.
-   Only visible images are processed; original URLs and stored image files stay unchanged. */
+/* Logo-only white matte cleanup. Portraits are never altered in the browser. */
 (function(){
   const portraits=['.player-main-avatar','.roster-player-photo img','.hltv-player-photo img',
     '.hltv-roster-row>img','.top-player-avatar img','.player-photo-preview img','.news-player-chip img',
     '.cstt-hltv-match-player img','.cstt-hltv-week-photo'].join(',');
   const logos=['.news-team-chip img','.news-no-team-chip img','.logo img','.profile-logo img',
     '.player-profile-teamline img','.player-team-marker','.hltv-team-logo img'].join(',');
-  const selectors=portraits+','+logos;
+  const selectors=logos;
   const previous=new WeakMap(),generated=new WeakMap(),cache=new Map();
   const jobs=[];let active=0,scheduled=false;
   function pump(){
@@ -24382,7 +24460,8 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
     if(!(img instanceof HTMLImageElement)||img.dataset.keepWhiteBackground==='true'||!img.isConnected)return;
     const src=img.getAttribute('src');if(!src||generated.get(img)===src||previous.get(img)===src||/^data:image\/svg/i.test(src)||/\.svg(?:[?#]|$)/i.test(src))return;
     previous.set(img,src);
-    const portrait=img.matches(portraits),key=(portrait?'p:':'l:')+src;
+    if(img.matches(portraits))return;
+    const portrait=false,key='l:'+src;
     let task=cache.get(key);
     if(!task){
       task=new Promise(resolve=>{jobs.push({work:()=>raster(src,portrait),resolve});pump();});
@@ -27578,3 +27657,25 @@ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-
  html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link img{width:18px!important;height:18px!important;flex-basis:18px!important}
 }
 </style>
+
+<style id="cstt-jersey-studio-style">
+.cstt-jersey-studio[hidden]{display:none!important}
+.cstt-jersey-studio{margin:12px 0;padding:14px;background:#142335;color:#eef4fc;border:1px solid #415572;border-radius:12px;min-width:0;box-sizing:border-box}
+.cstt-jersey-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.cstt-jersey-top strong{display:block;font-size:17px;font-weight:800}.cstt-jersey-top small{display:block;color:#aabed2;margin-top:3px}
+.cstt-jersey-layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+.cstt-jersey-display{min-width:0;background:radial-gradient(ellipse at 50% 28%,#344b63,#152233 75%);border:1px solid #42556d;border-radius:9px;overflow:hidden}
+.cstt-jersey-display canvas{width:100%;height:auto;max-width:100%;aspect-ratio:1;display:block}
+.cstt-jersey-preview-caption{padding:10px 12px;color:#e8f0fa;font-size:12px;font-weight:700;text-align:center;background:#101b29;overflow-wrap:anywhere}
+.cstt-jersey-controls{display:grid;gap:9px;min-width:0}.cstt-jersey-controls>label{display:flex;align-items:center;justify-content:space-between;gap:9px;color:#dbe7f3;font-weight:700;font-size:13px}
+.cstt-jersey-controls input[type=color]{width:60px!important;min-width:60px!important;height:32px!important;padding:2px!important;flex:0 0 auto}
+.cstt-jersey-controls select{max-width:60%;min-width:0;flex:1}
+.cstt-jersey-switches,.cstt-jersey-slots{display:grid;gap:8px;background:#192a3d;border:1px solid #364b63;padding:10px;border-radius:8px;min-width:0}
+.cstt-jersey-switches label,.cstt-jersey-slot{display:flex;align-items:center;gap:7px;min-width:0;color:#e0e9f4;font-size:12px}
+.cstt-jersey-studio input[type=checkbox]{width:14px!important;height:14px!important;flex:0 0 14px!important;margin:0!important;accent-color:#e4ad6f}
+.cstt-jersey-slot{padding:5px 0;border-bottom:1px solid #34465b}.cstt-jersey-slot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.cstt-jersey-slot small{flex:0 0 auto}
+.cstt-jersey-studio small{color:#a7bacd;font-size:11px}.cstt-jersey-slots strong{font-size:12px}.cstt-jersey-actions{display:flex;gap:7px;flex-wrap:wrap}.cstt-jersey-actions .btn{flex:1 1 110px;white-space:normal}
+.cstt-jersey-controls [role=status]{font-size:12px;color:#edc58e;overflow-wrap:anywhere;min-height:14px}
+@media(max-width:680px){.cstt-jersey-studio{padding:10px}.cstt-jersey-layout{grid-template-columns:minmax(0,1fr)}.cstt-jersey-display{max-width:380px;width:100%;margin:auto}}
+</style>
+<script src="/assets/cstt-jersey.js" defer></script>
