@@ -27943,4 +27943,13 @@ html body[data-theme][data-design] #mainWorkspacePanel .cstt-compact-team .hltv-
 .cstt-team-summary-grid[data-archived]>div:nth-child(n){grid-column:auto}
 .cstt-team-summary-grid[data-archived]>div:last-child{grid-column:1/-1}
 }
+
+html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar:has(+ .hltv-team-overview),
+html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-team-overview:has(+ .hltv-team-ranking){
+  border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;
+}
+html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar + .hltv-team-overview,
+html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-team-overview + .hltv-team-ranking.cstt-team-summary-grid{
+  border-top-left-radius:0!important;border-top-right-radius:0!important;
+}
 </style>
