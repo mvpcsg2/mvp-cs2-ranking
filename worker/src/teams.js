@@ -244,22 +244,22 @@ async function handleApi(request,env,cors,sql){
     if(!/^\d+$/.test(teamId))return fail('Некорректная команда.',400,cors);
     const roster=await sql`
       SELECT * FROM (
-        SELECT m.user_id,m.role,m.is_reserve,COALESCE(m.avatar_url,p.photo_url,'') AS avatar_url,
+        SELECT m.user_id,m.role,m.is_reserve,(m.role='captain' AND m.is_reserve) AS is_leader_only,COALESCE(NULLIF(m.avatar_url,''),p.photo_url,'') AS avatar_url,
           u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,
-          p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url,false AS is_synthetic
+          p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url,false AS is_synthetic,p.country_code
         FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id
         JOIN public.teams t ON t.id=m.team_id AND t.is_banned=false
         LEFT JOIN LATERAL (
-          SELECT cp.id,cp.nickname,cp.photo_url FROM public.cs2_players cp
-          WHERE cp.team_id=m.team_id AND (cp.auth_user_id=u.id OR
-            (cp.auth_user_id IS NULL AND nullif(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64))
+          SELECT cp.id,cp.nickname,cp.photo_url,cp.country_code FROM public.cs2_players cp
+          WHERE (cp.team_id=m.team_id OR (m.role='captain' AND m.is_reserve AND cp.team_id IS NULL AND cp.auth_user_id=u.id)) AND (cp.auth_user_id=u.id OR
+            (cp.auth_user_id IS NULL AND ((nullif(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64) OR lower(btrim(cp.nickname))=lower(btrim(u.username)))))
           ORDER BY CASE WHEN cp.auth_user_id=u.id THEN 0 ELSE 1 END,cp.id LIMIT 1
         ) p ON true
         WHERE m.team_id=${teamId}::bigint AND m.status='active' AND u.is_banned=false
         UNION ALL
-        SELECT NULL::uuid,'player'::text,cp.is_reserve,COALESCE(cp.photo_url,''),
+        SELECT NULL::uuid,'player'::text,cp.is_reserve,false,COALESCE(cp.photo_url,''),
           cp.nickname,cp.steam_id64,cp.faceit_nickname,cp.faceit_elo,cp.faceit_profile_url,
-          cp.id,cp.nickname,cp.photo_url,true
+          cp.id,cp.nickname,cp.photo_url,true,cp.country_code
         FROM public.cs2_players cp JOIN public.teams t ON t.id=cp.team_id AND t.is_banned=false
         WHERE cp.team_id=${teamId}::bigint AND cp.auth_user_id IS NULL
           AND NOT EXISTS (
@@ -364,21 +364,21 @@ async function handleApi(request,env,cors,sql){
     if(rosterTeamId){
       roster=await sql`
         SELECT * FROM (
-          SELECT m.user_id,m.role,m.is_reserve,COALESCE(m.avatar_url,p.photo_url,'') AS avatar_url,
+          SELECT m.user_id,m.role,m.is_reserve,(m.role='captain' AND m.is_reserve) AS is_leader_only,COALESCE(NULLIF(m.avatar_url,''),p.photo_url,'') AS avatar_url,
             u.username,u.steam_id64,u.faceit_nickname,u.faceit_elo,u.faceit_profile_url,
-            p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url,false AS is_synthetic
+            p.id AS player_id,p.nickname AS player_nickname,p.photo_url AS player_photo_url,false AS is_synthetic,p.country_code
           FROM public.mvp_team_memberships m JOIN public.mvp_auth_users u ON u.id=m.user_id
           LEFT JOIN LATERAL (
-            SELECT cp.id,cp.nickname,cp.photo_url FROM public.cs2_players cp
-            WHERE cp.team_id=m.team_id AND (cp.auth_user_id=u.id OR
-              (cp.auth_user_id IS NULL AND nullif(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64))
+            SELECT cp.id,cp.nickname,cp.photo_url,cp.country_code FROM public.cs2_players cp
+            WHERE (cp.team_id=m.team_id OR (m.role='captain' AND m.is_reserve AND cp.team_id IS NULL AND cp.auth_user_id=u.id)) AND (cp.auth_user_id=u.id OR
+              (cp.auth_user_id IS NULL AND ((nullif(btrim(u.steam_id64),'') IS NOT NULL AND cp.steam_id64=u.steam_id64) OR lower(btrim(cp.nickname))=lower(btrim(u.username)))))
             ORDER BY CASE WHEN cp.auth_user_id=u.id THEN 0 ELSE 1 END,cp.id LIMIT 1
           ) p ON true
           WHERE m.team_id=${rosterTeamId}::bigint AND m.status='active' AND u.is_banned=false
           UNION ALL
-          SELECT NULL::uuid,'player'::text,cp.is_reserve,COALESCE(cp.photo_url,''),
+          SELECT NULL::uuid,'player'::text,cp.is_reserve,false,COALESCE(cp.photo_url,''),
             cp.nickname,cp.steam_id64,cp.faceit_nickname,cp.faceit_elo,cp.faceit_profile_url,
-            cp.id,cp.nickname,cp.photo_url,true
+            cp.id,cp.nickname,cp.photo_url,true,cp.country_code
           FROM public.cs2_players cp
           WHERE cp.team_id=${rosterTeamId}::bigint AND cp.auth_user_id IS NULL
             AND NOT EXISTS (
@@ -543,10 +543,25 @@ async function handleApi(request,env,cors,sql){
     if(!rows.length)return fail("Заявка не найдена, уже рассмотрена или аккаунт не подтверждён.",403,cors);
     return json({ok:true,status:rows[0].status},200,cors);
   }
+  // Captain + reserve is the non-playing leader mode; normal reserve members are unaffected.
+  if(path==="/api/teams/leader-mode"&&method==="POST"){
+    const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||"");
+    if(!/^\d+$/.test(teamId)||typeof p.leader_only!=="boolean")return fail("Некорректный режим руководителя.",400,cors);
+    const rows=await sql.query("WITH target AS MATERIALIZED (\n SELECT t.id,t.players,t.reserve_players,t.player_photos,m.user_id,m.is_reserve,u.username,u.steam_id64,m.avatar_url\n FROM public.teams t JOIN public.mvp_team_captains c ON c.team_id=t.id AND c.user_id=$2::uuid\n JOIN public.mvp_team_memberships m ON m.team_id=t.id AND m.user_id=c.user_id AND m.status='active' AND m.role='captain'\n JOIN public.mvp_auth_users u ON u.id=c.user_id AND u.is_banned=false\n WHERE t.id=$1::bigint AND NOT t.is_closed AND NOT t.is_banned FOR UPDATE OF t,m\n), identity AS MATERIALIZED (\n SELECT t.*,p.id AS player_id,COALESCE(p.nickname,t.username) AS nickname,COALESCE(NULLIF(p.photo_url,''),t.avatar_url,'') AS photo\n FROM target t LEFT JOIN LATERAL (\n SELECT cp.id,cp.nickname,cp.photo_url FROM public.cs2_players cp\n WHERE (cp.team_id=t.id OR cp.team_id IS NULL) AND cp.is_banned=false AND cp.retired_at IS NULL\n AND (cp.auth_user_id=t.user_id OR (cp.auth_user_id IS NULL AND cp.team_id=t.id AND\n ((NULLIF(btrim(t.steam_id64),'') IS NOT NULL AND cp.steam_id64=t.steam_id64) OR lower(btrim(cp.nickname))=lower(btrim(t.username)))))\n ORDER BY (cp.auth_user_id=t.user_id) DESC NULLS LAST,(cp.team_id=t.id) DESC NULLS LAST,cp.id LIMIT 1\n ) p ON true\n), slots AS MATERIALIZED (\n SELECT btrim(n.value) AS nickname,n.ord,COALESCE(i.player_photos->((n.ord-1)::int),'\"\"'::jsonb) AS photo\n FROM identity i CROSS JOIN LATERAL regexp_split_to_table(COALESCE(i.players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS n(value,ord) WHERE btrim(n.value)<>''\n), eligible AS MATERIALIZED (\n SELECT i.* FROM identity i WHERE $3::boolean OR (\n i.player_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.cs2_players other WHERE other.auth_user_id=i.user_id AND other.team_id IS NOT NULL AND other.team_id<>i.id)\n AND (SELECT count(*) FROM slots s WHERE lower(s.nickname)<>lower(btrim(i.nickname)))<5\n AND (SELECT count(*) FROM public.mvp_team_memberships m WHERE m.team_id=i.id AND m.status='active' AND m.is_reserve=false AND m.user_id<>i.user_id)<5)\n), planned AS (\n SELECT s.* FROM slots s,eligible i WHERE lower(s.nickname)<>lower(btrim(i.nickname)) OR NOT $3::boolean\n UNION ALL SELECT i.nickname,COALESCE((SELECT max(ord) FROM slots),0)+1,to_jsonb(i.photo)\n FROM eligible i WHERE NOT $3::boolean AND NOT EXISTS(SELECT 1 FROM slots s WHERE lower(s.nickname)=lower(btrim(i.nickname)))\n), changed_team AS (\n UPDATE public.teams t SET players=COALESCE((SELECT string_agg(nickname,', ' ORDER BY ord) FROM planned),''),\n player_photos=COALESCE((SELECT jsonb_agg(photo ORDER BY ord) FROM planned),'[]'::jsonb),\n reserve_players=COALESCE((SELECT string_agg(btrim(n.value),', ' ORDER BY n.ord)\n FROM regexp_split_to_table(COALESCE(i.reserve_players,''),'[,;\\n\\r·•|]+') WITH ORDINALITY AS n(value,ord)\n WHERE btrim(n.value)<>'' AND lower(btrim(n.value))<>lower(btrim(i.nickname))), '')\n FROM eligible i WHERE t.id=i.id RETURNING t.id\n), changed_membership AS (\n UPDATE public.mvp_team_memberships m SET is_reserve=$3::boolean FROM eligible i JOIN changed_team t ON t.id=i.id\n WHERE m.team_id=i.id AND m.user_id=i.user_id AND m.role='captain' AND m.status='active' RETURNING m.team_id,m.user_id\n), changed_player AS (\n UPDATE public.cs2_players p SET is_reserve=$3::boolean,team_id=CASE WHEN $3::boolean THEN p.team_id ELSE i.id END,\n photo_url=CASE WHEN $3::boolean AND COALESCE(p.photo_url,'')='' THEN COALESCE((SELECT NULLIF(s.photo #>> '{}','') FROM slots s WHERE lower(s.nickname)=lower(btrim(i.nickname)) ORDER BY s.ord LIMIT 1),p.photo_url) ELSE p.photo_url END\n FROM eligible i JOIN changed_membership m ON m.team_id=i.id AND m.user_id=i.user_id\n WHERE p.id=i.player_id AND (p.team_id=i.id OR (p.team_id IS NULL AND NOT $3::boolean)) RETURNING p.id\n) SELECT m.team_id,$3::boolean AS is_leader_only FROM changed_membership m",[teamId,active.id,p.leader_only]);
+    if(!rows.length)return fail("Изменить режим может только капитан этой команды. Для возврата в состав необходимо свободное место и привязанный профиль игрока.",409,cors);
+    return json({ok:true,member:rows[0]},200,cors);
+  }
+  if(path==="/api/teams/match-winrate"&&method==="GET"){
+    const teamId=String(url.searchParams.get("team_id")||"");
+    if(!/^\d+$/.test(teamId))return fail("Некорректная команда.",400,cors);
+    const rows=await sql.query("SELECT count(m.id)::int AS matches,\n count(m.id) FILTER(WHERE CASE WHEN m.team_id=t.id THEN m.team_score>m.opponent_score ELSE m.opponent_score>m.team_score END)::int AS wins,\n count(m.id) FILTER(WHERE m.team_score=m.opponent_score)::int AS draws\n FROM public.teams t LEFT JOIN public.team_matches m ON m.match_status='completed' AND m.team_score IS NOT NULL AND m.opponent_score IS NOT NULL\n AND (m.team_id=t.id OR m.opponent_team_id=t.id OR (m.opponent_team_id IS NULL AND lower(btrim(m.opponent_name))=lower(btrim(t.name))))\n WHERE t.id=$1::bigint AND t.is_banned=false GROUP BY t.id",[teamId]);
+    if(!rows.length)return fail("Команда не найдена.",404,cors);
+    return json({ok:true,data:rows[0]},200,cors);
+  }
   if(path==="/api/teams/member-role"&&method==="POST"){
     const active=await currentUser(sql,request),p=await readJson(request),teamId=String(p.team_id||""),memberId=String(p.user_id||""),role=clean(p.role,20);
     if(!/^\d+$/.test(teamId)||!/^([0-9a-f-]{36})$/i.test(memberId)||!["player","vice_captain","coach"].includes(role))return fail("Некорректные данные роли.",400,cors);
-    const rows=await sql`UPDATE public.mvp_team_memberships m SET role=${role} FROM public.mvp_team_management_captains c WHERE m.team_id=${teamId}::bigint AND m.user_id=${memberId}::uuid AND c.team_id=m.team_id AND c.user_id=${active.id}::uuid AND m.status='active' AND m.role<>'captain' RETURNING m.user_id,m.role`;
+    const rows=await sql.query("WITH team AS MATERIALIZED (\n SELECT t.id FROM public.teams t JOIN public.mvp_team_management_captains c ON c.team_id=t.id AND c.user_id=$2::uuid\n WHERE t.id=$1::bigint AND NOT t.is_closed AND NOT t.is_banned FOR UPDATE OF t\n), target AS MATERIALIZED (\n SELECT m.team_id,m.user_id FROM public.mvp_team_memberships m JOIN team t ON t.id=m.team_id\n WHERE m.user_id=$3::uuid AND m.status='active' AND m.role<>'captain' FOR UPDATE OF m\n), previous AS (\n UPDATE public.mvp_team_memberships m SET role='player' FROM target x\n WHERE $4::text='vice_captain' AND m.team_id=x.team_id AND m.user_id<>x.user_id AND m.status='active' AND m.role='vice_captain' RETURNING m.user_id\n) UPDATE public.mvp_team_memberships m SET role=$4::text FROM target x WHERE m.team_id=x.team_id AND m.user_id=x.user_id RETURNING m.user_id,m.role",[teamId,active.id,memberId,role]);
     if(!rows.length)return fail("Нет прав капитана или участник не найден.",403,cors);
     return json({ok:true,member:rows[0]},200,cors);
   }

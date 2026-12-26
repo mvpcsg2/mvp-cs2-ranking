@@ -463,15 +463,23 @@ export default {
     if (url.pathname === "/api/players") {
       try {
         const rows = await sql`
-          SELECT id, nickname, photo_url, created_at, role, team_id,
-                 is_banned, ban_reason, faceit_nickname, steam_id64,
-                 faceit_profile_url, faceit_elo, faceit_skill_level,
-                 faceit_last_synced_at, country_code,
-                 real_name, age, contract_status, top20_history,
-                 profile_prize_money, x_url, twitch_url, instagram_url, hltv_url, retired_at,
-                 (retired_at IS NOT NULL) AS is_retired
-          FROM public.cs2_players
-          ORDER BY nickname ASC
+          SELECT p.id,p.nickname,p.photo_url,p.created_at,p.role,p.team_id,
+                 p.is_banned,p.ban_reason,p.faceit_nickname,p.steam_id64,p.faceit_profile_url,p.faceit_elo,p.faceit_skill_level,
+                 p.faceit_last_synced_at,p.country_code,p.real_name,p.age,p.contract_status,p.top20_history,
+                 p.profile_prize_money,p.x_url,p.twitch_url,p.instagram_url,p.hltv_url,p.retired_at,
+                 (p.retired_at IS NOT NULL) AS is_retired, leadership.role AS membership_role,
+                 COALESCE(leadership.role='captain' AND leadership.is_reserve,false) AS is_leader_only
+          FROM public.cs2_players p
+          LEFT JOIN LATERAL (
+            SELECT m.role,m.is_reserve FROM public.mvp_team_memberships m
+            JOIN public.mvp_auth_users u ON u.id=m.user_id AND u.is_banned=false
+            JOIN public.teams t ON t.id=m.team_id AND NOT t.is_closed AND NOT t.is_banned
+            WHERE m.team_id=p.team_id AND m.status='active' AND
+              (p.auth_user_id=m.user_id OR (p.auth_user_id IS NULL AND
+                ((NULLIF(btrim(u.steam_id64),'') IS NOT NULL AND u.steam_id64=p.steam_id64) OR lower(btrim(u.username))=lower(btrim(p.nickname)))))
+            ORDER BY (p.auth_user_id=m.user_id) DESC NULLS LAST,m.user_id LIMIT 1
+          ) leadership ON true
+          ORDER BY p.nickname ASC
           LIMIT 2000
         `;
         return json({ ok: true, data: rows }, 200, cors);
