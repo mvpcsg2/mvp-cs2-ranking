@@ -27303,10 +27303,8 @@ html.mvp-esports-2 body[data-theme][data-design]:where(:has(#mainWorkspace:not(.
 </style>
 
 <style id="cstt-default-desktop-zoom">
-/* Default compact site scale for computers; leave touch/mobile layout readable. */
-@media (min-width:981px) and (hover:hover) and (pointer:fine){
-  body{zoom:0.75!important;min-height:133.3333vh!important}
-}
+/* Respect the visitor's browser zoom. Never shrink the entire website via CSS. */
+body{zoom:normal}
 </style>
 
 <style id="cstt-retained-arena-functional-controls">
@@ -27323,5 +27321,26 @@ font-size:14px!important;line-height:1.25!important;max-width:100%!important;whi
 html body[data-theme][data-design] .ranking-with-news:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace) > .mvp-news-rail #transferNews .news-transfer-visual{grid-template-columns:100px minmax(0,1fr)!important}
 html body[data-theme][data-design] .ranking-with-news:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace) > .mvp-news-rail #transferNews .news-player-chip{width:96px!important}
 html body[data-theme][data-design] .ranking-with-news:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace) > .mvp-news-rail #banNews .news-ban-visual :is(.news-player-chip,.news-team-chip){width:120px!important;flex-basis:120px!important}
+}
+</style>
+
+<style id="cstt-home-hide-news-rails">
+/* The home dashboard already contains its own news and results. Keep transfer and ban
+   lists available in other sections without rendering an empty rail on the home page. */
+html body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel>#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace)>.mvp-news-rail{
+  display:none!important;
+}
+@media(min-width:981px){
+  html:not(.mvp-esports-2) body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel>#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace){
+    grid-template-columns:156px minmax(0,1fr)!important;
+  }
+}
+html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel>#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace){
+  grid-template-columns:minmax(0,1fr)!important;
+}
+@media(max-width:980px){
+  html body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel>#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace){
+    grid-template-columns:minmax(0,1fr)!important;
+  }
 }
 </style>
