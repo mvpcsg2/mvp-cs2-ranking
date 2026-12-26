@@ -19205,6 +19205,29 @@ async function uploadCsttJerseyBatch(indices,images){
   }
   return urls;
 }
+// Persist the selected jerseys right away, without submitting unsaved team settings.
+async function saveCaptainJerseyImages(teamId,expectedRoster,indices,urls){
+  const freshResult=await client.rpc('captain_get_my_team',{p_team_id:teamId});
+  if(freshResult.error)throw freshResult.error;
+  const fresh=freshResult.data;
+  if(!fresh||String(fresh.id)!==String(teamId)||JSON.stringify(getRoster(fresh))!==JSON.stringify(expectedRoster))throw new Error('Состав изменился. Открой редактор команды заново.');
+  const merged=getPlayerPhotos(fresh);
+  if(!indices.length||indices.some(i=>!Number.isInteger(i)||i<0||i>=5||!expectedRoster[i]||!urls[i]))throw new Error('Не удалось определить выбранных игроков.');
+  for(const i of indices)merged[i]=urls[i];
+  const saved=await client.rpc('captain_save_my_team',{p_team_id:teamId,p_name:fresh.name,p_tag:fresh.tag,p_players:fresh.players||'',p_logo:fresh.logo||'',p_player_photos:merged});
+  if(saved.error)throw saved.error;
+  const row=Array.isArray(saved.data)?saved.data[0]:saved.data;
+  if(!row||String(row.id)!==String(teamId)||indices.some(i=>getPlayerPhotos(row)[i]!==urls[i]))throw new Error('Сервер не подтвердил сохранение формы. Попробуй ещё раз.');
+  if(!isViewingHistoricalData()&&!isFutureSeason()){
+    const cached=teams.find(item=>String(item.id)===String(teamId));
+    if(cached)cached.player_photos=getPlayerPhotos(row);
+    for(const i of indices){
+      const key=String(expectedRoster[i]).trim().toLowerCase(),profile=rosterPlayerDirectory.get(key);
+      if(profile&&String(profile.team_id)===String(teamId))rosterPlayerDirectory.set(key,{...profile,photo_url:urls[i]});
+    }
+  }
+  return getPlayerPhotos(row);
+}
 function bindCsttJerseyStudio(hostId,buttonId,config){
   const host=document.getElementById(hostId),button=document.getElementById(buttonId);
   if(!host||!button)return ()=>{};
@@ -19283,13 +19306,25 @@ async function openCaptainPanel(teamId=null){
   };
   const refreshJersey=bindCsttJerseyStudio('capJerseyStudio','capJerseyToggle',{
     getTeam:()=>({...t,name:document.getElementById('capName').value,tag:document.getElementById('capTag').value,country_code:document.getElementById('capCountry').value,logo}),
-    getRoster:()=>roster,getPhotos:()=>photos,
+    getRoster:()=>roster,getPhotos:()=>photos,persistImmediately:true,
     onApply:async(indices,dataUrl)=>{
-      const save=document.getElementById('capSave');if(save.disabled)throw new Error('Дождись завершения сохранения.');
+      const save=document.getElementById('capSave');if(!save||save.disabled)throw new Error('Дождись завершения сохранения.');
       save.disabled=true;
-      try{const urls=await uploadCsttJerseyBatch(indices,dataUrl);
-        if(!save.isConnected)return;
-        for(const i of indices){const url=urls[i];photos[i]=url;document.getElementById('capPhoto'+i).value='';document.getElementById('capPhotoPreview'+i).innerHTML='<img src="'+esc(url)+'" alt="Форма игрока '+(i+1)+'">';}
+      try{
+        const urls=await uploadCsttJerseyBatch(indices,dataUrl);
+        const previous=getPlayerPhotos(t),savedPhotos=await saveCaptainJerseyImages(t.id,roster,indices,urls);
+        for(let i=0;i<5;i++){
+          if(!indices.includes(i)&&photos[i]!==previous[i])continue;
+          photos[i]=savedPhotos[i];
+          if(save.isConnected){
+            document.getElementById('capPhoto'+i).value='';
+            const preview=document.getElementById('capPhotoPreview'+i);
+            if(photos[i])preview.innerHTML='<img src="'+esc(photos[i])+'" alt="Фото игрока '+(i+1)+'">';
+            else preview.textContent=playerInitials(roster[i]);
+          }
+        }
+        t.player_photos=savedPhotos;
+        return {saved:true};
       }finally{save.disabled=false;}
     }
   });
@@ -27742,4 +27777,4 @@ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-
 @media(max-width:750px){.j2-shell{grid-template-columns:minmax(0,1fr)}.j2-preview{position:relative;top:auto;width:100%;max-width:460px;margin:0 auto}.j2-panel{width:100%}}
 @media(max-width:420px){.cstt-jersey-v2{padding:8px}.j2-panel>section{padding:8px}.j2-colorgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<script src="/assets/cstt-jersey.js?v=2" defer></script>
+<script src="/assets/cstt-jersey.js?v=3" defer></script>
