@@ -17580,6 +17580,68 @@ async function csttLoadTeamRosterMetrics(root,players){
     });
   }catch(error){if(root.isConnected)host.textContent='—';console.warn('Team roster metrics unavailable:',error);}
 }
+
+// Create a small, reusable two-logo texture from the team's own image.
+// The canvas is generated only when a team profile is opened.
+function csttApplyTeamRosterPattern(team){
+  const bar=document.querySelector('#mainWorkspacePanel .team-profile-view .hltv-profile-rosterbar');
+  if(!bar||!team?.logo)return;
+  let url;
+  try{
+    const parsed=new URL(String(team.logo),location.href);
+    if(!['https:','http:','data:','blob:'].includes(parsed.protocol))return;
+    if(parsed.protocol==='data:'&&!/^data:image\//i.test(parsed.href))return;
+    url=parsed.href;
+  }catch(_){return;}
+  const layer=document.createElement('div');
+  layer.className='cstt-roster-logo-pattern';layer.setAttribute('aria-hidden','true');
+  bar.prepend(layer);
+  const apply=(tile,automaticColor)=>{
+    if(!bar.isConnected||!layer.isConnected)return;
+    const configured=String(team.profile_color||'').toLowerCase();
+    if(automaticColor&&(!/^#[0-9a-f]{6}$/.test(configured)||configured==='#8295b4')){
+      bar.style.setProperty('--cstt-roster-brand',automaticColor);
+    }
+    layer.style.backgroundImage='url('+JSON.stringify(tile)+')';
+    bar.classList.add('cstt-logo-pattern-ready');
+  };
+  const img=new Image();
+  if(!/^(data:|blob:)/.test(url))img.crossOrigin='anonymous';
+  img.onload=()=>{
+    try{
+      const logo=document.createElement('canvas');
+      const scale=Math.min(1,64/Math.max(img.naturalWidth,img.naturalHeight));
+      const w=logo.width=Math.max(1,Math.round(img.naturalWidth*scale)),h=logo.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      const ctx=logo.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('canvas');
+      ctx.drawImage(img,0,0,w,h);
+      // Remove only edge-connected matte; do not alter the stored logo.
+      csttRemovePortraitMatte(ctx,w,h);
+      const pixels=ctx.getImageData(0,0,w,h).data;
+      let rr=0,gg=0,bb=0,sum=0,opaque=0;
+      for(let i=0;i<pixels.length;i+=4){
+        const r=pixels[i],g=pixels[i+1],b=pixels[i+2];if(pixels[i+3]>230)opaque++;
+        const max=Math.max(r,g,b),min=Math.min(r,g,b),weight=(max-min)*pixels[i+3]/255;
+        if(max>48&&max-min>35&&pixels[i+3]>100){rr+=r*weight;gg+=g*weight;bb+=b*weight;sum+=weight;}
+      }
+      const color=sum>1500?'rgb('+[rr,gg,bb].map(v=>Math.round(v/sum)).join(',')+')':null;
+      // Use the logo's transparency as a monochrome stamp for the fabric pattern.
+      if(opaque<w*h*.9){ctx.globalCompositeOperation='source-in';ctx.fillStyle='#e7e9f4';ctx.fillRect(0,0,w,h);}
+      const stampScale=44/Math.max(w,h),sw=w*stampScale,sh=h*stampScale;
+      const tile=document.createElement('canvas');tile.width=112;tile.height=80;
+      const t=tile.getContext('2d');if(!t)throw Error('canvas');
+      for(const [x,y] of [[28,20],[84,60]]){
+        t.save();t.translate(x,y);t.rotate(-Math.PI/10);t.drawImage(logo,-sw/2,-sh/2,sw,sh);t.restore();
+      }
+      apply(tile.toDataURL('image/png'),color);
+    }catch(_){
+      // A server without CORS can still display the original logo as a CSS texture.
+      layer.classList.add('cstt-roster-logo-pattern-fallback');apply(url,null);
+    }
+  };
+  img.onerror=()=>{if(!bar.isConnected)return;layer.classList.add('cstt-roster-logo-pattern-fallback');apply(url,null);};
+  img.src=csttPortraitCorsUrl(url);
+}
+
 function openTeamProfile(t){
   if(!t)return;
   setMainNavActive('ranking',teamRoutePath(t));
@@ -17640,6 +17702,7 @@ function openTeamProfile(t){
       return `<div class="hltv-roster-row"><span class="hltv-roster-number">${String(n+1).padStart(2,'0')}</span><img src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+player:'Стандартный аватар')}"><div class="hltv-roster-player-name">${countryFlagMarkup(meta.country_code,'roster-player-country-flag')}<button class="player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(photo)}" type="button">${esc(player)}</button>${playerRoleMarkup(meta.role)}</div><div class="cstt-roster-row-metrics"><span>FACEIT <b data-no-translate>${Number(meta.faceit_elo)>0?Number(meta.faceit_elo):'—'}</b></span><span>K/D <b data-cstt-roster-kd="${esc(meta.id||'')}" data-no-translate>—</b></span></div></div>`;
     }).join('')+'</div>'}
   </section>`,true,'team-profile-workspace');
+  if(!archived)csttApplyTeamRosterPattern(t);
   setupTeamProfileTabs(t,archived);
   if(!archived)csttLoadTeamRosterMetrics(document.querySelector('#mainWorkspacePanel .team-profile-view'),faceitPlayers);
   if(teamFaceitLevel){const social=document.querySelector('.hltv-team-social');if(social){const badge=document.createElement('div');badge.className='hltv-team-faceit-rank';badge.innerHTML=faceitBadgeMarkup(teamFaceitLevel)+'<span>AVG '+averageFaceitElo.toLocaleString('ru-RU')+' ELO'+(knownFaceit.length<faceitPlayers.length?' ≈':'')+'</span>';social.appendChild(badge);}}
@@ -17781,13 +17844,13 @@ const TEAM_SOCIAL_FIELDS=[
 ];
 function teamSocialLinksMarkup(socials){
   const icons={
-    social_x_url:'https://cdn.simpleicons.org/x/111827',
-    social_twitch_url:'https://cdn.simpleicons.org/twitch/9146FF',
-    social_instagram_url:'https://cdn.simpleicons.org/instagram/E4405F',
-    social_youtube_url:'https://cdn.simpleicons.org/youtube/FF0000',
-    social_telegram_url:'https://cdn.simpleicons.org/telegram/229ED9'
+    social_x_url:'https://cdn.simpleicons.org/x/ffffff',
+    social_twitch_url:'https://cdn.simpleicons.org/twitch/ffffff',
+    social_instagram_url:'https://cdn.simpleicons.org/instagram/ffffff',
+    social_youtube_url:'https://cdn.simpleicons.org/youtube/ffffff',
+    social_telegram_url:'https://cdn.simpleicons.org/telegram/ffffff'
   };
-  return TEAM_SOCIAL_FIELDS.filter(item=>/^https?:\/\//i.test(String(socials?.[item.key]||''))).map(item=>'<a class="team-social-link" href="'+esc(socials[item.key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(item.label)+'" title="'+esc(item.label)+'"><img src="'+icons[item.key]+'" alt="" loading="lazy"><small>'+esc(item.label)+'</small></a>').join('');
+  return TEAM_SOCIAL_FIELDS.filter(item=>/^https?:\/\//i.test(String(socials?.[item.key]||''))).map(item=>'<a class="team-social-link" data-network="'+esc(item.key)+'" href="'+esc(socials[item.key])+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(item.label)+'" title="'+esc(item.label)+'"><img src="'+icons[item.key]+'" alt="" loading="lazy"></a>').join('');
 }
 async function loadTeamSocialsAndEditor(team){
   const host=document.querySelector('#mainWorkspacePanel .hltv-team-social');if(!host)return;
@@ -17798,26 +17861,19 @@ async function loadTeamSocialsAndEditor(team){
     const response=await mvpApiRequest('/api/teams/public-socials?team_id='+encodeURIComponent(team.id),{method:'GET'});
     socials=response.data||{};
   }catch(error){console.warn('Не удалось загрузить соцсети команды:',error);}
-  if(!document.querySelector('#mainWorkspacePanel .hltv-team-social'))return;
+  if(!host.isConnected)return;
   host.querySelector('.team-social-links')?.remove();
   const links=document.createElement('div');links.className='team-social-links';links.innerHTML=teamSocialLinksMarkup(socials)||'<span class="team-social-empty">Социальные сети пока не добавлены</span>';
   host.appendChild(links);
-  if(currentUser){
-    let isCaptain=false;
-    try{
-      const captain=await mvpApiRequest('/api/data/rpc',{method:'POST',body:JSON.stringify({name:'captain_get_my_team',args:{}})});
-      isCaptain=String(captain.data?.id)===String(team.id);
-    }catch(_){}
-    if((isCaptain||can('manage_teams'))&&document.querySelector('#mainWorkspacePanel .hltv-team-social')){
+  if(currentUser&&can('manage_teams')&&(!admin||adminUiEnabled)&&host.isConnected){
       // Remove any controls added by an overlapping/previous load before appending fresh ones.
       host.querySelectorAll('.team-social-edit').forEach(button=>button.remove());
       const edit=document.createElement('button');edit.type='button';edit.className='team-social-edit';edit.textContent='⚙ Настроить соцсети';edit.onclick=()=>openTeamSocialEditor(team,socials);host.appendChild(edit);
       const colorEdit=document.createElement('button');colorEdit.type='button';colorEdit.className='team-social-edit team-profile-color-edit';colorEdit.textContent='🎨 Цвет фона игроков';colorEdit.onclick=()=>openTeamColorEditor(team);host.appendChild(colorEdit);
       const countryEdit=document.createElement('button');countryEdit.type='button';countryEdit.className='team-social-edit team-profile-country-edit';countryEdit.textContent='🌍 Страна команды';countryEdit.onclick=()=>openTeamCountryEditor(team);host.appendChild(countryEdit);
-    }
   }
 }
-function openTeamSocialEditor(team,socials={}){
+function openTeamSocialEditor(team,socials={},onSaved=null){
   const values=TEAM_SOCIAL_FIELDS.map(item=>'<div class="field"><label for="teamSocial_'+item.key+'">'+esc(item.label)+'</label><input type="url" id="teamSocial_'+item.key+'" maxlength="500" placeholder="https://..." value="'+esc(socials[item.key]||'')+'"></div>').join('');
   modal('<h2>Социальные сети команды</h2><p class="page-intro">Добавь официальные ссылки команды. Они будут видны всем посетителям профиля.</p>'+values+'<div class="modalfoot"><button class="btn" id="teamSocialCancel">Отмена</button><button class="btn primary" id="teamSocialSave">Сохранить</button></div>');
   document.getElementById('teamSocialCancel').onclick=closeModal;
@@ -17827,7 +17883,7 @@ function openTeamSocialEditor(team,socials={}){
     args.p_team_id=String(team.id);for(const item of TEAM_SOCIAL_FIELDS)args['p_'+item.key.replace('social_','').replace('_url','')]=document.getElementById('teamSocial_'+item.key).value.trim();
     try{
       await mvpApiRequest('/api/data/rpc',{method:'POST',body:JSON.stringify({name:'captain_save_my_team_socials',args})});
-      closeModal();await loadTeamSocialsAndEditor(team);
+      closeModal();if(onSaved)await onSaved();else await loadTeamSocialsAndEditor(team);
     }catch(error){alert(error.message||'Не удалось сохранить ссылки.');button.disabled=false;}
   };
 }
@@ -17847,7 +17903,7 @@ function openTeamCountryEditor(team){
     }catch(error){alert(error.message||'Не удалось сохранить страну.');button.disabled=false;button.textContent='Сохранить';}
   };
 }
-function openTeamColorEditor(team){
+function openTeamColorEditor(team,onSaved=null){
   const current=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
   modal('<h2>Цвет фона профилей игроков</h2><p class="page-intro">Этот цвет будет использоваться только за фотографией игроков команды.</p><div class="field"><label for="teamProfileColorPicker">Цвет команды</label><div style="display:flex;align-items:center;gap:12px"><input id="teamProfileColorPicker" type="color" value="'+current+'" style="width:72px;height:48px;padding:3px"><strong id="teamProfileColorValue">'+current.toUpperCase()+'</strong></div></div><div class="field"><div id="teamProfileColorPreview" style="height:112px;border-radius:12px;overflow:hidden;background:linear-gradient(0deg,color-mix(in srgb,'+current+' 34%,transparent),color-mix(in srgb,'+current+' 34%,transparent)),url(/assets/player-portrait-bg.png) center/cover,#8295b4;border:1px solid rgba(255,255,255,.2)"></div><small>Предпросмотр фона фотографии игрока.</small></div><div class="modalfoot"><button class="btn" id="teamProfileColorCancel">Отмена</button><button class="btn primary" id="teamProfileColorSave">Сохранить цвет</button></div>');
   const picker=document.getElementById('teamProfileColorPicker'),preview=document.getElementById('teamProfileColorPreview'),value=document.getElementById('teamProfileColorValue');
@@ -17868,7 +17924,7 @@ function openTeamColorEditor(team){
       const cachedTeam=teams.find(item=>String(item.id)===String(team.id));
       if(cachedTeam)cachedTeam.profile_color=savedColor;
       closeModal();
-      openTeamProfile(cachedTeam||team);
+      if(onSaved)await onSaved();else openTeamProfile(cachedTeam||team);
       setStatus('Цвет команды '+savedColor.toUpperCase()+' сохранён.','success');
     }catch(error){
       alert(error.message||'Не удалось сохранить цвет команды.');
@@ -19140,6 +19196,7 @@ async function openCaptainPanel(teamId=null){
   <div class="field" style="margin:0"><label>Тег</label><input id="capTag" maxlength="12"></div>
  </div>
  <div class="field" style="margin:8px 0"><label for="capCountry">🌍 Страна команды</label><select id="capCountry">${teamCountrySelectOptions(t.country_code||'')}</select><small>Страна команды, а не гражданство отдельных игроков. Флаг будет отображаться рядом с названием команды.</small></div>
+ <div class="field" style="margin:8px 0"><label>Оформление и социальные сети</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="capEditSocials" type="button">Настроить соцсети</button><button class="btn" id="capEditColor" type="button">Цвет фона игроков</button></div></div>
  <details style="margin:8px 0;padding:8px 10px;border:1px solid #ccd0d6;border-radius:8px">
   <summary style="cursor:pointer;font-weight:600">Изображения команды</summary>
   <div class="field" style="margin:8px 0"><label>Логотип команды</label>
@@ -19158,6 +19215,13 @@ async function openCaptainPanel(teamId=null){
  document.getElementById('capName').value=t.name||'';
  document.getElementById('capTag').value=t.tag||'';
  document.getElementById('capCountry').value=String(t.country_code||'').toUpperCase();
+  document.getElementById('capEditSocials').onclick=async()=>{
+    const button=document.getElementById('capEditSocials');button.disabled=true;
+    try{const response=await mvpApiRequest('/api/teams/public-socials?team_id='+encodeURIComponent(t.id),{method:'GET'});if(button.isConnected)openTeamSocialEditor(t,response.data||{},()=>{});}
+    catch(error){alert('Не удалось загрузить соцсети: '+niceError(error));}
+    finally{button.disabled=false;}
+  };
+  document.getElementById('capEditColor').onclick=()=>openTeamColorEditor(t,()=>{});
   document.getElementById('capCancel').onclick=()=>openTeamHub(t.id);
  document.getElementById('capLogoFile').onchange=async ev=>{
    const file=ev.target.files?.[0];if(!file)return;
@@ -23476,6 +23540,83 @@ function removeEdgeWhiteBackground(ctx,width,height){
   if(removed)ctx.putImageData(imageData,0,0);
   return removed;
 }
+
+// A conservative automatic cutout for plain, edge-connected backgrounds.
+// Keep transparent originals, preserve the subject's interior, and skip uncertain photos.
+function csttRemovePortraitMatte(ctx,width,height){
+  if(width<12||height<12)return 0;
+  const frame=ctx.getImageData(0,0,width,height),d=frame.data,n=width*height;
+  let transparent=0;
+  for(let i=3;i<d.length;i+=4)if(d[i]<32)transparent++;
+  if(transparent>n*.008)return 0;
+  const distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]));
+  const pixel=i=>[d[i*4],d[i*4+1],d[i*4+2]];
+  const corners=[];
+  for(const [x,y] of [[1,1],[width-2,1],[1,height-2],[width-2,height-2]]){
+    const sample=[[],[],[]];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      const p=((y+dy)*width+x+dx)*4;
+      for(let c=0;c<3;c++)sample[c].push(d[p+c]);
+    }
+    corners.push(sample.map(a=>a.sort((x,y)=>x-y)[4]));
+  }
+  let color=null,best=0;
+  for(const candidate of corners){
+    const agreeing=corners.filter(c=>distance(c,candidate)<=18);
+    if(agreeing.length>best){best=agreeing.length;color=candidate;}
+  }
+  if(best<2)return 0;
+  const border=[];
+  for(let i=0;i<=24;i++){
+    const x=Math.round(i*(width-1)/24),y=Math.round(i*(height-1)/24);
+    border.push(x,(height-1)*width+x,y*width,y*width+width-1);
+  }
+  if(border.filter(i=>distance(pixel(i),color)<=22).length<border.length*.55)return 0;
+  const maxDiff=Math.max(...color)<55?18:24;
+  const matches=new Uint8Array(n),visited=new Uint8Array(n),queue=new Int32Array(n);
+  for(let i=0,p=0;i<n;i++,p+=4){
+    matches[i]=d[p+3]>0&&Math.max(Math.abs(d[p]-color[0]),Math.abs(d[p+1]-color[1]),Math.abs(d[p+2]-color[2]))<=maxDiff?1:0;
+  }
+  // Protect the horizontal interior between visible subject edges, including dark clothing.
+  for(let y=0;y<height;y++){
+    const row=y*width;let left=0,right=width-1;
+    while(left<width&&matches[row+left])left++;
+    while(right>=0&&matches[row+right])right--;
+    if(right-left>=Math.max(3,Math.floor(width*.035))){
+      for(let x=left;x<=right;x++)matches[row+x]=0;
+    }
+  }
+  let head=0,tail=0;
+  const add=i=>{if(i<0||i>=n||!matches[i]||visited[i])return;visited[i]=1;queue[tail++]=i;};
+  for(let x=0;x<width;x++){add(x);add((height-1)*width+x);}
+  for(let y=1;y<height-1;y++){add(y*width);add(y*width+width-1);}
+  while(head<tail){
+    const i=queue[head++],x=i%width,y=(i/width)|0;
+    if(x>0)add(i-1);if(x<width-1)add(i+1);if(y>0)add(i-width);if(y<height-1)add(i+width);
+  }
+  // Do not turn mostly empty, uncertain, or extremely uniform images into a cutout.
+  if(tail<n*.07||tail>n*.90)return 0;
+  let core=0,kept=0;
+  for(let y=Math.floor(height*.25);y<height*.9;y++){
+    for(let x=Math.floor(width*.35);x<width*.65;x++){
+      core++;if(!visited[y*width+x])kept++;
+    }
+  }
+  if(!core||kept/core<.45)return 0;
+  for(let i=0;i<tail;i++)d[queue[i]*4+3]=0;
+  ctx.putImageData(frame,0,0);
+  return tail;
+}
+function csttPortraitCorsUrl(src){
+  try{
+    const url=new URL(src,location.href);
+    if(url.origin==='https://mvp-cs2-api.mvpcsgo2.workers.dev'&&url.pathname.startsWith('/assets/')){
+      url.searchParams.set('cstt_image_cors','2');return url.href;
+    }
+  }catch(_){}
+  return src;
+}
+
 function canvasToTransparentImage(canvas,quality=0.88){
   try{
     const webp=canvas.toDataURL('image/webp',quality);
@@ -24191,58 +24332,89 @@ init();
 </script>
 <script>
 if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorized domain'); }
-/* Retroactive white-matte cleanup for previously uploaded player portraits/team logos.
-   This only edits edge-connected near-white pixels, not every white pixel in the image. */
+/* Automatic portrait background cleanup for both existing and newly uploaded images.
+   Only visible images are processed; original URLs and stored image files stay unchanged. */
 (function(){
-  const selectors=[
-    '.player-main-avatar','.player-profile-photo img','.roster-player-photo img',
-    '.player-photo-preview img','.top-player-avatar img','.news-player-chip img',
-    '.news-team-chip img','.news-no-team-chip img','.logo img','.profile-logo img',
-    '.player-profile-teamline img','.player-team-marker'
-  ].join(',');
-  const done=new WeakSet();
-  function clean(img){
-    if(!(img instanceof HTMLImageElement)||done.has(img)||img.dataset.keepWhiteBackground==='true')return;
-    const src=img.currentSrc||img.getAttribute('src');if(!src||src.startsWith('data:image/svg'))return;
-    done.add(img);
-    const probe=new Image();
-    if(!src.startsWith('data:')&&!src.startsWith('blob:'))probe.crossOrigin='anonymous';
-    probe.onload=()=>{
-      try{
-        const w=probe.naturalWidth,h=probe.naturalHeight;if(!w||!h||w*h>1600000)return;
-        const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-        const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return;
-        ctx.clearRect(0,0,w,h);ctx.drawImage(probe,0,0,w,h);
-        const removed=removeEdgeWhiteBackground(ctx,w,h);
-        if(removed>0){
-          const cleaned=canvasToTransparentImage(canvas,0.9);
-          if(cleaned&&cleaned!==src){img.dataset.whiteBgCleaned='true';img.src=cleaned;}
-        }
-      }catch(_){/* External images without CORS remain unchanged; uploaded data URLs are processed. */}
-    };
-    // Do not reuse a pre-fix immutable response cached without CORS headers.
-    let probeSrc=src;
-    try{
-      const assetUrl=new URL(src,location.href);
-      if(assetUrl.origin==='https://mvp-cs2-api.mvpcsgo2.workers.dev'&&assetUrl.pathname.startsWith('/assets/')){
-        assetUrl.searchParams.set('cstt_image_cors','2');
-        probeSrc=assetUrl.href;
+  const portraits=['.player-main-avatar','.roster-player-photo img','.hltv-player-photo img',
+    '.hltv-roster-row>img','.top-player-avatar img','.player-photo-preview img','.news-player-chip img',
+    '.cstt-hltv-match-player img','.cstt-hltv-week-photo'].join(',');
+  const logos=['.news-team-chip img','.news-no-team-chip img','.logo img','.profile-logo img',
+    '.player-profile-teamline img','.player-team-marker','.hltv-team-logo img'].join(',');
+  const selectors=portraits+','+logos;
+  const previous=new WeakMap(),generated=new WeakMap(),cache=new Map();
+  const jobs=[];let active=0,scheduled=false;
+  function pump(){
+    if(scheduled||!jobs.length||active>=2||document.hidden)return;
+    scheduled=true;
+    const run=()=>{
+      scheduled=false;
+      while(jobs.length&&active<2&&!document.hidden){
+        active++;const job=jobs.shift();
+        Promise.resolve().then(job.work).then(job.resolve,()=>job.resolve(null)).finally(()=>{active--;pump();});
       }
-    }catch(_){}
-    probe.src=probeSrc;
+    };
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:350});else setTimeout(run,35);
   }
+  document.addEventListener('visibilitychange',pump);
+  function raster(src,portrait){
+    return new Promise(resolve=>{
+      const probe=new Image();let settled=false;
+      const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);probe.onload=probe.onerror=null;resolve(value);};
+      const timer=setTimeout(()=>finish(null),9000);
+      if(!/^(data:|blob:)/.test(src))probe.crossOrigin='anonymous';
+      probe.onerror=()=>finish(null);
+      probe.onload=()=>{
+        try{
+          const w=probe.naturalWidth,h=probe.naturalHeight;
+          if(!w||!h||w*h>16000000)return finish(null);
+          const scale=Math.min(1,640/Math.max(w,h)),canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+          const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return finish(null);
+          ctx.drawImage(probe,0,0,canvas.width,canvas.height);
+          const removed=portrait?csttRemovePortraitMatte(ctx,canvas.width,canvas.height):removeEdgeWhiteBackground(ctx,canvas.width,canvas.height);
+          finish(removed?canvasToTransparentImage(canvas,0.9):null);
+        }catch(_){finish(null);}
+      };
+      probe.src=csttPortraitCorsUrl(src);
+    });
+  }
+  function clean(img){
+    if(!(img instanceof HTMLImageElement)||img.dataset.keepWhiteBackground==='true'||!img.isConnected)return;
+    const src=img.getAttribute('src');if(!src||generated.get(img)===src||previous.get(img)===src||/^data:image\/svg/i.test(src)||/\.svg(?:[?#]|$)/i.test(src))return;
+    previous.set(img,src);
+    const portrait=img.matches(portraits),key=(portrait?'p:':'l:')+src;
+    let task=cache.get(key);
+    if(!task){
+      task=new Promise(resolve=>{jobs.push({work:()=>raster(src,portrait),resolve});pump();});
+      cache.set(key,task);
+      if(cache.size>48)cache.delete(cache.keys().next().value);
+    }
+    task.then(cleaned=>{
+      if(cleaned&&img.isConnected&&img.getAttribute('src')===src){
+        generated.set(img,cleaned);img.dataset.csttMatteCleaned='true';img.src=cleaned;
+      }
+    });
+  }
+  const visibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){visibility.unobserve(entry.target);clean(entry.target);}
+  },{rootMargin:'120px'}):null;
+  function watch(img){if(visibility)visibility.observe(img);else clean(img);}
   function scan(root){
     if(!root)return;
-    if(root instanceof HTMLImageElement&&root.matches(selectors))clean(root);
-    if(root.querySelectorAll)root.querySelectorAll(selectors).forEach(clean);
+    if(root instanceof HTMLImageElement&&root.matches(selectors))watch(root);
+    if(root.querySelectorAll)root.querySelectorAll(selectors).forEach(watch);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scan(document));else scan(document);
   const observer=new MutationObserver(records=>{
     for(const record of records){
-      if(record.type==='childList')record.addedNodes.forEach(scan);
+      if(record.type==='childList'){
+        if(visibility)for(const removed of record.removedNodes){if(removed instanceof HTMLImageElement)visibility.unobserve(removed);removed.querySelectorAll?.(selectors).forEach(img=>visibility.unobserve(img));}
+        record.addedNodes.forEach(scan);
+      }
+      else if(record.type==='attributes'&&record.target.matches?.(selectors)&&generated.get(record.target)!==record.target.getAttribute('src'))watch(record.target);
     }
   });
-  observer.observe(document.documentElement,{subtree:true,childList:true});
+  observer.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
 })();
 </script>
 
@@ -27361,5 +27533,48 @@ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news:has(>#rankin
   html body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel>#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace){
     grid-template-columns:minmax(0,1fr)!important;
   }
+}
+</style>
+
+
+<style id="cstt-team-brand-and-social-icons">
+body.admin-ui-hidden #mainWorkspacePanel .team-profile-view .team-social-edit{display:none!important}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar.cstt-logo-pattern-ready{
+  --cstt-roster-brand:var(--team-portrait-tint,#8295b4);
+  isolation:isolate!important;position:relative!important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--cstt-roster-brand) 43%,#192333) 0%,color-mix(in srgb,var(--cstt-roster-brand) 26%,#101924) 72%,#142030 100%)!important;
+  border-color:color-mix(in srgb,var(--cstt-roster-brand) 58%,#344557)!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .cstt-roster-logo-pattern{
+  position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
+  border-radius:inherit!important;background-repeat:repeat!important;background-size:56px 40px!important;
+  opacity:.22!important;mask-image:linear-gradient(#000 0%,#000 68%,transparent 100%);
+}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .cstt-roster-logo-pattern-fallback{
+  background-size:28px 28px!important;opacity:.13!important;filter:grayscale(1);
+}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar.cstt-logo-pattern-ready::before{
+  color:#e7edf5!important;z-index:2!important;text-shadow:0 1px 3px #111827;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar.cstt-logo-pattern-ready>.hltv-player-card,
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .hltv-profile-rosterbar.cstt-logo-pattern-ready .hltv-player-photo{
+  background:transparent!important;box-shadow:none!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-links .team-social-link{
+  box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;flex:0 0 36px!important;
+  padding:0!important;border-radius:6px!important;border:1px solid #ffffff24!important;background:var(--team-social-bg,#182332)!important;
+  box-shadow:inset 0 0 0 1px #ffffff0a!important;color:white!important;
+}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link img{width:21px!important;height:21px!important;flex:0 0 21px!important;object-fit:contain!important}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link[data-network="social_x_url"]{--team-social-bg:#10151d}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link[data-network="social_twitch_url"]{--team-social-bg:#9146ff}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link[data-network="social_instagram_url"]{--team-social-bg:linear-gradient(145deg,#7045d5,#e12c85 55%,#f6a14a)}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link[data-network="social_youtube_url"]{--team-social-bg:#d91f2d}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link[data-network="social_telegram_url"]{--team-social-bg:#159bd2}
+html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link:hover{filter:brightness(1.16)}
+@media(max-width:650px){
+ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-links .team-social-link{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;flex-basis:32px!important}
+ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view .team-social-link img{width:18px!important;height:18px!important;flex-basis:18px!important}
 }
 </style>
