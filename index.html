@@ -28109,12 +28109,20 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
 
 <style id="cstt-air-style">
 #csttOnAir{container-type:inline-size;display:grid;grid-template-columns:36% minmax(0,1fr);gap:20px;margin:20px 0 0;padding:20px;box-sizing:border-box;min-width:0;background:radial-gradient(ellipse at 30% 125%,#23456499,transparent 58%),linear-gradient(115deg,#182637,#101b29);border:1px solid #34485c;border-radius:11px;color:#edf5ff;box-shadow:0 6px 16px #060e1b30;text-align:left}
-#csttOnAir [hidden],#csttOnAir.air-empty .air-watch,#csttOnAir.air-empty .air-tabs{display:none!important}
-#csttOnAir.air-empty{display:block;padding:13px 18px}
+#csttOnAir [hidden]{display:none!important}
+
 #csttOnAir h3{margin:0;color:#f2f7ff!important;font:800 16px/26px system-ui,sans-serif;letter-spacing:-.3px}
-#csttOnAir .air-head,#csttOnAir .air-tabs,#csttOnAir .air-info,#csttOnAir .air-item,#csttOnAir.air-empty .air-directory{display:flex;align-items:center;gap:8px;min-width:0}
+#csttOnAir .air-head,#csttOnAir .air-tabs,#csttOnAir .air-info,#csttOnAir .air-item{display:flex;align-items:center;gap:8px;min-width:0}
 #csttOnAir .air-head{flex-wrap:wrap;justify-content:space-between}
-#csttOnAir.air-empty .air-directory{flex-wrap:wrap;justify-content:space-between}
+#csttOnAir .air-directory,#csttOnAir .air-watch{min-width:0}
+#csttOnAir .air-screen.offline{background:linear-gradient(180deg,#07152440,#070e19a8),url('/assets/lobby-maps/mirage.webp') center/cover,#101c2a;box-shadow:inset 0 0 0 1px #ffffff12}
+#csttOnAir .air-screen.offline:after{content:"";border-left:30px solid #fff;border-block:18px solid transparent;filter:drop-shadow(0 2px 6px #03081390);margin-left:6px}
+#csttOnAir .air-info img{height:19px;width:19px;object-fit:contain}
+#csttOnAir.air-empty .air-note{margin-top:12px;padding:12px;border:1px solid #ffffff0e;background:#08121f70;border-radius:5px}
+#csttOnAir .air-tabs button:disabled{cursor:default}
+#csttOnAir .air-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container(max-width:1060px){#csttOnAir .air-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:880px){#csttOnAir .air-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #csttOnAir .air-note{color:#a6bbce;font-size:12px}
 #csttOnAir .air-head h3:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fb5868;box-shadow:0 0 0 4px #fa59681a;margin:0 10px 2px 3px}
 #csttOnAir.air-empty h3:before{background:#8095a8;box-shadow:none}
@@ -28124,7 +28132,7 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
 #csttOnAir .air-screen.youtube{min-height:200px}
 #csttOnAir .air-open{display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:700}
 #csttOnAir .air-open svg{width:44px;height:44px}
-#csttOnAir .air-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:6px;max-height:328px;overflow:auto;scrollbar-width:thin;margin-top:12px}
+#csttOnAir .air-grid{display:grid;gap:6px;max-height:328px;overflow:auto;scrollbar-width:thin;margin-top:12px}
 #csttOnAir .air-grid:empty{display:none}
 #csttOnAir button{appearance:none;box-shadow:none;cursor:pointer;font:600 12px/1.3 system-ui,sans-serif;letter-spacing:0;text-transform:none;min-height:0}
 #csttOnAir .air-item{padding:8px 9px;border-radius:5px;border:1px solid #ffffff0e;background:#08121f70;color:#f3f7fc!important;text-align:left;transition:background .15s}
@@ -28173,7 +28181,12 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
   tabs.innerHTML=roles.map((k,i)=>'<button type="button" data-role="'+k+'" aria-pressed="'+(k===role)+'">'+w[i+2]+' ('+rows.filter(s=>matches(s,k)).length+')</button>').join('');
   grid.innerHTML=list.map(s=>'<button type="button" class="air-item" title="'+escAir(s.platform+' · '+s.title)+'" data-channel="'+Number(s.id)+'" aria-pressed="'+(String(s.id)===chosen)+'">'+label(s)+'</button>').join('');
   note.textContent=selected?'':w[6];
-  if(!selected){screen.replaceChildren();key='';return}
+  if(!selected){
+    screen.replaceChildren();key='';screen.className='air-screen offline';
+    get('.air-info').innerHTML='<img src="/assets/cstt-logo.svg" alt=""><span class="air-title">CSTT</span><span class="air-count">● OFFLINE</span>';
+    tabs.querySelectorAll('button').forEach(button=>button.disabled=true);
+    return;
+  }
   const link=selected.stream_url||selected.youtube_url;
   const platform=selected.platform;
   const embed=mvpLiveEmbed(selected);
