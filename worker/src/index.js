@@ -157,10 +157,73 @@ async function syncDailyFaceit(env) {
   console.log("Daily FACEIT", counts, {checked: outcomes.length, retry: outcomes.filter(x => x.status === "retry").length, paused});
 }
 
+
+async function inspectBroadcast(row) {
+  const u=new URL(row.stream_url||row.youtube_url);
+  const host=u.hostname.replace(/^(www|m)\./,'');
+  const parts=u.pathname.split('/').filter(Boolean);
+  if(u.protocol!=='https:')return null;
+  const get=async url=>{
+    const response=await fetch(url,{signal:AbortSignal.timeout(7500),redirect:'manual',headers:{'accept-language':'en-US'}});
+    if(!response.ok){await response.body?.cancel();return ''}
+    return response.text();
+  };
+  if(row.platform==='twitch'&&host==='twitch.tv'&&/^[\w]{3,25}$/.test(parts[0]||'')){
+    const value=(await get('https://decapi.me/twitch/viewercount/'+parts[0])).trim();
+    if(/is offline/i.test(value))return {live:false};
+    if(/^[0-9,]+$/.test(value))return {live:true,viewers:Number(value.replaceAll(',',''))};
+  }
+  if(row.platform==='youtube'&&['youtube.com','youtu.be','youtube-nocookie.com'].includes(host)){
+    const video=host==='youtu.be'?parts[0]:u.searchParams.get('v')||(['live','embed','shorts','v'].includes(parts[0])?parts[1]:'');
+    const channel=/^@[\w.-]+$/.test(parts[0])?parts[0]:parts[0]==='channel'&&/^UC[\w-]{22}$/.test(parts[1])?'channel/'+parts[1]:'';
+    if(!channel&&!/^[\w-]{11}$/.test(video||''))return null;
+    const html=await get('https://www.youtube.com/'+(channel?channel+'/live':'watch?v='+video));
+    const pos=html.indexOf('ytInitialPlayerResponse = ');
+    if(pos<0)return null;
+    const line=html.slice(pos+26).split('</script>',1)[0].trim();
+    const response=JSON.parse(line.slice(0,line.lastIndexOf('}')+1));
+    const details=response.videoDetails;
+    const live=response.microformat?.playerMicroformatRenderer?.liveBroadcastDetails;
+    if(!details||!/^[-\w]{11}$/.test(details.videoId))return null;
+    if(details.isLive===true||live?.isLiveNow===true)return {live:true,video:details.videoId};
+    return {live:false};
+  }
+  if(row.platform==='tiktok'&&host==='tiktok.com'&&/^@[\w.]{2,30}$/.test(parts[0]||'')){
+    const html=await get('https://www.tiktok.com/'+parts[0]+'/live');
+    const match=html.match(/<script[^>]+id="SIGI_STATE"[^>]*>([\s\S]*?)<\/script>/);
+    if(!match)return null;
+    const room=JSON.parse(match[1])?.LiveRoom?.liveRoomUserInfo;
+    if(room?.user?.uniqueId?.toLowerCase()!==parts[0].slice(1).toLowerCase())return null;
+    const status=Number(room?.liveRoom?.status??room?.user?.status);
+    if(status===2)return {live:true,viewers:room.liveRoom?.userCount};
+    if([0,4].includes(status))return {live:false};
+  }
+  return null;
+}
+
+let nextLivePoll=0;
+async function syncBroadcasts(sql){
+  if(Date.now()<nextLivePoll)return;
+  nextLivePoll=Date.now()+30000;
+  const due=await sql.query("WITH jobs AS (SELECT id FROM public.cs2_streams WHERE auto_live AND is_active AND (live_next_at IS NULL OR live_next_at<=now()) ORDER BY live_next_at NULLS FIRST,id LIMIT 12 FOR UPDATE SKIP LOCKED) UPDATE public.cs2_streams s SET live_next_at=now()+interval '2 minutes' FROM jobs WHERE s.id=jobs.id RETURNING s.id,s.stream_url,s.youtube_url,s.platform,s.live_next_at",[]);
+  async function check(){
+    while(due.length){
+      const row=due.pop();
+      let result;
+      try{result=await inspectBroadcast(row)}catch{}
+      const viewers=Number(result?.viewers);
+      await sql.query("UPDATE public.cs2_streams SET live_probe=$1,live_checked_at=now(),is_live=coalesce($2,false),live_viewers=$3,live_video_id=$4 WHERE id=$5 AND auto_live AND is_active AND stream_url IS NOT DISTINCT FROM $6",
+        [!result?'unknown':result.live?'live':'offline',result?.live??false,Number.isSafeInteger(viewers)&&viewers>=0&&viewers<2147483647?viewers:null,result?.video||null,row.id,row.stream_url]);
+    }
+  }
+  if(due.length)await Promise.all([check(),check(),check()]);
+}
+
 export default {
   // Cloudflare Cron Trigger calls this in the background. The SQL function is
   // idempotent per Berlin calendar date, so frequent cron checks do not duplicate archives.
   async scheduled(controller, env, ctx) {
+    if(env.PREVIEW_READ_ONLY!=="true")ctx.waitUntil(syncBroadcasts(getSql(env)).catch(e=>console.error('Stream sync failed',e.name)));
     ctx.waitUntil(syncDailyFaceit(env).catch(error =>
       console.error("Daily FACEIT sync failed", error.code || error.name)
     ));
@@ -172,7 +235,7 @@ export default {
     );
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const cors = getCors(request, env);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
@@ -1179,7 +1242,7 @@ ORDER BY n.created_at DESC`;
 
     if (url.pathname === "/api/streams") {
       try {
-        const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_live, is_active, sort_order, created_at FROM public.cs2_streams WHERE is_active = true ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;
+        const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_live, is_active, sort_order, created_at, auto_live, stream_role, stream_country, live_viewers, live_video_id, live_probe, live_checked_at FROM public.cs2_streams WHERE is_active = true ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Streams query failed", error);
@@ -1188,8 +1251,9 @@ ORDER BY n.created_at DESC`;
     }
 
     if (url.pathname === "/api/live-streams") {
+      if(!previewReadOnly)ctx.waitUntil(syncBroadcasts(sql).catch(e=>console.error('Stream sync failed',e.name)));
       try {
-        const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_live, is_active, sort_order, created_at FROM public.cs2_streams WHERE is_active = true AND is_live = true ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;
+        const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_live, is_active, sort_order, created_at, auto_live, stream_role, stream_country, live_viewers, live_video_id, live_probe, live_checked_at FROM public.cs2_streams WHERE is_active = true AND is_live = true AND (NOT auto_live OR live_checked_at > now()-interval '20 minutes') ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;
         return json({ ok: true, data: rows }, 200, cors);
       } catch (error) {
         console.error("Live streams query failed", error);
