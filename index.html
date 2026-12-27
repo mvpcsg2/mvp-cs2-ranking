@@ -28137,11 +28137,12 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
 #csttOnAir .air-note{color:#a6bbce;font-size:12px}
 #csttOnAir .air-head h3:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#fb5868;box-shadow:0 0 0 4px #fa59681a;margin:0 10px 2px 3px}
 #csttOnAir.air-empty h3:before{background:#8095a8;box-shadow:none}
-#csttOnAir .air-watch{container-type:inline-size}
 #csttOnAir .air-screen{position:relative;box-sizing:border-box;width:100%;max-width:100%;min-width:0;display:grid;place-items:center;aspect-ratio:16/9;background:#080e16;border-radius:6px;overflow:hidden;margin:12px 0 9px}
 #csttOnAir .air-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#csttOnAir .air-screen.twitch{min-height:300px}
-#csttOnAir .air-screen.youtube{min-height:200px}
+#csttOnAir .air-screen.twitch iframe:not(:fullscreen){
+ width:var(--air-frame-width,100%);height:var(--air-frame-height,100%);max-width:none;max-height:none;
+ transform-origin:top left;transform:scale(var(--air-frame-scale,1))
+}
 #csttOnAir .air-open{display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:700}
 #csttOnAir .air-open svg{width:44px;height:44px}
 #csttOnAir .air-grid{display:grid;gap:6px;max-height:328px;overflow:auto;scrollbar-width:thin;margin-top:12px}
@@ -28161,12 +28162,22 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
 #csttOnAir :focus-visible{outline:2px solid #93d4ff;outline-offset:-2px}
 @media(min-width:1120px){#csttOnAir{grid-template-columns:minmax(400px,36%) minmax(0,1fr)}}
 @media(max-width:1190px){#csttOnAir{grid-template-columns:1fr;padding:12px;gap:14px}#csttOnAir .air-grid{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}}
-@container(max-width:399px){#csttOnAir .air-screen.twitch{min-height:0;aspect-ratio:4/3}#csttOnAir .air-screen.twitch iframe{width:400px;height:300px;transform-origin:top left;transform:scale(calc(100cqw / 400px))}}
 </style>
 <script>
 (()=>{
  const root=document.getElementById('csttOnAir'),get=q=>root.querySelector(q);
  const screen=get('.air-screen'),grid=get('.air-grid'),tabs=get('.air-tabs'),note=get('.air-note'),manage=get('.air-manage');
+ // Keep the entire Twitch UI inside the shared 16:9 viewport, even below 300px tall.
+ if(window.ResizeObserver){
+  new ResizeObserver(([entry])=>{
+   const {width,height}=entry.contentRect;
+   if(!width||!height)return;
+   const scale=Math.min(1,height/300,width/400);
+   screen.style.setProperty('--air-frame-width',width/scale+'px');
+   screen.style.setProperty('--air-frame-height',height/scale+'px');
+   screen.style.setProperty('--air-frame-scale',String(scale));
+  }).observe(screen);
+ }
  const icons={
  twitch:'<path fill="#b997ff" d="M3 1h20v14l-6 6h-5l-4 3v-3H2V5z"/><path fill="#301453" d="M6 4v13h4v3l3-3h4l4-4V4z"/><path stroke="white" stroke-width="2" d="M12 7v6m5-6v6"/>',
  youtube:'<rect x="1" y="4" width="22" height="16" rx="5" fill="#ff3549"/><path fill="white" d="M10 8v8l7-4z"/>',
