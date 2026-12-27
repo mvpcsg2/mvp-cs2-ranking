@@ -16351,8 +16351,20 @@ try{
 </div>
 <section id="csttOnAir" class="air-empty" aria-label="CSTT Live">
  <div class="air-watch"><h3></h3><div class="air-screen"></div><div class="air-info"></div></div>
- <div class="air-directory"><div class="air-head"><h3></h3><div class="air-tabs"></div><a class="air-manage" href="/live" hidden></a></div>
+ <div class="air-directory"><div class="air-head"><h3></h3><div class="air-tabs"></div><button class="air-manage" type="button" aria-controls="creatorEditor" aria-expanded="false" hidden></button></div>
  <div class="air-grid"></div><div class="air-note" role="status"></div></div>
+ <div id="creatorEditor" hidden>
+ <form id="creatorForm">
+ <label>Платформа<select name="platform"><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select></label>
+ <label>Ник или ссылка на профиль<input name="profile" required maxlength="320" placeholder="twitch.tv/ник или ник" autocomplete="off"></label>
+ <label>Имя в списке<input name="title" maxlength="80" placeholder="Как в профиле"></label>
+ <label>Категория<select name="category"><option value="streamer">Стример</option><option value="caster">Кастер</option><option value="organizer">Организатор</option></select></label>
+ <label>Страна<input name="country" maxlength="2" pattern="[A-Za-z]{2}" placeholder="UA"></label>
+ <button type="submit">Добавить</button>
+ </form>
+ <p class="creator-help">Укажи профиль один раз. В таблице появятся только текущие эфиры. Для YouTube используй @ник или ссылку на канал. TikTok открывается в новой вкладке.</p>
+ <div class="creator-result" role="status"></div><div class="creator-saved"></div>
+ </div>
 </section>
 <footer class="site-footer">
   <div class="site-footer-inner">
@@ -20378,7 +20390,7 @@ async function openLiveCenter(){
 }
 let csttBroadcastBusy=false;
 let csttChannelsBusy=false;
-function csttChannelSignature(rows){return JSON.stringify(rows.filter(x=>x.is_active!==false&&x.is_live===true).map(x=>[x.id,x.is_featured,x.title,x.stream_url,x.youtube_url,x.avatar_url,x.platform,x.sort_order,x.live_video_id]));}
+function csttChannelSignature(rows){return JSON.stringify(rows.filter(x=>x.is_active!==false&&x.is_live===true).map(x=>[x.id,x.is_featured,x.title,x.stream_url,x.youtube_url,x.avatar_url,x.platform,x.sort_order]));}
 async function refreshCsttLiveChannels(host){
  if(csttChannelsBusy||!host.isConnected||location.pathname!=='/live'||document.querySelector('.mvp-live-admin[open]'))return;
  csttChannelsBusy=true;
@@ -20504,7 +20516,7 @@ function mvpLivePlatform(url){
 function mvpLiveEmbed(stream){
   const platform=String(stream.platform||mvpLivePlatform(stream.stream_url||stream.youtube_url)||'youtube');
   const url=String(stream.stream_url||stream.youtube_url||'');
-  if(platform==='youtube')return stream.auto_live&&/^[\w-]{11}$/.test(stream.live_video_id||'')?youtubeEmbedUrl('https://youtu.be/'+stream.live_video_id):youtubeEmbedUrl(url);
+  if(platform==='youtube')return youtubeEmbedUrl(url);
   if(platform==='twitch'){
     let channel='';try{const u=new URL(url);channel=u.pathname.split('/').filter(Boolean)[0]||'';}catch(_){}
     return /^[a-zA-Z0-9_]{3,25}$/.test(channel)?'https://player.twitch.tv/?channel='+encodeURIComponent(channel)+'&parent='+encodeURIComponent(location.hostname)+'&autoplay=false&muted=false':'';
@@ -20549,46 +20561,33 @@ async function loadMvpStreamerHub(prefetchedRows=null){
     render();
     const adminHost=document.getElementById('mvpLiveAdmin');
     if(can('manage_streams')){
-      adminHost.innerHTML='<details class="mvp-live-admin"><summary><span>⚙ Управление LIVE</span><small>Запускать и завершать эфиры</small></summary><form id="mvpLiveAddForm" class="mvp-live-form"><label>Имя / название канала<input name="title" maxlength="100" placeholder="Например, MVP CS2" required></label><label>Платформа<select name="platform"><option value="twitch">Twitch</option><option value="youtube" selected>YouTube</option><option value="tiktok">TikTok</option></select></label><label class="mvp-live-form-wide">Ссылка на канал или эфир<input name="stream_url" type="url" maxlength="500" placeholder="https://…" required></label><label class="mvp-live-form-wide">Ссылка на аватар (необязательно)<input name="avatar_url" type="url" maxlength="500" placeholder="https://…"></label><label>Категория<select name="stream_role"><option value="streamer">Стример</option><option value="caster">Кастер</option><option value="organizer">Организатор</option></select></label><label>Код страны<input name="stream_country" maxlength="2" pattern="[a-zA-Z]{2}" placeholder="UA, DE, PL…"></label><label class="mvp-live-check"><input type="checkbox" name="auto_live" checked> Автопроверка эфира</label><label class="mvp-live-check"><input type="checkbox" name="is_live"> Вручную запустить LIVE</label><small class="mvp-live-form-wide">Twitch — канал, YouTube — @канал или эфир, TikTok — @ник/live. Если проверка недоступна, запусти эфир вручную. TikTok открывается в новой вкладке.</small><label class="mvp-live-check"><input type="checkbox" name="is_featured"> Сделать главным эфиром</label><button class="btn primary" type="submit">＋ Добавить канал</button></form><div class="mvp-live-admin-list">'+adminRows.map(s=>'<div class="mvp-live-admin-row"><span><strong>'+mvpLiveEscape(s.title)+'</strong><small>'+mvpLiveEscape(s.platform||'youtube')+' · MyHUD ID: '+mvpLiveEscape(s.id)+(s.auto_live?' · Авто · '+({live:'в эфире',offline:'офлайн',unknown:'проверка недоступна'}[s.live_probe]||'ожидание'):' · Вручную')+'</small></span><div><button type="button" class="btn" data-auto-channel="'+Number(s.id)+'">'+(s.auto_live?'Отключить авто':'Автопроверка')+'</button>'+(s.is_live?'<button type="button" class="btn" data-live-toggle="'+mvpLiveEscape(s.id)+'" data-live-next="false">Завершить LIVE</button>':'<button type="button" class="btn" data-live-toggle="'+mvpLiveEscape(s.id)+'" data-live-next="true">Запустить LIVE</button>')+(s.is_featured?'<em>ГЛАВНЫЙ</em>':'<button type="button" class="btn" data-live-main="'+mvpLiveEscape(s.id)+'">Главный эфир</button>')+'<button type="button" class="btn" data-live-delete="'+mvpLiveEscape(s.id)+'">Удалить</button></div></div>').join('')+'</div></details>';
-      const manager=adminHost.querySelector('details');
-      if(sessionStorage.getItem('cstt-air-manage')){sessionStorage.removeItem('cstt-air-manage');manager.open=true;manager.scrollIntoView({block:'center'})}
-      const inputs=adminHost.querySelector('form').elements;
-      inputs.is_live.onchange=()=>{if(inputs.is_live.checked)inputs.auto_live.checked=false};
-      inputs.auto_live.onchange=()=>{if(inputs.auto_live.checked)inputs.is_live.checked=false};
-      adminHost.querySelectorAll('[data-auto-channel]').forEach(btn=>btn.onclick=async()=>{
-        const id=Number(btn.dataset.autoChannel),row=adminRows.find(x=>Number(x.id)===id);
-        try{
-          await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'id',op:'eq',value:id}],values:{auto_live:!row.auto_live,is_live:false}})});
-          await loadMvpStreamerHub();window.dispatchEvent(new Event('cstt-stream-change'));adminHost.querySelector('details')?.setAttribute('open','');
-        }catch(e){alert(niceError(e))}
-      });
+      adminHost.innerHTML='<details class="mvp-live-admin"><summary><span>⚙ Управление LIVE</span><small>Запускать и завершать эфиры</small></summary><form id="mvpLiveAddForm" class="mvp-live-form"><label>Имя / название канала<input name="title" maxlength="100" placeholder="Например, MVP CS2" required></label><label>Платформа<select name="platform"><option value="twitch">Twitch</option><option value="youtube" selected>YouTube</option><option value="tiktok">TikTok</option></select></label><label class="mvp-live-form-wide">Ссылка на канал или эфир<input name="stream_url" type="url" maxlength="500" placeholder="https://…" required></label><label class="mvp-live-form-wide">Ссылка на аватар (необязательно)<input name="avatar_url" type="url" maxlength="500" placeholder="https://…"></label><label class="mvp-live-check"><input type="checkbox" name="is_live" checked> Эфир уже идёт — показать в LIVE</label><label class="mvp-live-check"><input type="checkbox" name="is_featured"> Сделать главным эфиром</label><button class="btn primary" type="submit">＋ Добавить канал</button></form><div class="mvp-live-admin-list">'+adminRows.map(s=>'<div class="mvp-live-admin-row"><span><strong>'+mvpLiveEscape(s.title)+'</strong><small>'+mvpLiveEscape(s.platform||'youtube')+' · MyHUD ID: '+mvpLiveEscape(s.id)+'</small></span><div>'+(s.is_live?'<button type="button" class="btn" data-live-toggle="'+mvpLiveEscape(s.id)+'" data-live-next="false">Завершить LIVE</button>':'<button type="button" class="btn" data-live-toggle="'+mvpLiveEscape(s.id)+'" data-live-next="true">Запустить LIVE</button>')+(s.is_featured?'<em>ГЛАВНЫЙ</em>':'<button type="button" class="btn" data-live-main="'+mvpLiveEscape(s.id)+'">Главный эфир</button>')+'<button type="button" class="btn" data-live-delete="'+mvpLiveEscape(s.id)+'">Удалить</button></div></div>').join('')+'</div></details>';
       document.getElementById('mvpLiveAddForm').addEventListener('submit',async e=>{
         e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button[type="submit"]'),fd=new FormData(f);
         const platform=String(fd.get('platform')),stream_url=String(fd.get('stream_url')||'').trim(),title=String(fd.get('title')||'').trim();
         if(!title||mvpLivePlatform(stream_url)!==platform){alert('Проверь название и ссылку: она должна соответствовать выбранной платформе.');return;}
-        if(!/^https:\/\//i.test(stream_url)){alert('Нужна HTTPS-ссылка');return}
-        if(platform==='youtube'&&!youtubeEmbedUrl(stream_url)&&!(fd.get('auto_live')&&/^\/(?:@[\w.-]+|channel\/UC[\w-]{22})(?:\/live)?\/?$/.test(new URL(stream_url).pathname))){alert('Не удалось распознать ссылку YouTube.');return;}
+        if(platform==='youtube'&&!youtubeEmbedUrl(stream_url)){alert('Не удалось распознать ссылку YouTube.');return;}
         btn.disabled=true;btn.textContent='Сохраняю…';
         try{
           if(fd.get('is_featured'))await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'is_featured',op:'eq',value:true}],values:{is_featured:false}})});
-          await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'insert',values:{title,platform,stream_url,auto_live:Boolean(fd.get('auto_live')),stream_role:fd.get('stream_role'),stream_country:String(fd.get('stream_country')||'').trim().toUpperCase()||null,avatar_url:String(fd.get('avatar_url')||'').trim()||null,youtube_url:stream_url,is_featured:Boolean(fd.get('is_featured')),is_live:Boolean(fd.get('is_live')),is_active:true,sort_order:adminRows.length,created_by:currentUser?.id||null},returning:['id']})});
-          await loadMvpStreamerHub();window.dispatchEvent(new Event('cstt-stream-change'));adminHost.querySelector('details')?.setAttribute('open','');
+          await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'insert',values:{title,platform,stream_url,avatar_url:String(fd.get('avatar_url')||'').trim()||null,youtube_url:stream_url,is_featured:Boolean(fd.get('is_featured')),is_live:Boolean(fd.get('is_live')),is_active:true,sort_order:adminRows.length,created_by:currentUser?.id||null},returning:['id']})});
+          await loadMvpStreamerHub();
         }catch(error){alert('Не удалось добавить стримера: '+niceError(error));btn.disabled=false;btn.textContent='＋ Добавить стримера';}
       });
       adminHost.querySelectorAll('[data-live-toggle]').forEach(btn=>btn.addEventListener('click',async()=>{
-        try{await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveToggle)}],values:{auto_live:false,is_live:btn.dataset.liveNext==='true'}})});await loadMvpStreamerHub();window.dispatchEvent(new Event('cstt-stream-change'));adminHost.querySelector('details')?.setAttribute('open','');}
+        try{await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveToggle)}],values:{is_live:btn.dataset.liveNext==='true',is_featured:btn.dataset.liveNext==='true'?false:false}})});await loadMvpStreamerHub();}
         catch(error){alert('Не удалось изменить LIVE-статус: '+niceError(error));}
       }));
       adminHost.querySelectorAll('[data-live-main]').forEach(btn=>btn.addEventListener('click',async()=>{
         try{
           await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'is_featured',op:'eq',value:true}],values:{is_featured:false}})});
           await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'update',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveMain)}],values:{is_featured:true}})});
-          await loadMvpStreamerHub();window.dispatchEvent(new Event('cstt-stream-change'));adminHost.querySelector('details')?.setAttribute('open','');
+          await loadMvpStreamerHub();
         }catch(error){alert('Не удалось назначить главный эфир: '+niceError(error));}
       }));
       adminHost.querySelectorAll('[data-live-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
         if(!confirm('Удалить стримера из списка?'))return;
-        try{await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'delete',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveDelete)}]})});await loadMvpStreamerHub();window.dispatchEvent(new Event('cstt-stream-change'));adminHost.querySelector('details')?.setAttribute('open','');}
+        try{await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'cs2_streams',action:'delete',filters:[{column:'id',op:'eq',value:Number(btn.dataset.liveDelete)}]})});await loadMvpStreamerHub();}
         catch(error){alert('Не удалось удалить стримера: '+niceError(error));}
       }));
     }else adminHost.innerHTML='';
@@ -28108,6 +28107,18 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
 </style>
 
 <style id="cstt-air-style">
+#csttOnAir #creatorEditor{grid-column:1/-1;border-top:1px solid #385066;padding-top:16px}
+#csttOnAir #creatorForm{display:grid;grid-template-columns:1fr 2fr 1.15fr 1.1fr 78px auto;align-items:end;gap:10px}
+#csttOnAir #creatorForm label{display:grid;gap:6px;color:#c5d5e8;font-size:12px;min-width:0}
+#csttOnAir #creatorForm :is(input,select){min-width:0;width:100%;height:36px;border:1px solid #42576e!important;border-radius:6px;background:#101b28!important;color:#fff!important;padding:0 8px;box-sizing:border-box}
+#csttOnAir button.air-manage,#csttOnAir #creatorEditor button{border:1px solid #49718f;border-radius:5px;background:#244668;color:#ecf6ff!important;padding:7px 10px}
+#csttOnAir #creatorForm button{height:36px;background:#23775f;border-color:#339879}
+#csttOnAir .creator-help,#csttOnAir .creator-result{font-size:12px;color:#bed0e6;margin:10px 0}
+#csttOnAir .creator-result{color:#ffd799}
+#csttOnAir .creator-saved>div{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ffffff16;font-size:12px;flex-wrap:wrap}
+#csttOnAir .creator-saved a{flex:1;overflow-wrap:anywhere;min-width:110px}
+@container(max-width:910px){#csttOnAir #creatorForm{grid-template-columns:1fr 1fr}}
+@container(max-width:470px){#csttOnAir #creatorForm{grid-template-columns:1fr}}
 #csttOnAir{container-type:inline-size;display:grid;grid-template-columns:36% minmax(0,1fr);gap:20px;margin:20px 0 0;padding:20px;box-sizing:border-box;min-width:0;background:radial-gradient(ellipse at 30% 125%,#23456499,transparent 58%),linear-gradient(115deg,#182637,#101b29);border:1px solid #34485c;border-radius:11px;color:#edf5ff;box-shadow:0 6px 16px #060e1b30;text-align:left}
 #csttOnAir [hidden]{display:none!important}
 
@@ -28172,7 +28183,7 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
  function render(play=false){
   const w=words();
   get('.air-watch h3').textContent=w[0];get('.air-head h3').textContent=w[1];
-  manage.hidden=!can('manage_streams');manage.textContent='⚙ '+w[7];
+  manage.hidden=!can('manage_streams');manage.textContent=language()==='en'?'+ Add streamer':'＋ Добавить стримера';
   root.classList.toggle('air-empty',!rows.length);
   if(!rows.some(s=>matches(s,role)))role='all';
   const list=rows.filter(s=>matches(s,role));
@@ -28189,7 +28200,7 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
   }
   const link=selected.stream_url||selected.youtube_url;
   const platform=selected.platform;
-  const embed=mvpLiveEmbed(selected);
+  const embed=platform==='youtube'&&/^[\w-]{11}$/.test(selected.live_video_id||'')?youtubeEmbedUrl('https://youtu.be/'+selected.live_video_id):mvpLiveEmbed(selected);
   const external='<a target="_blank" rel="noopener noreferrer" href="'+escAir(link)+'">';
   get('.air-info').innerHTML=label(selected)+external+({youtube:'YouTube',twitch:'Twitch',tiktok:'TikTok'}[platform])+' ↗</a>';
   const next=chosen+'|'+(embed||link);
@@ -28207,7 +28218,7 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
   if(busy||document.hidden||!near||(!force&&Date.now()-lastFetch<40000))return;
   busy=true;
   try{
-   const data=await mvpApiGet('/api/live-streams');
+   const data=await mvpApiGet('/api/creator-streams');
    rows=(data||[]).filter(s=>s.is_active!==false&&s.is_live===true&&/^https:\/\//i.test(s.stream_url||s.youtube_url)&&mvpLivePlatform(s.stream_url||s.youtube_url)===s.platform)
     .sort((a,b)=>Number(b.is_featured)-Number(a.is_featured)||(b.live_viewers||0)-(a.live_viewers||0));
    lastFetch=Date.now();const signature=JSON.stringify([rows,language(),can('manage_streams')]);
@@ -28219,7 +28230,31 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
  new IntersectionObserver(([entry])=>{near=entry.isIntersecting;if(near)refresh()},{rootMargin:'650px 0px'}).observe(root);
  setInterval(()=>refresh(),45000);
  document.addEventListener('visibilitychange',()=>refresh());
- window.addEventListener('cstt-stream-change',()=>{lastFetch=0;refresh(true)});
- manage.onclick=()=>sessionStorage.setItem('cstt-air-manage','1');
+ const editor=get('#creatorEditor'),form=get('#creatorForm'),result=get('.creator-result'),saved=get('.creator-saved');
+ form.elements.platform.onchange=()=>{form.elements.profile.placeholder={twitch:'twitch.tv/ник или ник',youtube:'youtube.com/@ник или @ник',tiktok:'tiktok.com/@ник или @ник'}[form.elements.platform.value]};
+ let editing=false;
+ async function channels(action,values={}){
+  if(editing||!can('manage_streams'))return;
+  editing=true;form.querySelector('button').disabled=true;
+  try{
+   const response=await mvpApiRequest('/api/creator-streams',{method:'POST',body:JSON.stringify({action,...values})});
+   const list=response.data||[];
+   saved.innerHTML=list.map(x=>'<div><a href="'+escAir(x.stream_url)+'" target="_blank" rel="noopener noreferrer">'+escAir(x.title)+' · '+escAir(x.platform)+' ↗</a><span>'+({live:'В эфире',offline:'Офлайн',unknown:'Платформа не вернула статус'}[x.live_probe]||'Проверяем профиль…')+'</span><button type="button" data-remove="'+Number(x.id)+'">Удалить</button></div>').join('')||'Профилей пока нет';
+   if(action==='add'){form.reset();form.elements.platform.onchange();result.textContent='Профиль сохранён. Новые эфиры появятся автоматически.'}
+   if(action==='remove')result.textContent='Профиль удалён из списка стримеров.';
+   if(action!=='list'){lastFetch=0;refresh(true);setTimeout(()=>{if(!editor.hidden)channels('list');refresh(true)},10000)}
+  }catch(e){result.textContent=niceError(e)}finally{editing=false;form.querySelector('button').disabled=false}
+ }
+ manage.onclick=()=>{
+  editor.hidden=!editor.hidden;manage.setAttribute('aria-expanded',String(!editor.hidden));
+  if(!editor.hidden){result.textContent='';channels('list');editor.scrollIntoView({block:'nearest'});form.elements.profile.focus({preventScroll:true})}
+ };
+ form.onsubmit=e=>{e.preventDefault();channels('add',Object.fromEntries(new FormData(form)))};
+ saved.onclick=e=>{const b=e.target.closest('button[data-remove]');if(b&&confirm('Убрать профиль из нижнего списка стримеров?'))channels('remove',{id:b.dataset.remove})};
+ setInterval(()=>{
+   manage.hidden=!can('manage_streams');
+   if(manage.hidden){editor.hidden=true;saved.replaceChildren()}
+   else if(!editor.hidden&&near&&!document.hidden)channels('list');
+ },15000);
 })();
 </script>
