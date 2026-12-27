@@ -165,6 +165,16 @@ async function inspectBroadcast(row) {
   if(u.protocol!=='https:')return null;
   const get=async url=>{
     const response=await fetch(url,{signal:AbortSignal.timeout(7500),redirect:'manual',headers:{'accept-language':'en-US'}});
+    if(response.status>=300&&response.status<400&&url.startsWith('https://www.youtube.com/')){
+      const redirect=new URL(response.headers.get('location')||'',url);
+      const video=redirect.searchParams.get('v');
+      await response.body?.cancel();
+      if(redirect.hostname==='www.youtube.com'&&redirect.pathname==='/watch'&&/^[\w-]{11}$/.test(video||'')){
+        const watch=await fetch('https://www.youtube.com/watch?v='+video,{signal:AbortSignal.timeout(6000),redirect:'manual'});
+        if(watch.ok)return watch.text();
+      }
+      return '';
+    }
     if(!response.ok){await response.body?.cancel();return ''}
     return response.text();
   };
@@ -175,7 +185,7 @@ async function inspectBroadcast(row) {
   }
   if(row.platform==='youtube'&&['youtube.com','youtu.be','youtube-nocookie.com'].includes(host)){
     const video=host==='youtu.be'?parts[0]:u.searchParams.get('v')||(['live','embed','shorts','v'].includes(parts[0])?parts[1]:'');
-    const channel=/^@[\w.-]+$/.test(parts[0])?parts[0]:parts[0]==='channel'&&/^UC[\w-]{22}$/.test(parts[1])?'channel/'+parts[1]:'';
+    const channel=/^@(?:[\w.-]|%[\da-fA-F]{2})+$/.test(parts[0])?parts[0]:parts[0]==='channel'&&/^UC[\w-]{22}$/.test(parts[1])?'channel/'+parts[1]:'';
     if(!channel&&!/^[\w-]{11}$/.test(video||''))return null;
     const html=await get('https://www.youtube.com/'+(channel?channel+'/live':'watch?v='+video));
     const pos=html.indexOf('ytInitialPlayerResponse = ');
@@ -205,20 +215,73 @@ let nextLivePoll=0;
 async function syncBroadcasts(sql){
   if(Date.now()<nextLivePoll)return;
   nextLivePoll=Date.now()+30000;
-  const due=await sql.query("WITH jobs AS (SELECT id FROM public.cs2_streams WHERE auto_live AND is_active AND (live_next_at IS NULL OR live_next_at<=now()) ORDER BY live_next_at NULLS FIRST,id LIMIT 12 FOR UPDATE SKIP LOCKED) UPDATE public.cs2_streams s SET live_next_at=now()+interval '2 minutes' FROM jobs WHERE s.id=jobs.id RETURNING s.id,s.stream_url,s.youtube_url,s.platform,s.live_next_at",[]);
+  const due=await sql.query("WITH jobs AS (SELECT id FROM public.cstt_creators WHERE auto_live AND is_active AND (live_next_at IS NULL OR live_next_at<=now()) ORDER BY live_next_at NULLS FIRST,id LIMIT 12 FOR UPDATE SKIP LOCKED) UPDATE public.cstt_creators s SET live_next_at=now()+interval '2 minutes' FROM jobs WHERE s.id=jobs.id RETURNING s.id,s.stream_url,s.platform,s.live_next_at",[]);
   async function check(){
     while(due.length){
       const row=due.pop();
       let result;
       try{result=await inspectBroadcast(row)}catch{}
       const viewers=Number(result?.viewers);
-      await sql.query("UPDATE public.cs2_streams SET live_probe=$1,live_checked_at=now(),is_live=coalesce($2,false),live_viewers=$3,live_video_id=$4 WHERE id=$5 AND auto_live AND is_active AND stream_url IS NOT DISTINCT FROM $6",
+      await sql.query("UPDATE public.cstt_creators SET live_probe=$1,live_checked_at=now(),is_live=coalesce($2,false),live_viewers=$3,live_video_id=$4 WHERE id=$5 AND auto_live AND is_active AND stream_url IS NOT DISTINCT FROM $6",
         [!result?'unknown':result.live?'live':'offline',result?.live??false,Number.isSafeInteger(viewers)&&viewers>=0&&viewers<2147483647?viewers:null,result?.video||null,row.id,row.stream_url]);
     }
   }
   if(due.length)await Promise.all([check(),check(),check()]);
 }
 
+
+function creatorProfile(platform,input){
+  let raw=String(input||'').trim();
+  if(!raw||raw.length>320)return null;
+  if(/^(?:www\.|m\.)?(?:youtube\.com|tiktok\.com|twitch\.tv)\//i.test(raw))raw='https://'+raw;
+  const domain={twitch:'twitch.tv',youtube:'youtube.com',tiktok:'tiktok.com'}[platform];
+  if(typeof domain!=='string')return null;
+  if(raw.includes('://')){
+    let u;try{u=new URL(raw);raw=decodeURIComponent(u.pathname).replace(/^\/|\/$/g,'').replace(/\/live$/,'')}catch{return null}
+    if(u.hostname.replace(/^(www|m)\./,'')!==domain||u.protocol!=='https:'||u.port||u.username||u.password)return null;
+  }
+  const nick=raw.replace(/^@/,'');
+  if(platform==='twitch'&&/^\w{3,25}$/.test(nick)&&!['directory','videos','settings','downloads'].includes(nick.toLowerCase()))
+    return {url:'https://www.twitch.tv/'+nick.toLowerCase(),nick};
+  if(platform==='tiktok'&&/^[\w.]{2,30}$/.test(nick))
+    return {url:'https://www.tiktok.com/@'+nick.toLowerCase()+'/live',nick};
+  if(platform==='youtube'){
+    const id=raw.replace(/^channel\//,'');
+    if(/^UC[\w-]{22}$/.test(id))return {url:'https://www.youtube.com/channel/'+id,nick:id};
+    if(/^[\p{L}\p{N}_.-]{1,60}$/u.test(nick)&&!['watch','live','shorts','playlist'].includes(nick))
+      return {url:'https://www.youtube.com/@'+encodeURIComponent(nick.toLowerCase()),nick};
+  }
+  return null;
+}
+async function creatorDirectory(request,env,ctx,cors,preview){
+  const sql=getSql(env);
+  const fail=(error,status=400)=>json({ok:false,error},status,cors);
+  const success=data=>json({ok:true,data},200,{...cors,'Cache-Control':'no-store'});
+  if(request.method==='GET'){
+    if(!preview)ctx.waitUntil(syncBroadcasts(sql).catch(e=>console.error('Channel check',e.name)));
+    return success(await sql.query("SELECT id,title,platform,stream_url,stream_country,stream_role,is_live,live_viewers,live_video_id FROM public.cstt_creators WHERE is_active AND is_live AND live_checked_at>now()-interval '20 minutes' ORDER BY live_viewers DESC NULLS LAST,title LIMIT 100",[]));
+  }
+  if(request.method!=='POST'||preview)return fail('Method not allowed',405);
+  const user=await getSessionUser(sql,request);
+  if(!(user?.role==='admin'||(user?.role==='moderator'&&user.permissions?.manage_streams===true)))return fail('Недостаточно прав',403);
+  const data=await request.json().catch(()=>null);
+  if(!data)return fail('Нет данных');
+  if(data.action==='add'){
+    const profile=creatorProfile(data.platform,data.profile);
+    if(!profile)return fail('Введи ник или ссылку на профиль выбранной платформы. Для YouTube нужен @ник или /channel/UC…');
+    const country=String(data.country||'').toUpperCase().trim();
+    if(country&&!/^[A-Z]{2}$/.test(country))return fail('Укажи двухбуквенный код страны');
+    const category=['streamer','caster','organizer'].includes(data.category)?data.category:'streamer';
+    const title=String(data.title||'').trim().slice(0,80)||profile.nick;
+    const saved=await sql.query("INSERT INTO public.cstt_creators(platform,stream_url,title,stream_country,stream_role) VALUES($1,$2,$3,$4,$5) ON CONFLICT(stream_url) DO NOTHING RETURNING id",[data.platform,profile.url,title,country||null,category]);
+    if(!saved.length)return fail('Канал уже добавлен',409);
+    nextLivePoll=0;
+    ctx.waitUntil(syncBroadcasts(sql).catch(e=>console.error('Channel check',e.name)));
+  }else if(data.action==='remove'&&/^\d+$/.test(String(data.id))){
+    await sql.query('DELETE FROM public.cstt_creators WHERE id=$1',[data.id]);
+  }else if(data.action!=='list')return fail('Неизвестная операция');
+  return success(await sql.query('SELECT id,title,stream_url,platform,stream_role,stream_country,live_probe,live_checked_at FROM public.cstt_creators ORDER BY id DESC',[]));
+}
 export default {
   // Cloudflare Cron Trigger calls this in the background. The SQL function is
   // idempotent per Berlin calendar date, so frequent cron checks do not duplicate archives.
@@ -404,6 +467,10 @@ export default {
     if(vetoResponse)return vetoResponse;
     const serverAgentResponse = await handleServerAgent(request, env, cors);
     if (serverAgentResponse) return serverAgentResponse;
+    if(previewUrl.pathname==='/api/creator-streams'){
+      try{return await creatorDirectory(request,env,ctx,cors,previewReadOnly)}
+      catch(error){console.error('Creator directory',error.name);return json({ok:false,error:'Не удалось загрузить список стримеров'},503,cors)}
+    }
     const dataResponse = await handleDataRequest(request, env, cors);
     if (dataResponse) return dataResponse;
     const rpcResponse = await handleRpcRequest(request, env, cors);
@@ -1251,7 +1318,6 @@ ORDER BY n.created_at DESC`;
     }
 
     if (url.pathname === "/api/live-streams") {
-      if(!previewReadOnly)ctx.waitUntil(syncBroadcasts(sql).catch(e=>console.error('Stream sync failed',e.name)));
       try {
         const rows = await sql`SELECT id, title, youtube_url, stream_url, platform, avatar_url, is_featured, is_live, is_active, sort_order, created_at, auto_live, stream_role, stream_country, live_viewers, live_video_id, live_probe, live_checked_at FROM public.cs2_streams WHERE is_active = true AND is_live = true AND (NOT auto_live OR live_checked_at > now()-interval '20 minutes') ORDER BY is_featured DESC, sort_order ASC, created_at DESC LIMIT 100`;
         return json({ ok: true, data: rows }, 200, cors);
