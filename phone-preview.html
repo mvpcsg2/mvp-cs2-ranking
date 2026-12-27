@@ -2,6 +2,6 @@
 const paths=['/ranking','/','/teams/19/vnt','/players/hhsanacert','/tournaments','/matches','/players','/contact'];
 const start=Number(location.search.slice(1))||0;
 for(const [i,w] of [360,390,412].entries()){
-let f=document.createElement('iframe');f.width=w;f.height=790;f.src=paths[(start+i)%paths.length];document.body.appendChild(f);
+let f=document.createElement('iframe');f.width=w;f.height=790;f.src='https://mvp-cs2-ranking.pages.dev'+paths[(start+i)%paths.length];document.body.appendChild(f);
 }
 </script><body></body>
