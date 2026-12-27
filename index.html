@@ -21301,7 +21301,14 @@ async function loadTournamentEventsPage(){
   if(hero){
    const actions=document.createElement('div');actions.className='cstt-company-hero-actions';
    actions.innerHTML=(row.allow_captain_registration&&row.event_status!=='completed'&&row.bracket_data?.platform!=='faceit'?'<button class="btn primary" data-apply-event="'+esc(id)+'">Подать заявку на участие</button>':'')+(canManageActiveTournament()?'<button class="btn" data-edit-event="'+esc(id)+'">Настроить турнир</button>':'');
-   if(canManageActiveTournament()&&row.bracket_data?.platform==='faceit')actions.innerHTML+='<button class="btn danger" data-delete-event="'+esc(id)+'">Удалить турнир</button>';if(actions.innerHTML)hero.appendChild(actions);
+   if(canManageActiveTournament()&&row.bracket_data?.platform==='faceit')actions.innerHTML+='<button class="btn danger" data-delete-event="'+esc(id)+'">Удалить турнир</button>';if(actions.querySelector('[data-apply-event]')){
+    const hint=document.createElement('small');
+    hint.style.cssText='flex-basis:100%;font-size:12px;line-height:1.45;color:inherit';
+    const lang=(document.documentElement.lang||'ru').slice(0,2);
+    hint.textContent=({en:'At least 5 players are required, including substitutes.',de:'Mindestens 5 Spieler einschließlich Ersatzspielern.',uk:'Мінімум 5 гравців з урахуванням запасних.'})[lang]||'Минимум 5 игроков в команде. Запасные тоже учитываются.';
+    actions.appendChild(hint);
+   }
+   if(actions.innerHTML)hero.appendChild(actions);
   }
   bindTournamentControls(bracket);
   if(row._resolved?.isSwiss)drawSwissBracketConnections(bracket,row._resolved.swissRounds);
