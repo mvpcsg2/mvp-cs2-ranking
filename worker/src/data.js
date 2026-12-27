@@ -34,8 +34,8 @@ const TABLES = {
     permission: "manage_matches",
   },
   cs2_streams: {
-    read: ["id","title","youtube_url","stream_url","platform","avatar_url","is_featured","is_live","is_active","sort_order","created_at","created_by"],
-    write: ["title","youtube_url","stream_url","platform","avatar_url","is_featured","is_live","is_active","sort_order","created_at","created_by"],
+    read: ["id","auto_live","stream_role","stream_country","title","youtube_url","stream_url","platform","avatar_url","is_featured","is_live","is_active","sort_order","created_at","created_by"],
+    write: ["auto_live","stream_role","stream_country","title","youtube_url","stream_url","platform","avatar_url","is_featured","is_live","is_active","sort_order","created_at","created_by"],
     permission: "manage_streams",
   },
   mvp_site_news: {
