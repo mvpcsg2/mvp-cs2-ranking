@@ -384,6 +384,8 @@ html.cstt-boot-fading:not(.cstt-booting) #csttBootScreen{animation:csttBootExit 
 .site-footer h2{font-size:17px;color:#272c33;margin:0 0 8px}
 .site-footer p{font-size:13px;line-height:1.65;margin:7px 0}
 .site-footer-note{color:#858c95;font-size:11px!important}
+.site-footer-copy .cstt-contact-link{display:inline-block;color:inherit;font:inherit;font-weight:600;text-decoration:none;padding:5px 0}
+.site-footer-copy .cstt-contact-link:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 .site-footer-copy{margin-top:16px;padding-top:12px;border-top:1px solid #e7e9ed;font-size:11px;color:#9097a0}
 .modal.modal-page{width:min(980px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);padding:18px 20px;overflow-y:auto}
 .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
@@ -16397,7 +16399,7 @@ try{
     <p>CSTT (Counter-Strike Tournament Team) — рейтинговая платформа для Counter-Strike 2. Здесь ведутся рейтинги команд и игроков, учитываются результаты матчей и турниров, представлены составы, профили игроков, индивидуальная статистика и MVP-рейтинг.</p>
     <p class="site-footer-note">CSTT развивает собственную систему рейтинга CSTT Points и базу игроков и команд. Проект не связан с Valve, Counter-Strike или HLTV.</p>
     <p class="site-footer-note"><strong>Защита материалов CSTT:</strong> дизайн, программный код, тексты, графические материалы, структура и оригинальная подборка базы данных сайта охраняются применимым законодательством. Копирование, массовый автоматизированный сбор, воспроизведение или использование этих материалов для создания аналогичных ресурсов либо обучения и работы систем искусственного интеллекта без предварительного письменного разрешения правообладателя запрещены, кроме случаев, прямо разрешённых законом. Права на сторонние товарные знаки и материалы принадлежат их владельцам.</p>
-    <div class="site-footer-copy">© 2026 CSTT · Counter-Strike Tournament Team · Все права защищены</div>
+    <div class="site-footer-copy"><a class="cstt-contact-link" href="/contact">Контакты</a><span aria-hidden="true"> · </span>© 2026 CSTT · Counter-Strike Tournament Team · Все права защищены</div>
   </div>
 </footer>
 </main><div id="modalRoot"></div>
@@ -25864,7 +25866,10 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
      return LANGUAGES.includes(stored)?stored:'en';
    }catch(error){return 'en'}
  }
- const translationPatterns=new Map();
+ for(const [locale,label] of Object.entries({en:'Contact',de:'Kontakt',uk:'Контакти',ua:'Контакти'})){
+ if(dictionaries[locale])dictionaries[locale]['Контакты']=label;
+}
+const translationPatterns=new Map();
  function translateString(source){
    if(typeof source!=='string'||!source.trim())return source;
    const dictionary=dictionaries[lang]||{};
