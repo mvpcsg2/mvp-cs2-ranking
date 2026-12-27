@@ -21616,8 +21616,52 @@ function deriveTournamentPlacements(tournament,resolved){
  }
  return {ready:true,reason:'Места рассчитаны по времени последнего поражения каждой команды.',placements};
 }
+function singlePodium(tournament,r){
+ const rounds=r.upperRounds,final=r.games[rounds.at(-1).keys[0]];
+ if(!final?.winner||!final.loser)return null;
+ const places=[final.winner,final.loser].map((t,i)=>({team_id:String(t.id),place:i+1}));
+ const semi=rounds.at(-2).keys.map(k=>r.games[k]?.loser).filter(Boolean);
+ const medals=tournamentTrophyItems(tournament.bracket_data);
+ return {places,semi,medals,bronze:medals.some(x=>Number(x.place)===3)};
+}
+async function awardSinglePodium(tournament,r,selection=''){
+ const podium=singlePodium(tournament,r);
+ if(!podium||!podium.medals.length)return;
+ const {places,semi,medals,bronze}=podium;
+ if(medals.some(x=>Number(x.place)>3))throw new Error('Для мест ниже третьего нужны дополнительные результаты.');
+ if(bronze){
+  const ids=semi.map(t=>String(t.id));
+  if(!selection){
+   const {data,error}=await client.from('team_matches').select('team_id,opponent_team_id,team_score,opponent_score,match_status,tournament_id').eq('tournament_id',tournament.id);
+   if(error)throw error;
+   const games=(data||[]).filter(m=>String(m.tournament_id)===String(tournament.id)&&m.match_status==='completed'&&ids.includes(String(m.team_id))&&ids.includes(String(m.opponent_team_id))&&String(m.team_id)!==String(m.opponent_team_id)&&m.team_score!=null&&m.opponent_score!=null&&Number(m.team_score)!==Number(m.opponent_score));
+   if(games.length===1){
+    const m=games[0];
+    selection=String(Number(m.team_score)>Number(m.opponent_score)?m.team_id:m.opponent_team_id);
+   }
+  }
+  if(!ids.includes(selection))throw new Error('Выбери победителя матча за третье место в разделе «Итоговые места» и подтверди выдачу.');
+  places.push({team_id:selection,place:3});
+ }
+ const {data,error}=await client.rpc('admin_award_tournament_placements',{p_tournament_id:tournament.id,p_placements:places});
+ if(error)throw error;
+ const result=data?.result??data;
+ if(!result?.success)throw new Error('Сервер не подтвердил выдачу.');
+ return result;
+}
+function singlePodiumMarkup(tournament,r){
+ const podium=singlePodium(tournament,r);
+ if(!podium||!podium.medals.length)return '';
+ const {places,semi,bronze}=podium;
+ const saved=tournament.bracket_data.placements||[];
+ const teams=tournament.bracket_data.teams;
+ const rows=(saved.length?saved:places).map(p=>'<span><i>'+Number(p.place)+'.</i> '+esc(teams.find(t=>String(t.id)===String(p.team_id))?.name||p.team_id)+'</span>').join('');
+ const picker=bronze?'<select class="input" id="singleBronze" aria-label="Третье место"><option value="">3-е место по результату матча</option>'+semi.map(t=>'<option value="'+esc(String(t.id))+'">3-е место · '+esc(t.name)+'</option>').join('')+'</select>':'';
+ const actions=canManageActiveTournament()&&!saved.length?'<div class="tourney-score-actions">'+picker+'<button type="button" class="btn primary" id="singleAward">Подтвердить места и выдать награды</button></div>':'';
+ return '<section class="tourney-section"><div class="tourney-section-head"><strong>ИТОГОВЫЕ МЕСТА</strong></div><div class="tourney-lower-seeds-list">'+rows+'</div>'+actions+'</section>';
+}
 function tournamentPlacementsMarkup(tournament,resolved){
- if(!resolved.lowerBracketEnabled&&!resolved.isSwiss)return '';
+ if(!resolved.lowerBracketEnabled&&!resolved.isSwiss)return singlePodiumMarkup(tournament,resolved);
  if(resolved.isSwiss&&!resolved.complete)return '';
  const teams=resolved.isSwiss?(resolved.seeds||[]):[...new Map(Object.values(resolved.games).flatMap(game=>[game.a,game.b]).filter(team=>team?.id).map(team=>[String(team.id),team])).values()];
  if(!teams.length)return '';
@@ -21812,6 +21856,16 @@ function bindTournamentControls(host){
   if(editBtn)editBtn.onclick=()=>{const container=host.querySelector('#tourneyCreateHost');if(!container||!activeTournament)return;container.innerHTML=tournamentEditMarkup(activeTournament,true);const form=container.querySelector('#tourneyEditForm');if(form){form.addEventListener('submit',saveTournamentEdits);bindTournamentEditCount(form);}container.querySelector('#cancelTourneyEdit')?.addEventListener('click',()=>{container.innerHTML='';});container.scrollIntoView({behavior:'smooth',block:'start'});};
   const deleteBtn=host.querySelector('#tourneyDeleteBtn');
   if(deleteBtn)deleteBtn.onclick=deleteActiveTournament;
+  const singleAward=host.querySelector('#singleAward');
+  if(singleAward)singleAward.onclick=async()=>{
+    if(!canManageActiveTournament()||!confirm('Выдать награды сохранённым составам команд?'))return;
+    singleAward.disabled=true;
+    try{
+      const result=await awardSinglePodium(activeTournament,resolveTournament(activeTournament),host.querySelector('#singleBronze')?.value);
+      alert('Новых наград выдано: '+result.new_awards);
+      await loadTournamentIntoModal(true);
+    }catch(error){singleAward.disabled=false;alert(niceError(error))}
+  };
   const autoAwardBtn=host.querySelector('#tourneyAutoAwardBtn');
   if(autoAwardBtn)autoAwardBtn.addEventListener('click',async()=>{
     if(!canManageActiveTournament()||!activeTournament?.id)return;
@@ -21959,6 +22013,12 @@ async function persistTournamentData(nextState){
   const event_status=completed?'completed':hasResults?'live':String(activeTournament.event_status||'upcoming');
   const {data,error}=await client.from('mvp_tournaments').update({bracket_data:nextState,status,event_status,updated_at:new Date().toISOString()}).eq('id',activeTournament.id).select('id').single();
   if(error)throw error;
+  if(completed&&!resolved.isSwiss&&!resolved.lowerBracketEnabled&&!nextState.placements?.length&&tournamentTrophyItems(nextState).length){
+    try{
+      const result=await awardSinglePodium({...activeTournament,id:data.id,bracket_data:nextState},resolved);
+      if(result)alert('Турнир завершён. Новых наград выдано: '+result.new_awards);
+    }catch(e){alert('Счёт сохранён. Выдача наград не подтверждена. '+niceError(e))}
+  }
 }
 function pruneStaleTournamentScores(tournament,nextState){
   const resolved=resolveTournament({...tournament,bracket_data:nextState});
