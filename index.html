@@ -28073,15 +28073,18 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
 
 <style id="cstt-ranking-banner-alignment">
 @media(min-width:1120px){
- html.mvp-esports-2 body[data-theme][data-design] #rankingHeading:not(.hidden):has(>#rankingTopAd.has-custom-ad:not([hidden])):has(~.ranking-with-news #rankingPanel:not(.hidden)){
-   display:grid!important;grid-template-columns:max-content minmax(0,1fr) 182px!important;
+ html.mvp-esports-2 body[data-theme][data-design] #rankingHeading:not(.hidden):has(>#rankingTopAd.has-custom-ad:not([hidden])):has(~.ranking-with-news #rankingPanelContent:not(.hidden)){
+   display:grid!important;grid-template-columns:max-content minmax(0,1fr) var(--rank-ad-rail,183px)!important;
    align-items:center!important;gap:10px 12px!important;
  }
- html.mvp-esports-2 body[data-theme][data-design] #rankingHeading:not(.hidden):has(~.ranking-with-news #rankingPanel:not(.hidden))>#rankingTopAd.has-custom-ad:not([hidden]){
+ html.mvp-esports-2 body[data-theme][data-design] #rankingHeading:not(.hidden):has(~.ranking-with-news #rankingPanelContent:not(.hidden))>#rankingTopAd.has-custom-ad:not([hidden]){
    grid-column:2;grid-row:1;width:100%!important;max-width:none!important;min-width:0!important;
    margin:0!important;height:auto!important;aspect-ratio:1320/152;align-self:center;
  }
- #rankingHeading:has(>#rankingTopAd.has-custom-ad:not([hidden])):has(~.ranking-with-news #rankingPanel:not(.hidden))>div:last-child{grid-column:1/-1;justify-content:flex-end}
+ #rankingHeading:has(>#rankingTopAd.has-custom-ad:not([hidden])):has(~.ranking-with-news #rankingPanelContent:not(.hidden))>div:last-child{grid-column:1/-1;justify-content:flex-end}
  #rankingHeading>div:last-child:not(:has(button:not(.hidden))){display:none!important}
+}
+@media(min-width:1120px) and (max-width:1450px){
+ #rankingHeading{--rank-ad-rail:171px}
 }
 </style>
