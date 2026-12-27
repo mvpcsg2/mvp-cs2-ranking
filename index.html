@@ -28571,19 +28571,7 @@ html body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePa
 #mainWorkspacePanel #tournamentContent .tourney-operator-card :is(h3,p){margin:0!important;min-height:0!important;overflow-wrap:anywhere}
 #mainWorkspacePanel #tournamentContent .tourney-operator-card p{font-size:12px!important;line-height:1.35!important}
 #mainWorkspacePanel #tournamentContent .tourney-operator-actions{grid-column:1/-1;margin:2px 0 0!important}
-html body[data-theme][data-design] #csttMusicFab{display:grid;place-items:center;line-height:1!important;letter-spacing:0!important;text-align:center!important;border-radius:50%!important}
+html body[data-theme][data-design] #csttMusicFab{min-height:37px!important;display:grid;place-items:center;line-height:1!important;letter-spacing:0!important;text-align:center!important;border-radius:50%!important}
 html body[data-theme][data-design] #csttMusicFab:before{display:block;width:100%;text-align:center}
 }
 </style>
-<script>
-if(window.top===window&&/^#width-test-1227-[036]$/.test(location.hash)){
- const testDialog=document.createElement('dialog');
- testDialog.style.cssText='padding:0;border:none;display:flex;gap:8px;max-width:100vw;max-height:100vh;background:#555';
- document.body.append(testDialog);
- const paths=['/ranking','/','/teams/19/vnt','/players/hhsanacert','/tournaments','/matches','/players','/contact','/ranking'];
- for(const [i,w] of [360,390,412].entries()){
- let f=document.createElement('iframe');f.style.cssText='flex:none;border:0;width:'+w+'px;height:760px';f.src=paths[Number(location.hash.at(-1))+i]+'?phonecheck=2';testDialog.appendChild(f);
- }
- testDialog.showModal();
-}
-</script>
