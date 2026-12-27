@@ -58,10 +58,112 @@ async function captureDailyArchive(env) {
   return rows?.[0]?.result ?? null;
 }
 
+// The existing 15-minute archive cron drains one batch per tick.
+// A short lease allows a later tick to recover from an interrupted run.
+async function syncDailyFaceit(env) {
+  if (!env.FACEIT_API_KEY) throw new Error("Missing FACEIT_API_KEY");
+  const sql = getSql(env);
+  const claim = `WITH accounts AS (
+ SELECT coalesce(nullif(btrim(faceit_nickname),''),substring(btrim(faceit_profile_url) from '(?i)^https?://(?:www[.])?faceit[.]com/(?:[a-z-]+/)?players/([^/?# ]+)')) AS nick FROM public.cs2_players
+ UNION ALL SELECT coalesce(nullif(btrim(faceit_nickname),''),substring(btrim(faceit_profile_url) from '(?i)^https?://(?:www[.])?faceit[.]com/(?:[a-z-]+/)?players/([^/?# ]+)')) FROM public.mvp_auth_users
+), due AS (
+ SELECT lower(nick) AS account,min(nick) AS nickname,(now() AT TIME ZONE 'Europe/Berlin')::date AS today
+ FROM accounts WHERE nullif(nick,'') IS NOT NULL GROUP BY lower(nick)
+), batch AS (
+ SELECT d.* FROM due d LEFT JOIN public.cstt_faceit_daily q USING(account)
+ WHERE q.sync_day IS NULL OR q.sync_day<today OR (q.status IN ('retry','busy') AND q.next_try<=now() AND q.attempts<4)
+ ORDER BY q.claimed_at NULLS FIRST,account LIMIT 30
+), claimed AS (
+ INSERT INTO public.cstt_faceit_daily AS job(account,sync_day,attempts,status,next_try)
+ SELECT account,today,1,'busy',now()+interval '10 minutes' FROM batch
+ ON CONFLICT(account) DO UPDATE SET sync_day=excluded.sync_day,claimed_at=now(),
+ attempts=CASE WHEN job.sync_day=excluded.sync_day THEN job.attempts+1 ELSE 1 END,
+ status='busy',next_try=excluded.next_try
+ WHERE job.sync_day<excluded.sync_day OR (job.status IN ('retry','busy') AND job.next_try<=now() AND job.attempts<4)
+ RETURNING account,sync_day::text AS day,attempts
+) SELECT c.*,b.nickname FROM claimed c JOIN batch b USING(account)`;
+  let batch;
+  try {
+    batch = await sql.query(claim, []);
+  } catch (error) {
+    if (error.code !== "42P01") throw error;
+    await sql.query(`CREATE TABLE IF NOT EXISTS public.cstt_faceit_daily (
+  account text PRIMARY KEY,
+  sync_day date NOT NULL,
+  attempts smallint NOT NULL,
+  claimed_at timestamptz NOT NULL DEFAULT now(),
+  status text NOT NULL,
+  next_try timestamptz NOT NULL DEFAULT now()
+)`, []);
+    batch = await sql.query(claim, []);
+  }
+  if (!batch.length) return;
+  const outcomes = [];
+  let paused = false;
+  async function lookup() {
+    while (batch.length) {
+      const {account, day, attempts, nickname} = batch.pop();
+      const result = {account, day, attempts, status: "retry"};
+      outcomes.push(result);
+      if (paused) continue;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      try {
+        const response = await fetch("https://open.faceit.com/data/v4/players?nickname=" + encodeURIComponent(nickname), {
+          headers: {authorization: "Bearer " + env.FACEIT_API_KEY, accept: "application/json"},
+          signal: controller.signal,
+          redirect: "error"
+        });
+        if (!response.ok) {
+          if (response.status === 404) result.status = "missing";
+          if ([401,403,429].includes(response.status)) paused = true;
+          await response.body?.cancel();
+          continue;
+        }
+        const data = await response.json();
+        if (data.nickname?.toLowerCase() !== account) continue;
+        const game = data.games?.cs2;
+        if (!game) {
+          result.status = "no_cs2";
+          continue;
+        }
+        const elo = Number(game.faceit_elo);
+        const level = Number(game.skill_level);
+        if (Number.isInteger(elo) && elo > 0 && elo <= 2147483647 &&
+            Number.isInteger(level) && level >= 1 && level <= 10) {
+          Object.assign(result, {status: "ok", elo, level});
+        }
+      } catch {
+        // Leave the previous rating untouched and schedule a retry.
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+  await Promise.all([lookup(), lookup(), lookup()]);
+  const [counts] = await sql.query(`WITH outcomes AS (
+ SELECT * FROM jsonb_to_recordset($1::jsonb) AS x(account text,day date,attempts int,status text,elo int,level int)
+), accepted AS (
+ UPDATE public.cstt_faceit_daily q SET status=x.status,next_try=now()+interval '30 minutes'*q.attempts
+ FROM outcomes x WHERE q.account=x.account AND q.sync_day=x.day AND q.attempts=x.attempts AND q.status='busy'
+ RETURNING x.*
+), ratings AS (SELECT * FROM accepted WHERE status='ok'), players AS (
+ UPDATE public.cs2_players p SET faceit_elo=r.elo,faceit_skill_level=r.level,faceit_last_synced_at=now()
+ FROM ratings r WHERE lower(coalesce(nullif(btrim(faceit_nickname),''),substring(btrim(faceit_profile_url) from '(?i)^https?://(?:www[.])?faceit[.]com/(?:[a-z-]+/)?players/([^/?# ]+)')))=r.account RETURNING p.id
+), users AS (
+ UPDATE public.mvp_auth_users u SET faceit_elo=r.elo FROM ratings r
+ WHERE lower(coalesce(nullif(btrim(faceit_nickname),''),substring(btrim(faceit_profile_url) from '(?i)^https?://(?:www[.])?faceit[.]com/(?:[a-z-]+/)?players/([^/?# ]+)')))=r.account AND u.faceit_elo IS DISTINCT FROM r.elo RETURNING u.id
+) SELECT (SELECT count(*) FROM players) AS synced,(SELECT count(*) FROM users) AS changed_users`, [JSON.stringify(outcomes)]);
+  console.log("Daily FACEIT", counts, {checked: outcomes.length, retry: outcomes.filter(x => x.status === "retry").length, paused});
+}
+
 export default {
   // Cloudflare Cron Trigger calls this in the background. The SQL function is
   // idempotent per Berlin calendar date, so frequent cron checks do not duplicate archives.
   async scheduled(controller, env, ctx) {
+    ctx.waitUntil(syncDailyFaceit(env).catch(error =>
+      console.error("Daily FACEIT sync failed", error.code || error.name)
+    ));
     ctx.waitUntil(
       captureDailyArchive(env).then(
         result => console.log("Daily archive check completed", result),
