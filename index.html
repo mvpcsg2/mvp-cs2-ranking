@@ -1594,13 +1594,14 @@ body[data-theme="day"] .help-fab-icon{background:#fff!important;color:#00276b!im
   border-radius:0!important;
 }
 /* CSTT holiday theme */
-.cstt-holiday-garland{position:fixed;top:32px;left:0;right:0;height:54px;z-index:10001;pointer-events:none;overflow:hidden}
+.cstt-holiday-garland{position:fixed;top:32px;left:0;right:0;height:54px;z-index:-1;pointer-events:none;overflow:hidden}
 .cstt-holiday-garland:before{content:"";position:absolute;left:-2%;right:-2%;top:-27px;height:58px;border-bottom:3px solid #236b43;border-radius:0 0 50% 50%}
 .cstt-holiday-lights{position:absolute;inset:0;display:flex;justify-content:space-around;padding:20px 2% 0}
 .cstt-holiday-bulb{width:9px;height:13px;border-radius:50%;display:block;box-shadow:0 0 9px currentColor;animation:csttHolidayGlow 1.8s ease-in-out infinite alternate}
 .cstt-holiday-bulb:nth-child(4n+1){color:#ff334d;background:#ff334d}.cstt-holiday-bulb:nth-child(4n+2){color:#ffd447;background:#ffd447;animation-delay:.4s}.cstt-holiday-bulb:nth-child(4n+3){color:#36d7ff;background:#36d7ff;animation-delay:.8s}.cstt-holiday-bulb:nth-child(4n){color:#62e58a;background:#62e58a;animation-delay:1.2s}
 @keyframes csttHolidayGlow{from{opacity:.55}to{opacity:1;filter:brightness(1.4)}}
-#csttHolidaySnow{position:fixed;inset:0;width:100%;height:100%;z-index:10000;pointer-events:none}
+#csttHolidaySnow{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none;mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.2) 22% 78%,#000)}
+body:has(>#csttHolidaySnow){isolation:isolate}
 @media(prefers-reduced-motion:reduce){.cstt-holiday-bulb{animation:none}}
 /* Team hub readability: keep text readable on light and dark workspace panels. */
 #mainWorkspacePanel .notice,#mainWorkspacePanel .sub,#mainWorkspacePanel label,#mainWorkspacePanel small,#mainWorkspacePanel summary,#mainWorkspacePanel p,#mainWorkspacePanel .page-intro{color:#394452!important;}
@@ -16782,9 +16783,9 @@ function applySiteBackground(url){
 function applyHolidayTheme(enabled){
  currentHolidayThemeEnabled=Boolean(enabled);
  let canvas=document.getElementById('csttHolidaySnow'),garland=document.getElementById('csttHolidayGarland');
- if(!currentHolidayThemeEnabled){canvas?.remove();garland?.remove();return;}
+ if(!currentHolidayThemeEnabled){canvas?.stopSnow?.();canvas?.remove();garland?.remove();return;}
  if(!garland){garland=document.createElement('div');garland.id='csttHolidayGarland';garland.className='cstt-holiday-garland';garland.setAttribute('aria-hidden','true');const lights=document.createElement('div');lights.className='cstt-holiday-lights';for(let i=0;i<42;i++){const bulb=document.createElement('i');bulb.className='cstt-holiday-bulb';lights.appendChild(bulb);}garland.appendChild(lights);document.body.appendChild(garland);}
- if(!canvas){canvas=document.createElement('canvas');canvas.id='csttHolidaySnow';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);const ctx=canvas.getContext('2d');let width=0,height=0,flakes=[];const resize=()=>{const ratio=Math.min(window.devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=width*ratio;canvas.height=height*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);flakes=Array.from({length:Math.min(95,Math.max(35,Math.floor(width/16)))},()=>({x:Math.random()*width,y:Math.random()*height,r:1+Math.random()*2.4,v:.45+Math.random()*1.25,drift:(Math.random()-.5)*.55,phase:Math.random()*6.28}));};const draw=()=>{if(!document.getElementById('csttHolidaySnow'))return;ctx.clearRect(0,0,width,height);for(const q of flakes){q.phase+=.012;q.x+=q.drift+Math.sin(q.phase)*.22;q.y+=q.v;if(q.y>height+5){q.y=-6;q.x=Math.random()*width;}if(q.x>width+5)q.x=-5;if(q.x< -5)q.x=width+5;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.82)';ctx.fill();}requestAnimationFrame(draw);};resize();window.addEventListener('resize',resize,{passive:true});draw();}
+ if(!canvas){canvas=document.createElement('canvas');canvas.id='csttHolidaySnow';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);const ctx=canvas.getContext('2d');let width=0,height=0,flakes=[];const resize=()=>{const ratio=Math.min(window.devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=width*ratio;canvas.height=height*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);flakes=Array.from({length:Math.min(70,Math.max(16,Math.floor(width/22)))},()=>({x:Math.random()*width,y:Math.random()*height,r:.65+Math.random()*1.35,v:.4+Math.random()*.95,drift:(Math.random()-.5)*.55,phase:Math.random()*6.28}));};let frame,last=-50;const reduce=matchMedia('(prefers-reduced-motion: reduce)');const draw=(now=0)=>{if(!canvas.isConnected)return;if(!reduce.matches)frame=requestAnimationFrame(draw);if(now-last<32)return;last=now;ctx.clearRect(0,0,width,height);for(const q of flakes){q.phase+=.012;q.x+=q.drift+Math.sin(q.phase)*.22;q.y+=q.v;if(q.y>height+5){q.y=-6;q.x=Math.random()*width;}if(q.x>width+5)q.x=-5;if(q.x< -5)q.x=width+5;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.47)';ctx.fill();} };const restart=()=>{cancelAnimationFrame(frame);last=-50;resize();draw();};canvas.stopSnow=()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',restart);reduce.removeEventListener?.('change',restart);};window.addEventListener('resize',restart,{passive:true});reduce.addEventListener?.('change',restart);restart();}
 }
 async function loadSiteBrand(){
   try{
@@ -26290,7 +26291,7 @@ startHelpUnreadPolling();
   const fallback={audio_url:'/audio/cstt-march.mp3',title:'П. И. Чайковский — Марш из «Щелкунчика»'};
   const prefix='CSTT-single-';
   let musicEnabled=false,current=fallback,version=0;
-  const audio=new Audio();
+  let audio=new Audio();
   audio.id='csttMusicAudio';audio.loop=true;audio.preload='none';audio.volume=.35;
   const fab=document.createElement('button');
   fab.type='button';fab.id='csttMusicFab';fab.setAttribute('data-no-translate','');
@@ -26301,17 +26302,81 @@ startHelpUnreadPolling();
     fab.title=(playing?'Выключить музыку':'Включить музыку')+' — '+current.title;
     fab.setAttribute('aria-label',fab.title);
   }
-  for(const name of ['playing','pause','error','emptied'])audio.addEventListener(name,paint);
-  fab.onclick=async()=>{
-    if(!audio.paused){audio.pause();return;}
+  const preference='cstt.music.enabled.v1';
+  let wanted=true,ctx=null,source=null,waiting=false,ready=false;
+  try{wanted=localStorage.getItem(preference)!=='off';}catch{}
+  // Only attach a media source when the context is running. Native playback
+  // stays available for browsers without Web Audio and external streams.
+  function enhance(){
+    if(!musicEnabled||!wanted||!audio.src||new URL(audio.src,location.href).origin!==location.origin)return;
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      ctx=ctx||new AC();
+      if(ctx.state!=='running'){
+        if(!navigator.userActivation||navigator.userActivation.isActive)ctx.resume().then(connect).catch(()=>{});
+      }else connect();
+    }catch{}
+  }
+  function connect(){
+    if(source||ctx.state!=='running'||new URL(audio.src,location.href).origin!==location.origin)return;
+    try{
+      const filter=(type,hz,gain,q=.7)=>{
+        const node=ctx.createBiquadFilter();node.type=type;
+        node.frequency.value=hz;node.gain.value=gain;node.Q.value=q;return node;
+      };
+      const bass=filter('lowshelf',105,1.3),mid=filter('peaking',320,-1.1,.85),air=filter('highshelf',7200,1.1);
+      const dynamics=ctx.createDynamicsCompressor(),out=ctx.createGain();
+      dynamics.threshold.value=-17;dynamics.ratio.value=1.6;dynamics.knee.value=9;
+      dynamics.attack.value=.018;dynamics.release.value=.24;
+      out.gain.value=.35;
+      bass.connect(mid).connect(air).connect(dynamics).connect(out).connect(ctx.destination);
+      source=ctx.createMediaElementSource(audio);source.connect(bass);audio.volume=1;
+    }catch{if(source){source.disconnect();source.connect(ctx.destination);audio.volume=.35;}}
+  }
+  function unlock(e){
+    if(!e.isTrusted||fab.contains(e.target)||!wanted||!musicEnabled||!ready)return;
+    if(waiting)start();
+    else if(!source||ctx?.state!=='running')enhance();
+  }
+  document.addEventListener('click',unlock,true);
+  document.addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)unlock(e);},true);
+  async function start(){
+    if(!wanted||!musicEnabled||!ready)return;
+    waiting=false;
     if(audio.error)audio.load();
+    if(navigator.userActivation?.isActive)enhance();
     try{await audio.play();}
-    catch(e){if(e.name!=='AbortError'){paint();fab.title='Не удалось включить музыку. Нажми ещё раз.';fab.setAttribute('aria-label',fab.title);}}
+    catch(e){
+      if(e.name==='AbortError'||!wanted)return;
+      waiting=e.name==='NotAllowedError';paint();
+      if(!waiting){fab.title='Не удалось включить музыку. Нажми ещё раз.';fab.setAttribute('aria-label',fab.title);}
+    }
+  }
+  function bindAudio(){
+    audio.addEventListener('playing',()=>{waiting=false;enhance();paint();});
+    for(const name of ['pause','error','emptied'])audio.addEventListener(name,paint);
+  }
+  bindAudio();
+  fab.onclick=()=>{
+    wanted=audio.paused;
+    try{localStorage.setItem(preference,wanted?'on':'off');}catch{}
+    if(wanted)start();else{waiting=false;audio.pause();paint();}
   };
   function applyMusicVisibility(){
     if(!musicEnabled){audio.pause();fab.remove();return;}
-    if(audio.getAttribute('src')!==current.audio_url){audio.pause();audio.src=current.audio_url;}
-    paint();if(!fab.isConnected)document.body.appendChild(fab);
+    const changed=audio.getAttribute('src')!==current.audio_url;
+    if(changed){
+      audio.pause();
+      if(source){
+        source.disconnect();source=null;ctx.close().catch(()=>{});ctx=null;
+        audio=new Audio();audio.id='csttMusicAudio';audio.loop=true;audio.preload='none';audio.volume=.35;bindAudio();
+      }
+      audio.src=current.audio_url;
+    }
+    const show=!fab.isConnected;
+    paint();if(show)document.body.appendChild(fab);
+    if((show||changed)&&wanted)start();
   }
   async function loadCurrent(){
     const key=++version;
@@ -26388,8 +26453,8 @@ startHelpUnreadPolling();
     ensureUi();
     const observer=new MutationObserver(addAdminEntry);observer.observe($('modalRoot')||document.body,{childList:true,subtree:true});
     addAdminEntry();
-    await loadCurrent().catch(()=>{});
-    await refreshMusicSetting().catch(()=>{});
+    await Promise.allSettled([loadCurrent(),refreshMusicSetting()]);
+    ready=true;if(musicEnabled&&wanted)start();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
