@@ -16370,7 +16370,7 @@ try{
 <div id="dbStatus" class="hidden" style="margin:0 0 14px;padding:10px 13px;border:1px solid #dfe3e8;border-radius:6px;font-size:13px"></div>
 <div class="ranking-with-news">
 <aside class="mvp-season-rail" aria-label="Архив сезонов"><section class="season-rail-section"><div class="season-rail-head"><span>SEASONS · ГОДЫ</span></div><div id="seasonYearsList" class="season-rail-list"><button class="season-year-button active" type="button"><strong>2026</strong><small>ТЕКУЩИЙ</small></button><button class="season-year-button future" type="button"><strong>2027</strong><small>СКОРО</small></button></div><div id="seasonRailNote" class="season-rail-note">Выбери год статистики.</div></section></aside>
-<section class="panel" id="rankingPanel"><div id="rankingPanelContent"><div class="team-ranking-source-switch" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 0 12px;border-bottom:1px solid #e8ebef"><span style="display:block;flex:0 0 auto;white-space:nowrap;line-height:1.3;font-size:11px;font-weight:800;letter-spacing:.45px;color:#737b86">РЕЙТИНГ КОМАНД</span><div role="tablist" aria-label="Источник рейтинга команд" style="display:flex;align-items:center;flex:0 0 auto;gap:7px;flex-wrap:wrap"><button type="button" class="btn primary" role="tab" aria-selected="true" data-team-ranking-mode="cstt">CSTT</button><button type="button" class="btn" role="tab" aria-selected="false" data-team-ranking-mode="hltv">HLTV</button></div><div class="arena-rank-search" data-no-translate><label><input id="arenaRankQuery" type="search" autocomplete="off" placeholder="Поиск команды или игрока" aria-label="Поиск команды или игрока"></label><output id="arenaRankCount" aria-live="polite"></output></div></div><div id="dailyDateNav" class="daily-date-nav" aria-label="Выбор дня рейтинга"></div><div class="tablehead"><div>Место</div><div>Команда · CSTT POINTS</div><div style="text-align:right">Изменение</div></div><div id="teams"></div><div id="teamRankingHltvContent" class="hidden"><section class="notice" style="max-width:780px;margin:18px auto;padding:22px;text-align:left"><h2 style="margin:0 0 10px;font-size:19px">Официальный рейтинг команд HLTV</h2><p>Открой официальный мировой рейтинг HLTV: там отображаются актуальные позиции команд и их HLTV Points.</p><p style="margin:18px 0"><a class="btn primary" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="https://www.hltv.org/ranking/teams" target="_blank" rel="noopener noreferrer">Открыть рейтинг HLTV ↗</a></p><p style="margin-bottom:0;color:var(--muted,#737b86);font-size:13px">Сейчас рейтинг открывается на сайте HLTV. Автоматическая копия внутри CSTT не подключена, поэтому здесь не показываются непроверенные или устаревшие позиции и очки.</p></section></div></div><div id="mainWorkspace" class="main-workspace hidden"><div id="mainWorkspacePanel" class="modal modal-page"></div></div></section>
+<section class="panel" id="rankingPanel"><div id="rankingPanelContent"><div id="rankDeck"><div class="team-ranking-source-switch"><span><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v5c0 5-3 7-6 7s-6-2-6-7zM6 5H2v1c0 4 2 6 5 6m11-7h4v1c0 4-2 6-5 6m-5 3v5m-4 1h8"/></svg><b>РЕЙТИНГ КОМАНД</b></span><div role="tablist" aria-label="Источник рейтинга команд"><button type="button" class="btn primary" role="tab" aria-selected="true" data-team-ranking-mode="cstt">CSTT</button><button type="button" class="btn" role="tab" aria-selected="false" data-team-ranking-mode="hltv">HLTV</button></div><div class="arena-rank-search" data-no-translate><label><input id="arenaRankQuery" type="search" autocomplete="off" placeholder="Поиск команды или игрока" aria-label="Поиск команды или игрока"></label><output id="arenaRankCount" aria-live="polite"></output></div></div><div class="rank-tools"><div id="dailyDateNav" class="daily-date-nav" aria-label="Выбор дня рейтинга"></div><label class="rank-switch"><input id="showClosedTeamsToggle" type="checkbox" role="switch"><span>Показать закрытые и пустые команды</span></label></div><div class="tablehead"><div>Место</div><div>Команда · CSTT POINTS</div><div style="text-align:right">Изменение</div></div></div><div id="teams"></div><div id="teamRankingHltvContent" class="hidden"><section class="notice" style="max-width:780px;margin:18px auto;padding:22px;text-align:left"><h2 style="margin:0 0 10px;font-size:19px">Официальный рейтинг команд HLTV</h2><p>Открой официальный мировой рейтинг HLTV: там отображаются актуальные позиции команд и их HLTV Points.</p><p style="margin:18px 0"><a class="btn primary" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="https://www.hltv.org/ranking/teams" target="_blank" rel="noopener noreferrer">Открыть рейтинг HLTV ↗</a></p><p style="margin-bottom:0;color:var(--muted,#737b86);font-size:13px">Сейчас рейтинг открывается на сайте HLTV. Автоматическая копия внутри CSTT не подключена, поэтому здесь не показываются непроверенные или устаревшие позиции и очки.</p></section></div></div><div id="mainWorkspace" class="main-workspace hidden"><div id="mainWorkspacePanel" class="modal modal-page"></div></div></section>
 <aside class="mvp-news-rail" aria-label="Новости трансферов и блокировок">
   <section class="news-rail-section"><div class="news-rail-head"><span>ТРАНСФЕРЫ</span></div><div id="transferNews" class="news-rail-list"><div class="news-rail-empty">Загрузка трансферов…</div></div><div class="news-rail-footer"><button id="allTransfersBtn" type="button">Все трансферы</button></div></section>
   <section class="news-rail-section"><div class="news-rail-head"><span>БЛОКИРОВКИ</span><span aria-hidden="true">●</span></div><div id="banNews" class="news-rail-list"><div class="news-rail-empty">Загрузка…</div></div></section>
@@ -16610,7 +16610,7 @@ function renderDailyDateNavigator(){
   const canNext=dailyArchiveReady&&!isFutureSeason()&&!!next;
   const status=isFutureSeason()?'БУДУЩИЙ СЕЗОН':selectedRankDate===today&&Number(selectedSeasonYear)===Number(activeSeasonYear)?'ТЕКУЩИЙ ДЕНЬ':dailyArchiveDates.includes(selectedRankDate)?'АРХИВ ДНЯ':isViewingArchivedSeason()?'ГОДОВОЙ АРХИВ':'ИСТОРИЯ ДНЯ';
   const currentSelected=selectedRankDate===today&&Number(selectedSeasonYear)===Number(activeSeasonYear);
-  host.innerHTML=`<div class="daily-date-controls"><button class="daily-date-arrow" id="rankDatePrev" type="button" aria-label="Предыдущий день" ${canPrev?'':'disabled'}>‹</button><div class="daily-date-title"><strong>${esc(formatDailyDate(selectedRankDate))}</strong><small>${status}${!dailyArchiveReady?' · АРХИВЫ НЕДОСТУПНЫ':''}</small></div><button class="daily-date-arrow" id="rankDateNext" type="button" aria-label="Следующий день" ${canNext?'':'disabled'}>›</button></div><button class="daily-date-today" id="rankDateToday" type="button" ${currentSelected||isFutureSeason()||Number(selectedSeasonYear)!==Number(activeSeasonYear)?'disabled':''}>Сегодня</button>`;
+  host.innerHTML=`<div class="daily-date-controls"><button class="daily-date-arrow" id="rankDatePrev" type="button" aria-label="Предыдущий день" ${canPrev?'':'disabled'}>‹</button><div class="daily-date-title"><strong>${esc(formatDailyDate(selectedRankDate,false))}</strong><small ${currentSelected&&dailyArchiveReady?'hidden':''}>${status}${!dailyArchiveReady?' · АРХИВЫ НЕДОСТУПНЫ':''}</small></div><button class="daily-date-arrow" id="rankDateNext" type="button" aria-label="Следующий день" ${canNext?'':'disabled'}>›</button></div><button class="daily-date-today" id="rankDateToday" data-current="${currentSelected}" type="button" ${currentSelected||isFutureSeason()||Number(selectedSeasonYear)!==Number(activeSeasonYear)?'disabled':''}>Сегодня</button>`;
   document.getElementById('rankDatePrev')?.addEventListener('click',()=>selectRankDate(previous));
   document.getElementById('rankDateNext')?.addEventListener('click',()=>selectRankDate(next));
   document.getElementById('rankDateToday')?.addEventListener('click',()=>selectRankDate(today));
@@ -17571,7 +17571,10 @@ function render(){
   const unrankedTeams=showClosedTeams?teams.filter(team=>!team.is_banned&&(team.is_closed||getRoster(team).length===0)):[];
   const visibleTeams=[...rankedTeams,...unrankedTeams];
   const host=document.getElementById('teams'); host.innerHTML='';
-  {const toggle=document.createElement('label');toggle.style.cssText='display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-weight:700;font-size:13px;cursor:pointer';toggle.innerHTML='<input id="showClosedTeamsToggle" type="checkbox" '+(showClosedTeams?'checked':'')+' style="width:17px;height:17px"> Показать закрытые и пустые команды';host.appendChild(toggle);toggle.querySelector('input').addEventListener('change',async event=>{showClosedTeams=event.target.checked;await loadTeams();});}
+  const closedFilter=document.getElementById('showClosedTeamsToggle');
+  closedFilter.checked=showClosedTeams;
+  closedFilter.closest('label').hidden=isFutureSeason();
+  closedFilter.onchange=async()=>{showClosedTeams=closedFilter.checked;await loadTeams();};
   renderSeasonRail();
   renderDailyDateNavigator();
   const readOnlySeason=isSeasonReadOnly();
@@ -23837,6 +23840,7 @@ function setTeamRankingMode(mode){
     button.setAttribute('aria-selected',String(active));
   });
   const hltv=selected==='hltv';
+  document.querySelector('#rankDeck .rank-tools').hidden=hltv;
   document.getElementById('dailyDateNav')?.classList.toggle('hidden',hltv);
   document.querySelector('#rankingPanelContent .tablehead')?.classList.toggle('hidden',hltv);
   document.getElementById('teams')?.classList.toggle('hidden',hltv);
@@ -28665,4 +28669,61 @@ html body[data-theme][data-design] #csttMusicAdmin{z-index:2147483600!important}
 #csttMusicAdmin input{box-sizing:border-box}
 #csttMusicAdmin small,#csttMusicUploadStatus{font-size:12px;opacity:.85}
 #csttMusicUploadStatus:not(:empty){margin-top:12px}
+</style>
+
+<style id="ranking-toolbar">
+#rankingPanelContent #rankDeck{
+ --today:#79e6c1;--ink:#edf4ff;--dim:#afc2d8;--edge:#ffffff20;--well:#101d2e;--gold:#ffb36b;
+ background:linear-gradient(112deg,#253a53,#18273b 70%);color:var(--ink);container-type:inline-size;border-radius:10px 10px 0 0;margin-bottom:8px;
+}
+html:not(.mvp-esports-2) body:not([data-theme=night]) #rankingPanelContent #rankDeck{
+ --today:#12614c;--ink:#172e47;--dim:#465f79;--well:#fff;--edge:#243f6226;--gold:#a44606;background:#edf3f9
+}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .team-ranking-source-switch{display:flex;align-items:center;gap:18px!important;flex-wrap:wrap;margin:0!important;padding:0 16px!important;background:none!important;border:0!important;border-bottom:1px solid var(--edge)!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .team-ranking-source-switch>span{display:flex;align-items:center;gap:9px;color:var(--ink)!important;font-size:14px!important;letter-spacing:.03em;min-height:54px}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck svg{color:var(--gold)}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck [role=tablist]{display:flex;align-self:stretch;gap:4px}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck [role=tab]{position:relative;padding:0 12px!important;border:none!important;background:transparent!important;box-shadow:none!important;font-size:12px!important;color:var(--dim)!important;font-weight:800;min-height:40px}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck [role=tab]:hover,html body[data-theme][data-design] #rankingPanelContent #rankDeck [role=tab][aria-selected=true]{color:var(--gold)!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck [role=tab][aria-selected=true]::after{content:"";position:absolute;inset:auto 5px -1px;height:3px;border-radius:3px;background:var(--gold)}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search{display:flex;flex:1 1 200px;align-items:center;min-width:0;margin:8px 0 8px auto!important;max-width:360px;padding:0 10px;gap:8px;box-sizing:border-box;border-radius:8px;border:1px solid var(--edge);background:var(--well)}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search:focus-within{border-color:var(--gold)}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search label{position:relative;display:flex;align-items:center;min-width:0;flex:1;padding:0 0 0 22px!important;background:none!important;border:0!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search label:before{content:"";position:absolute;left:1px;top:10px;width:10px;height:10px;border:1.6px solid var(--dim);border-radius:50%}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search label:after{content:"";position:absolute;left:12px;top:21px;width:5px;height:1.6px;background:var(--dim);transform:rotate(45deg)}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #arenaRankQuery{background:transparent!important;border:none!important;min-width:0;width:100%;height:34px!important;padding:0!important;font-size:12px!important;color:var(--ink)!important;box-shadow:none!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #arenaRankQuery::placeholder{color:var(--dim)!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #arenaRankCount{font-size:11px;color:var(--dim)!important;font-variant-numeric:tabular-nums;padding-left:9px;border-left:1px solid var(--edge)}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .rank-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 16px}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #dailyDateNav{display:flex!important;align-items:center;gap:10px!important;flex-wrap:nowrap!important;width:auto!important;max-width:100%;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .daily-date-controls{display:flex!important;align-items:center;gap:8px!important;flex-flow:row nowrap!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .daily-date-title strong{color:var(--ink)!important;font-size:12px!important;text-transform:none!important;letter-spacing:0!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .daily-date-title small{color:var(--gold)!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #dailyDateNav button{background:var(--well)!important;border:1px solid var(--edge)!important;color:var(--ink)!important;height:32px!important;min-height:32px!important;box-shadow:none!important;border-radius:7px!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #dailyDateNav button:enabled:hover{border-color:var(--gold)!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #dailyDateNav #rankDateToday[data-current=true]{background:#41d1a51a!important;border-color:#42cea04d!important;color:var(--today)!important;opacity:1!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #rankDateToday[data-current=true]:before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:6px;vertical-align:middle}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .rank-switch{display:flex;align-items:center;gap:9px;min-height:32px;cursor:pointer;font-size:12px;font-weight:600;color:var(--dim)!important;margin:0}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #showClosedTeamsToggle{appearance:none!important;-webkit-appearance:none!important;background:#516780!important;border:0!important;border-radius:20px!important;width:34px!important;min-width:34px!important;height:19px!important;min-height:0!important;padding:3px!important;box-sizing:border-box;margin:0!important;cursor:pointer}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #showClosedTeamsToggle:before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:white;transition:transform .16s}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #showClosedTeamsToggle:checked{background:#db802f!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck #showClosedTeamsToggle:checked:before{transform:translateX(15px)}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck .tablehead:not(.hidden){display:grid!important;grid-template-columns:52px 1fr auto!important;gap:6px!important;padding:8px 16px!important;background:var(--well)!important;color:var(--dim)!important;border:none!important;border-radius:0!important;margin:0!important;letter-spacing:.06em;font-size:10px!important}
+html body[data-theme][data-design] #rankingPanelContent #rankDeck [hidden],html body[data-theme][data-design] #rankingPanelContent #rankDeck .tablehead.hidden,html body[data-theme][data-design] #rankingPanelContent #rankDeck:has([data-team-ranking-mode=hltv][aria-selected=true]) .arena-rank-search{display:none!important}
+@container(max-width:680px){
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .team-ranking-source-switch{padding:0 10px!important;justify-content:space-between;gap:0 4px!important}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .team-ranking-source-switch>span{font-size:12px!important;gap:5px;min-height:44px}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck [role=tab]{padding:0 8px!important}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search{flex:1 1 100%!important;max-width:none!important;margin:5px 0 9px!important}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .rank-tools{padding:7px 10px;gap:4px}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck #dailyDateNav{width:100%!important;justify-content:space-between}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .daily-date-controls{flex:1;justify-content:space-between}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .rank-switch{width:100%;font-size:11px;justify-content:space-between;flex-direction:row-reverse}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .tablehead:not(.hidden){padding:7px 10px!important;grid-template-columns:42px 1fr auto!important;font-size:9px!important}
+}
+@container(max-width:350px){
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .team-ranking-source-switch svg{display:none}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck .daily-date-title strong{font-size:11px!important}
+ html body[data-theme][data-design] #rankingPanelContent #rankDeck #rankDateToday{padding:0 6px!important}
+}
 </style>
