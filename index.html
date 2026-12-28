@@ -1650,7 +1650,7 @@ body[data-theme="day"] .hltv-profile-rosterbar{
 .cstt-hltv-tall-ad img{display:block;width:100%;height:auto;max-height:240px;object-fit:contain}
 .cstt-hltv-ad-placeholder{display:grid;gap:6px;padding:10px;overflow-wrap:anywhere}.cstt-hltv-ad-placeholder small{color:#7b8790}
 .cstt-hltv-player{padding:8px;text-align:center;display:grid;gap:6px;font-size:10px;overflow-wrap:anywhere}
-.cstt-hltv-avatar{height:78px;display:grid;place-items:center;background:linear-gradient(145deg,#24435c,#101c2a);color:white;font-weight:900;font-size:19px}
+.cstt-hltv-avatar{width:100%;max-width:250px;aspect-ratio:1/1;min-height:0;margin:0 auto;border-radius:7px;display:grid;place-items:center;background:linear-gradient(145deg,#24435c,#101c2a);color:white;font-weight:900;font-size:19px}
 .cstt-hltv-player small,.cstt-hltv-player a{color:#597184;text-decoration:none}
 .cstt-hltv-rank{padding:2px 6px}
 .cstt-hltv-rank-row{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px;align-items:center;padding:7px 0;border-bottom:1px solid #d8dcdf;color:#456a88;text-decoration:none;font-size:9px;overflow-wrap:anywhere}
@@ -15957,7 +15957,13 @@ html body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt
 #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad{height:auto!important;min-height:74px;padding:0!important;margin:0 0 12px!important;background:var(--home-ad-bg)!important}
 #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad:not(:has(img)){padding:14px!important}
 #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-tall-ad{height:auto!important;min-height:120px;background:var(--home-ad-bg)!important;padding:0!important}
-#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-right-ad .cstt-hltv-tall-ad{min-height:120px}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-right-ad .cstt-hltv-tall-ad{
+ width:100%;aspect-ratio:1/1;min-height:0;box-sizing:border-box;position:relative
+}
+#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-right-ad .cstt-hltv-tall-ad :is(.cstt-home-ad-link,img,.cstt-hltv-ad-placeholder){
+ display:grid;place-content:center;position:absolute;inset:0;width:100%!important;height:100%!important;
+ max-height:none!important;box-sizing:border-box;object-fit:contain!important
+}
 #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-topad,.cstt-hltv-tall-ad) .cstt-home-ad-link{width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;min-width:0;align-self:stretch}
 #mainWorkspacePanel.cstt-home-workspace :is(.cstt-hltv-topad,.cstt-hltv-tall-ad,.cstt-hltv-featured.has-image) img{display:block;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;object-fit:contain!important;object-position:center!important;margin:auto!important;background:transparent!important;box-sizing:border-box}
 #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-topad img{max-height:160px!important}
