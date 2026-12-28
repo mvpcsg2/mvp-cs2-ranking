@@ -24038,25 +24038,33 @@ async function editTeam(t=null){
 // Белые детали внутри фотографии (например, часть формы) остаются нетронутыми.
 function removeEdgeWhiteBackground(ctx,width,height){
   const imageData=ctx.getImageData(0,0,width,height),data=imageData.data;
-  const total=width*height,visited=new Uint8Array(total),queue=new Int32Array(total);
-  let head=0,tail=0,removed=0;
-  const isNearWhite=(i)=>{
-    const p=i*4,a=data[p+3];if(a===0)return false;
-    const r=data[p],g=data[p+1],b=data[p+2],min=Math.min(r,g,b),max=Math.max(r,g,b);
-    return min>=226 && (max-min)<=38 && (r+g+b)/3>=234;
+  // Never re-key transparent artwork. Require a solid white margin on all four sides.
+  if(width<12||height<12)return 0;
+  const total=width*height;
+  for(let p=3;p<data.length;p+=4)if(data[p]!==255)return 0;
+  const isNearWhite=i=>{
+    const p=i*4,r=data[p],g=data[p+1],b=data[p+2],min=Math.min(r,g,b);
+    return min>=248 && Math.max(r,g,b)-min<=5;
   };
+  const margin=Math.max(2,Math.floor(Math.min(width,height)*.01));
+  for(let y=0;y<height;y++){
+    const edge=y<margin||y>=height-margin;
+    for(let x=0;x<(edge?width:margin);x++){
+      if(!isNearWhite(y*width+x)||(!edge&&!isNearWhite(y*width+width-1-x)))return 0;
+    }
+  }
+  const visited=new Uint8Array(total),queue=new Int32Array(total);
+  let head=0,tail=0,removed=0;
   const add=(i)=>{if(i<0||i>=total||visited[i]||!isNearWhite(i))return;visited[i]=1;queue[tail++]=i};
   for(let x=0;x<width;x++){add(x);add((height-1)*width+x)}
   for(let y=1;y<height-1;y++){add(y*width);add(y*width+width-1)}
   while(head<tail){
     const i=queue[head++],p=i*4;
-    const min=Math.min(data[p],data[p+1],data[p+2]);
-    // Feather the edge to avoid a hard white halo around the subject.
-    const edgeAlpha=Math.max(0,Math.min(255,Math.round((246-min)*17)));
-    data[p+3]=Math.min(data[p+3],edgeAlpha);removed++;
+    data[p+3]=0;removed++;
     const x=i%width,y=(i/width)|0;
     if(x>0)add(i-1);if(x<width-1)add(i+1);if(y>0)add(i-width);if(y<height-1)add(i+width);
   }
+  if(removed>total*.95)return 0;
   if(removed)ctx.putImageData(imageData,0,0);
   return removed;
 }
@@ -24158,7 +24166,7 @@ function compressLogoImage(file,maxSide=512){
         const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
         const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return reject(new Error('Браузер не поддерживает обработку изображений.'));
         ctx.clearRect(0,0,width,height);ctx.drawImage(image,0,0,width,height);
-        try{removeEdgeWhiteBackground(ctx,width,height);resolve(canvasToTransparentImage(canvas,0.9))}catch(e){reject(e)}
+        try{resolve(canvasToTransparentImage(canvas,0.9))}catch(e){reject(e)}
       };
       image.src=reader.result;
     };
