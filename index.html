@@ -16315,6 +16315,22 @@ html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profil
 #helpMessages .help-message{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:720px){#csttContact .cc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#csttContact form,#csttContact .cc-bottom .cc-grid{grid-template-columns:1fr}#csttContact .cc-grid button{font-size:13px;padding:8px}}
 </style>
+<style id="cstt-compact-footer">
+html body[data-theme][data-design] footer#csttFoot.site-footer{
+ margin:32px 0 0!important;background:none!important;box-shadow:none!important;border:0!important;
+ border-top:1px solid var(--cstt-border,#8396ae55)!important;border-radius:0!important;backdrop-filter:none!important;
+ color:var(--cstt-secondary,#aebdd0)!important;text-align:left;
+}
+#csttFoot .foot-wrap{max-width:1080px;padding:26px 26px 48px;margin:auto}
+#csttFoot a{color:inherit!important;text-decoration:none}
+#csttFoot .foot-mark{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:900;color:var(--cstt-fg,#edf4ff)!important;letter-spacing:.04em}
+#csttFoot img{object-fit:contain;border-radius:4px}
+#csttFoot nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 15px;font:13px/1.5 Arial,sans-serif}
+#csttFoot nav a{padding:4px 0}
+#csttFoot a:is(:hover,:focus-visible){color:var(--cstt-link,#ffbb82)!important;text-decoration:underline;text-underline-offset:4px}
+#csttFoot small{font-size:12px}
+@media(max-width:760px){#csttFoot .foot-wrap{padding:18px 14px 80px}#csttFoot nav{gap:6px 16px}#csttFoot nav a{padding:7px 0}}
+</style>
 </head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -16391,14 +16407,25 @@ try{
  <div class="creator-result" role="status"></div><div class="creator-saved"></div>
  </div>
 </section>
-<footer class="site-footer">
-  <div class="site-footer-inner">
-    <div class="site-footer-brand"><b>CSTT</b> COUNTER-STRIKE TOURNAMENT TEAM</div>
-    <h2>О CSTT</h2>
-    <p>CSTT (Counter-Strike Tournament Team) — рейтинговая платформа для Counter-Strike 2. Здесь ведутся рейтинги команд и игроков, учитываются результаты матчей и турниров, представлены составы, профили игроков, индивидуальная статистика и MVP-рейтинг.</p>
-    <p class="site-footer-note">CSTT развивает собственную систему рейтинга CSTT Points и базу игроков и команд. Проект не связан с Valve, Counter-Strike или HLTV.</p>
-    <p class="site-footer-note"><strong>Защита материалов CSTT:</strong> дизайн, программный код, тексты, графические материалы, структура и оригинальная подборка базы данных сайта охраняются применимым законодательством. Копирование, массовый автоматизированный сбор, воспроизведение или использование этих материалов для создания аналогичных ресурсов либо обучения и работы систем искусственного интеллекта без предварительного письменного разрешения правообладателя запрещены, кроме случаев, прямо разрешённых законом. Права на сторонние товарные знаки и материалы принадлежат их владельцам.</p>
-    <div class="site-footer-copy"><a class="cstt-contact-link" href="/contact">Контакты</a><span aria-hidden="true"> · </span>© 2026 CSTT · Counter-Strike Tournament Team · Все права защищены</div>
+<footer class="site-footer" id="csttFoot">
+  <div class="foot-wrap">
+    <a class="foot-mark" href="/"><img src="/assets/cstt-logo.svg" alt="" width="24" height="24">CSTT</a>
+    <nav aria-label="CSTT">
+      <a href="/news">Новости</a>
+      <a href="/tournaments">Турниры</a>
+      <a href="/ranking">Рейтинг</a>
+      <a href="/players">Игроки</a>
+      <a href="/matches">Матчи</a>
+      <a href="/results">Результаты</a>
+      <a href="/streams">Трансляции</a>
+      <a href="/social">CS2 Сообщество</a>
+      <a href="/about">О проектах</a>
+      <a href="/contact">Контакты</a>
+      <a href="https://t.me/csgmajor" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a href="https://www.tiktok.com/@csgmajor" target="_blank" rel="noopener noreferrer">TikTok</a>
+      <a href="https://www.youtube.com/@mvpcsg" target="_blank" rel="noopener noreferrer">YouTube</a>
+    </nav>
+    <small>© 2026 CSTT</small>
   </div>
 </footer>
 </main><div id="modalRoot"></div>
@@ -16747,6 +16774,8 @@ function applyEsportsTheme(enabled){
 }
 let currentSiteLogoUrl='/assets/cstt-logo.svg', currentSiteBackgroundUrl='', currentPlayerPortraitBackgroundUrl='', currentSideAdLeftUrl='', currentSideAdRightUrl='', currentSideAdLeftTarget='', currentSideAdRightTarget='', currentTopAdUrl='', currentTopAdTarget='', currentSideAdsEnabled=true, currentTopAdEnabled=true;
 function renderSiteBrand(){
+  const footerLogo=document.querySelector('#csttFoot .foot-mark img');
+  if(footerLogo)footerLogo.src=currentSiteLogoUrl||'/assets/cstt-logo.svg';
   const host=document.getElementById('siteBrandLogo');
   if(!host)return;
   host.setAttribute('role','link');host.setAttribute('tabindex','0');host.setAttribute('aria-label','На главную CSTT');host.style.cursor='pointer';
