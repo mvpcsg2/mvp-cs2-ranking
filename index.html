@@ -16284,18 +16284,11 @@ html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profil
   background:linear-gradient(155deg,color-mix(in srgb,var(--team-profile-color) 45%,#131825),#101522 95%)!important;
 }
 html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern{
-  position:absolute;inset:-5%;display:grid;grid-template:repeat(7,1fr)/repeat(5,1fr);
-  pointer-events:none;z-index:-1;opacity:.16;filter:brightness(0) invert(1);
+  position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.27;
+  background-repeat:repeat;background-size:76px 56px;
+  filter:grayscale(.55) brightness(1.25);
 }
-html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img{
-  position:static!important;place-self:center;width:45%!important;height:auto!important;
-  min-height:0!important;aspect-ratio:1;object-fit:contain!important;transform:rotate(-22deg);
-}
-html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+6),
-html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+7),
-html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+8),
-html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+9),
-html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern > img:nth-child(10n+10){translate:110% 0}
+
 html body #mainWorkspace #mainWorkspacePanel.player-profile-modal .player-profile-layout-hltv .player-profile-photo > .portrait-pattern ~ img.player-main-avatar{background:transparent!important}
 </style>
 <style>
@@ -17741,8 +17734,8 @@ async function csttLoadTeamRosterMetrics(root,players){
 
 // Create a small, reusable two-logo texture from the team's own image.
 // The canvas is generated only when a team profile is opened.
-function csttApplyTeamRosterPattern(team){
-  const bar=document.querySelector('#mainWorkspacePanel .team-profile-view .hltv-profile-rosterbar');
+function csttApplyTeamRosterPattern(team,portrait=false){
+  const bar=document.querySelector(portrait?'#mainWorkspacePanel .player-profile-photo:has(>.portrait-pattern)':'#mainWorkspacePanel .team-profile-view .hltv-profile-rosterbar');
   if(!bar||!team?.logo)return;
   let url;
   try{
@@ -17751,39 +17744,41 @@ function csttApplyTeamRosterPattern(team){
     if(parsed.protocol==='data:'&&!/^data:image\//i.test(parsed.href))return;
     url=parsed.href;
   }catch(_){return;}
-  const layer=document.createElement('div');
-  layer.className='cstt-roster-logo-pattern';layer.setAttribute('aria-hidden','true');
-  bar.prepend(layer);
+  const layer=portrait?bar.querySelector('.portrait-pattern'):document.createElement('div');
+  if(!portrait){
+    layer.className='cstt-roster-logo-pattern';layer.setAttribute('aria-hidden','true');
+    bar.prepend(layer);
+  }
   const apply=(tile,automaticColor)=>{
     if(!bar.isConnected||!layer.isConnected)return;
     const configured=String(team.profile_color||'').toLowerCase();
-    if(automaticColor&&(!/^#[0-9a-f]{6}$/.test(configured)||configured==='#8295b4')){
+    if(!portrait&&automaticColor&&(!/^#[0-9a-f]{6}$/.test(configured)||configured==='#8295b4')){
       bar.style.setProperty('--cstt-roster-brand',automaticColor);
     }
     layer.style.backgroundImage='url('+JSON.stringify(tile)+')';
-    bar.classList.add('cstt-logo-pattern-ready');
+    if(!portrait)bar.classList.add('cstt-logo-pattern-ready');
+    else if(tile===url)layer.style.backgroundSize='32px 32px';
   };
   const img=new Image();
   if(!/^(data:|blob:)/.test(url))img.crossOrigin='anonymous';
   img.onload=()=>{
     try{
       const logo=document.createElement('canvas');
-      const scale=Math.min(1,64/Math.max(img.naturalWidth,img.naturalHeight));
+      const scale=Math.min(1,128/Math.max(img.naturalWidth,img.naturalHeight));
       const w=logo.width=Math.max(1,Math.round(img.naturalWidth*scale)),h=logo.height=Math.max(1,Math.round(img.naturalHeight*scale));
       const ctx=logo.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('canvas');
       ctx.drawImage(img,0,0,w,h);
       // Remove only edge-connected matte; do not alter the stored logo.
       csttRemovePortraitMatte(ctx,w,h);
       const pixels=ctx.getImageData(0,0,w,h).data;
-      let rr=0,gg=0,bb=0,sum=0,opaque=0;
+      let rr=0,gg=0,bb=0,sum=0;
       for(let i=0;i<pixels.length;i+=4){
-        const r=pixels[i],g=pixels[i+1],b=pixels[i+2];if(pixels[i+3]>230)opaque++;
+        const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
         const max=Math.max(r,g,b),min=Math.min(r,g,b),weight=(max-min)*pixels[i+3]/255;
         if(max>48&&max-min>35&&pixels[i+3]>100){rr+=r*weight;gg+=g*weight;bb+=b*weight;sum+=weight;}
       }
       const color=sum>1500?'rgb('+[rr,gg,bb].map(v=>Math.round(v/sum)).join(',')+')':null;
-      // Use the logo's transparency as a monochrome stamp for the fabric pattern.
-      if(opaque<w*h*.9){ctx.globalCompositeOperation='source-in';ctx.fillStyle='#e7e9f4';ctx.fillRect(0,0,w,h);}
+      // Keep internal lettering, shading and outlines in the repeated artwork.
       const stampScale=44/Math.max(w,h),sw=w*stampScale,sh=h*stampScale;
       const tile=document.createElement('canvas');tile.width=112;tile.height=80;
       const t=tile.getContext('2d');if(!t)throw Error('canvas');
@@ -18420,7 +18415,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const profileColor=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
     const avatar=`<img class="player-main-avatar" src="${esc(photo||DEFAULT_PLAYER_AVATAR)}" alt="${esc(photo?'Фото '+nickname:'Стандартный аватар')}">`;
     const hasRoleBadge=role.length>0||['captain','vice_captain'].includes(getRosterPlayerMeta(nickname).membership_role);
-    const portraitPattern=team?.logo?`<span class="portrait-pattern" aria-hidden="true">${`<img alt="" src="${esc(team.logo)}">`.repeat(35)}</span>`:'';
+    const portraitPattern=team?.logo?'<span class="portrait-pattern" aria-hidden="true"></span>':'';
     const teamMarker=team?.logo?`<img class="player-team-marker${hasRoleBadge?' has-role':' no-role'}" src="${esc(team.logo)}" alt="Логотип команды ${esc(team.name)}" title="${esc(team.name)}">`:'';
     const membershipMeta=getRosterPlayerMeta(nickname);
     const roleMarker=csttMembershipRoleMarkup({...player,role,membership_role:membershipMeta.membership_role,is_leader_only:membershipMeta.is_leader_only});
@@ -18553,6 +18548,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     </div>
     <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Назад к рейтингу</button></div>`,true,'hltv-player-profile-page');
     document.getElementById('mainWorkspacePanel').classList.add('player-profile-modal');
+    if(portraitPattern)csttApplyTeamRosterPattern(team,true);
     setupPlayerCareerTabs(nickname,player);
     document.querySelectorAll('#mainWorkspacePanel [data-open-match]').forEach(card=>{const open=()=>{const id=card.dataset.openMatch,m=data.find(x=>String(x.id)===id);if(!isViewingHistoricalData()&&m?.match_status==='scheduled'&&currentUser&&(admin||csttLobbyMatches.some(x=>x.id===id)))openCsttLobby(id);else openMatchDetail(id);};card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
     // The HLTV-style profile header keeps the portrait aligned with the identity block.
@@ -28167,8 +28163,8 @@ html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-c
 }
 html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .cstt-roster-logo-pattern{
   position:absolute!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
-  border-radius:inherit!important;background-repeat:repeat!important;background-size:56px 40px!important;
-  opacity:.22!important;mask-image:linear-gradient(#000 0%,#000 68%,transparent 100%);
+  border-radius:inherit!important;background-repeat:repeat!important;background-size:72px 52px!important;
+  opacity:.3!important;filter:grayscale(.55) brightness(1.25);mask-image:linear-gradient(#000 0%,#000 68%,transparent 100%);
 }
 html body[data-theme][data-design] #mainWorkspacePanel .team-profile-view.cstt-compact-team .cstt-roster-logo-pattern-fallback{
   background-size:28px 28px!important;opacity:.13!important;filter:grayscale(1);
