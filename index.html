@@ -16392,8 +16392,8 @@ try{
 </div>
 <section id="csttOnAir" class="air-empty" aria-label="CSTT Live">
  <div class="air-watch"><h3></h3><div class="air-screen"></div><div class="air-info"></div></div>
- <div class="air-directory"><div class="air-head"><h3></h3><div class="air-tabs"></div><button class="air-manage" type="button" aria-controls="creatorEditor" aria-expanded="false" hidden></button></div>
- <div class="air-grid"></div><div class="air-note" role="status"></div></div>
+ <div class="air-directory"><div class="air-head"><h3></h3><div class="air-tabs"></div></div>
+ <div class="air-grid"></div><div class="air-note" role="status"></div><button class="air-manage" type="button" aria-controls="creatorEditor" aria-expanded="false" hidden></button></div>
  <div id="creatorEditor" hidden>
  <form id="creatorForm">
  <label>Платформа<select name="platform"><option value="twitch">Twitch</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option></select></label>
@@ -22293,7 +22293,7 @@ async function openCsttPlayerDirectory(requested='players'){
    const rows=all.filter(p=>(!selected||p.country_code===selected)&&matchLetter(p.nickname)&&(!q||[p.nickname,p.real_name,p.team,countryName(p.country_code)].join(' ').toLocaleLowerCase().includes(q)));
    const max=Math.max(0,Math.ceil(rows.length/size)-1);page=Math.max(0,Math.min(max,page));
    status.textContent=rows.length?'НАЙДЕНО: '+rows.length:(all.length?'Игроки не найдены.':'В этой категории пока нет подтверждённых записей.');
-   grid.innerHTML=rows.slice(page*size,(page+1)*size).map(p=>'<button type="button" class="cstt-directory-card player-profile-link" data-player-profile-name="'+esc(p.nickname)+'" data-player-profile-photo="'+esc(p.photo||'')+'"><div class="cstt-directory-card-copy"><strong data-no-translate>'+esc(p.nickname)+'</strong>'+(p.real_name?'<span class="cstt-directory-real" data-no-translate>'+esc(p.real_name)+'</span>':'')+'<span class="cstt-directory-country">'+countryFlagMarkup(p.country_code,'cstt-directory-flag')+(p.country_code?'<span data-no-translate>'+esc(countryName(p.country_code))+'</span>':'<span>Страна не указана</span>')+'</span>'+(p.team?'<span class="cstt-directory-team" data-no-translate>'+esc(p.team)+'</span>':'')+(p.note?'<span class="cstt-directory-note" data-no-translate>'+esc(p.note)+'</span>':'')+'</div><img class="cstt-directory-portrait" src="'+esc(p.photo||DEFAULT_PLAYER_AVATAR)+'" alt="" loading="lazy"></button>').join('');
+   grid.innerHTML=rows.slice(page*size,(page+1)*size).map(p=>'<button type="button" class="cstt-directory-card player-profile-link" title="'+esc([p.nickname,p.real_name,p.team,p.note].filter(Boolean).join(' · '))+'" data-player-profile-name="'+esc(p.nickname)+'" data-player-profile-photo="'+esc(p.photo||'')+'"><div class="cstt-directory-card-copy"><strong data-no-translate>'+esc(p.nickname)+'</strong>'+(p.real_name?'<span class="cstt-directory-real" data-no-translate>'+esc(p.real_name)+'</span>':'')+'<span class="cstt-directory-country">'+countryFlagMarkup(p.country_code,'cstt-directory-flag')+(p.country_code?'<span data-no-translate>'+esc(countryName(p.country_code))+'</span>':'<span>Страна не указана</span>')+'</span>'+(p.team?'<span class="cstt-directory-team" data-no-translate>'+esc(p.team)+'</span>':'')+(p.note?'<span class="cstt-directory-note" data-no-translate>'+esc(p.note)+'</span>':'')+'</div><img class="cstt-directory-portrait" src="'+esc(p.photo||DEFAULT_PLAYER_AVATAR)+'" alt="" loading="lazy"></button>').join('');
    pager.hidden=rows.length<=size;root.querySelector('#csttDirectoryPrev').disabled=page===0;root.querySelector('#csttDirectoryNext').disabled=page===max;root.querySelector('#csttDirectoryPage').textContent=(page+1)+' / '+(max+1);
    wirePlayerProfileLinks();window.mvpApplyLanguage?.();
  };
@@ -28468,8 +28468,7 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
  const roles=['all','caster','streamer','organizer'];
  let rows=[],role='all',chosen='',key='',busy=false,near=false,last='',lastFetch=0;
  const matches=(s,k)=>k==='all'||(roles.includes(s.stream_role)?s.stream_role:'streamer')===k;
- const flag=s=>/^[A-Z]{2}$/.test(s.stream_country||'')?String.fromCodePoint(...Array.from(s.stream_country,c=>127397+c.charCodeAt(0)))+' ':'';
- const label=s=>icon(s.platform)+'<span class="air-title">'+flag(s)+escAir(s.title)+'</span><span class="air-count">'+(s.live_viewers==null?'● LIVE':'('+Number(s.live_viewers).toLocaleString()+')')+'</span>';
+ const label=s=>icon(s.platform)+countryFlagMarkup(s.stream_country,'air-flag')+'<span class="air-title">'+escAir(s.title)+'</span><span class="air-count">'+(s.live_viewers==null?'● LIVE':'('+Number(s.live_viewers).toLocaleString()+')')+'</span>';
  function render(play=false){
   const w=words();
   get('.air-watch h3').textContent=w[0];get('.air-head h3').textContent=w[1];
@@ -28814,6 +28813,67 @@ html:not(.mvp-esports-2) body[data-theme=day] :is(#topicRail,#topicBox){--surfac
 #topicBox form :is(input,textarea){box-sizing:border-box;width:100%;min-width:0;resize:vertical;border-radius:5px;border:1px solid var(--edge);background:var(--row);color:var(--text);padding:10px;font:inherit}
 #topicBox [role=alert]{color:#ff997d}
 #topicBox button:disabled{opacity:.55}
+</style>
+<style id="cstt-stream-player-layout">
+/* Stream directory and player archive */
+html body[data-theme][data-design] section#csttOnAir[aria-label]{
+ background:radial-gradient(ellipse at 29% 124%,#30638ba6,transparent 58%),linear-gradient(112deg,#0f1926f5,#1e3041ed 52%,#0b1521f7),url('/assets/lobby-maps/mirage.webp') center 43%/cover,#162333!important;
+ align-items:start;gap:20px;padding:22px;border:0;border-radius:4px;
+}
+#csttOnAir .air-directory .air-head,#csttOnAir .air-watch h3{min-height:32px;line-height:32px;align-items:center}
+#csttOnAir .air-directory .air-head{height:auto;gap:4px 10px}
+#csttOnAir .air-directory .air-tabs{gap:2px;min-width:0}
+#csttOnAir .air-directory .air-tabs button{font:500 12px/18px Arial,sans-serif;padding:6px;border-radius:3px}
+#csttOnAir .air-directory .air-tabs button:hover{color:white!important;background:#ffffff14}
+#csttOnAir .air-directory .air-grid{gap:5px 8px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:36px;max-height:610px;align-content:start}
+#csttOnAir .air-directory .air-grid:empty{margin:0}
+#csttOnAir .air-directory .air-item{width:100%;height:100%;padding:0 8px;gap:5px;box-sizing:border-box;border-radius:3px;background:#0b15207d;border:1px solid #ffffff0b}
+#csttOnAir .air-directory .air-item:hover{background:#32485d}
+#csttOnAir .air-directory .air-item[aria-pressed=true]{background:#28577b;border-color:#5289b4}
+#csttOnAir .air-item .air-title{min-width:0;font:500 14px/18px Arial,sans-serif}
+#csttOnAir .air-item[aria-pressed=true] .air-title{font-weight:700}
+#csttOnAir .air-item .air-count{font:400 11px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;color:#bccddd}
+#csttOnAir .air-item>svg{width:13px;height:13px}
+#csttOnAir .air-flag.country-flag-wrap{display:inline-flex!important;flex:0 0 17px;width:17px!important;height:12px!important;align-items:center}
+#csttOnAir .air-flag svg{width:100%!important;height:100%!important}
+#csttOnAir .air-directory .air-manage:not([hidden]){display:block;margin:12px 0 0 auto;background:#172a3c;border-color:#46617a}
+@container(max-width:1150px){#csttOnAir .air-directory .air-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container(max-width:955px){#csttOnAir .air-directory .air-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:330px){#csttOnAir .air-directory .air-grid{grid-template-columns:1fr}}
+@media(max-width:1190px){html body[data-theme][data-design] #csttOnAir[aria-label]{padding:12px;gap:14px;grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1191px){html body[data-theme][data-design] #csttOnAir[aria-label]{grid-template-columns:35.8% minmax(0,1fr)}}
+#mainWorkspace #mainWorkspacePanel.cstt-player-catalog{container-type:inline-size;min-width:0!important;width:100%!important;box-sizing:border-box}
+#mainWorkspace #mainWorkspacePanel .cstt-directory-controls{padding:0!important;gap:10px!important;background:transparent!important;box-shadow:none!important;border:0!important}
+#mainWorkspace #mainWorkspacePanel .cstt-directory-controls :is(input,select){height:38px!important;border-radius:4px!important}
+#mainWorkspace #mainWorkspacePanel .cstt-directory-alphabet{display:grid!important;grid-template-columns:1.55fr repeat(26,minmax(0,1fr)) 1.55fr 1.55fr 1fr;gap:1px!important;background:#8099b126}
+#mainWorkspace #mainWorkspacePanel .cstt-directory-alphabet button{width:100%!important;min-width:0!important;height:35px;padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;background:#1d2c40!important;color:#c5d5e5!important;font:500 12px Arial,sans-serif!important}
+#mainWorkspace #mainWorkspacePanel .cstt-directory-alphabet button:is(:hover,.active){background:#30668e!important;color:#fff!important}
+#mainWorkspace #mainWorkspacePanel #csttDirectoryGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;--portrait:42%;--card-h:106px;--nick:16px;--meta:12px}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card{
+ position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) var(--portrait)!important;grid-template-rows:100%!important;
+ height:var(--card-h)!important;min-height:0!important;width:100%!important;min-width:0!important;gap:0!important;
+ padding:0!important;overflow:hidden!important;box-sizing:border-box!important;text-align:left!important;
+ background:linear-gradient(115deg,#1d2e42 45%,#273f57)!important;border:0!important;border-radius:3px!important;box-shadow:0 1px 2px #0003!important;
+}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card:is(:hover,:focus-visible){background:#2a4560!important;box-shadow:inset 3px 0 #72b4e6!important}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card-copy{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:center!important;align-self:stretch!important;gap:3px!important;padding:0 0 0 10px!important;min-width:0!important}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card-copy :is(strong,span){min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font:400 var(--meta)/1.2 Arial,sans-serif!important;color:#bbcede!important}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card-copy strong{font:700 var(--nick)/1.2 Arial,sans-serif!important;color:#f5f9ff!important;margin-bottom:3px}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-country{flex-wrap:nowrap!important}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-flag{flex:none!important;width:17px!important;height:12px!important}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card-copy .cstt-directory-team{color:#91c7ef!important}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-portrait{display:block!important;position:static!important;align-self:end!important;width:100%!important;height:96%!important;object-fit:contain!important;object-position:center bottom!important;border-radius:0!important;background:none!important;box-shadow:none!important;margin:0!important}
+#mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card[data-player-profile-photo=""]::after{right:4%!important;bottom:0!important;height:82%!important;width:34%!important;border-radius:0!important}
+@container(max-width:859px){
+ #mainWorkspace #mainWorkspacePanel #csttDirectoryGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #mainWorkspace #mainWorkspacePanel .cstt-directory-alphabet{grid-template-columns:repeat(15,minmax(0,1fr))}
+}
+@container(max-width:635px){
+ #mainWorkspace #mainWorkspacePanel #csttDirectoryGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;--nick:14px;--meta:11px;--card-h:100px}
+ #mainWorkspace #mainWorkspacePanel .cstt-directory-alphabet{grid-template-columns:repeat(10,minmax(0,1fr))}
+ #mainWorkspacePanel #csttDirectoryGrid .cstt-directory-card-copy{padding-left:6px!important;gap:2px!important}
+}
+@container(max-width:325px){#mainWorkspace #mainWorkspacePanel #csttDirectoryGrid{grid-template-columns:1fr!important}}
 </style>
 <style id="cstt-clean-hierarchy">
 /* CSTT shared visual hierarchy. Keep form controls, status badges and brand artwork intact. */
