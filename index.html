@@ -28815,6 +28815,89 @@ html:not(.mvp-esports-2) body[data-theme=day] :is(#topicRail,#topicBox){--surfac
 #topicBox [role=alert]{color:#ff997d}
 #topicBox button:disabled{opacity:.55}
 </style>
+<style id="cstt-clean-hierarchy">
+/* CSTT shared visual hierarchy. Keep form controls, status badges and brand artwork intact. */
+html.mvp-esports-2 body[data-theme][data-design]{
+ --quiet-base:#101926;--quiet-panel:#182536;--quiet-row:#1d2c40;--quiet-hover:#263b52;
+ --quiet-line:#ffffff16;--quiet-text:#f2f6fc;--quiet-muted:#adc0d6;--quiet-key:#ffbb78;
+ --es-surface:var(--quiet-panel);--es-header:var(--quiet-row);
+}
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background=true]){
+ background:var(--quiet-base)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background=true])::before,
+html.mvp-esports-2 body[data-theme][data-design]:not([data-custom-background=true])::after{
+ opacity:.06!important;animation:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(#rankingPanel,.site-brand-bar,.season-rail-section,.news-rail-section,#topicRail,#csttOnAir,.site-footer .foot-wrap,header.top){
+ box-shadow:none!important;backdrop-filter:none!important;border:0!important;border-radius:6px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(#rankingPanel,.site-brand-bar,.season-rail-section,.news-rail-section,#topicRail,#csttOnAir,header.top){
+ background:var(--quiet-panel)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn{
+ box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;border-radius:5px!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] header.top>.main-nav .nav-btn:is(.active,[aria-current=page]){
+ background:#38302c!important;color:var(--quiet-key)!important;box-shadow:inset 3px 0 var(--quiet-key)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(#rankingPanelContent #rankDeck,.season-rail-head,.news-rail-head,#topicRail summary){
+ background:var(--quiet-row)!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--quiet-line)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(#topicRail summary,.news-rail-head,.season-rail-head,#mainWorkspacePanel.cstt-home-workspace .cstt-hltv-side-box h3){
+ font:700 11px/1.4 Arial,sans-serif!important;letter-spacing:.065em!important;color:var(--quiet-muted)!important;
+ padding:10px!important;text-shadow:none!important;background:var(--quiet-row)!important;border-bottom:1px solid var(--quiet-line)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(.news-rail-section .news-rail-item,#topicRows button,.season-rail-section .season-year-button:not(.active)){
+ box-shadow:none!important;border-radius:0!important;background:transparent!important;border-block-color:var(--quiet-line)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(#topicRows button,.season-year-button):is(:hover,:focus-visible){
+ background:var(--quiet-hover)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams{
+ row-gap:0!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanel #teams>.team-card.cstt-tier-row[data-ranking-tier]{
+ border:0!important;border-bottom:1px solid var(--quiet-line)!important;border-radius:0!important;box-shadow:none!important;
+ background:var(--quiet-row)!important;margin-block:0!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanel #teams>.team-card.cstt-tier-row[data-ranking-tier]>.team-main{
+ background:transparent!important;border:0!important;box-shadow:inset 3px 0 var(--tier-accent)!important;
+ border-radius:0!important;transform:none!important;transition:background-color .15s ease!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanel #teams>.team-card.cstt-tier-row>.team-main:is(:hover,:focus-visible,[aria-expanded=true]){
+ background:var(--quiet-hover)!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanel #teams .team-main :is(.name,.mobile-rank-title,.rank){
+ color:var(--quiet-text)!important;font-weight:700!important;text-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanel #teams .team-main .points strong{
+ color:var(--quiet-key)!important;font-weight:800!important;font-variant-numeric:tabular-nums;
+}
+html.mvp-esports-2 body[data-theme][data-design] #rankingPanel #teams .team-main :is(.players,.points small){
+ color:var(--quiet-muted)!important;font-weight:400!important;text-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-page{
+ --home-surface:var(--quiet-panel);--home-head:var(--quiet-row);--home-line:var(--quiet-line);--home-hover:var(--quiet-hover);
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-page :is(.cstt-hltv-side-box,.cstt-hltv-newslist,.cstt-hltv-major,.cstt-hltv-featured){
+ border:0!important;box-shadow:none!important;border-radius:6px!important;animation:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-match-content::before,
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-match-content::after{
+ animation:none!important;opacity:.15!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] #csttHolidayGarland{opacity:.42!important}
+html.mvp-esports-2 #csttHolidayGarland .cstt-holiday-bulb{animation:none!important;box-shadow:none!important}
+html.mvp-esports-2 body[data-theme][data-design] #csttHolidaySnow{opacity:.35!important}
+
+html.mvp-esports-2 body[data-theme][data-design] #mainWorkspacePanel .team-profile-view :is(.hltv-team-overview,.hltv-team-ranking,.hltv-profile-rosterbar){
+ border-color:var(--quiet-line)!important;box-shadow:none!important;
+}
+html.mvp-esports-2 body[data-theme][data-design] :is(#rankingPanelContent,header.top,#topicRail,#mainWorkspacePanel.cstt-home-workspace) :is(button,a,.team-main):focus-visible{
+ outline:2px solid #80d5ed!important;outline-offset:-2px!important;
+}
+</style>
 <script>
 (()=>{
 const rail=document.getElementById('topicRail'),rows=document.getElementById('topicRows'),box=document.getElementById('topicBox');
