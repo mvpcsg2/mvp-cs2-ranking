@@ -15252,11 +15252,13 @@ html.mvp-esports-2 body[data-theme][data-design] label:has(>span>#esportsThemeEn
  html.mvp-esports-2 body[data-theme][data-design] #csttMusicPanel{left:calc(var(--cstt-esports-nav) + 28px)!important}
 }
 @media(min-width:1120px) and (max-width:1450px){
- html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news{grid-template-columns:minmax(0,1fr) 158px!important}
- html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail{grid-column:1/-1;width:100%!important;min-width:0!important;position:static!important;max-height:none!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news{grid-template-columns:202px minmax(0,1fr) 158px!important;gap:10px!important}
  html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-news-rail{width:158px!important}
- html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-rail-list{display:flex!important;flex-wrap:wrap!important;gap:5px!important}
- html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-year-button{width:auto!important;min-width:135px!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-rail-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+}
+@media(min-width:1120px) and (max-width:1300px){
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel:not(.hidden)){grid-template-columns:196px minmax(0,1fr)!important}
+ html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel:not(.hidden))>.mvp-news-rail{grid-column:1/-1!important;width:100%!important;position:static!important}
 }
 @media(max-width:1119px){
  html.mvp-esports-2 body[data-theme][data-design] header.top{border-bottom:1px solid var(--cstt-border)!important}
@@ -15273,10 +15275,7 @@ html.mvp-esports-2 body[data-theme][data-design] .season-rail-head{letter-spacin
  html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .name{font-size:15px!important}
  html.mvp-esports-2 body[data-theme][data-design] #rankingPanelContent #teams>.team-card>.team-main .players{font-size:11px!important}
 }
-@media(min-width:1120px) and (max-width:1450px){
- html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-rail-list{flex-direction:row!important;overflow:visible!important}
- html.mvp-esports-2 body[data-theme][data-design] .ranking-with-news>.mvp-season-rail .season-rail-section{min-height:0!important;height:auto!important}
-}
+
 </style>
 <style id="cstt-esports-polish-2026">/* CSTT Esports 2.0 — competition dashboard palette and component hierarchy. */
 html.mvp-esports-2 body[data-theme][data-design]{
