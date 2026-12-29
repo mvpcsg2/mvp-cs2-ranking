@@ -11,23 +11,25 @@
   if(!viewport)return;
   root.classList.add('cstt-phone-desktop');
   viewport.content='width=820';
-  let pending=false;
+  let pending=false;const last=new Map();
+  function setMetric(name,value){const next=Math.round(value*100)/100+'px';if(last.get(name)!==next){last.set(name,next);root.style.setProperty(name,next);}}
   function refresh(){
-    pending=false;
+    pending=false;if(document.hidden)return;
     const vv=window.visualViewport;
     const scale=vv?.scale || Math.min(1,screen.width/820);
     const unit=1/Math.max(.15,scale);
     const width=root.clientWidth,height=root.clientHeight;
-    root.style.setProperty('--cstt-phone-unit',unit+'px');
-    root.style.setProperty('--cstt-phone-left',Math.max(0,vv?.offsetLeft||0)+'px');
-    root.style.setProperty('--cstt-phone-right',Math.max(0,width-(vv?.width||width)-(vv?.offsetLeft||0))+'px');
-    root.style.setProperty('--cstt-phone-bottom',Math.max(0,height-(vv?.height||height)-(vv?.offsetTop||0))+'px');
+    setMetric('--cstt-phone-unit',unit);
+    setMetric('--cstt-phone-left',Math.max(0,vv?.offsetLeft||0));
+    setMetric('--cstt-phone-right',Math.max(0,width-(vv?.width||width)-(vv?.offsetLeft||0)));
+    setMetric('--cstt-phone-bottom',Math.max(0,height-(vv?.height||height)-(vv?.offsetTop||0)));
   }
   function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh);}}
   window.addEventListener('resize',schedule,{passive:true});
   window.addEventListener('orientationchange',schedule,{passive:true});
   window.visualViewport?.addEventListener('resize',schedule,{passive:true});
   window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+  document.addEventListener('visibilitychange',schedule);
   schedule();
 })();
 </script>
@@ -16702,7 +16704,7 @@ function supportReadStorageKey(userId){return `cstt_support_read_${currentUser?.
 function setHelpUnreadCount(count){
   const button=document.getElementById("helpFab"),badge=document.getElementById("helpUnreadCount");
   if(!button||!badge)return;
-  const n=Math.max(0,Number(count)||0);button.classList.toggle("has-unread",n>0);badge.hidden=n===0;badge.textContent=n>99?"99+":String(n);
+  const n=Math.max(0,Number(count)||0);if(button.dataset.csttUnread===String(n))return;button.dataset.csttUnread=String(n);button.classList.toggle("has-unread",n>0);badge.hidden=n===0;badge.textContent=n>99?"99+":String(n);
   button.setAttribute("aria-label",n?`Поддержка: ${n} непрочитанных обращений`:"Открыть поддержку");
 }
 async function refreshHelpUnreadIndicator(){
@@ -16760,14 +16762,15 @@ function openOnlineUsersPanel(){
   panel.hidden=false;toggle.setAttribute("aria-expanded","true");
   refreshOnlineUsers();
   if(onlineUsersRefreshTimer)clearInterval(onlineUsersRefreshTimer);
-  onlineUsersRefreshTimer=setInterval(refreshOnlineUsers,45000);
+  onlineUsersRefreshTimer=setInterval(()=>{if(!document.hidden)refreshOnlineUsers();},45000);
 }
 function startSitePresence(){
   const count=document.getElementById("onlineVisitorCount");if(!count)return;
   let visitorId="";try{visitorId=localStorage.getItem("cstt_presence_id")||"";if(!/^[0-9a-f-]{36}$/i.test(visitorId)){visitorId=crypto.randomUUID();localStorage.setItem("cstt_presence_id",visitorId);}}catch(_){visitorId=crypto.randomUUID?.()||"";}
   if(!visitorId)return;
-  const ping=async()=>{try{const result=await mvpApiRequest("/api/presence",{method:"POST",body:JSON.stringify({visitor_id:visitorId})});const n=Number(result.data?.online||0);count.textContent=String(n);}catch(_){count.textContent="—";}};
-  ping();sitePresenceTimer=setInterval(ping,45000);
+  let busy=false,lastPing=0;
+  const ping=async()=>{if(document.hidden||busy||Date.now()-lastPing<10000)return;busy=true;lastPing=Date.now();try{const result=await mvpApiRequest("/api/presence",{method:"POST",body:JSON.stringify({visitor_id:visitorId})});const n=String(Number(result.data?.online||0));if(count.textContent!==n)count.textContent=n;}catch(_){if(count.textContent!=="—")count.textContent="—";}finally{busy=false;}};
+  ping();sitePresenceTimer=setInterval(ping,45000);document.addEventListener("visibilitychange",ping);
   const toggle=document.getElementById("onlinePresenceToggle"),close=document.getElementById("onlineUsersClose");
   toggle?.addEventListener("click",()=>{const panel=document.getElementById("onlineUsersPanel");if(panel?.hidden)openOnlineUsersPanel();else closeOnlineUsersPanel();});
   close?.addEventListener("click",closeOnlineUsersPanel);
@@ -16778,7 +16781,7 @@ function startSitePresence(){
 }
 function startHelpUnreadPolling(){
   if(helpUnreadPollTimer)clearInterval(helpUnreadPollTimer);
-  refreshHelpUnreadIndicator();helpUnreadPollTimer=setInterval(refreshHelpUnreadIndicator,30000);
+  refreshHelpUnreadIndicator();helpUnreadPollTimer=setInterval(()=>{if(!document.hidden)refreshHelpUnreadIndicator();},45000);
 }
 let liveRealtimeChannel = null, liveRefreshTimer = null, liveLoadBusy = false;
 let activeTournament = null, activeTournamentOrganizer = null, selectedTournamentId = null, tournamentOrganizers = [], tournamentRealtimeChannel = null, tournamentRefreshTimer = null, tournamentLoadBusy = false;
@@ -16843,7 +16846,37 @@ function applyHolidayTheme(enabled){
  let canvas=document.getElementById('csttHolidaySnow'),garland=document.getElementById('csttHolidayGarland');
  if(!currentHolidayThemeEnabled){canvas?.stopSnow?.();canvas?.remove();garland?.remove();return;}
  if(!garland){garland=document.createElement('div');garland.id='csttHolidayGarland';garland.className='cstt-holiday-garland';garland.setAttribute('aria-hidden','true');const lights=document.createElement('div');lights.className='cstt-holiday-lights';for(let i=0;i<42;i++){const bulb=document.createElement('i');bulb.className='cstt-holiday-bulb';lights.appendChild(bulb);}garland.appendChild(lights);document.body.appendChild(garland);}
- if(!canvas){canvas=document.createElement('canvas');canvas.id='csttHolidaySnow';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);const ctx=canvas.getContext('2d');let width=0,height=0,flakes=[];const resize=()=>{const ratio=Math.min(window.devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=width*ratio;canvas.height=height*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);flakes=Array.from({length:Math.min(70,Math.max(16,Math.floor(width/22)))},()=>({x:Math.random()*width,y:Math.random()*height,r:.65+Math.random()*1.35,v:.4+Math.random()*.95,drift:(Math.random()-.5)*.55,phase:Math.random()*6.28}));};let frame,last=-50;const reduce=matchMedia('(prefers-reduced-motion: reduce)');const draw=(now=0)=>{if(!canvas.isConnected)return;if(!reduce.matches)frame=requestAnimationFrame(draw);if(now-last<32)return;last=now;ctx.clearRect(0,0,width,height);for(const q of flakes){q.phase+=.012;q.x+=q.drift+Math.sin(q.phase)*.22;q.y+=q.v;if(q.y>height+5){q.y=-6;q.x=Math.random()*width;}if(q.x>width+5)q.x=-5;if(q.x< -5)q.x=width+5;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.47)';ctx.fill();} };const restart=()=>{cancelAnimationFrame(frame);last=-50;resize();draw();};canvas.stopSnow=()=>{cancelAnimationFrame(frame);window.removeEventListener('resize',restart);reduce.removeEventListener?.('change',restart);};window.addEventListener('resize',restart,{passive:true});reduce.addEventListener?.('change',restart);restart();}
+ if(!canvas){
+  canvas=document.createElement('canvas');canvas.id='csttHolidaySnow';canvas.setAttribute('aria-hidden','true');document.body.appendChild(canvas);
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx){canvas.remove();return;}
+  const phone=document.documentElement.classList.contains('cstt-phone-desktop')||matchMedia('(pointer:coarse)').matches;
+  const interval=phone?100:67,reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  let width=0,height=0,flakes=[],timer=0,resizeTimer=0,stopped=false;
+  function resize(){
+   const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
+   if(w===width&&h===height)return;
+   width=w;height=h;
+   const scale=Math.min(1,Math.sqrt((phone?480000:800000)/(width*height)));
+   canvas.width=Math.max(1,Math.floor(width*scale));canvas.height=Math.max(1,Math.floor(height*scale));
+   ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+   flakes=Array.from({length:Math.min(phone?24:42,Math.max(14,Math.floor(width/36)))},()=>({x:Math.random()*width,y:Math.random()*height,r:1+Math.random()*1.7,v:.55+Math.random()*.95,drift:(Math.random()-.5)*.8,phase:Math.random()*6.28}));
+  }
+  function draw(){
+   timer=0;if(stopped||!canvas.isConnected||document.hidden)return;
+   ctx.clearRect(0,0,width,height);ctx.beginPath();
+   for(const q of flakes){
+    if(!reduce.matches){q.phase+=.025;q.x+=q.drift+Math.sin(q.phase)*.35;q.y+=q.v*(interval/32);}
+    if(q.y>height+5){q.y=-6;q.x=Math.random()*width;}if(q.x>width+5)q.x=-5;if(q.x< -5)q.x=width+5;
+    ctx.moveTo(q.x+q.r,q.y);ctx.arc(q.x,q.y,q.r,0,Math.PI*2);
+   }
+   ctx.fillStyle='rgba(255,255,255,.47)';ctx.fill();
+   if(!reduce.matches)timer=setTimeout(draw,interval);
+  }
+  function restart(){clearTimeout(timer);timer=0;if(stopped||document.hidden)return;resize();draw();}
+  function onResize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(restart,180);}
+  canvas.stopSnow=()=>{stopped=true;clearTimeout(timer);clearTimeout(resizeTimer);window.removeEventListener('resize',onResize);document.removeEventListener('visibilitychange',restart);reduce.removeEventListener?.('change',restart);};
+  window.addEventListener('resize',onResize,{passive:true});document.addEventListener('visibilitychange',restart);reduce.addEventListener?.('change',restart);restart();
+ }
 }
 async function loadSiteBrand(){
   try{
@@ -17596,10 +17629,10 @@ function getRosterPlayerMeta(nickname, fallbackPhoto=''){
   return {...row,photo_url:row.photo_url||fallbackPhoto||''};
 }
 function rosterCardMarkup(player,index,photo){
-  if(!player)return `<div class="roster-player roster-player-empty" aria-label="Свободное место в составе"><span class="roster-number">${index+1}</span><div class="roster-player-photo"><img src="${DEFAULT_PLAYER_AVATAR}" alt="Свободное место" loading="lazy"></div><div class="roster-player-name-line"><span class="roster-player-name">?</span></div></div>`;
+  if(!player)return `<div class="roster-player roster-player-empty" aria-label="Свободное место в составе"><span class="roster-number">${index+1}</span><div class="roster-player-photo"><img src="${DEFAULT_PLAYER_AVATAR}" alt="Свободное место" loading="lazy" decoding="async"></div><div class="roster-player-name-line"><span class="roster-player-name">?</span></div></div>`;
   const meta=getRosterPlayerMeta(player,photo);
   const finalPhoto=meta.photo_url||photo||'';
-  const pic=`<img src="${esc(finalPhoto||DEFAULT_PLAYER_AVATAR)}" alt="${esc(finalPhoto?'Фото '+player:'Стандартный аватар')}" loading="lazy">`;
+  const pic=`<img src="${esc(finalPhoto||DEFAULT_PLAYER_AVATAR)}" alt="${esc(finalPhoto?'Фото '+player:'Стандартный аватар')}" loading="lazy" decoding="async">`;
   const flag=countryFlagMarkup(meta.country_code,'roster-player-country-flag');
   return `<div class="roster-player"><span class="roster-number">${index+1}</span><div class="roster-player-photo">${pic}</div><div class="roster-player-name-line">${flag}<button class="roster-player-name player-profile-link" data-player-profile-name="${esc(player)}" data-player-profile-photo="${esc(finalPhoto)}" type="button">${esc(player)}</button></div></div>`;
 }
@@ -17676,7 +17709,7 @@ function render(){
     card.dataset.arenaSearch=[t.name,t.tag,...roster].filter(Boolean).join(' ').toLowerCase();
     card.innerHTML=`<div class="team-main" data-expand-id="${esc(t.id)}" role="button" tabindex="0" aria-expanded="${isExpanded}" aria-label="${isExpanded?'Свернуть':'Раскрыть'} команду ${esc(t.name)}">
       <div class="rank cstt-tier-rank">${tierIndex<0?'—':'#'+(tierIndex+1)}</div>
-      <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name"><span class="mobile-rank-title" title="${esc(t.name)}">${esc(t.name)}</span>${t.academy_parent_id?' <span class="cstt-academy-label">ACADEMY</span>':''}${t.is_closed?' <span class="team-ban-tag">ЗАКРЫТА</span>':t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
+      <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды" loading="lazy" decoding="async">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name"><span class="mobile-rank-title" title="${esc(t.name)}">${esc(t.name)}</span>${t.academy_parent_id?' <span class="cstt-academy-label">ACADEMY</span>':''}${t.is_closed?' <span class="team-ban-tag">ЗАКРЫТА</span>':t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
       <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button>${t.is_closed?'<button class="tiny" title="Вернуть команду в рейтинг" data-act="reopen" data-id="'+esc(t.id)+'">↗</button>':'<button class="tiny" title="Закрыть команду (распустить состав)" aria-label="Закрыть команду" data-act="close" data-id="'+esc(t.id)+'">⏹</button>'}<button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
     </div>
     ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="${document.documentElement.classList.contains('cstt-phone-desktop')?'Состав команды':'Состав команды. Прокручивайте по горизонтали'}">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:''}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
@@ -17794,6 +17827,7 @@ async function csttLoadTeamRosterMetrics(root,players){
 
 // Create a small, reusable two-logo texture from the team's own image.
 // The canvas is generated only when a team profile is opened.
+const csttRosterPatternCache=new Map();
 function csttApplyTeamRosterPattern(team,portrait=false){
   const bar=document.querySelector(portrait?'#mainWorkspacePanel .player-profile-photo:has(>.portrait-pattern)':'#mainWorkspacePanel .team-profile-view .hltv-profile-rosterbar');
   if(!bar||!team?.logo)return;
@@ -17819,9 +17853,11 @@ function csttApplyTeamRosterPattern(team,portrait=false){
     if(!portrait)bar.classList.add('cstt-logo-pattern-ready');
     else if(tile===url)layer.style.backgroundSize='32px 32px';
   };
+  const cached=csttRosterPatternCache.get(url);if(cached){apply(cached.tile,cached.color);return;}
   const img=new Image();
   if(!/^(data:|blob:)/.test(url))img.crossOrigin='anonymous';
   img.onload=()=>{
+    if(!bar.isConnected||!layer.isConnected)return;
     try{
       const logo=document.createElement('canvas');
       const scale=Math.min(1,128/Math.max(img.naturalWidth,img.naturalHeight));
@@ -17845,7 +17881,9 @@ function csttApplyTeamRosterPattern(team,portrait=false){
       for(const [x,y] of [[28,20],[84,60]]){
         t.save();t.translate(x,y);t.rotate(-Math.PI/10);t.drawImage(logo,-sw/2,-sh/2,sw,sh);t.restore();
       }
-      apply(tile.toDataURL('image/png'),color);
+      const encoded=tile.toDataURL('image/png');csttRosterPatternCache.set(url,{tile:encoded,color});
+      if(csttRosterPatternCache.size>32)csttRosterPatternCache.delete(csttRosterPatternCache.keys().next().value);
+      apply(encoded,color);
     }catch(_){
       // A server without CORS can still display the original logo as a CSS texture.
       layer.classList.add('cstt-roster-logo-pattern-fallback');apply(url,null);
@@ -19296,7 +19334,7 @@ async function editTeamMatch(team,match=null){
   };
 }
 function stopHelpPolling(){if(helpRefreshTimer){clearInterval(helpRefreshTimer);helpRefreshTimer=null}}
-function modal(content,wide=false){stopHelpPolling();activeHelpProfile=null;document.getElementById('modalRoot').innerHTML=`<div class="modalback" id="backdrop"><div class="modal${wide?' modal-wide':''}">${content}</div></div>`;document.getElementById('backdrop').addEventListener('click',e=>{if(e.target.id==='backdrop')closeModal()});if(window.mvpApplyLanguage)window.mvpApplyLanguage()}
+function modal(content,wide=false){stopHelpPolling();activeHelpProfile=null;document.getElementById('modalRoot').innerHTML=`<div class="modalback" id="backdrop"><div class="modal${wide?' modal-wide':''}">${content}</div></div>`;document.getElementById('backdrop').addEventListener('click',e=>{if(e.target.id==='backdrop')closeModal()});if(window.mvpApplyLanguage)window.mvpApplyLanguage(document.getElementById('modalRoot'))}
 function closeModal(){cleanupLiveCenter();cleanupTournamentCenter();stopHelpPolling();activeHelpProfile=null;document.getElementById('modalRoot').innerHTML=''}
 function niceError(error){return error?.message||'Не удалось выполнить действие. Проверь соединение и попробуй ещё раз.'}
 function showAuthFeedback(message){const box=document.getElementById('authFeedback');if(!box)return;box.textContent=String(message||'Не удалось выполнить действие.');box.classList.remove('hidden');}
@@ -19858,7 +19896,7 @@ async function csttMountCareerPanel(host,playerId){
     host.innerHTML='<div class="cstt-career-control-head"><strong>Статус карьеры</strong>'+csttCareerBadge(data.career_status)+'</div><div class="cstt-career-control-status">'+label+'</div>'+
       (data.career_status==='player'?(data.is_captain?'<p>Сначала передай капитанство или закрой команду.</p>':'<button type="button" class="btn cstt-career-end">Завершить карьеру</button>'):'')+
       (data.career_status==='retired'?'<p>Статистика, матчи и награды сохранены.</p>':'');
-    window.mvpApplyLanguage?.();
+    window.mvpApplyLanguage?.(host);
     const button=host.querySelector('.cstt-career-end');
     if(button)button.onclick=async()=>{
       if(!confirm(csttCareerText('Завершить карьеру? Вы покинете команду, но статистика, матчи и награды сохранятся.','End your career? You will leave your team, but your stats, matches and awards will be saved.','Karriere beenden? Du verlässt dein Team, aber Statistiken, Spiele und Auszeichnungen bleiben erhalten.','Завершити кар’єру? Ви покинете команду, але статистика, матчі та нагороди збережуться.')))return;
@@ -19930,7 +19968,7 @@ async function csttMountGameLinks(host,playerId=null,onSaved=null){
           if(onSaved)onSaved(data);
         }catch(error){if(active()){feedback.textContent=niceError(error);input.disabled=false;button.disabled=false;}}
       };
-      window.mvpApplyLanguage?.();
+      window.mvpApplyLanguage?.(host);
     };
     renderLinks();
   }catch(error){
@@ -20024,7 +20062,7 @@ function showMainWorkspace(content,wide=true,extraClass=''){
   panel.className='modal'+(wide?' modal-page':'')+(extraClass?' '+extraClass:'');
   workspace.classList.toggle('cstt-home-overlay',extraClass==='cstt-home-workspace');
   panel.innerHTML=content;
-  if(window.mvpApplyLanguage)window.mvpApplyLanguage();
+  if(window.mvpApplyLanguage)window.mvpApplyLanguage(panel);
   return panel;
 }
 function closeMainWorkspace(){
@@ -20686,6 +20724,7 @@ async function openLiveCenter(){
     refreshCsttBroadcast();
     let cycle=0;
     liveRefreshTimer=setInterval(()=>{
+      if(document.hidden)return;
       refreshCsttBroadcast();
       if(++cycle%6===0&&!document.hidden)refreshCsttLiveChannels(host);
     },5000);
@@ -21494,7 +21533,7 @@ async function openTournamentOrganizerPage(id,focusEventId=null){
  if(!activeTournamentOrganizer)return alert('Компания не найдена.');
  navigateAppRoute('/tournaments/organizers/'+encodeURIComponent(String(id))+(focusEventId!=null?'/events/'+encodeURIComponent(String(focusEventId)):''));
  selectedTournamentId=null;
- showMainWorkspace(`<div class="cstt-tourney-nav"><button class="btn" id="backTournamentOrganizers">← Назад к компаниям</button><div class="cstt-tourney-nav-brand">${organizerLogoMarkup(activeTournamentOrganizer,'small')}<span>${esc(activeTournamentOrganizer.name)}</span></div><button class="btn" id="closeTournamentCenter">CSTT ↗</button><nav class="cstt-company-section-nav" aria-label="Разделы турнира"><button type="button" data-tourney-jump=".tourney-hero">Обзор</button><button type="button" data-tourney-jump="#csttCompanyBracket .tourney-section">Сетка</button><button type="button" data-tourney-jump="#csttTournamentParticipants">Команды</button></nav><nav id="csttCompanyEventNav" class="cstt-company-event-nav" aria-label="Турниры компании"></nav></div>${(activeTournamentOrganizer.is_owner||admin)?'<details class="cstt-tourney-owner"><summary>Управление компанией</summary><div id="organizerOwnersPanel"></div></details>':''}<div id="tournamentContent">Загружаем турниры…</div>`,true,'tourney-modal cstt-tourney-clean cstt-tourney-full cstt-tourney-company');bindCsttTournamentPageNav();document.getElementById('backTournamentOrganizers').onclick=()=>openTournamentCenter(true);document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};window.scrollTo(0,0);if(focusEventId!=null)document.getElementById('tournamentContent').dataset.focusEvent=String(focusEventId);if(activeTournamentOrganizer.is_owner||admin)await loadTournamentOrganizerOwners();await loadTournamentEventsPage();if(!isSeasonReadOnly()&&document.getElementById('mainWorkspacePanel')?.classList.contains('cstt-tourney-company'))tournamentRefreshTimer=setInterval(()=>loadTournamentIntoModal(),30000);
+ showMainWorkspace(`<div class="cstt-tourney-nav"><button class="btn" id="backTournamentOrganizers">← Назад к компаниям</button><div class="cstt-tourney-nav-brand">${organizerLogoMarkup(activeTournamentOrganizer,'small')}<span>${esc(activeTournamentOrganizer.name)}</span></div><button class="btn" id="closeTournamentCenter">CSTT ↗</button><nav class="cstt-company-section-nav" aria-label="Разделы турнира"><button type="button" data-tourney-jump=".tourney-hero">Обзор</button><button type="button" data-tourney-jump="#csttCompanyBracket .tourney-section">Сетка</button><button type="button" data-tourney-jump="#csttTournamentParticipants">Команды</button></nav><nav id="csttCompanyEventNav" class="cstt-company-event-nav" aria-label="Турниры компании"></nav></div>${(activeTournamentOrganizer.is_owner||admin)?'<details class="cstt-tourney-owner"><summary>Управление компанией</summary><div id="organizerOwnersPanel"></div></details>':''}<div id="tournamentContent">Загружаем турниры…</div>`,true,'tourney-modal cstt-tourney-clean cstt-tourney-full cstt-tourney-company');bindCsttTournamentPageNav();document.getElementById('backTournamentOrganizers').onclick=()=>openTournamentCenter(true);document.getElementById('closeTournamentCenter').onclick=()=>{closeMainWorkspace();};window.scrollTo(0,0);if(focusEventId!=null)document.getElementById('tournamentContent').dataset.focusEvent=String(focusEventId);if(activeTournamentOrganizer.is_owner||admin)await loadTournamentOrganizerOwners();await loadTournamentEventsPage();if(!isSeasonReadOnly()&&document.getElementById('mainWorkspacePanel')?.classList.contains('cstt-tourney-company'))tournamentRefreshTimer=setInterval(()=>{if(!document.hidden)loadTournamentIntoModal();},30000);
 }
 async function openTournamentApplications(){
  if(!(admin||can('manage_tournament_applications')))return;
@@ -22431,7 +22470,7 @@ function toggleCsttPlayerMenu(trigger){
  const rect=trigger.getBoundingClientRect();menu.hidden=false;trigger.setAttribute('aria-expanded','true');
  menu.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-menu.offsetWidth-8))+'px';
  menu.style.top=Math.min(rect.bottom+5,Math.max(8,window.innerHeight-menu.offsetHeight-8))+'px';
- window.mvpApplyLanguage?.();menu.querySelector('button')?.focus({preventScroll:true});
+ window.mvpApplyLanguage?.(menu);menu.querySelector('button')?.focus({preventScroll:true});
 }
 async function openCsttPlayerDirectory(requested='players'){
  const view=csttDirectoryView(requested);closeCsttPlayerMenu();cleanupLiveCenter();setMainNavActive('players','/player-directory/'+view);
@@ -22452,7 +22491,7 @@ async function openCsttPlayerDirectory(requested='players'){
    status.textContent=rows.length?'НАЙДЕНО: '+rows.length:(all.length?'Игроки не найдены.':'В этой категории пока нет подтверждённых записей.');
    grid.innerHTML=rows.slice(page*size,(page+1)*size).map(p=>'<button type="button" class="cstt-directory-card player-profile-link" title="'+esc([p.nickname,p.real_name,p.team,p.note].filter(Boolean).join(' · '))+'" data-player-profile-name="'+esc(p.nickname)+'" data-player-profile-photo="'+esc(p.photo||'')+'"><div class="cstt-directory-card-copy"><strong data-no-translate>'+esc(p.nickname)+'</strong>'+(p.real_name?'<span class="cstt-directory-real" data-no-translate>'+esc(p.real_name)+'</span>':'')+'<span class="cstt-directory-country">'+countryFlagMarkup(p.country_code,'cstt-directory-flag')+(p.country_code?'<span data-no-translate>'+esc(countryName(p.country_code))+'</span>':'<span>Страна не указана</span>')+'</span>'+(p.team?'<span class="cstt-directory-team" data-no-translate>'+esc(p.team)+'</span>':'')+(p.note?'<span class="cstt-directory-note" data-no-translate>'+esc(p.note)+'</span>':'')+'</div><img class="cstt-directory-portrait" src="'+esc(p.photo||DEFAULT_PLAYER_AVATAR)+'" alt="" loading="lazy"></button>').join('');
    pager.hidden=rows.length<=size;root.querySelector('#csttDirectoryPrev').disabled=page===0;root.querySelector('#csttDirectoryNext').disabled=page===max;root.querySelector('#csttDirectoryPage').textContent=(page+1)+' / '+(max+1);
-   wirePlayerProfileLinks();window.mvpApplyLanguage?.();
+   wirePlayerProfileLinks();window.mvpApplyLanguage?.(root);
  };
  const change=()=>{page=0;render()};
  search.addEventListener('input',change);country.addEventListener('change',change);
@@ -22779,7 +22818,7 @@ async function mountCsttVeto(host,id){
  }
  async function refresh(force=false){if(!host.isConnected||busy)return;try{const next=await mvpApiGet(path);if(force||JSON.stringify(next)!==signature){data=next;render();}}catch(e){if(!data)host.textContent=t('Не удалось загрузить выбор карт.','Unable to load map veto.');}}
  await refresh(true);
- const timer=setInterval(()=>{if(!host.isConnected){clearInterval(timer);return;}refresh();},8000);
+ const timer=setInterval(()=>{if(!host.isConnected){clearInterval(timer);return;}if(!document.hidden)refresh();},8000);
 }
 
 
@@ -22815,6 +22854,7 @@ function clForgetMatch(id,deleted=false){
  if(wasVisible){for(const m of csttLobbyMatches)csttLobbyDismissed.add(String(m.id));clSaveDismissed();}
  csttLobbyMatches=csttLobbyMatches.filter(m=>String(m.id)!==id);clClearSelected(id);renderLobbyWidget();
 }
+let csttLobbyWidgetMarkup="";
 function renderLobbyWidget(){
  const w=clwidget(),available=csttLobbyMatches.filter(x=>!csttLobbyDeleted.has(String(x.id))&&!csttLobbyDismissed.has(String(x.id)));
  const d=csttLobbyData,selected=String(csttLobbyId);
@@ -22822,9 +22862,10 @@ function renderLobbyWidget(){
  const m=available.find(x=>String(x.id)===selected)||(fallback&&String(fallback.id)===selected?fallback:null)||available[0];
  w.hidden=!currentUser||!m||!clroot().hidden;
  csttLobbyWidgetId=w.hidden?'':String(m.id);
- if(w.hidden){w.innerHTML='';return;}
+ if(w.hidden){if(w.firstChild)w.replaceChildren();csttLobbyWidgetMarkup='';return;}
  const title=String(m.id)===selected?clt('Мой матч','My match'):clt('Ближайший матч','Upcoming match');
- w.innerHTML='<div class="cl-widget-row"><button class="cl-widget-main" aria-label="'+clt('Открыть лобби матча','Open match lobby')+'"><span class="cl-widget-icon">◎</span><span class="cl-widget-copy"><strong>'+title+' · '+esc(m.ready||0)+'/10</strong><small>'+esc(m.team_name+' — '+m.opponent_name)+'</small><small>'+esc(cldate(m.played_at))+'</small></span><span class="cl-widget-arrow">›</span></button><button type="button" class="cl-widget-dismiss" aria-label="'+clt('Скрыть уведомление о матчах','Hide match notifications')+'" title="'+clt('Скрыть уведомление','Hide notification')+'">×</button></div>'+(available.length>1?'<select aria-label="'+clt('Другие матчи','Other matches')+'">'+available.map(x=>'<option value="'+esc(x.id)+'" '+(String(x.id)===String(m.id)?'selected':'')+'>'+esc(cldate(x.played_at)+' · '+x.team_name+' / '+x.opponent_name)+'</option>').join('')+'</select>':'');
+ const markup='<div class="cl-widget-row"><button class="cl-widget-main" aria-label="'+clt('Открыть лобби матча','Open match lobby')+'"><span class="cl-widget-icon">◎</span><span class="cl-widget-copy"><strong>'+title+' · '+esc(m.ready||0)+'/10</strong><small>'+esc(m.team_name+' — '+m.opponent_name)+'</small><small>'+esc(cldate(m.played_at))+'</small></span><span class="cl-widget-arrow">›</span></button><button type="button" class="cl-widget-dismiss" aria-label="'+clt('Скрыть уведомление о матчах','Hide match notifications')+'" title="'+clt('Скрыть уведомление','Hide notification')+'">×</button></div>'+(available.length>1?'<select aria-label="'+clt('Другие матчи','Other matches')+'">'+available.map(x=>'<option value="'+esc(x.id)+'" '+(String(x.id)===String(m.id)?'selected':'')+'>'+esc(cldate(x.played_at)+' · '+x.team_name+' / '+x.opponent_name)+'</option>').join('')+'</select>':'');
+ if(csttLobbyWidgetMarkup===markup&&w.firstChild)return;csttLobbyWidgetMarkup=markup;w.innerHTML=markup;
  w.querySelector('.cl-widget-main').onclick=()=>openCsttLobby(m.id);
  w.querySelector('.cl-widget-dismiss').onclick=clDismissVisible;
  w.querySelector('select')?.addEventListener('change',e=>openCsttLobby(e.target.value));
@@ -22917,8 +22958,10 @@ function renderCsttLobby(d){
  // Recreate only when the lobby state changes; dedicated veto panel polls independently.
  if(draft){const editor=root.querySelector('.cl-lineup-editor');if(editor){editor.open=true;editor.querySelectorAll('input').forEach(e=>e.checked=draft.includes(e.value));}} if(oldVeto){vetoSlot.append(oldVeto)}else{const vetoPanel=document.createElement('section');vetoPanel.id='clVetoPanel';vetoPanel.className='cstt-veto-panel';vetoSlot.append(vetoPanel);mountCsttVeto(vetoPanel,match.id);}
 }
-setInterval(()=>{refreshLobbyNotifications();if(!clroot().hidden)refreshCsttLobby();},10000);
-setTimeout(refreshLobbyNotifications,2500);
+const csttLobbyTick=()=>{if(document.hidden)return;refreshLobbyNotifications();if(!clroot().hidden)refreshCsttLobby();};
+setInterval(csttLobbyTick,10000);
+setTimeout(csttLobbyTick,2500);
+document.addEventListener("visibilitychange",csttLobbyTick);
 
 async function openMatchDetail(matchId,from='matches'){
   if(!matchId)return;
@@ -23150,7 +23193,7 @@ async function openPracticeMatch(){
  async function refresh(){if(!panel.isConnected){clearInterval(timer);return}if(busy)return;busy=true;try{render(await mvpApiGet('/api/practice-match'));}catch(e){panel.textContent=niceError(e)}finally{busy=false}}
  document.getElementById('csttPracticeClose').onclick=()=>{clearInterval(timer);document.getElementById('modalRoot').innerHTML=''};
  document.getElementById('csttPracticeRefresh').onclick=refresh;
- await refresh();timer=setInterval(()=>{if(!panel.contains(document.activeElement)||!panel.isConnected||panel.querySelector('#practiceStop'))refresh()},4000);
+ await refresh();if(panel.isConnected)timer=setInterval(()=>{if(!panel.isConnected){clearInterval(timer);return;}if(!document.hidden&&(!panel.contains(document.activeElement)||panel.querySelector('#practiceStop')))refresh()},4000);
 }
 
 async function openCsttServerManager(){
@@ -23173,7 +23216,7 @@ async function openCsttServerManager(){
   }catch(e){panel.textContent='Не удалось открыть Server Manager: '+niceError(e);}
   finally{busy=false;}
  }
- await refresh();timer=setInterval(()=>{if(!panel.contains(document.activeElement))refresh();},15000);
+ await refresh();if(panel.isConnected)timer=setInterval(()=>{if(!panel.isConnected){clearInterval(timer);return;}if(!document.hidden&&!panel.contains(document.activeElement))refresh();},15000);
 }
 
 async function openBracketMatchManager(initialTournamentId='',initialKey='',fromBracket=false){
@@ -23433,7 +23476,7 @@ async function loadSocialChat(host){
   });
   await loadSocialChatMessages(true);
   if(socialChatPollTimer)clearInterval(socialChatPollTimer);
-  socialChatPollTimer=setInterval(()=>loadSocialChatMessages(false),7000);
+  socialChatPollTimer=setInterval(()=>{if(!document.hidden)loadSocialChatMessages(false);},7000);
 }
 async function loadSocialChatMessages(initial=false){
   const container=document.getElementById('socialChatMessages');if(!container)return;
@@ -24576,7 +24619,7 @@ async function openPlayerTicketThread(ticket){
   document.getElementById('ticketThreadBack').onclick=openPlayerTicketCenter;
   await loadTicketMessages(ticket.id);
   document.getElementById('ticketReplyForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('ticketReplyInput'),button=e.currentTarget.querySelector('[type=submit]');if(!input.value.trim())return;button.disabled=true;try{await mvpApiRequest('/api/support/tickets/message',{method:'POST',body:JSON.stringify({ticket_id:ticket.id,message:input.value})});input.value='';await loadTicketMessages(ticket.id);}catch(error){alert(error.message);}finally{button.disabled=false;}});
-  helpRefreshTimer=setInterval(()=>loadTicketMessages(ticket.id),15000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadTicketMessages(ticket.id);},15000);
 }
 async function openStaffTicketInbox(contactsOnly=false){
   if(!can('manage_support'))return;
@@ -24609,7 +24652,7 @@ async function openStaffTicketThread(ticket){
   document.getElementById('closeSupportTicket')?.addEventListener('click',async()=>{try{await mvpApiRequest('/api/support/tickets/close',{method:'POST',body:JSON.stringify({ticket_id:ticket.id})});await openStaffTicketInbox();}catch(error){alert(error.message);}});
   await loadTicketMessages(ticket.id);
   document.getElementById('ticketReplyForm')?.addEventListener('submit',async e=>{e.preventDefault();const input=document.getElementById('ticketReplyInput'),button=e.currentTarget.querySelector('[type=submit]');if(!input.value.trim())return;button.disabled=true;try{await mvpApiRequest('/api/support/tickets/message',{method:'POST',body:JSON.stringify({ticket_id:ticket.id,message:input.value})});input.value='';await loadTicketMessages(ticket.id);}catch(error){alert(error.message);}finally{button.disabled=false;}});
-  helpRefreshTimer=setInterval(()=>loadTicketMessages(ticket.id),15000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadTicketMessages(ticket.id);},15000);
 }
 async function loadSupportMessages(userId,scrollToBottom=false){
   const container=document.getElementById('helpMessages');if(!container)return;
@@ -24637,7 +24680,7 @@ function openPlayerSupport(){
   document.getElementById('helpThreadClose').onclick=closeModal;
   setupSupportComposer(profile.id);
   loadSupportMessages(profile.id,true);
-  helpRefreshTimer=setInterval(()=>loadSupportMessages(profile.id,false),20000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadSupportMessages(profile.id,false);},20000);
 }
 async function openAdminInbox(){
   if(!can('manage_support')){showHelpNotice('Помощь','Для просмотра обращений необходимы права поддержки.',false);return}
@@ -24691,7 +24734,7 @@ function openAdminThread(profile){
   document.getElementById('helpBackInbox').onclick=openAdminInbox;
   setupSupportComposer(profile.id);
   loadSupportMessages(profile.id,true);
-  helpRefreshTimer=setInterval(()=>loadSupportMessages(profile.id,false),20000);
+  helpRefreshTimer=setInterval(()=>{if(!document.hidden)loadSupportMessages(profile.id,false);},20000);
 }
 function setupSupportComposer(targetUserId){
   const form=document.getElementById('helpSendForm'),input=document.getElementById('helpMessageInput');if(!form||!input)return;
@@ -24752,9 +24795,8 @@ function syncNewsTransferAvatars(rows){
     const row=byId.get(btn.dataset.newsEventId),img=btn.querySelector('.news-player-avatar');
     if(!row||!img)return;
     const {currentName,photo}=newsPlayerIdentity(row);
-    btn.dataset.newsPlayer=currentName;
-    btn.dataset.newsPhoto=photo;
-    btn.title='Открыть профиль '+currentName;
+    if(btn.dataset.newsPlayer!==currentName){btn.dataset.newsPlayer=currentName;btn.title='Открыть профиль '+currentName;}
+    if(btn.dataset.newsPhoto!==photo)btn.dataset.newsPhoto=photo;
     img.classList.toggle('news-player-fallback',photo===DEFAULT_PLAYER_AVATAR);
     if(img.getAttribute('src')!==photo)img.src=photo;
   });
@@ -24848,6 +24890,9 @@ function wireNewsActions(host){
     finally{btn.disabled=false;btn.removeAttribute('aria-busy');}
   };});
 }
+const csttNewsMarkup=new WeakMap();let csttSiteNewsPending=null,csttNewsTickBusy=false;
+function csttRenderNewsMarkup(host,markup,detail=''){const key=markup+'\0'+detail;if(csttNewsMarkup.get(host)===key&&host.firstChild)return false;host.innerHTML=markup;csttNewsMarkup.set(host,key);return true;}
+function csttGetSiteNews(){if(!csttSiteNewsPending)csttSiteNewsPending=mvpApiGet('/api/site-news').finally(()=>{csttSiteNewsPending=null;});return csttSiteNewsPending;}
 async function loadNewsRail(){
   const transfersHost=document.getElementById('transferNews'),bansHost=document.getElementById('banNews');
   if(!transfersHost||!bansHost)return;
@@ -24855,16 +24900,16 @@ async function loadNewsRail(){
   let rows=[];
   if(isViewingHistoricalData())rows=await newsHistoricalAvatars(snapshotRows('site_news'));
   else if(!isFutureSeason()){
-    try{rows=await mvpApiGet('/api/site-news')||[];}
-    catch(error){const msg='Не удалось загрузить новости из Neon API.';transfersHost.innerHTML=`<div class="news-rail-empty">${esc(msg)}<br>${esc(niceError(error))}</div>`;bansHost.innerHTML=`<div class="news-rail-empty">${esc(msg)}</div>`;return;}
+    try{rows=await csttGetSiteNews()||[];}
+    catch(error){csttNewsMarkup.delete(transfersHost);csttNewsMarkup.delete(bansHost);const msg='Не удалось загрузить новости из Neon API.';transfersHost.innerHTML=`<div class="news-rail-empty">${esc(msg)}<br>${esc(niceError(error))}</div>`;bansHost.innerHTML=`<div class="news-rail-empty">${esc(msg)}</div>`;return;}
   }
   rows=rows.filter(row=>!row.created_at||new Date(row.created_at).getFullYear()===Number(selectedSeasonYear));
   if(isViewingPastDay())rows=rows.filter(row=>String(row.created_at||'').slice(0,10)===selectedRankDate);
   syncNewsTransferAvatars(rows);
   const transferRows=rows.filter(x=>['player_released','player_transfer','player_rejoined','player_joined'].includes(x.event_type)),banRows=rows.filter(x=>['player_banned','team_banned'].includes(x.event_type));
-  transfersHost.innerHTML=transferRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-transfer">${transferHeadline(row)}${transferAdminAction(row)}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Трансферных новостей пока нет.</div>';
-  bansHost.innerHTML=banRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-ban">${banHeadline(row)}${banAdminAction(row)}${row.reason?`<span class="news-rail-reason">${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Блокировок пока нет.</div>';
-  wireNewsActions(transfersHost);wireNewsActions(bansHost);
+  const transfersMarkup=transferRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-transfer">${transferHeadline(row)}${transferAdminAction(row)}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Трансферных новостей пока нет.</div>';
+  const bansMarkup=banRows.slice(0,7).map(row=>`<article class="news-rail-item news-kind-ban">${banHeadline(row)}${banAdminAction(row)}${row.reason?`<span class="news-rail-reason">${esc(row.reason)}</span>`:''}<span class="news-rail-meta">${esc(newsDate(row.created_at))}</span></article>`).join('')||'<div class="news-rail-empty">Блокировок пока нет.</div>';
+  if(csttRenderNewsMarkup(transfersHost,transfersMarkup))wireNewsActions(transfersHost);if(csttRenderNewsMarkup(bansHost,bansMarkup))wireNewsActions(bansHost);
 }
 async function openAllTransfers(){
   setMainNavActive('news','/transfers');
@@ -24883,11 +24928,16 @@ async function openAllTransfers(){
   wireNewsActions(document.querySelector('#mainWorkspacePanel .news-all-modal'));
 }
 document.getElementById('allTransfersBtn')?.addEventListener('click',openAllTransfers);
+async function csttPollNews(){
+  if(document.hidden||csttNewsTickBusy||isViewingHistoricalData()||isFutureSeason())return;
+  csttNewsTickBusy=true;try{const host=document.getElementById('newsHubContent');await Promise.allSettled([loadNewsRail(),...(host?[loadNewsHubItems(newsCenterFilter)]:[])]);}finally{csttNewsTickBusy=false;}
+}
 function startNewsRail(){
   if(newsPollTimer)clearInterval(newsPollTimer);
   // News is refreshed from the Neon API on a slow polling interval.
   loadNewsRail();
-  newsPollTimer=setInterval(()=>{loadNewsRail();const host=document.getElementById('newsHubContent');if(host)loadNewsHubItems(newsCenterFilter);},30000);
+  newsPollTimer=setInterval(csttPollNews,60000);
+  document.addEventListener('visibilitychange',csttPollNews);
 }
 
 
@@ -24937,10 +24987,10 @@ async function loadNewsHubItems(filter=newsCenterFilter){
   if(isViewingHistoricalData()){events=await newsHistoricalAvatars(snapshotRows('site_news'));articles=snapshotRows('editorial_news').filter(row=>row.published);}
   else if(!isFutureSeason()){
     try{
-      const [eventData,articleData]=await Promise.all([mvpApiGet('/api/site-news'),mvpApiGet('/api/editorial-news')]);
+      const [eventData,articleData]=await Promise.all([csttGetSiteNews(),mvpApiGet('/api/editorial-news')]);
       events=eventData||[];articles=articleData||[];
     }catch(error){
-      host.innerHTML='<div class="news-hub-empty">Не удалось загрузить новости из Neon API.<br>'+esc(niceError(error))+'</div>';return;
+      csttNewsMarkup.delete(host);host.innerHTML='<div class="news-hub-empty">Не удалось загрузить новости из Neon API.<br>'+esc(niceError(error))+'</div>';return;
     }
   }
   const transferTypes=['player_released','player_transfer','player_rejoined','player_joined'];
@@ -24954,7 +25004,8 @@ async function loadNewsHubItems(filter=newsCenterFilter){
     if(filter==='ban')return item.kind==='automatic'&&['player_banned','team_banned'].includes(item.row.event_type);
     return true;
   }).sort((a,b)=>b.date-a.date);
-  host.innerHTML=items.length?`<div class="news-hub-grid">${items.map(newsPageCard).join('')}</div>`:`<div class="news-hub-empty">В этой категории пока нет публикаций.</div>`;
+  if(!host.isConnected||filter!==newsCenterFilter)return;
+  if(!csttRenderNewsMarkup(host,items.length?`<div class="news-hub-grid">${items.map(newsPageCard).join('')}</div>`:`<div class="news-hub-empty">В этой категории пока нет публикаций.</div>`,JSON.stringify(articles)))return;
   wireNewsActions(host);
   host.querySelectorAll('[data-read-editorial]').forEach(b=>b.onclick=()=>openEditorialNewsArticle((articles||[]).find(x=>String(x.id)===b.dataset.readEditorial)));
   host.querySelectorAll('[data-edit-editorial]').forEach(b=>b.onclick=()=>openEditorialNewsEditor((articles||[]).find(x=>String(x.id)===b.dataset.editEditorial)));
@@ -25058,16 +25109,16 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
   const previous=new WeakMap(),generated=new WeakMap(),cache=new Map();
   const jobs=[];let active=0,scheduled=false;
   function pump(){
-    if(scheduled||!jobs.length||active>=2||document.hidden)return;
+    if(scheduled||!jobs.length||active>=1||document.hidden)return;
     scheduled=true;
     const run=()=>{
       scheduled=false;
-      while(jobs.length&&active<2&&!document.hidden){
+      while(jobs.length&&active<1&&!document.hidden){
         active++;const job=jobs.shift();
         Promise.resolve().then(job.work).then(job.resolve,()=>job.resolve(null)).finally(()=>{active--;pump();});
       }
     };
-    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:350});else setTimeout(run,35);
+    if(window.requestIdleCallback)requestIdleCallback(run,{timeout:1500});else setTimeout(run,120);
   }
   document.addEventListener('visibilitychange',pump);
   function raster(src,portrait){
@@ -25081,7 +25132,7 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
         try{
           const w=probe.naturalWidth,h=probe.naturalHeight;
           if(!w||!h||w*h>16000000)return finish(null);
-          const scale=Math.min(1,640/Math.max(w,h)),canvas=document.createElement('canvas');
+          const scale=Math.min(1,384/Math.max(w,h)),canvas=document.createElement('canvas');
           canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
           const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return finish(null);
           ctx.drawImage(probe,0,0,canvas.width,canvas.height);
@@ -25102,7 +25153,7 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
     if(!task){
       task=new Promise(resolve=>{jobs.push({work:()=>raster(src,portrait),resolve});pump();});
       cache.set(key,task);
-      if(cache.size>48)cache.delete(cache.keys().next().value);
+      if(cache.size>96)cache.delete(cache.keys().next().value);
     }
     task.then(cleaned=>{
       if(cleaned&&img.isConnected&&img.getAttribute('src')===src){
@@ -26069,8 +26120,15 @@ if (window.__MVP_SITE_DOMAIN_OK__ !== true) { throw new Error('CSTT: unauthorize
  for(const [locale,label] of Object.entries({en:'Contact',de:'Kontakt',uk:'Контакти',ua:'Контакти'})){
  if(dictionaries[locale])dictionaries[locale]['Контакты']=label;
 }
-const translationPatterns=new Map();
+const translationPatterns=new Map(),translationCache=new Map();
  function translateString(source){
+   if(typeof source!=='string'||!source.trim())return source;
+   const key=lang+'\0'+source;if(source.length<=512&&translationCache.has(key))return translationCache.get(key);
+   const result=translateUncached(source);
+   if(source.length<=512){translationCache.set(key,result);if(translationCache.size>2500)translationCache.delete(translationCache.keys().next().value);}
+   return result;
+ }
+ function translateUncached(source){
    if(typeof source!=='string'||!source.trim())return source;
    const dictionary=dictionaries[lang]||{};
    const trimmed=source.trim();
@@ -26097,14 +26155,15 @@ const translationPatterns=new Map();
      state={source:node.nodeValue,rendered:node.nodeValue};
      originalText.set(node,state);
    }
+   if(state.lang===lang&&node.nodeValue===state.rendered)return;
    const translated=translateString(state.source);
    if(node.nodeValue!==translated)node.nodeValue=translated;
-   state.rendered=translated;
+   state.rendered=translated;state.lang=lang;
  }
- function translateElement(element){
+ function translateElement(element,attributesOnly=false){
    if(!element||element.nodeType!==Node.ELEMENT_NODE||SKIP_TAGS.test(element.tagName))return;
    if(element.closest('[data-no-translate],.social-post-body,.social-comment-body,.social-chat-message p'))return;
-   if(element.tagName!=='TEXTAREA')element.childNodes.forEach(child=>{
+   if(!attributesOnly&&element.tagName!=='TEXTAREA')element.childNodes.forEach(child=>{
      if(child.nodeType===Node.TEXT_NODE)translateTextNode(child);
      else if(child.nodeType===Node.ELEMENT_NODE)translateElement(child);
    });
@@ -26118,18 +26177,19 @@ const translationPatterns=new Map();
        state={source:current,rendered:current};
        originals[attribute]=state;
      }
+     if(state.lang===lang&&current===state.rendered)return;
      const translated=translateString(state.source);
      if(current!==translated)element.setAttribute(attribute,translated);
-     state.rendered=translated;
+     state.rendered=translated;state.lang=lang;
    });
  }
  function syncSelector(){
    const selector=document.getElementById('siteLanguageSelect');
    if(selector&&selector.value!==lang)selector.value=lang;
  }
- function applyLanguage(){
-   document.documentElement.lang=lang;
-   if(document.body)translateElement(document.body);
+ function applyLanguage(root=document.body){
+   if(document.documentElement.lang!==lang)document.documentElement.lang=lang;
+   if(root)translateElement(root);
    syncSelector();
    const settings=document.getElementById('settingsBtn');
    const labels={en:'Settings',ru:'Настройки',uk:'Налаштування',de:'Einstellungen'};
@@ -26164,7 +26224,7 @@ const translationPatterns=new Map();
  const observer=new MutationObserver(records=>{
    for(const record of records){
      if(record.type==='characterData')translateTextNode(record.target);
-     if(record.type==='attributes')translateElement(record.target);
+     if(record.type==='attributes')translateElement(record.target,true);
      if(record.type==='childList'){
        record.addedNodes.forEach(node=>{
          if(node.nodeType===Node.TEXT_NODE)translateTextNode(node);
@@ -26281,15 +26341,18 @@ const translationPatterns=new Map();
   const right=document.getElementById('siteAdRight');
   if(!left||!right)return;
 
+  if(document.documentElement.classList.contains('cstt-phone-desktop'))return;
   const MAX_WIDTH=320;
   const MIN_WIDTH=150;
   const GAP=0;
   const EDGE=0;
 
+  let lastGeometry='';
   function measure(){
+    raf=0;if(document.hidden)return;
     const shell=document.querySelector('.ranking-with-news');
     if(!shell){
-      left.style.display='none';
+      lastGeometry='';left.style.display='none';
       right.style.display='none';
       return;
     }
@@ -26304,7 +26367,7 @@ const translationPatterns=new Map();
     const halfShell=rect.width/(2*siteZoom);
     const available=((viewportWidth/2)-halfShell)-GAP-EDGE;
     if(available<MIN_WIDTH){
-      left.style.display='none';
+      lastGeometry='';left.style.display='none';
       right.style.display='none';
       return;
     }
@@ -26319,6 +26382,8 @@ const translationPatterns=new Map();
     const leftX=Math.round(center-halfShell-GAP-width);
     const rightX=Math.round(center+halfShell+GAP);
 
+    const geometry=[width,height,leftX,rightX,top,left.classList.contains('has-ad'),right.classList.contains('has-ad')].join('|');
+    if(lastGeometry===geometry)return;lastGeometry=geometry;
     for(const [slot,x] of [[left,leftX],[right,rightX]]){
       slot.style.position='fixed';
       slot.style.width=width+'px';
@@ -26333,8 +26398,7 @@ const translationPatterns=new Map();
 
   let raf=0;
   function schedule(){
-    if(raf)cancelAnimationFrame(raf);
-    raf=requestAnimationFrame(measure);
+    if(!raf&&!document.hidden)raf=requestAnimationFrame(measure);
   }
 
   [left,right].forEach(slot=>{
@@ -26350,11 +26414,11 @@ const translationPatterns=new Map();
   });
 
   const observer=new MutationObserver(schedule);
-  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  for(const node of [document.documentElement,document.body,left,right,document.getElementById('mainWorkspace'),document.getElementById('mainWorkspacePanel')])if(node)observer.observe(node,{attributes:true,attributeFilter:['class','data-design','data-theme']});
   if('ResizeObserver' in window){
-    const shell=document.querySelector('.ranking-with-news');
-    if(shell)new ResizeObserver(schedule).observe(shell);
+    const ro=new ResizeObserver(schedule);for(const node of [document.querySelector('.ranking-with-news'),document.querySelector('header.top')])if(node)ro.observe(node);
   }
+  document.addEventListener('visibilitychange',schedule);
   schedule();
   requestAnimationFrame(schedule);
   setTimeout(schedule,250);
@@ -26417,14 +26481,15 @@ startHelpUnreadPolling();
   document.addEventListener('focusout',event=>{const button=findButton(event.target);if(button&&!button.matches(':hover'))apply(button,reset);},true);
   document.addEventListener('click',event=>{const button=findButton(event.target);if(button)apply(button,reset);},true);
   document.addEventListener('mouseover',event=>{const button=findButton(event.target);if(button&&!button.matches(':hover'))apply(button,reset);},true);
-  function normalize(){
-    document.querySelectorAll(selector).forEach(button=>{
-      apply(button,{transition:active.transition,transform:'translate3d(0,0,0) scale(1)',boxShadow:reset.boxShadow,filter:'none'});
-    });
+  function normalize(root=document){
+    const resetButton=button=>apply(button,{transition:active.transition,transform:'translate3d(0,0,0) scale(1)',boxShadow:reset.boxShadow,filter:'none'});
+    if(root.matches?.(selector))resetButton(root);
+    root.querySelectorAll?.(selector).forEach(resetButton);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',normalize,{once:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>normalize(),{once:true});
   else normalize();
-  new MutationObserver(normalize).observe(document.documentElement,{childList:true,subtree:true});
+  const panel=document.getElementById('mainWorkspacePanel');
+  if(panel)new MutationObserver(records=>{for(const r of records)for(const node of r.addedNodes)if(node.nodeType===1)normalize(node)}).observe(panel,{childList:true,subtree:true});
 })();
 </script>
 
@@ -26490,7 +26555,7 @@ startHelpUnreadPolling();
   const fallback={audio_url:'/audio/cstt-march.mp3',title:'П. И. Чайковский — Марш из «Щелкунчика»'};
   const prefix='CSTT-single-';
   let musicEnabled=false,current=fallback,version=0;
-  let audio=new Audio();
+  const audio=new Audio();
   audio.id='csttMusicAudio';audio.loop=true;audio.preload='none';audio.volume=.35;
   const fab=document.createElement('button');
   fab.type='button';fab.id='csttMusicFab';fab.setAttribute('data-no-translate','');
@@ -26502,41 +26567,12 @@ startHelpUnreadPolling();
     fab.setAttribute('aria-label',fab.title);
   }
   const preference='cstt.music.enabled.v1';
-  let wanted=true,ctx=null,source=null,waiting=false,ready=false;
+  let wanted=true,waiting=false,ready=false;
   try{wanted=localStorage.getItem(preference)!=='off';}catch{}
-  // Only attach a media source when the context is running. Native playback
-  // stays available for browsers without Web Audio and external streams.
-  function enhance(){
-    if(!musicEnabled||!wanted||!audio.src||new URL(audio.src,location.href).origin!==location.origin)return;
-    try{
-      const AC=window.AudioContext||window.webkitAudioContext;
-      if(!AC)return;
-      ctx=ctx||new AC();
-      if(ctx.state!=='running'){
-        if(!navigator.userActivation||navigator.userActivation.isActive)ctx.resume().then(connect).catch(()=>{});
-      }else connect();
-    }catch{}
-  }
-  function connect(){
-    if(source||ctx.state!=='running'||new URL(audio.src,location.href).origin!==location.origin)return;
-    try{
-      const filter=(type,hz,gain,q=.7)=>{
-        const node=ctx.createBiquadFilter();node.type=type;
-        node.frequency.value=hz;node.gain.value=gain;node.Q.value=q;return node;
-      };
-      const bass=filter('lowshelf',105,1.3),mid=filter('peaking',320,-1.1,.85),air=filter('highshelf',7200,1.1);
-      const dynamics=ctx.createDynamicsCompressor(),out=ctx.createGain();
-      dynamics.threshold.value=-17;dynamics.ratio.value=1.6;dynamics.knee.value=9;
-      dynamics.attack.value=.018;dynamics.release.value=.24;
-      out.gain.value=.35;
-      bass.connect(mid).connect(air).connect(dynamics).connect(out).connect(ctx.destination);
-      source=ctx.createMediaElementSource(audio);source.connect(bass);audio.volume=1;
-    }catch{if(source){source.disconnect();source.connect(ctx.destination);audio.volume=.35;}}
-  }
+  // Native media playback avoids a permanent audio processing graph.
   function unlock(e){
     if(!e.isTrusted||fab.contains(e.target)||!wanted||!musicEnabled||!ready)return;
     if(waiting)start();
-    else if(!source||ctx?.state!=='running')enhance();
   }
   document.addEventListener('click',unlock,true);
   document.addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)unlock(e);},true);
@@ -26544,7 +26580,6 @@ startHelpUnreadPolling();
     if(!wanted||!musicEnabled||!ready)return;
     waiting=false;
     if(audio.error)audio.load();
-    if(navigator.userActivation?.isActive)enhance();
     try{await audio.play();}
     catch(e){
       if(e.name==='AbortError'||!wanted)return;
@@ -26553,7 +26588,7 @@ startHelpUnreadPolling();
     }
   }
   function bindAudio(){
-    audio.addEventListener('playing',()=>{waiting=false;enhance();paint();});
+    audio.addEventListener('playing',()=>{waiting=false;paint();});
     for(const name of ['pause','error','emptied'])audio.addEventListener(name,paint);
   }
   bindAudio();
@@ -26567,10 +26602,6 @@ startHelpUnreadPolling();
     const changed=audio.getAttribute('src')!==current.audio_url;
     if(changed){
       audio.pause();
-      if(source){
-        source.disconnect();source=null;ctx.close().catch(()=>{});ctx=null;
-        audio=new Audio();audio.id='csttMusicAudio';audio.loop=true;audio.preload='none';audio.volume=.35;bindAudio();
-      }
       audio.src=current.audio_url;
     }
     const show=!fab.isConnected;
@@ -28653,8 +28684,13 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
   if(key===next&&(!play||screen.querySelector('iframe')))return;
   key=next;screen.className='air-screen '+platform;
   if(!embed){screen.innerHTML='<div class="air-open">'+icon(platform)+external+w[8]+' '+(platform==='tiktok'?'TikTok':'YouTube')+' ↗</a></div>';return}
+  if(!play){
+   const watch={ru:'Смотреть эфир',en:'Watch stream',uk:'Дивитися ефір',de:'Stream ansehen'}[language()]||'Watch stream';
+   screen.innerHTML='<button type="button" class="air-open air-start-stream">'+icon(platform)+'<strong>'+escAir(selected.title)+'</strong><span>▶ '+watch+'</span></button>';
+   screen.querySelector('button').onclick=()=>render(true);return;
+  }
   const url=new URL(embed);
-  if(play){url.searchParams.set('autoplay',platform==='twitch'?'true':'1');url.searchParams.set(platform==='twitch'?'muted':'mute',platform==='twitch'?'true':'1')}
+  url.searchParams.set('autoplay',platform==='twitch'?'true':'1');url.searchParams.set(platform==='twitch'?'muted':'mute',platform==='twitch'?'true':'1');
   const frame=document.createElement('iframe');frame.src=url.href;frame.title=selected.title;
   frame.allow='autoplay; fullscreen; picture-in-picture; encrypted-media';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';screen.replaceChildren(frame);
  }
@@ -28699,7 +28735,7 @@ html body[data-theme][data-design] #mainWorkspace #mainWorkspacePanel .team-prof
  saved.onclick=e=>{const b=e.target.closest('button[data-remove]');if(b&&confirm('Убрать профиль из нижнего списка стримеров?'))channels('remove',{id:b.dataset.remove})};
  setInterval(()=>{
    manage.hidden=!can('manage_streams');
-   if(manage.hidden){editor.hidden=true;saved.replaceChildren()}
+   if(manage.hidden){editor.hidden=true;if(saved.firstChild)saved.replaceChildren()}
    else if(!editor.hidden&&near&&!document.hidden)channels('list');
  },15000);
 })();
@@ -29432,4 +29468,29 @@ html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPane
 .cstt-profile-preview>button{justify-self:start}
 .cstt-profile-award-status{padding:5px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .cstt-profile-award-status .btn,.cstt-profile-partial .btn{min-height:28px;padding:3px 8px}
+</style>
+
+<style id="cstt-performance-20261229">
+/* Preserve the theme's existing artwork and geometry without a constantly moving full-viewport layer. */
+html body[data-theme][data-design]:not([data-custom-background="true"])::before,
+html.mvp-esports-2 body[data-theme][data-design]::before{
+ animation:none!important;transform:none!important;will-change:auto!important;opacity:.76!important;
+}
+html body[data-theme][data-design] .cstt-hltv-match-content::before,
+html body[data-theme][data-design] .cstt-hltv-match-content::after{
+ animation:none!important;will-change:auto!important;
+}
+.cstt-holiday-bulb{animation:none!important}
+.help-fab.has-unread{animation:none!important}
+html body[data-theme][data-design] header.top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body[data-theme][data-design] .site-footer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#csttOnAir .air-start-stream{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;width:100%;height:100%;cursor:pointer;color:inherit;background:transparent;border:0;text-align:center;padding:12px}
+#csttOnAir .air-start-stream svg{width:34px;height:34px}
+#csttOnAir .air-start-stream span{display:inline-block;padding:8px 14px;border:1px solid #6f9bc1;border-radius:4px;background:#1a3c59;color:#fff;font-weight:700}
+html.cstt-phone-desktop body[data-theme][data-design],
+html.cstt-phone-desktop body[data-theme][data-design][data-custom-background="true"]{background-attachment:scroll!important}
+html.cstt-phone-desktop body .social-mobile-dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (pointer:coarse){
+ html body[data-theme][data-design] .team-card,html body[data-theme][data-design] .team-main,html body[data-theme][data-design] .roster-player{transition:none!important}
+}
 </style>
