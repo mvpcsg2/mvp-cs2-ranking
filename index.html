@@ -15158,10 +15158,10 @@ html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .c
 </style>
 <style id="cstt-player-catalog-design-20261218">
 /* CSTT's own searchable player catalog, using the active site palette. */
-html body #csttPlayerMenu.cstt-player-menu{position:fixed;z-index:2000;width:min(230px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;display:grid;gap:3px;padding:7px;border:1px solid var(--cstt-border,var(--line));border-radius:11px;background:var(--cstt-panel,var(--bg));box-shadow:0 12px 30px #0003;color:var(--cstt-fg,var(--ink))}
-html body #csttPlayerMenu[hidden]{display:none!important}
-html body #csttPlayerMenu button{border:0;border-radius:6px;padding:10px 12px;text-align:left;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
-html body #csttPlayerMenu button:hover,html body #csttPlayerMenu button:focus-visible{background:var(--cstt-hover,var(--soft));color:var(--cstt-fg,var(--ink));outline:1px solid var(--cstt-primary,var(--line))}
+html body :is(#csttPlayerMenu,#miniGamesMenu).cstt-player-menu{position:fixed;z-index:2000;width:min(230px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;display:grid;gap:3px;padding:7px;border:1px solid var(--cstt-border,var(--line));border-radius:11px;background:var(--cstt-panel,var(--bg));box-shadow:0 12px 30px #0003;color:var(--cstt-fg,var(--ink))}
+html body :is(#csttPlayerMenu,#miniGamesMenu)[hidden]{display:none!important}
+html body :is(#csttPlayerMenu,#miniGamesMenu) button{border:0;border-radius:6px;padding:10px 12px;text-align:left;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+html body :is(#csttPlayerMenu,#miniGamesMenu) button:hover,html body :is(#csttPlayerMenu,#miniGamesMenu) button:focus-visible{background:var(--cstt-hover,var(--soft));color:var(--cstt-fg,var(--ink));outline:1px solid var(--cstt-primary,var(--line))}
 header.top [data-main-nav="players"]::after{content:'▾';font-size:.8em;margin-left:5px}
 #mainWorkspacePanel.cstt-player-catalog{min-width:0!important;max-width:100%!important}
 .cstt-directory-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;padding:12px;border:1px solid var(--cstt-border,var(--line));border-radius:9px;background:var(--cstt-card,var(--soft))}
@@ -16396,7 +16396,7 @@ try{
     <button class="nav-btn" type="button" data-main-nav="results">Results</button>
     <button class="nav-btn" type="button" data-main-nav="streams">Трансляции</button>
     <button class="nav-btn" type="button" data-main-nav="players" aria-haspopup="menu" aria-expanded="false" aria-controls="csttPlayerMenu">Игроки</button>
-    <button class="nav-btn" type="button" data-main-nav="random-squad">CSTT Draft</button>
+    <button class="nav-btn" type="button" data-main-nav="random-squad" data-no-translate aria-expanded="false" aria-haspopup="menu" aria-controls="miniGamesMenu">Мини-игры ▾</button>
     <button class="nav-btn" type="button" data-main-nav="news">Новости</button>
     <button class="nav-btn" type="button" data-main-nav="social">CS2 Сообщество</button>
     <button class="nav-btn" type="button" data-main-nav="about">О проектах</button>
@@ -22464,6 +22464,32 @@ function closeCsttPlayerMenu(focus=false){
  const menu=document.getElementById('csttPlayerMenu'),trigger=document.querySelector('[data-main-nav="players"]');
  if(!menu)return;menu.hidden=true;trigger?.setAttribute('aria-expanded','false');if(focus)trigger?.focus();
 }
+function toggleMiniGames(trigger){
+ let menu=document.getElementById('miniGamesMenu');
+ if(!menu){
+   menu=document.createElement('div');
+   menu.id='miniGamesMenu';menu.className='cstt-player-menu';menu.hidden=true;
+   menu.setAttribute('role','menu');menu.setAttribute('data-no-translate','');
+   menu.innerHTML='<button role="menuitem" type="button">CSTT Draft</button>';
+   document.body.append(menu);
+   const hide=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};
+   menu.querySelector('button').onclick=()=>{hide();openCsttRandomSquad()};
+   menu.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();hide();trigger.focus({preventScroll:true})}};
+   const outside=e=>{if(!menu.hidden&&!menu.contains(e.target)&&!trigger.contains(e.target))hide()};
+   document.addEventListener('pointerdown',outside);
+   document.addEventListener('focusin',outside);
+   window.addEventListener('resize',hide);
+   window.addEventListener('scroll',hide,{passive:true});
+   trigger.closest('.main-nav')?.addEventListener('scroll',hide,{passive:true});
+ }
+ menu.hidden=!menu.hidden;
+ trigger.setAttribute('aria-expanded',String(!menu.hidden));
+ if(menu.hidden)return;
+ const r=trigger.getBoundingClientRect();
+ menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';
+ menu.style.top=Math.max(8,r.bottom+menu.offsetHeight+12>innerHeight?r.top-menu.offsetHeight-5:r.bottom+5)+'px';
+ menu.querySelector('button').focus({preventScroll:true});
+}
 function toggleCsttPlayerMenu(trigger){
  let menu=document.getElementById('csttPlayerMenu');
  if(!menu){
@@ -24066,7 +24092,7 @@ document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('
   else if(page==='tournament')openTournamentCenter();
   else if(page==='streams')openStreamsCenter();
   else if(page==='players')toggleCsttPlayerMenu(btn);
-  else if(page==='random-squad')openCsttRandomSquad();
+  else if(page==='random-squad')toggleMiniGames(btn);
   else if(page==='news')openNewsCenter('all');
   else if(page==='social')openSocialHub();
   else if(page==='about')openAboutPage();
@@ -29607,7 +29633,9 @@ function place(){
    nav.append(menu)
  }
 }
-function local(){const label=csttArenaText('Поиск','Search','Suche','Пошук');
+function local(){
+nav.querySelector('[data-main-nav="random-squad"]').textContent=csttArenaText('Мини-игры','Mini-games','Minispiele','Мініігри')+' ▾';
+const label=csttArenaText('Поиск','Search','Suche','Пошук');
 menu.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>'+label;
 input.placeholder=csttArenaText('Поиск команд, игроков и разделов','Search teams, players and pages','Teams, Spieler und Seiten suchen','Пошук команд, гравців і розділів');
 for(const el of [input,modal])el.setAttribute('aria-label',input.placeholder);
@@ -29624,6 +29652,7 @@ function fill(){
  for(const t of roster){if(seen.size>=10)break;for(const n of [...getRoster(t),...getReserveRoster(t)]){if(n&&matches(n)&&!seen.has(n)&&seen.size<10){seen.add(n);item(n,t.name,()=>location.assign(playerRoutePath(n)))}}}
  }
  for(const b of links.sort((a,b)=>Number(b.hasAttribute('data-extra'))-Number(a.hasAttribute('data-extra')))){
+ if(b.dataset.mainNav==='random-squad' && (matches('CSTT Draft')||matches(b.textContent))){item('CSTT Draft',b.textContent.replace(' ▾',''),()=>openCsttRandomSquad());continue}
  if(matches(b.textContent))item(b.textContent.trim(),'↗',()=>b.click())
  }
  list.replaceChildren(frag);if(!list.childElementCount)list.textContent=csttArenaText('Ничего не найдено','No results','Keine Treffer','Нічого не знайдено');list.scrollTop=0
