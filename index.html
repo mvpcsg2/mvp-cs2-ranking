@@ -10,12 +10,12 @@
   const viewport=document.querySelector('meta[name=viewport]');
   if(!viewport)return;
   root.classList.add('cstt-phone-desktop');
-  viewport.content='width=1000';
+  viewport.content='width=820';
   let pending=false;
   function refresh(){
     pending=false;
     const vv=window.visualViewport;
-    const scale=vv?.scale || Math.min(1,screen.width/1000);
+    const scale=vv?.scale || Math.min(1,screen.width/820);
     const unit=1/Math.max(.15,scale);
     const width=root.clientWidth,height=root.clientHeight;
     root.style.setProperty('--cstt-phone-unit',unit+'px');
@@ -17679,7 +17679,7 @@ function render(){
       <div class="teaminfo"><div class="logo">${t.logo?`<img src="${esc(t.logo)}" alt="Лого команды">`:esc(t.tag||t.name.slice(0,3).toUpperCase())}</div><div class="team-details"><div class="team-name-points"><div class="name"><span class="mobile-rank-title" title="${esc(t.name)}">${esc(t.name)}</span>${t.academy_parent_id?' <span class="cstt-academy-label">ACADEMY</span>':''}${t.is_closed?' <span class="team-ban-tag">ЗАКРЫТА</span>':t.is_banned&&(can('manage_teams')||can('manage_bans'))?' <span class="team-ban-tag">БАН</span>':''} ${teamFaceitMarkup}</div><div class="points"><strong>${Number(t.points).toLocaleString('ru-RU')}</strong><small>CSTT POINTS</small></div></div><div class="players">${esc(t.players||'Состав не указан')}</div></div></div>
       <div class="team-right-tools"><div class="team-rank-change">${movementMarkup}</div><div class="actions ${can('manage_teams')?'':'hidden'}" ${can('manage_teams')?'':'hidden'} style="${can('manage_teams')?'':'display:none!important'}"><button class="tiny" title="Отнять 100" data-act="minus" data-id="${esc(t.id)}">−</button><button class="tiny" title="Добавить 100" data-act="plus" data-id="${esc(t.id)}">+</button><button class="tiny" title="Редактировать" data-act="edit" data-id="${esc(t.id)}">✎</button>${t.is_closed?'<button class="tiny" title="Вернуть команду в рейтинг" data-act="reopen" data-id="'+esc(t.id)+'">↗</button>':'<button class="tiny" title="Закрыть команду (распустить состав)" aria-label="Закрыть команду" data-act="close" data-id="'+esc(t.id)+'">⏹</button>'}<button class="tiny" title="Удалить" data-act="delete" data-id="${esc(t.id)}">×</button></div></div>
     </div>
-    ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:''}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
+    ${isExpanded?`<div class="roster-expanded" id="roster-${esc(t.id)}"><div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="${document.documentElement.classList.contains('cstt-phone-desktop')?'Состав команды':'Состав команды. Прокручивайте по горизонтали'}">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:''}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(t.id)}">Профиль команды</button></div></div>`:''}`;
     host.appendChild(card);
     // Attach the expand/collapse handler directly to each team's header.
     // Clicks on admin action buttons must not toggle the roster.
@@ -17757,7 +17757,7 @@ function toggleTeam(id){
   const panel = document.createElement('div');
   panel.className = 'roster-expanded';
   panel.id = `roster-${String(team.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
-  panel.innerHTML = `<div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="Состав команды. Прокручивайте по горизонтали">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(team.id)}">Профиль команды</button></div>`;
+  panel.innerHTML = `<div class="roster-heading">Состав команды · ${roster.length} ${roster.length===1?'игрок':roster.length>=2&&roster.length<=4?'игрока':'игроков'}</div>${roster.length?`<div class="roster-swipe-hint" aria-hidden="true">Проведите пальцем влево или вправо, чтобы посмотреть всех игроков <span>↔</span></div><div class="roster-grid roster-horizontal-scroll" tabindex="0" role="region" aria-label="${document.documentElement.classList.contains('cstt-phone-desktop')?'Состав команды':'Состав команды. Прокручивайте по горизонтали'}">${Array.from({length:5},(_,n)=>rosterCardMarkup(roster[n]||'',n,playerPhotos[n])).join('')}</div>`:'<div class="empty" style="padding:14px">Состав пока не указан.</div>'}<div class="roster-footer"><button class="btn team-profile-btn" data-profile-id="${esc(team.id)}">Профиль команды</button></div>`;
   header.insertAdjacentElement('afterend', panel);
 }
 
@@ -29172,4 +29172,125 @@ html.cstt-phone-desktop body[data-theme][data-design] #helpFab .help-unread-coun
 html.cstt-phone-desktop body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search{
   min-width:150px!important;flex:1 1 200px!important;
 }
+</style>
+
+
+<style id="cstt-phone-ranking-legibility">
+/* Only physical phones using the compact desktop viewport. */
+html.cstt-phone-desktop body[data-theme][data-design] header.top{
+ box-sizing:border-box!important;flex-wrap:wrap!important;gap:6px 10px!important;
+ max-width:100%!important;width:100%!important;height:auto!important;min-height:0!important;
+ padding:8px 10px 6px!important;align-items:center!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] header.top>.online-presence{
+ position:relative!important;order:0!important;inset:auto!important;transform:none!important;
+ width:auto!important;min-width:0!important;flex:0 0 auto!important;justify-content:flex-start!important;
+ margin:0!important;font-size:13px!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] header.top>.topright{
+ order:1!important;flex:1 1 0%!important;min-width:0!important;
+ justify-content:flex-end!important;flex-wrap:wrap!important;gap:7px!important;margin:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] header.top>.main-nav{
+ order:2!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ display:flex!important;flex-flow:row nowrap!important;justify-content:flex-start!important;
+ gap:5px!important;padding:3px 0!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;
+ scrollbar-width:none;overscroll-behavior-x:contain;
+}
+html.cstt-phone-desktop body[data-theme][data-design] header.top>.main-nav::-webkit-scrollbar{display:none}
+html.cstt-phone-desktop body[data-theme][data-design] header.top>.main-nav .nav-btn{
+ flex:0 0 auto!important;width:auto!important;max-width:none!important;min-height:40px!important;
+ padding:7px 12px!important;font-size:15px!important;white-space:nowrap!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel)>#rankingPanel:has(>#rankingPanelContent:not(.hidden)){
+ width:94%!important;max-width:94%!important;min-width:0!important;margin:0 auto!important;
+ justify-self:center!important;box-sizing:border-box!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card.cstt-tier-row>.team-main{
+ box-sizing:border-box!important;height:auto!important;min-height:60px!important;
+ grid-template-columns:42px minmax(0,1fr) 91px!important;gap:8px!important;padding:7px 10px!important;
+ align-items:center!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card.cstt-tier-row>.team-main:has(.actions:not([hidden]):not(.hidden)){
+ grid-template-columns:42px minmax(0,1fr) auto!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .rank{
+ font-size:17px!important;line-height:1.15!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .teaminfo{
+ min-width:0!important;gap:9px!important;align-items:center!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .teaminfo>.logo{
+ width:44px!important;height:44px!important;min-width:44px!important;max-width:44px!important;
+ min-height:44px!important;max-height:44px!important;flex:0 0 44px!important;margin:0!important;top:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .team-details{
+ display:flex!important;flex:1 1 0%!important;flex-direction:column!important;min-width:0!important;width:0!important;gap:2px!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .team-name-points{
+ display:flex!important;flex-flow:row nowrap!important;justify-content:space-between!important;align-items:center!important;
+ gap:8px!important;width:100%!important;min-width:0!important;height:auto!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .name{
+ display:flex!important;align-items:center!important;flex:1 1 0%!important;min-width:0!important;gap:5px!important;
+ font-size:19px!important;line-height:1.25!important;letter-spacing:0!important;white-space:nowrap!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .name .mobile-rank-title{
+ display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .faceit-level-icon{
+ width:24px!important;height:24px!important;flex:0 0 24px!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .points{
+ display:flex!important;flex:0 0 auto!important;gap:4px!important;align-items:baseline!important;
+ margin:0!important;min-height:0!important;height:auto!important;white-space:nowrap!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .points strong{
+ font-size:17px!important;line-height:1.2!important;margin:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .points small{
+ font-size:10px!important;letter-spacing:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .players{
+ display:block!important;font-size:14px!important;line-height:1.35!important;margin:0!important;top:0!important;
+ width:100%!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .team-right-tools{
+ min-width:0!important;max-width:none!important;justify-content:flex-end!important;gap:4px!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .team-main .cstt-new-team-label{
+ font-size:10px!important;white-space:normal!important;text-align:center!important;line-height:1.2!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.cstt-ranking-tier-divider{
+ font-size:13px!important;letter-spacing:.08em!important;
+}
+/* Render all five slots, including empty slots, in a single non-scrolling row. */
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card>.roster-expanded{
+ min-width:0!important;width:100%!important;max-width:100%!important;padding:9px 10px 10px!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card>.roster-expanded>.roster-grid.roster-horizontal-scroll{
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:auto!important;
+ grid-auto-flow:row!important;grid-auto-columns:auto!important;gap:5px!important;align-items:start!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important;
+ padding:0!important;scroll-snap-type:none!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card>.roster-expanded>.roster-grid>.roster-player{
+ width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;height:auto!important;
+ box-sizing:border-box!important;padding:0 2px 3px!important;gap:3px!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card>.roster-expanded>.roster-grid .roster-player-photo{
+ width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:1/1!important;flex:0 0 auto!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card>.roster-expanded>.roster-grid .roster-player-name-line{
+ display:flex!important;align-items:center!important;justify-content:center!important;min-height:23px!important;
+ min-width:0!important;max-width:100%!important;gap:3px!important;top:0!important;margin:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams>.team-card>.roster-expanded>.roster-grid .roster-player-name{
+ font-size:15px!important;line-height:1.25!important;min-width:0!important;max-width:100%!important;
+ text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .roster-swipe-hint{display:none!important}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .roster-heading{font-size:13px!important;margin-bottom:6px!important}
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .roster-footer .team-profile-btn{font-size:15px!important;min-height:34px!important}
 </style>
