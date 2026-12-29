@@ -449,6 +449,7 @@ export default {
       }
     }
 
+    if(previewUrl.pathname==='/api/arcade')return arcadeApi(request,env,cors);
     const supportResponse = await handleSupportRequest(request, env, cors);
     if (supportResponse) return supportResponse;
     const teamsResponse = await handleTeamsRequest(request, env, cors);
@@ -1371,3 +1372,45 @@ ORDER BY n.created_at DESC`;
 };
 
 // Keep production Worker deploys tied to the canonical main branch.
+
+// Public personal-best boards. Keep one pending attempt and one best per user/game.
+let arcadeReady;
+async function arcadeApi(request,env,cors){
+ const sql=getSql(env);
+ const reply=(data,status=200)=>json(status===200?{ok:true,data}:{ok:false,error:data},status,{...cors,'Cache-Control':'no-store'});
+ try{
+  if(!arcadeReady)arcadeReady=sql`CREATE TABLE IF NOT EXISTS public.cstt_arcade (
+   account text NOT NULL, game text NOT NULL, attempt text, started timestamptz NOT NULL DEFAULT now(),
+   best integer, achieved timestamptz, PRIMARY KEY(account,game))`.catch(err=>{arcadeReady=null;throw err});
+  await arcadeReady;
+  if(request.method==='GET'){
+   const rows=await sql`SELECT game,username,best FROM (
+    SELECT a.game,u.username,a.best,row_number() OVER(PARTITION BY a.game ORDER BY a.best,a.achieved,a.account) AS pos
+    FROM public.cstt_arcade a JOIN public.mvp_auth_users u ON u.id::text=a.account
+    WHERE a.best IS NOT NULL AND u.is_banned IS NOT TRUE AND u.username IS NOT NULL
+   ) ranked WHERE pos<=3 ORDER BY game,pos`;
+   return reply(rows);
+  }
+  if(request.method!=='POST')return reply('Method not allowed',405);
+  const user=await getSessionUser(sql,request);
+  if(!user)return reply('Sign in required',401);
+  const {game,action,attempt,score,elapsed}=await request.json().catch(()=>null)||{};
+  if(!['reaction','memory'].includes(game))return reply('Invalid game',400);
+  const account=String(user.id);
+  if(action==='start'){
+    const id=crypto.randomUUID();
+    const rows=await sql`INSERT INTO public.cstt_arcade AS a(account,game,attempt)
+      VALUES(${account},${game},${id}) ON CONFLICT(account,game) DO UPDATE SET
+      attempt=excluded.attempt,started=now() WHERE a.started<now()-interval '1 second' RETURNING attempt`;
+    return rows.length?reply({attempt:id}):reply('Try again',429);
+  }
+  if(action!=='finish'||typeof attempt!=='string'||attempt.length!==36||!Number.isInteger(score)||!Number.isInteger(elapsed)||
+   elapsed>1800000||(game==='memory'?(score<1200||score!==elapsed):(score<90||elapsed<score*5+1700||elapsed>score*5+9500)))return reply('Invalid result',400);
+  const saved=await sql`UPDATE public.cstt_arcade SET attempt=NULL,
+   achieved=CASE WHEN best IS NULL OR best>${score} THEN now() ELSE achieved END,
+   best=least(best,${score}::integer)
+   WHERE account=${account} AND game=${game} AND attempt=${attempt}
+   AND extract(epoch FROM now()-started)*1000 BETWEEN ${elapsed-150} AND ${elapsed+12000} RETURNING best`;
+  return saved.length?reply(saved[0]):reply('Expired attempt',409);
+ }catch(e){console.error('Arcade',e.message);return reply('Leaderboard unavailable',503)}
+}
