@@ -1,5 +1,36 @@
 <!doctype html>
 <html lang="ru" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script id="cstt-phone-desktop-viewport">
+/* Phones keep a compact desktop canvas; desktop/tablet viewports stay untouched.
+   Do not lock pinch zoom. The two floating controls retain touch-sized targets. */
+(function(){
+  if(!navigator.maxTouchPoints || !matchMedia('(pointer: coarse)').matches ||
+     Math.min(screen.width,screen.height)>600) return;
+  const root=document.documentElement;
+  const viewport=document.querySelector('meta[name=viewport]');
+  if(!viewport)return;
+  root.classList.add('cstt-phone-desktop');
+  viewport.content='width=1000';
+  let pending=false;
+  function refresh(){
+    pending=false;
+    const vv=window.visualViewport;
+    const scale=vv?.scale || Math.min(1,screen.width/1000);
+    const unit=1/Math.max(.15,scale);
+    const width=root.clientWidth,height=root.clientHeight;
+    root.style.setProperty('--cstt-phone-unit',unit+'px');
+    root.style.setProperty('--cstt-phone-left',Math.max(0,vv?.offsetLeft||0)+'px');
+    root.style.setProperty('--cstt-phone-right',Math.max(0,width-(vv?.width||width)-(vv?.offsetLeft||0))+'px');
+    root.style.setProperty('--cstt-phone-bottom',Math.max(0,height-(vv?.height||height)-(vv?.offsetTop||0))+'px');
+  }
+  function schedule(){if(!pending){pending=true;requestAnimationFrame(refresh);}}
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule,{passive:true});
+  window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+  window.visualViewport?.addEventListener('scroll',schedule,{passive:true});
+  schedule();
+})();
+</script>
 <script>
 /* CSTT: official GitHub Pages host gate. This is a copy-deterrent, not a security boundary. */
 (function(){
@@ -29046,8 +29077,8 @@ rows.onclick=e=>{const b=e.target.closest('button');if(b)b.hasAttribute('data-re
 rail.querySelector('.topic-primary').onclick=()=>show(null);
 box.addEventListener('close',()=>++dialogId);
 const compact=matchMedia('(max-width:760px)');
-rail.open=!compact.matches;
-compact.addEventListener?.('change',()=>{rail.open=!compact.matches;});
+rail.open=!compact.matches&&!document.documentElement.classList.contains('cstt-phone-desktop');
+compact.addEventListener?.('change',()=>{rail.open=!compact.matches&&!document.documentElement.classList.contains('cstt-phone-desktop');});
 rail.addEventListener('toggle',()=>{if(rail.open)refresh();});
 document.addEventListener('cstt-language-change',paint);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&rail.open)refresh();});
@@ -29055,3 +29086,90 @@ setInterval(()=>{if(!document.hidden&&rail.open&&rail.getClientRects().length)re
 paint();
 })();
 </script>
+
+<style id="cstt-phone-desktop-compact">
+/* Scope every layout override to physical phones. Full-size desktop stays identical. */
+html.cstt-phone-desktop{
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  --cstt-phone-unit:2.5px;
+  --cstt-phone-left:0px;--cstt-phone-right:0px;--cstt-phone-bottom:0px;
+}
+html.cstt-phone-desktop body[data-theme][data-design]{
+  min-width:0!important; padding-bottom:calc(68 * var(--cstt-phone-unit) + env(safe-area-inset-bottom,0px))!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design]:not(:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel:is(.cstt-tourney-full,.cstt-teamhub-full))) main.wrap{
+  width:calc(100% - 16px)!important; max-width:1000px!important; min-width:0!important;
+  margin:8px auto 0!important; padding:0 10px 12px!important;box-sizing:border-box!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel){
+  grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-items:start!important;min-width:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel)>:is(#rankingPanel,.mvp-season-rail,.mvp-news-rail){
+  grid-column:1!important;position:static!important;inset:auto!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel)>.mvp-season-rail{
+  grid-row:1!important;order:0!important;align-self:start!important;height:auto!important;max-height:none!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel)>#rankingPanel{
+  grid-row:2!important;order:1!important;min-height:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .mvp-season-rail>.season-rail-section{
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;
+  gap:10px!important;padding:8px 12px!important;height:auto!important;min-height:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .mvp-season-rail .season-rail-head{
+  flex:0 0 auto!important;white-space:nowrap!important;padding:0!important;background:none!important;border:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .mvp-season-rail .season-rail-list{
+  display:flex!important;flex:0 1 auto!important;flex-flow:row wrap!important;width:auto!important;gap:6px!important;padding:0!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .mvp-season-rail .season-year-button{
+  flex:0 0 auto!important;width:auto!important;min-width:90px!important;min-height:30px!important;
+  height:auto!important;display:flex!important;align-items:center!important;gap:6px!important;padding:5px 9px!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] .mvp-season-rail .season-rail-note{margin:0 0 0 auto!important;padding:0!important;}
+/* Put transfers and bans UNDER the central content, including the home page.
+   Preserve intentionally chrome-free tournament and team-management views. */
+html.cstt-phone-desktop body[data-theme][data-design]:not(:has(#mainWorkspace:not(.hidden)>#mainWorkspacePanel:is(.cstt-tourney-full,.cstt-teamhub-full))) .ranking-with-news:has(>#rankingPanel)>.mvp-news-rail,
+html.cstt-phone-desktop body[data-theme][data-design] .ranking-with-news:has(>#rankingPanel>#mainWorkspace:not(.hidden)>#mainWorkspacePanel.cstt-home-workspace)>.mvp-news-rail{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-row:3!important;grid-column:1!important;order:2!important;position:static!important;
+  width:100%!important;max-height:none!important;min-width:0!important;gap:12px!important;
+  overflow:visible!important;align-items:start!important;--cstt-rail-panel-height:350px;
+}
+/* When a route explicitly suppresses its chrome, leave that behavior in place. */
+html.cstt-phone-desktop body[data-theme][data-design] :is(#helpFab,#csttMusicFab),
+html.cstt-phone-desktop body[data-theme][data-design]:has(#rankingPanelContent:not(.hidden) #teams:not(.hidden)>.team-card) :is(#helpFab,#csttMusicFab){
+  box-sizing:border-box!important;position:fixed!important;float:none!important;top:auto!important;
+  margin:0!important;bottom:calc(var(--cstt-phone-bottom) + max(9 * var(--cstt-phone-unit),env(safe-area-inset-bottom,0px)))!important;
+  width:calc(46 * var(--cstt-phone-unit))!important;min-width:calc(46 * var(--cstt-phone-unit))!important;
+  max-width:none!important;height:calc(46 * var(--cstt-phone-unit))!important;min-height:calc(46 * var(--cstt-phone-unit))!important;
+  padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  border-radius:50%!important;z-index:1200!important;line-height:1!important;
+  touch-action:manipulation;transform:none!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #helpFab{
+  left:auto!important;right:calc(var(--cstt-phone-right) + max(10 * var(--cstt-phone-unit),env(safe-area-inset-right,0px)))!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #csttMusicFab{
+  right:auto!important;left:calc(var(--cstt-phone-left) + max(10 * var(--cstt-phone-unit),env(safe-area-inset-left,0px)))!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #helpFab>span:nth-child(2){display:none!important}
+html.cstt-phone-desktop body[data-theme][data-design] #helpFab .help-fab-icon{
+  width:auto!important;height:auto!important;min-width:0!important;max-width:none!important;flex:none!important;
+  background:transparent!important;font-size:calc(25 * var(--cstt-phone-unit))!important;line-height:1!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #csttMusicFab svg{
+  width:calc(23 * var(--cstt-phone-unit))!important;height:calc(23 * var(--cstt-phone-unit))!important;flex:none!important;
+}
+html.cstt-phone-desktop body[data-theme][data-design] #helpFab .help-unread-count:not([hidden]){
+  position:absolute!important;top:0!important;right:0!important;min-width:calc(18 * var(--cstt-phone-unit))!important;
+  width:calc(18 * var(--cstt-phone-unit))!important;max-width:none!important;height:calc(18 * var(--cstt-phone-unit))!important;
+  font-size:calc(10 * var(--cstt-phone-unit))!important;line-height:1!important;
+}
+/* Use the full canvas for the normal ranking header and keep search next to its tabs. */
+html.cstt-phone-desktop body[data-theme][data-design] #rankingPanelContent #rankDeck .arena-rank-search{
+  min-width:150px!important;flex:1 1 200px!important;
+}
+</style>
