@@ -24295,7 +24295,8 @@ document.querySelectorAll('[data-stats-nav]').forEach(btn=>btn.addEventListener(
 document.querySelectorAll('[data-main-nav]').forEach(btn=>btn.addEventListener('click',()=>{
   const page=btn.dataset.mainNav;
   if(page==='home'){navigateAppRoute('/');renderAppRoute();}
-  else if(page==='team-hub')window.open('/team-hub','_blank','noopener');else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
+  else if(page==='team-hub'){openTeamHub();window.scrollTo({top:0,behavior:'instant'});}
+  else if(page==='ranking'){closeMainWorkspace();closeModal();setMainNavActive('ranking');window.scrollTo({top:0,behavior:'smooth'});}
   else if(page==='matches')openMatchesCenter();
   else if(page==='results')openResultsCenter();
   else if(page==='live')openLiveCenter();
