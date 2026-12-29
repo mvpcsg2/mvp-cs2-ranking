@@ -21609,15 +21609,15 @@ async function openTournamentOrganizerPage(id,focusEventId=null){
 }
 async function openTournamentApplications(){
  if(!(admin||can('manage_tournament_applications')))return;
- navigateAppRoute('/tournaments/applications');
- showMainWorkspace('<h2>Заявки команд на турниры</h2>'+(admin?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="adminAddTeam">＋ Добавить команду</button><button class="btn" id="adminReloadTeams">Обновить список</button></div><h3>Команды рейтинга</h3><div id="adminTeamsList">Загружаем…</div><hr style="margin:18px 0">':'')+'<div id="tourneyApplicationsList">Загружаем…</div><div class="modalfoot"><button class="btn" id="closeTourneyApplications">Закрыть</button></div>',true);
+ setMainNavActive('tournament','/tournaments/applications');
+ showMainWorkspace('<h2>Заявки команд на турниры</h2>'+(admin?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" id="adminAddTeam">＋ Добавить команду</button><button class="btn" id="adminReloadTeams">Обновить список</button></div><div id="tourneyAddPanel"></div>':'')+'<div id="tourneyApplicationsList">Загружаем…</div><div class="modalfoot"><button class="btn" id="closeTourneyApplications">Закрыть</button></div>',true);
  document.getElementById('closeTourneyApplications').onclick=closeMainWorkspace;
- if(admin){document.getElementById('adminAddTeam').onclick=openAdminAddTeamToTournament;document.getElementById('adminReloadTeams').onclick=loadAdminTeamList;}
- await Promise.all([...(admin?[loadAdminTeamList()]:[]),loadAdminApplicationsList()]);
+ if(admin){document.getElementById('adminAddTeam').onclick=openAdminAddTeamToTournament;document.getElementById('adminReloadTeams').onclick=loadAdminApplicationsList;}
+ await loadAdminApplicationsList();
 }
 async function openAdminAddTeamToTournament(){
  if(!admin)return;
- const host=document.getElementById('adminTeamsList');if(!host)return;
+ const host=document.getElementById('tourneyAddPanel');if(!host)return;
  host.innerHTML='<div class="notice">Загружаем турниры и команды…</div>';
  try{
   const [events,roster]=await Promise.all([mvpApiGet('/api/tournaments'),mvpApiGet('/api/teams')]);
@@ -21650,24 +21650,11 @@ async function openAdminAddTeamToTournament(){
     const verify=await client.from('mvp_tournaments').select('bracket_data').eq('id',tournament.id).single();if(verify.error)throw verify.error;
     if(!(verify.data?.bracket_data?.teams||[]).some(x=>x&&String(x.id)===String(team.id)))throw new Error('Сохранение не подтвердилось. Обнови страницу и проверь сетку.');
     alert('Команда «'+team.name+'» добавлена в сетку турнира «'+tournament.name+'». Заявка не создавалась.');
-    await openAdminAddTeamToTournament();
+    host.replaceChildren();
    }catch(error){alert('Не удалось добавить команду: '+niceError(error));button.disabled=false;button.textContent='Добавить в сетку';}
   });
-  host.querySelector('#adminBracketCancel').onclick=loadAdminTeamList;
+  host.querySelector('#adminBracketCancel').onclick=()=>host.replaceChildren();
  }catch(error){host.innerHTML='<div class="notice">Не удалось загрузить список: '+esc(niceError(error))+'</div>';}
-}
-async function loadAdminTeamList(){
- const host=document.getElementById('adminTeamsList');if(!host)return;
- try{
-  const rows=await mvpApiGet('/api/teams')||[];
-  host.innerHTML=rows.length?rows.map(t=>'<article class="notice" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0"><span><b>'+esc(t.name)+'</b><br><small>ID '+esc(t.id)+' · '+esc(t.tag||'без тега')+'</small></span><button class="btn" data-admin-delete-team="'+esc(t.id)+'">Удалить</button></article>').join(''):'Команд пока нет.';
-  host.querySelectorAll('[data-admin-delete-team]').forEach(b=>b.onclick=async()=>{
-   const team=rows.find(x=>String(x.id)===b.dataset.adminDeleteTeam);if(!team||!confirm('Удалить команду «'+team.name+'» из рейтинга? Игроки останутся в базе без привязки к команде; заявки этой команды будут удалены. Исторические записи турниров могут сохранить её название.'))return;
-   b.disabled=true;const r=await client.rpc('admin_delete_team',{p_team_id:Number(team.id)});
-   if(r.error){alert('Не удалось удалить команду: '+niceError(r.error));b.disabled=false;return;}
-   await loadTeams();await loadAdminTeamList();
-  });
- }catch(e){host.textContent='Не удалось загрузить команды: '+niceError(e);}
 }
 async function loadAdminApplicationsList(){
  const host=document.getElementById('tourneyApplicationsList');if(!host)return;
