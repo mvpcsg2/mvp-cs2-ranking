@@ -17882,7 +17882,7 @@ async function csttLoadTeamWinrate(team,root){
     let data;
     if(isViewingHistoricalData())data=csttCalculateWinStats(snapshotRows('team_matches'),team);
     else if(isFutureSeason())data={matches:0,wins:0,draws:0};
-    else data=await mvpApiGet('/api/teams/match-winrate?team_id='+encodeURIComponent(team.id));
+    else data=await csttProfileGet('/api/teams/match-winrate?team_id='+encodeURIComponent(team.id));
     if(!el.isConnected||!data)return;
     const n=Number(data.matches)||0,w=Number(data.wins)||0,d=Number(data.draws)||0,l=n-w-d;
     el.querySelector('strong').textContent=n?(100*w/n).toFixed(1).replace(/\.0$/,'')+'%':'—';
@@ -18038,10 +18038,11 @@ function setupTeamProfileTabs(team,archived){
   loadTeamRosterHistory(team,panel);
 }
 async function loadTeamRosterHistory(team,panel){
-  const host=panel.querySelector("#teamHistoryPanel");if(!host)return;
+  const host=panel.querySelector("#teamHistoryPanel");if(!host||panel.dataset.loading)return;
+  panel.dataset.loading="1";
   try{
-    const response=await mvpApiRequest("/api/team-history?team_id="+encodeURIComponent(team.id),{method:"GET"});
-    const rows=Array.isArray(response.data)?response.data:[];
+    const response=await csttProfileGet("/api/team-history?team_id="+encodeURIComponent(team.id));
+    const rows=Array.isArray(response)?response:[];
     const seen=new Set(),history=[];
     for(const row of rows){const names=String(row.players||"").split(/[,;\n\r·•|]+/).map(x=>x.trim()).filter(Boolean);const key=names.join("|").toLowerCase();if(!seen.has(key)){seen.add(key);history.push({row,names});}}
     panel.dataset.loaded="1";
@@ -18050,7 +18051,8 @@ async function loadTeamRosterHistory(team,panel){
     const members=latest.names.map((name,index)=>'<button class="team-history-player player-profile-link" type="button" data-player-profile-name="'+esc(name)+'"><span>'+String(index+1).padStart(2,"0")+'</span><b>'+esc(name)+'</b></button>').join("");
     host.innerHTML='<div class="hltv-roster-caption">ИГРОКИ В ПОСЛЕДНЕМ СОХРАНЁННОМ СОСТАВЕ <span>'+latest.names.length+' игроков</span></div><div class="team-history-players">'+(members||'<p class="player-trophies-empty">Состав не указан.</p>')+'</div><div class="hltv-roster-caption team-history-heading">ИСТОРИЯ СОСТАВА ИЗ АРХИВА САЙТА</div><div class="team-history-timeline">'+history.map(item=>'<article class="team-history-entry"><time>'+esc(fmtDate(item.row.snapshot_date))+'</time><strong>'+esc(item.row.name||team.name)+'</strong><span>'+(item.names.length?item.names.map(esc).join(" · "):"Состав не указан")+'</span><small>'+Number(item.row.points||0).toLocaleString("ru-RU")+' CSTT POINTS · '+Number(item.row.tournament_wins||0)+' побед</small></article>').join("")+'</div>';
     wirePlayerProfileLinks();
-  }catch(error){host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю состава: '+esc(niceError(error))+'</div>';}
+  }catch(error){delete panel.dataset.loaded;host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю состава. <button class="btn" type="button">Повторить</button></div>';host.querySelector('button').onclick=()=>loadTeamRosterHistory(team,panel);}
+  finally{delete panel.dataset.loading;}
 }
 async function loadTeamTournamentAwards(team){
   const host=document.getElementById('teamTournamentAwards');
@@ -18290,7 +18292,7 @@ async function getPlayerTopPosition(playerId){
     }
     playerTopPositionCache.signature=signature;
     playerTopPositionCache.pending=(async()=>{
-      const rankingRows=await mvpApiGet('/api/player-top-positions')||[];
+      const rankingRows=await csttProfileGet('/api/player-top-positions')||[];
       const activeRows=rankingRows.filter(row=>activeNicknames.has(String(row.nickname||'').trim().toLowerCase()));
       const positions=new Map(activeRows.map((row,index)=>[String(row.id),index+1]));
       playerTopPositionCache={expiresAt:Date.now()+120000,signature,positions,pending:null};
@@ -18308,7 +18310,7 @@ async function getPlayerTopPosition(playerId){
   stats.forEach(st=>{const key=String(st.player_id);let a=aggregates.get(key);if(!a){a={sum:0,count:0,kills:0,deaths:0};aggregates.set(key,a)}a.sum+=Number(st.kd)||0;a.count++;a.kills+=Number(st.kills)||0;a.deaths+=Number(st.deaths)||0;});
   const rows=players.filter(p=>!p.is_banned&&activeNicknames.has(String(p.nickname||'').trim().toLowerCase())).map(p=>{const a=aggregates.get(String(p.id))||{sum:0,count:0,kills:0,deaths:0};return {id:String(p.id),nickname:p.nickname,average:a.count?a.sum/a.count:0,kills:a.kills,matches:a.count}}).sort((a,b)=>b.average-a.average||b.kills-a.kills||String(a.nickname).localeCompare(String(b.nickname)));
   const index=rows.findIndex(x=>x.id===String(playerId));return index>=0?index+1:null;
- }catch(_){return null}
+ }catch(_){return undefined}
 }
 function setupPlayerCareerTabs(nickname,player){
   const root=document.querySelector('#mainWorkspacePanel .hltv-player-profile-page')||document.getElementById('mainWorkspacePanel');
@@ -18320,12 +18322,12 @@ function setupPlayerCareerTabs(nickname,player){
     Object.entries(panels).forEach(([key,panel])=>{if(panel)panel.hidden=key!==selected;});
     if(selected==='teams'&&!panels.teams?.dataset.loaded)loadPlayerCareerTeams(nickname,player,panels.teams);
   }));
-  loadPlayerCareerTeams(nickname,player,panels.teams);
 }
 async function loadPlayerCareerTeams(nickname,player,panel){
-  const host=panel?.querySelector('#playerCareerTeamsPanel');if(!host)return;
+  const host=panel?.querySelector('#playerCareerTeamsPanel');if(!host||panel.dataset.loading)return;
+  panel.dataset.loading='1';
   try{
-    const response=await mvpApiGet('/api/player-team-history?nickname='+encodeURIComponent(nickname));
+    const response=await csttProfileGet('/api/player-team-history?nickname='+encodeURIComponent(nickname));
     const rows=Array.isArray(response?.data)?response.data:[];
     const byTeam=new Map();
     for(const row of rows){
@@ -18356,12 +18358,22 @@ async function loadPlayerCareerTeams(nickname,player,panel){
       }
       openTeamProfile(team);
     }));
-  }catch(error){panel.dataset.loaded='1';host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю команд: '+esc(niceError(error))+'</div>';}
+  }catch(error){delete panel.dataset.loaded;host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю команд. <button class="btn" type="button">Повторить</button></div>';host.querySelector('button').onclick=()=>loadPlayerCareerTeams(nickname,player,panel);}
+  finally{delete panel.dataset.loading;}
 }
 
 const CSTT_EVP_MEDAL_URL='/assets/cstt-evp.webp';
 const CSTT_MVP_MEDAL_URL='/assets/cstt-mvp.webp';
 const csttEvpResultCache=new Map();
+let csttTournamentRowsCache=null,csttTournamentAwardScanCache=null;
+function csttTournamentCacheKey(){return String(activeSeasonYear)+':'+String(currentUser?.id||'guest');}
+function csttCachedTournamentRows(){
+  const key=csttTournamentCacheKey(),now=Date.now();
+  if(csttTournamentRowsCache?.key===key&&(csttTournamentRowsCache.pending||csttTournamentRowsCache.until>now))return csttTournamentRowsCache.promise;
+  const entry={key,pending:true,until:0,promise:null};csttTournamentRowsCache=entry;
+  entry.promise=csttProfileGet('/api/tournaments').then(rows=>{if(!Array.isArray(rows))throw new Error('Invalid tournament list');entry.until=Date.now()+30000;return rows;}).catch(error=>{if(csttTournamentRowsCache===entry)csttTournamentRowsCache=null;throw error;}).finally(()=>{entry.pending=false;});
+  return entry.promise;
+}
 function csttTournamentAwardStandings(result){
   if(result?.tournament?.event_status!=='completed'||!Array.isArray(result.stats))return [];
   const seen=new Set();
@@ -18375,29 +18387,39 @@ function csttTournamentAwardStandings(result){
   });
 }
 async function csttEvpEventResult(t){
-  const id=String(t.id),cached=csttEvpResultCache.get(id);
-  if(cached&&Date.now()-cached.time<30000)return cached.promise;
-  const promise=mvpApiGet('/api/tournament-results?tournament_id='+encodeURIComponent(id)+'&tournament_name='+encodeURIComponent(t.name||'')).catch(error=>{csttEvpResultCache.delete(id);console.warn('EVP tournament results unavailable',error);return null});
-  csttEvpResultCache.set(id,{time:Date.now(),promise});
-  return promise;
+  if(!t?.id)return null;
+  const id=String(t.id),key=csttTournamentCacheKey()+':'+id,cached=csttEvpResultCache.get(key);
+  if(cached&&(cached.pending||Date.now()-cached.time<30000))return cached.promise;
+  const entry={time:Date.now(),pending:true,promise:null};
+  entry.promise=csttProfileGet('/api/tournament-results?tournament_id='+encodeURIComponent(id)+'&tournament_name='+encodeURIComponent(t.name||'')).then(result=>{if(!result?.tournament)throw new Error('Invalid tournament result');entry.time=Date.now();return result;}).catch(error=>{if(csttEvpResultCache.get(key)===entry)csttEvpResultCache.delete(key);console.warn('EVP tournament results unavailable',error);return null;}).finally(()=>{entry.pending=false;});
+  csttEvpResultCache.set(key,entry);
+  return entry.promise;
 }
-async function csttLoadTournamentAwards(){
-  if(isFutureSeason()||isViewingHistoricalData())return [];
-  try{
-    const rows=await mvpApiGet('/api/tournaments');
-    const events=[...new Map((Array.isArray(rows)?rows:[]).filter(t=>t.id&&t.event_status==='completed').map(t=>[String(t.id),t])).values()];
-    const awarded=[];
-    for(let i=0;i<events.length;i+=4){
-      const batch=events.slice(i,i+4);
-      const results=await Promise.all(batch.map(csttEvpEventResult));
-      results.forEach((result,j)=>{
-        const t=batch[j];
-        csttTournamentAwardStandings(result).forEach(entry=>awarded.push({...entry,id:String(t.id),name:t.name||'Турнир',date:t.end_date||t.start_date||''}));
-      });
-    }
-    return awarded.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.name.localeCompare(b.name));
-  }catch(error){console.warn('Не удалось загрузить награды турниров',error);return []}
+function csttLoadTournamentAwardScan(){
+  if(isFutureSeason()||isViewingHistoricalData())return Promise.resolve({awarded:[],complete:true});
+  const key=csttTournamentCacheKey(),now=Date.now();
+  if(csttTournamentAwardScanCache?.key===key&&(csttTournamentAwardScanCache.pending||csttTournamentAwardScanCache.until>now))return csttTournamentAwardScanCache.promise;
+  const entry={key,pending:true,until:0,promise:null};csttTournamentAwardScanCache=entry;
+  entry.promise=(async()=>{
+    const awarded=[];let complete=true;
+    try{
+      const rows=await csttCachedTournamentRows();
+      const events=[...new Map(rows.filter(t=>t.id&&t.event_status==='completed').map(t=>[String(t.id),t])).values()];
+      for(let i=0;i<events.length;i+=4){
+        if(csttTournamentCacheKey()!==key){complete=false;break;}
+        const batch=events.slice(i,i+4),results=await Promise.all(batch.map(csttEvpEventResult));
+        results.forEach((result,j)=>{
+          if(!result){complete=false;return;}
+          const t=batch[j];csttTournamentAwardStandings(result).forEach(item=>awarded.push({...item,id:String(t.id),name:t.name||'Турнир',date:t.end_date||t.start_date||''}));
+        });
+      }
+    }catch(error){complete=false;console.warn('Не удалось загрузить награды турниров',error);}
+    if(complete)entry.until=Date.now()+30000;
+    return {awarded:awarded.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.name.localeCompare(b.name)),complete};
+  })().finally(()=>{entry.pending=false;if(!entry.until&&csttTournamentAwardScanCache===entry)csttTournamentAwardScanCache=null;});
+  return entry.promise;
 }
+async function csttLoadTournamentAwards(){return (await csttLoadTournamentAwardScan()).awarded;}
 function csttAwardMatchesPlayer(award,player){
   const p=award.player;
   return p.player_id!=null?player.id!=null&&String(p.player_id)===String(player.id):String(p.nickname||'').trim().toLowerCase()===String(player.nickname||'').trim().toLowerCase();
@@ -18422,17 +18444,43 @@ function csttOpenEvpAwards(awards,nickname,type='EVP'){
   dialog.showModal();
 }
 
+// Read-only profile requests have a deadline; mutation requests keep their existing behavior.
+async function csttProfileGet(path,ms=8000){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+  try{return (await mvpApiRequest(path,{method:'GET',signal:controller.signal})).data;}
+  finally{clearTimeout(timer);}
+}
+function csttProfileDeadline(promise,ms=8000){
+  let timer;
+  return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Сервер отвечает слишком долго.')),ms);})]).finally(()=>clearTimeout(timer));
+}
 async function openPlayerProfile(nickname,fallbackPhoto=''){
   nickname=String(nickname||'').trim();if(!nickname||nickname==='Игрок не указан')return;
   setMainNavActive('players',playerRoutePath(nickname));
   const fallback=fallbackPhoto||defaultPlayerPhoto(nickname);
-  showMainWorkspace(`<h2>Профиль игрока</h2><div class="help-empty">Загружаем статистику игрока…</div>`,true,'hltv-player-profile-page');
+  const nicknameKey=nickname.toLowerCase();
+  let player=isFutureSeason()?null:isViewingHistoricalData()?snapshotRows('players').find(row=>String(row.nickname||'').toLowerCase()===nicknameKey)||null:rosterPlayerDirectory.get(nicknameKey)||null;
+  // Show the real known identity immediately, without fabricated statistics or awards.
+  const preview=showMainWorkspace(`<section class="cstt-profile-preview" data-cstt-profile-preview>
+    <div class="cstt-profile-preview-identity"><img src="${esc(player?.photo_url||fallback||DEFAULT_PLAYER_AVATAR)}" alt=""><div><h2>${esc(player?.nickname||nickname)}</h2>${player?.real_name?`<p>${esc(player.real_name)}</p>`:''}<div class="cstt-profile-preview-state" role="status">Загружаем статистику игрока…</div></div></div>
+    <button class="btn" type="button" data-cstt-profile-back>Назад к рейтингу</button>
+  </section>`,true,'hltv-player-profile-page');
+  let view=preview?.querySelector('[data-cstt-profile-preview]');
+  if(!view)return;
+  const isCurrent=()=>Boolean(view?.isConnected&&!document.getElementById('mainWorkspace')?.classList.contains('hidden'));
+  view.querySelector('[data-cstt-profile-back]').onclick=closeMainWorkspace;
+  // A direct profile URL can release the startup curtain as soon as its header is available.
+  window.csttReleaseBoot?.();
   try{
-    let player;
-    if(isFutureSeason())player=null;
-    else if(isViewingHistoricalData())player=snapshotRows('players').find(row=>String(row.nickname||'').toLowerCase()===nickname.toLowerCase())||null;
-    else{player=[...rosterPlayerDirectory.values()].find(row=>String(row.nickname||'').toLowerCase()===nickname.toLowerCase())||null;if(!player){const allPlayers=await mvpApiGet('/api/players');player=(allPlayers||[]).find(row=>String(row.nickname||'').toLowerCase()===nickname.toLowerCase())||null;}}
+    if(!player&&!isFutureSeason()&&!isViewingHistoricalData()){
+      const allPlayers=await csttProfileGet('/api/players');
+      if(!isCurrent())return;
+      player=(Array.isArray(allPlayers)?allPlayers:[]).find(row=>String(row.nickname||'').toLowerCase()===nicknameKey)||null;
+      if(player)rosterPlayerDirectory.set(nicknameKey,player);
+    }
     let stats=[],history=[],trophies=[],prizeRows=[],mvpAwards=[];
+    let statsReady=true,trophiesReady=true,prizeReady=true,mvpReady=true;
+    const readMvp=()=>csttProfileDeadline(client.from('mvp_player_mvp_awards').select('id,award_year,tournament_name,tournament_id,trophy_name,trophy_image_url,description,awarded_at').eq('player_id',player.id).order('award_year',{ascending:false}).limit(20)).then(result=>{if(result.error)throw result.error;return result.data||[];});
     if(player){
       if(isViewingHistoricalData()){
         stats=snapshotRows('match_player_stats').filter(row=>String(row.player_id)===String(player.id)).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0)).slice(0,500);
@@ -18441,35 +18489,48 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         const ids=new Set(stats.map(row=>String(row.match_id)));
         const byId=new Map(snapshotRows('team_matches').filter(row=>ids.has(String(row.id))).map(row=>[String(row.id),row]));
         history=stats.map(st=>({...st,match:byId.get(String(st.match_id))})).filter(x=>x.match).sort((a,b)=>new Date(b.match.played_at||0)-new Date(a.match.played_at||0));
+        try{mvpAwards=await readMvp();}catch(error){mvpReady=false;console.warn('Player MVP awards unavailable',error);}
       }else{
-        const [matchRows,trophyRows,prizeRowsData]=await Promise.all([
-          mvpApiGet('/api/player-match-history?player_id='+encodeURIComponent(player.id)),
-          mvpApiGet('/api/player-trophies?player_id='+encodeURIComponent(player.id)),
-          mvpApiGet('/api/player-prize-money?player_id='+encodeURIComponent(player.id))
+        const id=encodeURIComponent(player.id);
+        const reads=await Promise.allSettled([
+          csttProfileGet('/api/player-match-history?player_id='+id),
+          csttProfileGet('/api/player-trophies?player_id='+id),
+          csttProfileGet('/api/player-prize-money?player_id='+id),
+          readMvp()
         ]);
-        stats=matchRows||[];
+        const rows=(result,label)=>{if(result.status==='fulfilled'&&Array.isArray(result.value))return result.value;console.warn('Player profile '+label+' unavailable',result.reason||'Invalid response');return null;};
+        const matchRows=rows(reads[0],'matches'),trophyRows=rows(reads[1],'trophies'),moneyRows=rows(reads[2],'prizes'),medals=rows(reads[3],'MVP');
+        statsReady=matchRows!==null;trophiesReady=trophyRows!==null;prizeReady=moneyRows!==null;mvpReady=medals!==null;
+        stats=matchRows||[];trophies=trophyRows||[];prizeRows=moneyRows||[];mvpAwards=medals||[];
         history=stats.filter(row=>row.match_id).map(row=>({...row,match:row})).sort((a,b)=>new Date(b.match.played_at||0)-new Date(a.match.played_at||0));
-        trophies=trophyRows||[];prizeRows=prizeRowsData||[];
       }
     }
-    if(player){const mvpResult=await client.from('mvp_player_mvp_awards').select('id,award_year,tournament_name,tournament_id,trophy_name,trophy_image_url,description,awarded_at').eq('player_id',player.id).order('award_year',{ascending:false}).limit(20);if(mvpResult.error)throw mvpResult.error;mvpAwards=mvpResult.data||[];}
-    const tournamentAwards=player?(await csttLoadTournamentAwards()).filter(a=>csttAwardMatchesPlayer(a,player)):[];
-    const evpAwards=tournamentAwards.filter(a=>a.type==='EVP'),autoMvpAwards=tournamentAwards.filter(a=>a.type==='MVP');
+    if(!isCurrent())return;
+    const coreIncomplete=!(statsReady&&trophiesReady&&prizeReady&&mvpReady);
+    let evpAwards=[],autoMvpAwards=[];
+    let awardStatus=player&&!isViewingHistoricalData()&&!isFutureSeason()?'loading':'complete';
     const tournamentPlaceByTrophyId=new Map(),tournamentPlayerRankByTrophyId=new Map();
-    if(player&&trophies.length&&!isViewingHistoricalData()&&!isFutureSeason()){
+    async function loadTrophyPlacements(){
+      if(!player||!trophies.length||isViewingHistoricalData()||isFutureSeason())return;
       try{
-        const tournamentRows=await mvpApiGet('/api/tournaments')||[];
+        const tournamentRows=await csttCachedTournamentRows();
         const tournamentForTrophy=new Map();
         trophies.forEach(t=>{if(!t.tournament_id)return;const tournament=(tournamentRows||[]).find(row=>String(row.id)===String(t.tournament_id));if(tournament)tournamentForTrophy.set(String(t.id),tournament);});
         const tournamentIds=[...new Set([...tournamentForTrophy.values()].map(row=>String(row.id)))].slice(0,40);
-        const tournamentResults=new Map(await Promise.all(tournamentIds.map(async id=>{try{return [id,await mvpApiGet('/api/tournament-results?tournament_id='+encodeURIComponent(id))]}catch(_){return [id,null]}})));
+        const tournamentResults=new Map();
+        for(let i=0;i<tournamentIds.length;i+=4){
+          if(!isCurrent())return;
+          const batch=tournamentIds.slice(i,i+4);
+          const entries=await Promise.all(batch.map(async id=>[id,await csttEvpEventResult(tournamentRows.find(t=>String(t.id)===id))]));
+          entries.forEach(([id,result])=>tournamentResults.set(id,result));
+        }
         trophies.forEach(t=>{const tournament=tournamentForTrophy.get(String(t.id));if(!tournament)return;const result=tournamentResults.get(String(tournament.id));const bracket=result?.tournament?.bracket_data||tournament.bracket_data||{};const placements=Array.isArray(bracket.placements)?bracket.placements:[];const roster=(result?.rosters||[]).find(row=>(row.player_id!=null&&String(row.player_id)===String(player.id))||String(row.player_nickname||'').trim().toLowerCase()===nickname.trim().toLowerCase());const teamId=roster?.team_id??t.team_id;const teamPlacement=placements.find(row=>String(row.team_id)===String(teamId));const teamRank=Number(teamPlacement?.place);if(Number.isInteger(teamRank)&&teamRank>0)tournamentPlaceByTrophyId.set(String(t.id),teamRank);const tournamentStats=Array.isArray(result?.stats)?result.stats:[];const playerRankIndex=tournamentStats.findIndex(row=>(row.player_id!=null&&String(row.player_id)===String(player.id))||String(row.nickname||'').trim().toLowerCase()===nickname.trim().toLowerCase());if(playerRankIndex>=0)tournamentPlayerRankByTrophyId.set(String(t.id),playerRankIndex+1);});
-      }catch(error){console.warn('Could not load player tournament placements',error)}
+      }catch(error){console.warn('Could not load player tournament placements',error);}
     }
     const photo=player?.photo_url||fallback,role=parsePlayerRoles(player?.role),avg=stats.length?stats.reduce((sum,x)=>sum+Number(x.kd||0),0)/stats.length:0,advancedStats=stats.filter(x=>x.adr!=null||x.kast!=null||x.rating!=null),avgAdr=stats.filter(x=>x.adr!=null).reduce((sum,x)=>sum+Number(x.adr),0)/Math.max(1,stats.filter(x=>x.adr!=null).length),avgKast=stats.filter(x=>x.kast!=null).reduce((sum,x)=>sum+Number(x.kast),0)/Math.max(1,stats.filter(x=>x.kast!=null).length),avgHltvRating=stats.filter(x=>x.rating!=null).reduce((sum,x)=>sum+Number(x.rating),0)/Math.max(1,stats.filter(x=>x.rating!=null).length);
     const kills=stats.reduce((sum,x)=>sum+Number(x.kills||0),0),deaths=stats.reduce((sum,x)=>sum+Number(x.deaths||0),0),assists=stats.reduce((sum,x)=>sum+Number(x.assists||0),0),overallKd=deaths>0?kills/deaths:(kills>0?null:0),csttRating=deaths>0?(kills+assists*0.35)/deaths:kills+assists*0.35,latest=history[0];
     const metricRows=[{label:'K/D',value:overallKd||0,display:overallKd===null?'—':overallKd.toFixed(2),max:2},{label:'Убийств за матч',value:stats.length?kills/stats.length:0,display:stats.length?(kills/stats.length).toFixed(1):'0.0',max:30},{label:'Ассистов за матч',value:stats.length?assists/stats.length:0,display:stats.length?(assists/stats.length).toFixed(1):'0.0',max:15},{label:'ADR',value:avgAdr,display:avgAdr.toFixed(1),max:150,available:stats.some(x=>x.adr!=null)},{label:'KAST',value:avgKast,display:avgKast.toFixed(1)+'%',max:100,available:stats.some(x=>x.kast!=null)},{label:'HLTV Rating',value:avgHltvRating,display:avgHltvRating.toFixed(2),max:2,available:stats.some(x=>x.rating!=null)},{label:'Opening kills / матч',value:stats.length?stats.reduce((sum,x)=>sum+Number(x.opening_kills||0),0)/stats.length:0,display:stats.length?(stats.reduce((sum,x)=>sum+Number(x.opening_kills||0),0)/stats.length).toFixed(1):'0.0',max:5,available:stats.some(x=>x.opening_kills!=null)}].filter(row=>row.available!==false);
-    const playerTopPosition=player?await getPlayerTopPosition(player.id):null;
+
     const careerRetired=Boolean(player?.retired_at||player?.is_retired||String(player?.contract_status||'').toLowerCase()==='retired');
     const team=careerRetired?null:player?(player.team_id!=null&&String(player.team_id).trim()?teams.find(t=>String(t.id)===String(player.team_id))||null:null):findPlayerTeam(nickname);
     const profileColor=/^#[0-9a-f]{6}$/i.test(String(team?.profile_color||''))?String(team.profile_color).toLowerCase():'#8295b4';
@@ -18483,8 +18544,16 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const teamLine=team?`<div class="player-hltv-detail-row"><span>Current team${player?.contract_status?` <small>(${esc(player.contract_status)})</small>`:''}</span><strong class="player-profile-teamline">${countryFlagMarkup(team.country_code,'team-country-flag')}${team.logo?`<img src="${esc(team.logo)}" alt="">`:`<span class="player-team-tag">${esc(team.tag||'CS2')}</span>`}<span>${esc(team.name)}</span>${isPlayerReserve(nickname,team)?'<small class="player-reserve-tag">RESERVE</small>':''}</strong></div>`:'<div class="player-hltv-detail-row"><span>Current team</span><strong>No team</strong></div>';
     // Роль показывается только графическим значком поверх фотографии, без текстовых ярлыков.
     const roleLine='';
+    function buildTrophyHtml(){
     const evpCard=csttTournamentAwardCard(evpAwards,'EVP'),autoMvpCard=csttTournamentAwardCard(autoMvpAwards,'MVP');
-    const trophyHtml=(trophies.length||evpAwards.length||autoMvpAwards.length)?`<div class="player-trophies">${autoMvpCard}${evpCard}${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';const mvpForThisCup=mvpAwards.some(a=>(t.tournament_id&&a.tournament_id&&String(a.tournament_id)===String(t.tournament_id))||(!a.tournament_id&&String(a.tournament_name||'').trim().toLocaleLowerCase()===String(t.tournament_name||'').trim().toLocaleLowerCase()));const teamTournamentRank=tournamentPlaceByTrophyId.get(String(t.id))||null;const tournamentRank=tournamentPlayerRankByTrophyId.get(String(t.id))||null;const isFeaturedTrophy=!!t.custom_trophy_is_featured;const isTournamentWinner=teamTournamentRank===1;const trophyLabel=[label,isTournamentWinner?'Победитель турнира':'',teamTournamentRank?'Команда: '+teamTournamentRank+' место':'',tournamentRank?'Игрок: TOP '+tournamentRank:'',mvpForThisCup?'MVP турнира':''].filter(Boolean).join(' · ');return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(trophyLabel)}" aria-label="${esc(trophyLabel)}" title="${esc(trophyLabel)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${isFeaturedTrophy?`<img class="player-trophy-award-badge player-trophy-featured-badge" src="${TROPHY_WINNER_BADGE_IMAGE}" alt="Главный кубок профиля">`:''}${tournamentRank===1?`<img class="player-trophy-rank-image" src="${TROPHY_MVP_BADGE_IMAGE}" alt="TOP 1 MVP турнира">`:tournamentRank?`<span class="player-trophy-rank" aria-label="TOP ${tournamentRank} турнира"><b>${tournamentRank}</b></span>`:''}${mvpForThisCup&&tournamentRank!==1?`<img class="player-trophy-award-badge player-trophy-mvp-badge" src="${TROPHY_MVP_BADGE_IMAGE}" alt="MVP турнира">`:''}${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'<div class="player-trophies-empty">Пока нет турнирных наград.</div>';
+    const markup=(trophies.length||evpAwards.length||autoMvpAwards.length)?`<div class="player-trophies">${autoMvpCard}${evpCard}${trophies.map(t=>{const place=Number(t.place),trophyName=t.custom_trophy_name||`${place} место`,label=[trophyName,t.tournament_name&&t.tournament_name!==trophyName?t.tournament_name:'',t.custom_trophy_description||''].filter(Boolean).join(' · ');const image=t.custom_trophy_image_url||TROPHY_IMAGES[place]||'';const mvpForThisCup=mvpAwards.some(a=>(t.tournament_id&&a.tournament_id&&String(a.tournament_id)===String(t.tournament_id))||(!a.tournament_id&&String(a.tournament_name||'').trim().toLocaleLowerCase()===String(t.tournament_name||'').trim().toLocaleLowerCase()));const teamTournamentRank=tournamentPlaceByTrophyId.get(String(t.id))||null;const tournamentRank=tournamentPlayerRankByTrophyId.get(String(t.id))||null;const isFeaturedTrophy=!!t.custom_trophy_is_featured;const isTournamentWinner=teamTournamentRank===1;const trophyLabel=[label,isTournamentWinner?'Победитель турнира':'',teamTournamentRank?'Команда: '+teamTournamentRank+' место':'',tournamentRank?'Игрок: TOP '+tournamentRank:'',mvpForThisCup?'MVP турнира':''].filter(Boolean).join(' · ');return `<div class="player-trophy ${t.tournament_id?'is-linked':'is-linked'}" tabindex="0" role="link" data-open-trophy-event="${esc(t.tournament_id||'')}" data-trophy-tournament-name="${esc(t.tournament_name||'')}" data-tooltip="${esc(trophyLabel)}" aria-label="${esc(trophyLabel)}" title="${esc(trophyLabel)}"><img src="${esc(image)}" alt="${esc(trophyName)}">${isFeaturedTrophy?`<img class="player-trophy-award-badge player-trophy-featured-badge" src="${TROPHY_WINNER_BADGE_IMAGE}" alt="Главный кубок профиля">`:''}${tournamentRank===1?`<img class="player-trophy-rank-image" src="${TROPHY_MVP_BADGE_IMAGE}" alt="TOP 1 MVP турнира">`:tournamentRank?`<span class="player-trophy-rank" aria-label="TOP ${tournamentRank} турнира"><b>${tournamentRank}</b></span>`:''}${mvpForThisCup&&tournamentRank!==1?`<img class="player-trophy-award-badge player-trophy-mvp-badge" src="${TROPHY_MVP_BADGE_IMAGE}" alt="MVP турнира">`:''}${can('manage_trophies')?`<button class="btn player-trophy-remove" type="button" data-delete-trophy="${t.id}" aria-label="Убрать награду">×</button>`:''}</div>`}).join('')}</div>`:'';
+      const notices=[];
+      if(!trophiesReady)notices.push('Кубки временно недоступны.');
+      if(awardStatus==='loading')notices.push('Дополнительные медали загружаются…');
+      if(awardStatus==='partial')notices.push('Часть медалей недоступна.');
+      const retry=awardStatus==='partial'?'<button class="btn" type="button" data-cstt-awards-retry>Повторить</button>':'';
+      return markup+(notices.length?'<div class="cstt-profile-award-status" role="status">'+esc(notices.join(' '))+' '+retry+'</div>':(!markup?'<div class="player-trophies-empty">Пока нет турнирных наград.</div>':''));
+    }
     const playerAwardsListHtml=trophies.length?`<section class="player-awards-list" aria-label="Награды игрока">
       <div class="player-awards-list-head"><strong>Награды и достижения</strong><span>${trophies.length} ${trophies.length===1?'награда':trophies.length<5?'награды':'наград'}</span></div>
       <div class="player-awards-list-items">${trophies.map(t=>{
@@ -18509,7 +18578,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const socialLinks=[['Twitch',player?.twitch_url,'twitch'],['Instagram',player?.instagram_url,'instagram'],['X',player?.x_url,'x'],['HLTV',player?.hltv_url,'hltv'],['FACEIT',faceitUrl,'faceit'],['Steam',steamUrl,'steam']].filter(item=>item[1]&&/^https:\/\//i.test(String(item[1])));
     const playerExternalLinks=socialLinks.length?`<div class="player-external-links player-hltv-social-links">${socialLinks.map(([label,url,kind])=>`<a class="player-external-link ${kind}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(label)}" aria-label="${esc(label)}">${kind==='twitch'?'<img src="https://cdn.simpleicons.org/twitch/FFFFFF" alt="Twitch">':kind==='instagram'?'<img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram">':kind==='x'?'<img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X">':kind==='hltv'?'<img src="https://cdn.discordapp.com/emojis/1156935471654522980.png" alt="HLTV">':kind==='faceit'?'<img src="https://i.imgur.com/zuarQiP.png" alt="FACEIT">':'<img src="https://i.imgur.com/GX8xlM9.png" alt="Steam">'}</a>`).join('')}</div>`:'';
     const faceitAdminValue=player?.faceit_profile_url||legacyFaceitUrl;
-    const playerRankHtml=player?`<div class="player-profile-rank">${playerTopPosition?`#${playerTopPosition} В ТОПЕ ИГРОКОВ`:'НЕ ВХОДИТ В ТОП ИГРОКОВ'}</div>`:'';
+    const playerRankHtml=player?'<div class="player-profile-rank" data-cstt-profile-rank>Рейтинг загружается…</div>':'';
     const effectiveFaceitElo=getEffectiveFaceitElo(player),effectiveFaceitLevel=getEffectiveFaceitLevel(player);
     const faceitEloHtml=player?`<div class="player-profile-stat faceit-elo-stat"><small>FACEIT ELO</small><strong>${effectiveFaceitElo.toLocaleString('ru-RU')}</strong><span class="faceit-level">LEVEL ${effectiveFaceitLevel}</span>${faceitBadgeMarkup(effectiveFaceitLevel)}</div>`:'';
     const playerAdminEditor=player&&can('manage_players')?`<div class="player-admin-editor">
@@ -18536,7 +18605,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     </div>`:'';
     const playerBanButton=player&&can('manage_bans')?`<button class="btn" id="togglePlayerBan" type="button">${player.is_banned?'Разблокировать игрока':'Заблокировать игрока'}</button>`:'';
     const bannedPlayerNotice=player?.is_banned?`<div class="notice" style="color:#a12b2b;font-weight:800">ИГРОК ЗАБЛОКИРОВАН · ${esc(player.ban_reason||'Причина не указана')}</div>`:'';
-    const profilePrizeMoney=player?.profile_prize_money!==null&&player?.profile_prize_money!==undefined&&player?.profile_prize_money!==''?Number(player.profile_prize_money):prizeTotal;
+    const profilePrizeMoney=player?.profile_prize_money!==null&&player?.profile_prize_money!==undefined&&player?.profile_prize_money!==''?Number(player.profile_prize_money):(prizeReady?prizeTotal:null);
     const top20Entries=String(player?.top20_history||'').split(',').map(part=>part.trim()).filter(Boolean).map(part=>{const match=part.match(/^(\d{1,2})\s*:\s*(\d{4})$/);return match?{rank:Number(match[1]),year:match[2]}:null;}).filter(Boolean);
     const top20Html=top20Entries.length?`<div class="player-hltv-detail-row"><span>Top 20</span><strong>${top20Entries.map(item=>`#${item.rank} ('${item.year.slice(-2)})`).join(', ')}</strong></div>`:'';
     const ageHtml=`<div class="player-hltv-detail-row"><span>Age</span><strong>${player?.age?esc(String(player.age)+' years'):'—'}</strong></div>`;
@@ -18556,6 +18625,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     </section>`;
     showMainWorkspace(`<div class="player-profile-content-grid">
       <div class="player-profile-main-column">
+        ${coreIncomplete?'<div class="notice cstt-profile-partial" role="status">Часть данных временно недоступна. <button class="btn" type="button" data-cstt-profile-retry>Повторить</button></div>':''}
         <div class="player-profile-layout player-profile-layout-hltv">
           <div class="player-profile-portrait"><div class="player-profile-markers">${roleMarker}</div><div class="player-profile-photo" style="--team-profile-color:${profileColor}">${portraitPattern}${countryMarker}${teamMarker}${avatar}${careerRetired?'<span class="cstt-career-retired-portrait" title="Карьера завершена">RETIRED</span>':''}<button class="player-hltv-stats-tab" id="playerStatsTabButton" type="button" aria-expanded="false" aria-controls="playerStatsTabPanel">Player stats</button></div></div>
           <div class="player-profile-info">
@@ -18563,7 +18633,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             ${ageHtml}
             ${careerRetired?'<div class="player-hltv-detail-row"><span>Статус карьеры</span><strong>Карьера завершена</strong></div>':''}
             ${teamLine}
-            <div class="player-hltv-detail-row"><span>Prize money (?)</span><strong>${formatPrizeMoney(profilePrizeMoney)}</strong></div>
+            <div class="player-hltv-detail-row"><span>Prize money (?)</span><strong>${profilePrizeMoney==null?'—':formatPrizeMoney(profilePrizeMoney)}</strong></div>
             <div class="player-hltv-detail-row player-hltv-achievements-row player-hltv-achievements-row-compact"><span>Player achievements</span><strong>${playerAchievementsHtml}</strong></div>
             ${top20Html}
             ${playerRankHtml}
@@ -18573,7 +18643,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
             ${(can('manage_players')||can('manage_trophies')||can('manage_bans'))?`<div class="player-profile-admin-actions">${roleEditor}${can('manage_trophies')?'<button class="btn" id="givePlayerTrophy" type="button">＋ Выдать кубок</button><button class="btn primary" id="givePlayerMvp" type="button">★ Выдать MVP</button>':''}${playerBanButton}</div>${playerAdminEditor}`:''}
           </div>
         </div>
-        <div class="player-hltv-awards-strip player-hltv-awards-strip-full">${trophyHtml}</div>
+        <div class="player-hltv-awards-strip player-hltv-awards-strip-full" data-cstt-profile-trophies>${buildTrophyHtml()}</div>
         <div class="player-career-tabs" id="playerCareerTabs" role="tablist" aria-label="Разделы профиля игрока">
           <button type="button" class="active" data-player-career-tab="info" role="tab" aria-selected="true">Info</button>
           <button type="button" data-player-career-tab="teams" role="tab" aria-selected="false">Teams</button>
@@ -18607,7 +18677,16 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       </div>
     </div>
     <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Назад к рейтингу</button></div>`,true,'hltv-player-profile-page');
+    view=document.querySelector('#mainWorkspacePanel .player-profile-content-grid');
+    if(!view)return;
     document.getElementById('mainWorkspacePanel').classList.add('player-profile-modal');
+    view.querySelector('[data-cstt-profile-retry]')?.addEventListener('click',()=>openPlayerProfile(nickname,photo));
+    if(!statsReady){
+      const summary=view.querySelector('.player-rating-summary'),rail=view.querySelector('.player-match-rail-list');
+      if(summary)summary.innerHTML='<div class="player-trophies-empty">Игровая статистика временно недоступна.</div>';
+      if(rail)rail.innerHTML='<div class="player-match-rail-empty">Не удалось загрузить матчи.</div>';
+    }
+    if(!prizeReady){const box=view.querySelector('.player-prize-money');if(box)box.innerHTML='<div class="player-trophies-empty">Записи призовых временно недоступны.</div>';}
     if(portraitPattern)csttApplyTeamRosterPattern(team,true);
     setupPlayerCareerTabs(nickname,player);
     document.querySelectorAll('#mainWorkspacePanel [data-open-match]').forEach(card=>{const open=()=>{const id=card.dataset.openMatch,m=data.find(x=>String(x.id)===id);if(!isViewingHistoricalData()&&m?.match_status==='scheduled'&&currentUser&&(admin||csttLobbyMatches.some(x=>x.id===id)))openCsttLobby(id);else openMatchDetail(id);};card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
@@ -18615,6 +18694,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     document.getElementById('closePlayerProfile').onclick=closeMainWorkspace;
     const playerStatsTabButton=document.getElementById('playerStatsTabButton');
     const playerStatsTabPanel=document.getElementById('playerStatsTabPanel');
+    if(!statsReady&&playerStatsTabButton){playerStatsTabButton.hidden=true;playerStatsTabButton.style.display='none';}
     const closePlayerStatsTab=document.getElementById('closePlayerStatsTab');
     const setPlayerStatsTab=visible=>{
       if(!playerStatsTabButton||!playerStatsTabPanel)return;
@@ -18798,8 +18878,9 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       await loadRosterPlayerDirectory();await loadTeams();await openPlayerProfile(nickname,photo);
     }}
     if(can('manage_bans')&&document.getElementById('togglePlayerBan')){document.getElementById('togglePlayerBan').onclick=async()=>{const next=!player.is_banned;const reason=next?(prompt('Причина блокировки игрока:','Подозрение на использование читов')||''):'';if(next&&!reason)return;const {error}=await client.rpc('admin_set_player_ban',{p_player_id:player.id,p_banned:next,p_reason:reason});if(error){alert('Не удалось изменить блокировку: '+niceError(error));return}await loadTeams();openPlayerProfile(nickname,photo)}}
-    document.querySelectorAll('[data-open-tournament-awards]').forEach(btn=>btn.addEventListener('click',()=>{const type=btn.dataset.openTournamentAwards;csttOpenEvpAwards(type==='MVP'?autoMvpAwards:evpAwards,nickname,type)}));
-    document.querySelectorAll('[data-open-trophy-event]').forEach(el=>{
+    function wireProfileAwards(host){
+    host.querySelectorAll('[data-open-tournament-awards]').forEach(btn=>btn.addEventListener('click',()=>{const type=btn.dataset.openTournamentAwards;csttOpenEvpAwards(type==='MVP'?autoMvpAwards:evpAwards,nickname,type)}));
+    host.querySelectorAll('[data-open-trophy-event]').forEach(el=>{
       const open=async()=>{
         let id=String(el.dataset.openTrophyEvent||'').trim();
         const name=String(el.dataset.trophyTournamentName||'').trim();
@@ -18823,13 +18904,59 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       el.onclick=event=>{if(event.target.closest('[data-delete-trophy]'))return;open();};
       el.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}};
     });
-    document.querySelectorAll('[data-open-mvp-top10]').forEach(btn=>btn.onclick=()=>{
+    host.querySelectorAll('[data-open-mvp-top10]').forEach(btn=>btn.onclick=()=>{
       /* MVP Champions opens the player MVP ranking panel, not the team ranking route. */
       openMvpTopTenPanel();
     });
-    document.querySelectorAll('[data-delete-trophy]').forEach(btn=>btn.onclick=async()=>{if(!can('manage_trophies')||!confirm('Убрать эту награду?'))return;const {error}=await client.from('player_trophies').delete().eq('id',btn.dataset.deleteTrophy);if(error){alert('Не удалось удалить награду: '+niceError(error));return}openPlayerProfile(nickname,photo)});
+    host.querySelectorAll('[data-delete-trophy]').forEach(btn=>btn.onclick=async()=>{if(!can('manage_trophies')||!confirm('Убрать эту награду?'))return;const {error}=await client.from('player_trophies').delete().eq('id',btn.dataset.deleteTrophy);if(error){alert('Не удалось удалить награду: '+niceError(error));return}openPlayerProfile(nickname,photo)});
+      host.querySelector('[data-cstt-awards-retry]')?.addEventListener('click',loadExtraAwards);
+    }
+    wireProfileAwards(view);
+    function repaintTrophies(){
+      if(!isCurrent())return;
+      const strip=view.querySelector('[data-cstt-profile-trophies]');if(!strip)return;
+      const scroll=strip.querySelector('.player-trophies')?.scrollLeft||0;
+      strip.innerHTML=buildTrophyHtml();
+      const scroller=strip.querySelector('.player-trophies');if(scroller)scroller.scrollLeft=scroll;
+      wireProfileAwards(strip);
+    }
+    let awardsLoading=false,awardsRequest=0;
+    async function loadExtraAwards(){
+      if(awardsLoading||!isCurrent()||!player||isViewingHistoricalData()||isFutureSeason())return;
+      const request=++awardsRequest;
+      awardsLoading=true;awardStatus='loading';repaintTrophies();
+      const pending=csttLoadTournamentAwardScan();
+      function applyScan(scan){
+        if(!isCurrent()||request!==awardsRequest)return;
+        const matching=scan.awarded.filter(a=>csttAwardMatchesPlayer(a,player));
+        evpAwards=matching.filter(a=>a.type==='EVP');autoMvpAwards=matching.filter(a=>a.type==='MVP');
+        awardStatus=scan.complete?'complete':'partial';
+        repaintTrophies();
+      }
+      try{applyScan(await csttProfileDeadline(pending,12000));}
+      catch(error){
+        awardStatus='partial';console.warn('Background tournament medals:',error);
+        // Keep the rest of the profile usable; late results still update this profile.
+        pending.then(applyScan,()=>{});
+        repaintTrophies();
+      }finally{awardsLoading=false;}
+    }
+    // These are enrichment only. They never hold the identity, match stats or direct trophies hostage.
+    if(player){
+      const rankEl=view.querySelector('[data-cstt-profile-rank]');
+      getPlayerTopPosition(player.id).then(pos=>{
+        if(isCurrent()&&rankEl?.isConnected)rankEl.textContent=pos===undefined?'Рейтинг временно недоступен':pos?'#'+pos+' В ТОПЕ ИГРОКОВ':'НЕ ВХОДИТ В ТОП ИГРОКОВ';
+      });
+      if(awardStatus==='loading')setTimeout(()=>{if(!isCurrent())return;loadExtraAwards();loadTrophyPlacements().then(repaintTrophies);},100);
+    }
     document.querySelectorAll('[data-delete-prize-money]').forEach(btn=>btn.onclick=async()=>{if(!admin||!adminUiEnabled||isSeasonReadOnly()||!confirm('Удалить эту запись о призовых?'))return;btn.disabled=true;const {error}=await client.from('player_prize_money').delete().eq('id',btn.dataset.deletePrizeMoney);if(error){alert('Не удалось удалить запись о призовых: '+niceError(error));btn.disabled=false;return}await openPlayerProfile(nickname,photo)});
-  }catch(err){showMainWorkspace(`<h2>Профиль игрока</h2><div class="help-empty">Не удалось загрузить профиль, статистику или награды. Проверь SQL-миграции игрока и матчей. Ошибка: ${esc(niceError(err))}</div><div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Закрыть</button></div>`,true);document.getElementById('closePlayerProfile').onclick=closeModal;}
+  }catch(err){
+    console.warn('Player profile:',err);
+    if(!isCurrent())return;
+    const status=view.querySelector('.cstt-profile-preview-state');
+    if(status){status.innerHTML='Не удалось загрузить профиль. <button class="btn" type="button" data-cstt-profile-retry>Повторить</button>';status.querySelector('button').onclick=()=>openPlayerProfile(nickname,fallback);}
+    else{const notice=document.createElement('div');notice.className='notice';notice.textContent='Не удалось полностью загрузить профиль. Открой его повторно.';view.prepend(notice);}
+  }
 }
 async function openMvpTopTenPanel(){
   modal('<div class="mvp-top10-panel"><div class="page-head"><div><div class="roster-heading">CSTT · MVP PLAYER RANKING</div><h2>ТОП-10 ИГРОКОВ САЙТА</h2><p class="page-intro">Те же показатели и сортировка CSTT Rating, что и в общем разделе «Топ игроков».</p></div><button class="btn" id="closeMvpTop10">Закрыть</button></div><div id="mvpTop10Rows" class="top-player-list"><div class="help-empty">Загружаем рейтинг…</div></div></div>',true);
@@ -19249,8 +19376,7 @@ async function loadTeams(){
   const locallyObservedMovement=calculateTeamRankMovement(ranksOnly(previousTeams),ranksOnly(loadedTeams));
   teams=loadedTeams;
   if(!teams.length && admin){const imported=await migrateLocalTeamsIfNeeded();if(imported){await loadRosterPlayerDirectory();await loadTeamRankMovements();applyInitialTeamExpansion();render();return}}
-  await loadRosterPlayerDirectory();
-  await loadTeamRankMovements();
+  await Promise.all([loadRosterPlayerDirectory(),loadTeamRankMovements()]);
   // Keep a same-session fallback for immediate feedback; persistent public history is loaded above.
   for(const [teamId,movement] of locallyObservedMovement){
     if(movement!==0)teamRankMovements.set(teamId,movement);
@@ -29293,4 +29419,17 @@ html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPane
 html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .roster-swipe-hint{display:none!important}
 html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .roster-heading{font-size:13px!important;margin-bottom:6px!important}
 html.cstt-phone-desktop body[data-theme][data-design] #rankingPanel #rankingPanelContent #teams .roster-footer .team-profile-btn{font-size:15px!important;min-height:34px!important}
+</style>
+
+
+<style id="cstt-profile-fast-preview">
+.cstt-profile-preview{display:grid;gap:14px;padding:12px;min-width:0}
+.cstt-profile-preview-identity{display:flex;align-items:center;gap:18px;padding:12px;border:1px solid var(--cstt-border,var(--line));border-radius:8px;background:var(--cstt-panel,var(--soft));min-width:0}
+.cstt-profile-preview-identity>img{width:clamp(74px,18vw,180px);aspect-ratio:1/1;object-fit:contain;object-position:center bottom;flex:none;border-radius:6px;background:var(--cstt-card,var(--soft))}
+.cstt-profile-preview-identity>div{min-width:0;overflow-wrap:anywhere}
+.cstt-profile-preview-identity h2{margin:0 0 6px;font-size:clamp(20px,3vw,32px);line-height:1.2}
+.cstt-profile-preview-state,.cstt-profile-award-status{font-size:13px;color:var(--cstt-secondary,var(--muted));line-height:1.5}
+.cstt-profile-preview>button{justify-self:start}
+.cstt-profile-award-status{padding:5px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cstt-profile-award-status .btn,.cstt-profile-partial .btn{min-height:28px;padding:3px 8px}
 </style>
