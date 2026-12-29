@@ -20220,6 +20220,7 @@ function parseAppRoute(){
   if(parts[0]==='ranking'&&parts.length===1)return {type:'ranking'};
   if(parts[0]==='awards'&&parts.length===1)return {type:'arena-awards'};
   if(parts[0]==='analytics'&&parts.length===1)return {type:'arena-analytics'};
+  if(parts[0]==='mini-games'&&(parts.length===1||(parts.length===2&&['rank','reaction','memory'].includes(parts[1]))))return {type:'arcade',mode:parts[1]||''};
   if(parts[0]==='random-squad'&&parts.length===1)return {type:'random-squad'};
   if(parts[0]==='teams'&&parts.length>=2){
     if(parts[3]==='matches')return {type:'team-matches',teamId:parts[1]};
@@ -20636,6 +20637,7 @@ async function renderAppRoute(){
     }
     if(route.type==='player-directory'){await openCsttPlayerDirectory(route.view);return;}
     if(route.type==='players'){await openTopPlayersCenter();return;}
+    if(route.type==='arcade'){openArcade(route.mode);return;}
     if(route.type==='random-squad'){await openCsttRandomSquad();return;}
     if(route.type==='match-detail'){await openMatchDetail(route.matchId);return;}
     if(route.type==='matches'){await openMatchesCenter();return;}
@@ -22464,16 +22466,165 @@ function closeCsttPlayerMenu(focus=false){
  const menu=document.getElementById('csttPlayerMenu'),trigger=document.querySelector('[data-main-nav="players"]');
  if(!menu)return;menu.hidden=true;trigger?.setAttribute('aria-expanded','false');if(focus)trigger?.focus();
 }
+function openArcade(mode=''){
+ closeModal();setMainNavActive('random-squad','/mini-games'+(mode?'/'+mode:''));
+ const t=csttCareerText;
+ const title=t('Мини-игры','Mini-games','Minispiele','Мініігри');
+ const ms=t('мс','ms','ms','мс'),play=t('Играть','Play','Spielen','Грати'),best=t('Личный рекорд','Personal best','Bestwert','Особистий рекорд');
+ const games={
+ rank:['lilac',t('Кто выше?','Higher rank','Wer steht höher?','Хто вище?'),t('10 раундов','10 rounds','10 Runden','10 раундів'),t('Выбери команду, которая выше в рейтинге CSTT.','Pick the team with the higher CSTT rank.','Wähle das höher platzierte Team im CSTT-Ranking.','Обери команду, що вище в рейтингу CSTT.'),'2,1,3'],
+ reaction:['mint',t('Тест реакции','Reaction test','Reaktionstest','Тест реакції'),t('5 попаданий','5 hits','5 Treffer','5 влучань'),t('Нажми на пять мишеней. За промах или фальстарт +500 мс к попытке.','Hit five targets. Misses and early taps add 500 ms each.','Triff fünf Ziele. Jeder Fehlklick kostet 500 ms.','Натисни на п’ять мішеней. За промах або фальстарт +500 мс.'),',,'],
+ memory:['peach',t('Найди пару','Memory cards','Paare finden','Знайди пару'),t('6 пар','6 pairs','6 Paare','6 пар'),t('Запомни логотипы и открой все пары как можно быстрее.','Match the team logos as fast as you can.','Finde alle Logo-Paare so schnell wie möglich.','Знайди всі пари логотипів якнайшвидше.'),',,♦']
+ };
+ const path='/api/arcade';
+ const user=currentUser?.id;
+ const key=g=>'cstt.games.v1.'+(user||'guest')+'.'+g;
+ function record(g){try{return JSON.parse(localStorage.getItem(key(g))||'null')}catch{return null}}
+ function fmt(g,n){if(n==null)return '—';if(g==='rank')return n+' / 10';if(g==='reaction')return n+' '+ms;return Math.floor(n/60000)+':'+String(Math.floor(n/1000)%60).padStart(2,'0')+'.'+String(n%1000).padStart(3,'0')}
+ const page=showMainWorkspace('<div id="arcade" data-no-translate></div>',true,'arcade-page');
+ const root=page.querySelector('#arcade');
+ const button=(act,label,c='')=>`<button type="button" class="${c}" data-action="${act}">${esc(label)}</button>`;
+ const bar=`<div class="ac-row"><div><div class="ac-label">CSTT &nbsp; / &nbsp; ARCADE</div><h1>${mode?games[mode][1]:title}</h1></div>${mode?button('back','← '+title):button('draft','CSTT Draft ↗')}</div>`;
+ const post=async data=>(await mvpApiRequest(path,{method:'POST',body:JSON.stringify(data)})).data;
+ let timer,frame,closed=false;
+ const alive=()=>!closed&&root.isConnected&&!page.parentElement.classList.contains('hidden');
+ function stop(){clearTimeout(timer);cancelAnimationFrame(frame);closed=true;observer.disconnect();document.removeEventListener('visibilitychange',pause)}
+ const observer=new MutationObserver(()=>{if(!alive())stop()});
+ observer.observe(page,{childList:true});observer.observe(page.parentElement,{attributes:true,attributeFilter:['class']});
+ root.onclick=e=>{
+  const a=e.target.closest('[data-action]')?.dataset.action;
+  if(!a)return;
+  if(a==='draft'){stop();openCsttRandomSquad()}
+  else if(a==='back'||Object.hasOwn(games,a)){stop();openArcade(a==='back'?'':a)}
+  else if(a==='start')begin();
+ };
+ const localOnly=t('Рекорд хранится в этом браузере. Войди до старта, чтобы попасть в топ.','Best saved in this browser. Sign in before playing to enter the leaderboard.','Rekord lokal gespeichert. Melde dich vor dem Start für die Bestenliste an.','Рекорд у цьому браузері. Увійди до старту для участі в топі.');
+ if(!mode){
+  root.innerHTML=bar+`<div class="ac-games">${Object.entries(games).map(([g,[color,name,hint,desc,art]],i)=>`<article class="ac-box" style="--tone:var(--${color})"><div class="ac-art"><small class="ac-label">0${i+1} / 03</small><div class="ac-icon ${g}" aria-hidden="true">${art.split(',').map(x=>'<i>'+x+'</i>').join('')}</div></div><div class="ac-copy"><div class="ac-label">${hint}</div><h2>${name}</h2><p>${desc}</p><div class="ac-row ac-foot"><div><small>${best}</small><br><b>${fmt(g,record(g))}</b></div>${button(g,play+' ↗','ac-go')}</div></div></article>`).join('')}</div><div class="ac-note">${user?t('Лучшие результаты на время попадают в общий топ.','Your best timed scores count towards the leaderboard.','Bestzeiten zählen für die Bestenliste.','Найкращі результати на час потрапляють у топ.'):localOnly}</div><div class="ac-boards">${['reaction','memory'].map(g=>`<div class="ac-box ac-copy" style="--tone:var(--${games[g][0]})"><div class="ac-row"><h2>${games[g][1]}</h2><span class="ac-label">TOP 3</span></div><div data-board="${g}">…</div></div>`).join('')}</div>`;
+  mvpApiGet(path).then(rows=>{
+   for(const g of ['reaction','memory'])root.querySelector(`[data-board="${g}"]`).innerHTML=rows.filter(x=>x.game===g).map((x,i)=>`<div class="ac-score"><strong>${i+1}</strong><span>${esc(x.username)}</span><b>${fmt(g,x.best)}</b></div>`).join('')||`<p>${t('Здесь появятся первые результаты.','Waiting for the first score.','Noch keine Ergebnisse.','Тут з’являться перші результати.')}</p>`;
+  }).catch(()=>root.querySelectorAll('[data-board]').forEach(x=>x.textContent=t('Топ временно недоступен','Leaderboard unavailable','Bestenliste nicht verfügbar','Топ недоступний')));
+  return;
+ }
+ const [tone,name,hint,desc]=games[mode];
+ root.innerHTML=bar+`<section class="ac-stage ac-box" style="--tone:var(--${tone})"></section>`;
+ const box=root.querySelector('section');
+ const intro=()=>box.innerHTML=`<div class="ac-copy"><span class="ac-label">${hint}</span><p>${desc}</p><div class="ac-number">${fmt(mode,record(mode))}</div><p>${best}</p>${button('start',t('Начать','Start','Start','Почати'),'ac-go')}</div>`;
+ intro();
+ const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const ranked=teams.filter(x=>!x.is_closed&&!x.is_banned&&getRoster(x).length).sort((a,b)=>b.points-a.points||a.id-b.id).map((x,i)=>({...x,place:i+1}));
+ function logo(x){return `<span class="ac-logo">${x.logo&&safeTournamentLogo(x.logo)?`<img alt="${esc(x.name)}" src="${esc(x.logo)}">`:esc((x.tag||x.name).slice(0,5))}</span>`}
+ root.addEventListener('error',e=>{if(e.target.matches('.ac-logo img'))e.target.replaceWith(document.createTextNode(e.target.alt.slice(0,5)))},true);
+ let start=0,attempt,running=false,loading=false;
+ function pause(){if(document.hidden&&running&&mode!=='rank'){running=false;clearTimeout(timer);cancelAnimationFrame(frame);intro()}}
+ document.addEventListener('visibilitychange',pause);
+ async function begin(){
+  if(loading||running||!alive())return;
+  if(mode!=='reaction'&&ranked.length<(mode==='memory'?6:5)){box.textContent=t('Недостаточно команд в рейтинге.','Not enough ranked teams.','Zu wenige Teams.','Недостатньо команд.');return}
+  loading=true;attempt=null;
+  if(user&&mode!=='rank'){
+   box.textContent='…';
+   try{attempt=(await Promise.race([post({game:mode,action:'start'}),new Promise(resolve=>setTimeout(resolve,3000))]))?.attempt}catch{}
+  }
+  loading=false;
+  if(!alive()||document.hidden){intro();return}
+  running=true;start=performance.now();
+  if(mode==='rank')quiz();else if(mode==='reaction')reaction();else memory();
+ }
+ function finish(score,details=''){
+  if(!running||!alive())return;
+  running=false;clearTimeout(timer);cancelAnimationFrame(frame);
+  const old=record(mode),improved=old==null||(mode==='rank'?score>old:score<old);
+  if(improved)try{localStorage.setItem(key(mode),JSON.stringify(score))}catch{}
+  box.innerHTML=`<div class="ac-copy"><span class="ac-label">${improved?t('Новый рекорд','New best','Neuer Rekord','Новий рекорд'):hint}</span><div class="ac-number">${fmt(mode,score)}</div><p>${details}</p><p>${best} · ${fmt(mode,record(mode))}</p>${button('start',t('Ещё раз','Play again','Nochmal','Ще раз'),'ac-go')}<p role="status"></p></div>`;
+  const status=box.querySelector('[role=status]');
+  if(mode==='rank')return;
+  const offline=t('Только локальный результат','Local result only','Nur lokales Ergebnis','Лише локальний результат');
+  if(!attempt){status.textContent=user?offline:localOnly;return}
+  status.textContent='…';
+  post({action:'finish',game:mode,score,attempt,elapsed:mode==='memory'?score:Math.round(performance.now()-start)}).then(data=>{status.textContent='CSTT · '+best+' · '+fmt(mode,data.best)}).catch(()=>status.textContent=offline);
+ }
+ function quiz(){
+  const pool=shuffle([...ranked]).slice(0,22),pairs=[];
+  for(const [i,x] of pool.entries())for(const y of pool.slice(i+1))pairs.push(shuffle([x,y]));
+  shuffle(pairs);let round=0,score=0;
+  function next(){
+   if(round===10){finish(score);return}
+   const pair=pairs[round++];
+   box.innerHTML=`<div class="ac-row"><span class="ac-label">${round} / 10</span><strong>✓ ${score}</strong></div><p>${desc}</p><div class="ac-pick">${pair.map(x=>`<button type="button">${logo(x)}${esc(x.name)}</button>`).join('')}</div><div class="ac-follow"></div>`;
+   const buttons=[...box.querySelectorAll('button')];
+   buttons.forEach((b,i)=>b.onclick=()=>{
+    if(b.disabled)return;
+    const winner=pair[0].place<pair[1].place?0:1;
+    if(i===winner)score++;
+    buttons.forEach((el,j)=>{el.disabled=true;el.classList.add(j===winner?'correct':'wrong');el.insertAdjacentHTML('beforeend',`<small>${j===winner?'✓ ':''}#${pair[j].place} · ${Number(pair[j].points)} pts</small>`)});
+    const follow=box.querySelector('.ac-follow');follow.innerHTML=button('next',t('Далее','Next','Weiter','Далі')+' →','ac-go');follow.firstChild.onclick=next;
+   });
+  }
+  next()
+ }
+ function reaction(){
+  const times=[];let penalty=0,shown=0;
+  box.innerHTML=`<div class="ac-row"><b>0 / 5</b><span class="ac-label">0 ${ms}</span></div><div class="ac-field"></div><p>${desc}</p>`;
+  const field=box.querySelector('.ac-field'),label=box.querySelector('.ac-label');
+  function wait(){
+   shown=0;field.textContent=t('Жди мишень…','Wait…','Warte…','Чекай…');
+   timer=setTimeout(()=>{
+    if(!alive()||!running)return;
+    const target=document.createElement('button');target.className='ac-target';target.type='button';target.setAttribute('aria-label',t('Цель','Target','Ziel','Ціль'));
+    target.style.left=6+Math.random()*(field.clientWidth-70)+'px';target.style.top=6+Math.random()*(field.clientHeight-70)+'px';
+    field.replaceChildren(target);shown=performance.now();
+   },400+Math.random()*1000)
+  }
+  field.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   if(!shown||!e.target.matches('.ac-target')){penalty+=500;label.textContent='+'+penalty+' '+ms;return}
+   times.push(Math.round(performance.now()-shown)+penalty);penalty=0;
+   box.querySelector('b').textContent=times.length+' / 5';label.textContent=times.at(-1)+' '+ms;
+   if(times.length===5)finish(Math.round(times.reduce((a,b)=>a+b)/5),times.join(' · ')+' '+ms);else wait()
+  };
+  wait()
+ }
+ function memory(){
+  let pool=shuffle([...ranked]),used=new Set();
+  const picks=pool.filter(x=>x.logo&&safeTournamentLogo(x.logo)&&!used.has(x.logo)&&used.add(x.logo)).slice(0,6);
+  for(const x of pool)if(picks.length<6&&!picks.includes(x))picks.push({...x,logo:''});
+  const deck=shuffle([...picks,...picks]);
+  box.innerHTML=`<div class="ac-row"><b>0 / 6</b><span class="ac-label"></span></div><div class="ac-grid">${deck.map((x,i)=>`<button type="button" aria-label="${i+1}">CSTT</button>`).join('')}</div><p>${desc}</p>`;
+  const clock=box.querySelector('.ac-label');let first=null,locked=false,count=0,moves=0;
+  function tick(){if(!alive()||!running)return;clock.textContent=fmt(mode,Math.floor(performance.now()-start));frame=requestAnimationFrame(tick)}
+  tick();
+  box.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{
+   if(locked||el.disabled||first?.i===i)return;
+   el.innerHTML=logo(deck[i]);el.classList.add('flipped');el.setAttribute('aria-label',deck[i].name);
+   if(!first){first={el,i};return}
+   moves++;
+   const pair=[first,{el,i}];first=null;
+   if(deck[pair[0].i]===deck[i]){
+    pair.forEach(p=>{p.el.disabled=true;p.el.classList.add('solved')});
+    box.querySelector('b').textContent=++count+' / 6';
+    if(count===6)finish(Math.round(performance.now()-start),t('Ходы','Moves','Züge','Ходи')+' · '+moves)
+   }else{
+    locked=true;timer=setTimeout(()=>{pair.forEach(p=>{p.el.textContent='CSTT';p.el.setAttribute('aria-label',p.i+1);p.el.classList.remove('flipped')});locked=false},650)
+   }
+  })
+ }
+}
+function arcadeLinks(){
+ const t=csttCareerText;
+ return [['',t('Все мини-игры','All mini-games','Alle Minispiele','Усі мініігри')],['rank',t('Кто выше?','Higher rank','Wer steht höher?','Хто вище?')],['reaction',t('Тест реакции','Reaction test','Reaktionstest','Тест реакції')],['memory',t('Найди пару','Memory cards','Paare finden','Знайди пару')],['draft','CSTT Draft']];
+}
+function launchArcade(g){if(g==='draft')openCsttRandomSquad();else openArcade(g)}
 function toggleMiniGames(trigger){
  let menu=document.getElementById('miniGamesMenu');
  if(!menu){
    menu=document.createElement('div');
    menu.id='miniGamesMenu';menu.className='cstt-player-menu';menu.hidden=true;
    menu.setAttribute('role','menu');menu.setAttribute('data-no-translate','');
-   menu.innerHTML='<button role="menuitem" type="button">CSTT Draft</button>';
+
    document.body.append(menu);
    const hide=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};
-   menu.querySelector('button').onclick=()=>{hide();openCsttRandomSquad()};
+   menu.onclick=e=>{const b=e.target.closest('button');if(b){hide();launchArcade(b.dataset.game)}};
    menu.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();hide();trigger.focus({preventScroll:true})}};
    const outside=e=>{if(!menu.hidden&&!menu.contains(e.target)&&!trigger.contains(e.target))hide()};
    document.addEventListener('pointerdown',outside);
@@ -22485,6 +22636,7 @@ function toggleMiniGames(trigger){
  menu.hidden=!menu.hidden;
  trigger.setAttribute('aria-expanded',String(!menu.hidden));
  if(menu.hidden)return;
+ menu.innerHTML=arcadeLinks().map(([g,n])=>'<button type="button" role="menuitem" data-game="'+g+'">'+esc(n)+'</button>').join('');
  const r=trigger.getBoundingClientRect();
  menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';
  menu.style.top=Math.max(8,r.bottom+menu.offsetHeight+12>innerHeight?r.top-menu.offsetHeight-5:r.bottom+5)+'px';
@@ -29652,7 +29804,7 @@ function fill(){
  for(const t of roster){if(seen.size>=10)break;for(const n of [...getRoster(t),...getReserveRoster(t)]){if(n&&matches(n)&&!seen.has(n)&&seen.size<10){seen.add(n);item(n,t.name,()=>location.assign(playerRoutePath(n)))}}}
  }
  for(const b of links.sort((a,b)=>Number(b.hasAttribute('data-extra'))-Number(a.hasAttribute('data-extra')))){
- if(b.dataset.mainNav==='random-squad' && (matches('CSTT Draft')||matches(b.textContent))){item('CSTT Draft',b.textContent.replace(' ▾',''),()=>openCsttRandomSquad());continue}
+ if(b.dataset.mainNav==='random-squad'){for(const [g,n] of arcadeLinks())if(matches(n)||matches(b.textContent))item(n,b.textContent.replace(' ▾',''),()=>launchArcade(g));continue}
  if(matches(b.textContent))item(b.textContent.trim(),'↗',()=>b.click())
  }
  list.replaceChildren(frag);if(!list.childElementCount)list.textContent=csttArenaText('Ничего не найдено','No results','Keine Treffer','Нічого не знайдено');list.scrollTop=0
@@ -29685,4 +29837,70 @@ body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel.c
 body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel.cstt-home-workspace .cstt-home-news-list a{font:600 14px/1.45 system-ui!important;padding:14px!important}
 body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-layout{padding-bottom:0!important}
 body[data-theme][data-design] #rankingPanel #mainWorkspace #mainWorkspacePanel.cstt-home-workspace .cstt-hltv-grid{align-items:start!important}
+</style><style>
+#arcade{--mint:#63f1d0;--peach:#ffb37d;--lilac:#b8a2ff;--edge:#ffffff19;color:#f5f7ff;background:#0d1420;border-radius:16px;padding:clamp(12px,2vw,28px);font:500 14px/1.5 system-ui,sans-serif;text-align:left;isolation:isolate;container-type:inline-size}
+#arcade *{box-sizing:border-box}
+#arcade :is(h1,h2,p){margin:0;color:inherit;line-height:1.2;letter-spacing:-.025em;text-transform:none}
+#arcade h1{font-size:clamp(24px,3vw,34px);font-weight:850}
+#arcade h2{font-size:clamp(19px,2vw,25px);font-weight:800}
+#arcade p{color:#b6c1d5;font-size:14px;line-height:1.55;letter-spacing:0}
+#arcade button{appearance:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;background:#ffffff09;padding:11px 16px;border:1px solid var(--edge);border-radius:11px;font:700 14px/1.2 system-ui;min-height:42px;width:auto;gap:8px;transition:background .16s,transform .16s}
+#arcade button:focus-visible{outline:2px solid white;outline-offset:2px}
+#arcade button:hover:not(:disabled){background:#ffffff18;transform:translateY(-2px)}
+#arcade button:disabled{cursor:default}
+#arcade .ac-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#arcade .ac-label{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--tone,#8cb7ea);font-weight:850}
+#arcade .ac-games,#arcade .ac-boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,20px);margin-top:22px}
+#arcade .ac-boards{grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0 0}
+#arcade .ac-box{background:linear-gradient(145deg,color-mix(in srgb,var(--tone) 8%,#151d2b),#131b29 80%);border:1px solid var(--edge);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+#arcade .ac-art{height:clamp(164px,19cqw,248px);background:radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--tone) 23%,transparent),transparent 65%),repeating-radial-gradient(circle,#ffffff0e 0 1px,transparent 1.5px 48px),#05091355;position:relative;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--edge)}
+#arcade .ac-art:before{content:"";position:absolute;inset:0;background:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(transparent,#000)}
+#arcade .ac-art small{position:absolute;top:15px;left:19px}
+#arcade .ac-icon{position:relative;width:170px;height:130px;transition:transform .35s;filter:drop-shadow(0 13px 10px #05081866)}
+#arcade .ac-box:hover .ac-icon{transform:translateY(-5px) rotate(3deg)}
+#arcade .ac-icon i{position:absolute;display:grid;place-items:center;font:900 26px system-ui;color:#402f81;box-shadow:inset 2px 3px 4px #ffffff90,inset -4px -5px 9px #0002,0 6px 0 #54479a,0 9px 10px #0004}
+#arcade .rank i{width:50px;height:61px;bottom:8px;left:4px;background:linear-gradient(130deg,#dcd4ff,#8774df);border-radius:9px;transform:rotate(-7deg)}
+#arcade .rank i:nth-child(2){left:59px;bottom:15px;height:95px;background:linear-gradient(120deg,white,#b7a3ff)}
+#arcade .rank i:nth-child(2):before{content:"✦";position:absolute;top:-35px;color:#fff;text-shadow:0 0 15px var(--tone)}
+#arcade .rank i:last-child{left:115px;height:46px;bottom:21px}
+#arcade .reaction i{width:90px;height:90px;left:40px;top:22px;border-radius:50%;background:radial-gradient(circle at 30% 23%,white,#7fffe5 19%,#22d9ba 60%,#008779);box-shadow:inset 0 0 6px #fff,0 0 32px #42ffd852}
+#arcade .reaction i:first-child{width:32px;height:32px;left:0;top:90px;opacity:.63}
+#arcade .reaction i:last-child{width:40px;height:40px;left:132px;top:4px;opacity:.82}
+#arcade .memory i{width:80px;height:114px;left:46px;top:6px;border-radius:12px;background:linear-gradient(140deg,#ffeac2,#fb975c);box-shadow:inset 0 0 0 4px #fff5,0 4px 0 #98573e,0 7px 12px #0004;transform:rotate(7deg);color:#893e31;font-size:40px}
+#arcade .memory i:first-child,#arcade .memory i:nth-child(2){transform:translate(-32px,9px) rotate(-25deg);background:linear-gradient(135deg,#d89061,#542e34)}
+#arcade .memory i:nth-child(2){transform:translate(31px,9px) rotate(28deg)}
+#arcade .ac-copy{padding:clamp(14px,1.7vw,23px);display:flex;flex-direction:column;gap:10px;flex:1}
+#arcade .ac-copy p{margin-bottom:10px;flex:1}
+#arcade .ac-foot,#arcade .ac-score{border-top:1px solid var(--edge);padding-top:15px;font-variant-numeric:tabular-nums}
+#arcade .ac-foot small{display:block;color:#a6b1c6}
+#arcade .ac-go,#arcade .ac-go:hover{color:#101522;background:linear-gradient(115deg,#ffffff65,transparent),var(--tone);border:0}
+#arcade .ac-score{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:11px 0;align-items:center}
+#arcade .ac-score span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#arcade .ac-score b,#arcade .ac-number{color:var(--tone)}
+#arcade .ac-score strong{background:#ffffff0b;text-align:center;border-radius:6px}
+#arcade .ac-score:nth-child(2) strong{background:var(--tone);color:#101522}
+#arcade .ac-note{font-size:12px;text-align:center;color:#a6b1c6;margin-top:16px}
+#arcade .ac-stage{max-width:820px;margin:22px auto 0;text-align:center;padding:clamp(12px,2vw,28px)}
+#arcade .ac-number{font:bold clamp(36px,6vw,68px)/1.2 system-ui;letter-spacing:-.04em;margin:20px auto}
+#arcade .ac-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px auto;width:100%;max-width:530px}
+#arcade .ac-grid button{aspect-ratio:1.15;padding:6px;min-width:0;font:900 italic clamp(14px,2vw,24px) system-ui;color:var(--tone);background:linear-gradient(145deg,#49363a,#211f2c);touch-action:manipulation}
+#arcade .ac-grid .flipped{background:#27384d;transform:rotateY(360deg);border-color:#ffffff60}
+#arcade .ac-grid .solved{background:#143334;border-color:#51e1bd80}
+#arcade .ac-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+#arcade .ac-pick button{flex-direction:column;min-width:0;overflow-wrap:anywhere;padding:24px 6px;min-height:180px;font-size:clamp(14px,2vw,21px)}
+#arcade .ac-pick .correct{border-color:var(--mint);background:#173737}
+#arcade .ac-pick .wrong{border-color:#ff738a;background:#38202b}
+#arcade .ac-logo{display:flex;align-items:center;justify-content:center;max-width:100%;height:62px;min-height:0;overflow:hidden}
+#arcade .ac-logo img{height:100%;max-width:100%;object-fit:contain}
+#arcade .ac-grid .ac-logo{height:80%;width:80%}
+#arcade .ac-field{position:relative;margin:15px 0;height:clamp(240px,45vh,410px);border:1px solid var(--edge);background:radial-gradient(ellipse,#16373b,#0d1623);border-radius:14px;display:grid;place-items:center;user-select:none;touch-action:manipulation}
+#arcade .ac-target,#arcade .ac-target:hover:not(:disabled){position:absolute;border-radius:100%;background:radial-gradient(circle at 32% 26%,#fff,#7affe1 23%,#10cca6 72%);box-shadow:0 0 22px #36ffbe66;width:58px;height:58px;border:2px solid #afffee;transform:none;padding:0;touch-action:manipulation}
+@container(max-width:740px){#arcade .ac-games,#arcade .ac-boards{grid-template-columns:1fr}#arcade .ac-art{height:165px}#arcade .ac-grid{gap:6px}#arcade .ac-copy p{margin-bottom:0}}
+@media(prefers-reduced-motion:reduce){#arcade *{transition:none!important}}
+#miniGamesMenu [data-game=""]{color:#ffb778;border-bottom:1px solid #879db933}
+#arcade .ac-grid button{width:100%;height:auto;overflow:hidden}
+#arcade .ac-grid button .ac-logo{height:clamp(28px,11cqw,76px)}
+#arcade .ac-grid button img{width:100%;object-fit:contain}
+#arcade .ac-copy{min-width:0}
+#arcade .ac-copy .ac-foot small{display:inline}
 </style>
