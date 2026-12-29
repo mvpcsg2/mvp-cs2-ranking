@@ -29510,11 +29510,24 @@ html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop #onlineUsersPanel{right:0!important;left:auto!important}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.topright{order:4!important;flex:none!important;flex-flow:row nowrap!important;align-items:center!important;width:auto!important;gap:8px!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop #loginBtn{width:auto!important;max-width:155px!important;padding:7px 12px!important;font:700 12px/1.2 system-ui!important;border:0!important;background:#ffab60!important;color:#111a24!important;border-radius:6px!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav>.arena-primary,html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav>.arena-secondary{display:flex!important;align-items:stretch;width:max-content;min-width:100%;height:100%;gap:0}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav:has(>.arena-primary){display:grid!important;grid-template-rows:39px 33px!important;grid-template-columns:max-content!important;justify-content:start!important;min-width:0!important;padding:0!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop:has(.arena-primary){height:74px!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav>.arena-secondary{border-top:1px solid #ffffff0f}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav>:is(.arena-primary,.arena-secondary)>.nav-btn:not(.hidden){display:inline-flex!important;align-items:center!important;flex:none!important;height:100%!important;min-height:0!important;min-width:0!important;padding:0 clamp(6px,.75vw,14px)!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav>.arena-secondary>.nav-btn:not(.hidden){font:550 clamp(11px,.88vw,13px)/1.2 system-ui!important;color:#a6bad1!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav>.arena-secondary>.nav-btn:is(:hover,.active,[aria-current=page]){color:#ffb675!important}
+@media(max-width:1150px){
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav>:is(.arena-primary,.arena-secondary)>.nav-btn:not(.hidden){font-size:11px!important;padding:0 5px!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop #arenaMenu{font-size:0;gap:0;padding:8px}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop #loginBtn{max-width:106px!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop .cstt-esports-brand strong{display:none!important}
+}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav{order:1!important;align-items:stretch!important;flex-flow:row nowrap!important;flex:1 1 auto!important;gap:0!important;height:100%!important;margin:0!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav .nav-btn{width:auto!important;margin:0!important;justify-content:center!important;white-space:nowrap!important;padding:0 clamp(7px,.8vw,15px)!important;gap:3px!important;background:transparent!important;color:#b9c9dc!important;border:0!important;box-shadow:none!important;border-radius:0!important;font:650 clamp(12px,.94vw,14px)/1.2 system-ui!important}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav .nav-btn::before{display:none!important}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav .nav-btn:is([aria-current=page],.active,:hover){box-shadow:inset 0 -3px #ffa55b!important;color:#fff!important;background:linear-gradient(transparent,#f58b3012)!important}
-html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav .nav-btn[data-extra],html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav .nav-btn.hidden{display:none!important}
+html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop>.main-nav .nav-btn.hidden{display:none!important}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop #arenaMenu{display:flex;align-items:center;order:2;flex:none;gap:7px;background:#1a293a;color:#cddced;font:600 13px system-ui;padding:9px 13px;border:1px solid #334259;border-radius:6px;cursor:pointer}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] header.top#arenaTop #arenaMenu:hover{color:white;border-color:#8194ab}
 html.mvp-esports-2 body[data-theme][data-design][data-arena] #csttMusicFab{left:16px!important}
@@ -29579,8 +29592,22 @@ document.body.appendChild(modal);
 const input=modal.querySelector('input'),list=modal.querySelector('#arenaList');
 menu.type='button';menu.id='arenaMenu';menu.setAttribute('data-no-translate','');menu.setAttribute('aria-haspopup','dialog');menu.setAttribute('aria-controls',modal.id);
 let wide=matchMedia('(min-width:981px)');
-function place(){if(wide.matches)header.insertBefore(menu,header.querySelector('.topright'));else nav.append(menu)}
-function local(){const label=csttArenaText('Ещё','More','Mehr','Ще');
+const firstRow=document.createElement('div'),secondRow=document.createElement('div');
+firstRow.style.display=secondRow.style.display='contents';
+firstRow.className='arena-primary';secondRow.className='arena-secondary';
+function place(){
+ if(wide.matches){
+   header.insertBefore(menu,header.querySelector('.topright'));
+   if(document.documentElement.classList.contains('mvp-esports-2')){
+     nav.append(firstRow,secondRow);
+     for(const b of all)(b.hasAttribute('data-extra')?secondRow:firstRow).append(b);
+   }
+ }else{
+   if(firstRow.parentNode){nav.append(...all);firstRow.remove();secondRow.remove()}
+   nav.append(menu)
+ }
+}
+function local(){const label=csttArenaText('Поиск','Search','Suche','Пошук');
 menu.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>'+label;
 input.placeholder=csttArenaText('Поиск команд, игроков и разделов','Search teams, players and pages','Teams, Spieler und Seiten suchen','Пошук команд, гравців і розділів');
 for(const el of [input,modal])el.setAttribute('aria-label',input.placeholder);
