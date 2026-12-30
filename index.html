@@ -29960,3 +29960,49 @@ html body .cstt-tier-tag.tier-1{background:#493626;-webkit-text-fill-color:#ffc5
 html body .cstt-tier-tag.tier-3{background:#16413e;-webkit-text-fill-color:#80ebd7}
 @media(min-width:850px){html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters:has(#csttTierFilter){grid-template-columns:1.3fr 1fr .75fr 1.15fr!important}}
 </style>
+<style id="cstt-translucent-panels">
+/* Layered important backgrounds take precedence over the older per-page skins. */
+@layer csttSurfaces {
+  body {
+    --cstt-base: rgba(18,30,44,.56);
+    --cstt-box: rgba(29,48,68,.65);
+    --cstt-nav: rgba(14,24,35,.94);
+  }
+  html:not(.mvp-esports-2) body[data-theme="day"] {
+    --cstt-base: rgba(245,249,253,.74);
+    --cstt-box: rgba(255,255,255,.77);
+    --cstt-nav: rgba(255,255,255,.95);
+  }
+  #rankingPanel, #mainWorkspacePanel {
+    background: var(--cstt-base) !important;
+  }
+  /* Use a single backing surface, including when switching routes in place. */
+  #rankingPanel:has(> #mainWorkspace:not(.hidden)), #mainWorkspace,
+  #rankingPanelContent, #rankDeck,
+  #mainWorkspacePanel :is(.cstt-hltv-page,.cstt-hltv-layout,.cstt-hltv-grid,.cstt-hltv-left,.cstt-hltv-right,.cstt-hltv-center,.cstt-squad-shell,.team-profile-view,.player-profile-view),
+  .cstt-home-news-panel .cstt-hltv-newslist {
+    background: transparent !important;
+  }
+  .season-rail-section, .news-rail-section, #topicRail, .site-brand-bar,
+  .site-footer .foot-wrap, .admin-bar, #mainWorkspacePanel > .panel,
+  #mainWorkspacePanel :is(.cstt-hltv-side-box,.cstt-home-news-panel,.cstt-hltv-newslist,.cstt-teamhub-directory,.cstt-teamhub-guest) {
+    background: var(--cstt-box) !important;
+  }
+  header.top#arenaTop { background:var(--cstt-nav) !important; }
+  #csttOnAir {
+    position:relative;
+    isolation:isolate;
+    background:radial-gradient(ellipse at 29% 124%,#30638b77,transparent 58%),rgba(15,27,41,.74) !important;
+  }
+  #csttOnAir::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    border-radius:inherit;
+    pointer-events:none;
+    background:url('/assets/lobby-maps/mirage.webp') center 43%/cover;
+    opacity:.085;
+  }
+}
+</style>
