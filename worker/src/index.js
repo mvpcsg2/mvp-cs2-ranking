@@ -51,6 +51,40 @@ function getCors(request, env) {
     : {};
 }
 
+// One Berlin calendar day per settlement. Claim and changes commit together.
+// Schema: CREATE TABLE public.cstt_roster_days (day date PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
+async function settleRosterPoints(env) {
+  const sql = getSql(env);
+  const [check] = await sql`SELECT EXISTS (
+    SELECT 1 FROM public.cstt_roster_days WHERE day=(now() AT TIME ZONE 'Europe/Berlin')::date
+  ) AS done`;
+  if (check.done) return;
+  const rows = await sql`
+WITH claim AS (
+  INSERT INTO public.cstt_roster_days(day)
+  VALUES ((now() AT TIME ZONE 'Europe/Berlin')::date)
+  ON CONFLICT (day) DO NOTHING RETURNING day
+), run AS MATERIALIZED (
+  SELECT day, set_config('cstt.points_source','system',true) AS source FROM claim
+), changes AS MATERIALIZED (
+  SELECT t.id, CASE WHEN (
+    SELECT count(DISTINCT coalesce(p.auth_user_id::text,'player-'||p.id::text))::int
+    FROM regexp_split_to_table(coalesce(t.players,''), '[,;|·•\\n\\r]+') AS roster(nick)
+    JOIN public.cs2_players p ON p.team_id=t.id AND lower(btrim(p.nickname))=lower(btrim(roster.nick))
+    WHERE btrim(roster.nick)<>'' AND p.retired_at IS NULL AND NOT coalesce(p.is_banned,false)
+      AND NOT EXISTS (SELECT 1 FROM public.mvp_team_memberships m WHERE m.team_id=t.id AND m.user_id=p.auth_user_id AND m.status='active' AND (m.is_reserve OR m.role='coach'))
+  ) >= 5 THEN 1 ELSE -1 END AS delta
+  FROM run CROSS JOIN public.teams t
+  WHERE NOT coalesce(t.is_closed,false) AND NOT coalesce(t.is_banned,false)
+  ORDER BY t.id FOR UPDATE OF t
+)
+UPDATE public.teams t SET points=greatest(0,coalesce(t.points,0)+c.delta)
+FROM changes c WHERE t.id=c.id AND (c.delta=1 OR t.points>0)
+RETURNING t.id,c.delta
+  `;
+  console.log("Daily CSTT roster points changed", rows.length);
+}
+
 async function captureDailyArchive(env) {
   if (!env.HYPERDRIVE?.connectionString && !env.DATABASE_URL) throw new Error("Database connection is not configured");
   const sql = getSql(env);
@@ -292,7 +326,10 @@ export default {
     ));
     ctx.waitUntil(
       captureDailyArchive(env).then(
-        result => console.log("Daily archive check completed", result),
+        async result => {
+          console.log("Daily archive check completed", result);
+          if (env.PREVIEW_READ_ONLY !== "true") await settleRosterPoints(env);
+        },
         error => console.error("Daily archive capture failed", error)
       )
     );
