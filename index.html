@@ -16376,6 +16376,70 @@ html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profil
 html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-metric-track{height:5px!important;margin:2px 0 0!important;background:rgba(127,151,177,.25)!important;border-radius:4px;overflow:hidden}
 html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-metric-track i{display:block;height:100%!important;background:linear-gradient(90deg,#397cb6,#5bbcee)!important}
 html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-summary-footer{margin-top:6px!important}
+</style><style id="pf27-design">
+#playerStatsTabPanel{container-type:inline-size;scroll-margin-top:125px}
+.pf27{font:14px/1.35 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;--edge:#8497ac35;--wash:#8497ac13}
+.pf27 *{box-sizing:border-box;min-width:0}
+.pf27-top,.pf27-sample,.pf27-numbers>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf27-top>strong{font-size:18px}
+.pf27-filters{display:grid;grid-template-columns:1fr 1fr 1.4fr 1fr auto;align-items:end;gap:10px;margin:14px 0}
+.pf27-filters label{display:grid;gap:5px;text-transform:uppercase;font-size:10px;letter-spacing:.07em;font-weight:700}
+.pf27-filters select{color:inherit;background:var(--wash);width:100%;height:36px;font:600 13px "Segoe UI",sans-serif;border:0;border-bottom:2px solid #489ad2;border-radius:2px;padding:0 6px}
+.pf27-filters option{background:#1d2b3a;color:white}
+.pf27-banner{display:grid;grid-template-columns:28% 1fr;overflow:hidden;background:radial-gradient(ellipse at 63% 0%,#344b61,transparent 71%),linear-gradient(115deg,#314150,#121b25);color:#f7fbff;border-radius:5px}
+.pf27-photo{position:relative;overflow:hidden;background:linear-gradient(125deg,#43586a,#162431);border-right:1px solid #8da1b244}
+.pf27-photo .pf27-person{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center 36%;border-radius:0!important}
+.pf27-emblems{position:absolute;top:14px;left:12px;display:grid;gap:9px;width:34px;filter:drop-shadow(0 1px 3px #0009)}
+.pf27-emblems>*{display:block;width:100%!important;height:auto!important;max-height:38px;object-fit:contain}
+.pf27-emblems :is(img,svg){max-width:100%}
+.pf27-bio{position:absolute;inset:auto 0 0;padding:62px 8px 18px;background:linear-gradient(transparent,#101d2aff 64%);text-align:center;overflow-wrap:anywhere}
+.pf27-bio strong{display:block;font-size:clamp(18px,3.3cqw,31px);color:white!important}
+.pf27-bio span{color:#c3d1df;font-size:12px}
+.pf27-right{padding:0 3% 20px}
+.pf27-sample{justify-content:flex-end;color:#c2d0df;font-size:12px;padding:9px 0}
+.pf27-rating{display:grid;align-items:center;text-align:center;grid-template-columns:1fr 30% 1fr;margin:10px 0 24px}
+.pf27-rating>div:first-child{color:#f6b449;background:linear-gradient(90deg,transparent,#f4a21313)}
+.pf27-rating>div:last-child{color:#47b6ff;background:linear-gradient(270deg,transparent,#0098ff17)}
+.pf27-rating b,.pf27-metric b{font-size:clamp(20px,3.3cqw,32px);line-height:1.16;font-weight:800;color:inherit!important}
+.pf27-banner small,.pf27-banner em{display:block;font:600 clamp(10px,1.35cqw,12px)/1.4 "Segoe UI",sans-serif;letter-spacing:.035em;text-transform:uppercase;color:inherit}
+.pf27-meter{position:relative;display:flex;align-items:center;justify-content:end;flex-direction:column;aspect-ratio:1.6;align-self:center}
+.pf27-meter svg{position:absolute;inset:0;width:100%;fill:none;stroke-width:6}
+.pf27-meter strong{color:white!important;font:800 clamp(23px,4cqw,42px)/1.08 "Segoe UI",sans-serif}
+.pf27-meter small,.pf27-metric small{color:#b4c7db}
+.pf27-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 4%;text-align:center}
+.pf27-line{height:4px;background:linear-gradient(90deg,#ffffff22 33%,#ffffff44 33% 67%,#ffffff22 67%);border-radius:3px;margin:6px 0;position:relative}
+.pf27-line i{position:absolute;left:var(--at);width:3px;top:-3px;height:10px;background:var(--ink);box-shadow:0 0 8px var(--ink)}
+.pf27-line i:before{content:"";position:absolute;top:3px;height:4px;background:var(--ink);width:26px;left:-12px}
+.pf27-skills,.pf27-numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:16px 0}
+.pf27-skills details:first-child{grid-column:1/-1}
+.pf27-skills details{background:var(--wash);border-radius:4px;align-self:start;padding:12px}
+.pf27 summary{cursor:pointer;font-weight:700}
+.pf27-skills summary{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center}
+.pf27-skills summary:after{content:"⌄";grid-column:3;grid-row:1;opacity:.7}
+.pf27-skills details[open] summary:after{transform:rotate(180deg)}
+.pf27-skills summary b{font-size:12px}
+.pf27-skills summary div{grid-column:1/-1;background:var(--edge);height:5px}
+.pf27-skills summary i{display:block;height:100%;background:#489ad2}
+.pf27-numbers{row-gap:0}
+.pf27-numbers>div{border-bottom:1px solid var(--edge);padding:9px 4px;font-size:13px}
+.pf27 p{font-size:13px;line-height:1.5;margin:10px 0 0}
+@container(max-width:620px){
+.pf27-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf27-filters button,.pf27-banner .pf27-photo{grid-column:1/-1}
+.pf27-banner,.pf27-skills{grid-template-columns:1fr}
+.pf27-photo{height:155px}
+.pf27-photo .pf27-person{width:45%!important;left:4%;object-position:center bottom}
+.pf27-bio{left:49%;bottom:22%;text-align:left;background:none;padding:0 8px}
+.pf27-emblems{display:flex;top:12%;left:51%;width:30%;align-items:center}
+.pf27-emblems>*{max-width:28px!important}
+.pf27-rating{grid-template-columns:1fr 38% 1fr}
+.pf27-meter{min-height:75px}
+.pf27-sample{justify-content:center}
+.pf27-numbers{grid-template-columns:1fr}
+.pf27-banner small,.pf27-banner em{font-size:9px}
+.pf27-top>strong{font-size:14px}
+.pf27-metric b{font-size:18px}
+}
 </style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -18530,8 +18594,46 @@ function cs27Stats(rows){
  const extra=[line('Рейтинг T',mean('tRating'),2),line('Рейтинг CT',mean('ctRating'),2),line('Rating матча',mean('rating'),2),line('Round Swing',mean('swing'),10,2,'%'),line('Раунды',raw('rounds'),100,0),line('Ассисты / раунд',per('assists'),.6),line('Первые убийства',raw('opening_kills'),25,0),line('Первые смерти',raw('openingDeaths'),25,0),line('Входы с фрагом',raw('entries'),25,0),line('Размены',raw('trades'),30,0),line('Клатчи выиграны',raw('clutches'),10,0),line('AWP · убийства',raw('awp'),50,0),line('Урон гранатами',raw('utility'),1000,0),line('Урон гранатами / раунд',per('utility'),15,1),line('Выстрелы в голову · фраги',raw('headshots'),50,0)];
  return {main,extra};
 }
-function cs27Panel(s,year){
- return `<section class="cs27-detail"><h3>Показатели игрока · ${Number(year)}</h3><div class="cs27-grid">${[...s.main,...s.extra].map(({label,value,display,max})=>`<div><small>${label}</small><b>${display}</b><div style="background:#8798a52e;height:4px;border-radius:4px"><div style="height:100%;width:${Math.min(100,100*Math.abs(value||0)/max)}%;background:${value<0?'#eb8064':'#48aae3'}"></div></div></div>`).join('')}</div><p>Прочерк означает, что данных нет. K/D считается по сумме убийств и смертей, при нуле смертей показываем число убийств. KPR и DPR — убийства и смерти за раунд. Для долей используются только матчи с заполненными полями. Средние взвешены по раундам, а если раунды указаны не везде — по матчам. Шкалы ориентировочные.</p></section>`;
+function cs27Full(panel,profile,source,year,asOf){
+ const all=source.map(row=>{
+  const m=row.match||row,home=typeof row.player_is_home==='boolean'?row.player_is_home:row.team_id!=null&&m.opponent_team_id!=null?String(row.team_id)!==String(m.opponent_team_id):null;
+  const delta=m.team_score==null||m.opponent_score==null||home==null?null:(m.team_score-m.opponent_score)*(home?1:-1);
+  return {...row,stamp:Date.parse(m.played_at),mapKey:String(m.map_name||'').trim(),eventKey:String(m.tournament_name||'').trim(),result:delta==null?'':delta>0?'W':delta<0?'L':'D'};
+ });
+ const options=(key)=>[...new Set(all.map(x=>x[key]).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+ panel.innerHTML=`<div class="pf27"><div class="pf27-top"><strong>Статистика игрока · ${Number(year)}</strong><button type="button" class="btn" id="closePlayerStatsTab">К профилю ↑</button></div>
+ <div class="pf27-filters"><label>Период<select name="days"><option value="">Весь сезон</option><option value="90">90 дней</option><option value="30">30 дней</option><option value="7">7 дней</option></select></label>
+ <label>Карта<select name="mapKey"><option value="">Все карты</option>${options('mapKey')}</select></label>
+ <label>Турнир<select name="eventKey"><option value="">Все турниры</option>${options('eventKey')}</select></label>
+ <label>Итог<select name="result"><option value="">Все матчи</option><option value="W">Победы</option><option value="L">Поражения</option><option value="D">Ничьи</option></select></label>
+ <button type="button" class="btn" data-reset>Сбросить</button></div>
+ <div class="pf27-banner"><div class="pf27-photo"><img class="pf27-person" alt="" src="${esc(profile.photo)}"><div class="pf27-emblems">${countryFlagMarkup(profile.country,'pf27-flag')}${profile.logo?`<img alt="" src="${esc(profile.logo)}">`:''}</div><div class="pf27-bio"><strong>${esc(profile.nick)}</strong><span>${esc([profile.real,profile.age?profile.age+' г.':'',profile.club].filter(Boolean).join(' · '))}</span></div></div><div class="pf27-right"></div></div>
+ <div class="pf27-results"></div></div>`;
+ const select=[...panel.querySelectorAll('.pf27-filters select')];
+ const end=Math.min(Date.now(),Date.parse(`${Number(year)+1}-01-01T00:00:00+01:00`)-1,asOf?Date.parse(asOf+'T23:59:59+01:00')||Infinity:Infinity);
+ const grade=(v,l,h,rev=false)=>{if(v==null)return ['—','#8594a5',0];const x=rev?(h-v)/(h-l):(v-l)/(h-l);return [...(x<0?['Ниже','#ff737a']:x>1?['Выше','#48db96']:['Норма','#ffc94d']),Math.min(98,Math.max(2,33+34*x))]};
+ function render(){
+  const rows=all.filter(r=>select.every(el=>!el.value||(el.name==='days'?r.stamp>=end-Number(el.value)*86400000&&r.stamp<=end:r[el.name]===el.value)));
+  const total=k=>rows.reduce((n,r)=>n+Number(r[k]||0),0);
+  const rating=rows.length?(total('kills')+.35*total('assists'))/Math.max(1,total('deaths')):null;
+  const {main:a,extra:b}=cs27Stats(rows),[rank,color]=grade(rating,.95,1.1);
+  const metric=([m,label,low,high,rev])=>{
+   const [tag,c,pos]=grade(m.value,low,high,rev);
+   return `<div class="pf27-metric" title="Ориентир CSTT · ${low} – ${high}"><b>${m.display}</b><small>${label}</small><div class="pf27-line" style="--ink:${c};--at:${pos}%">${m.value==null?'':'<i></i>'}</div><em style="color:${c}">${m.value==null?'Нет данных':tag}</em></div>`;
+  };
+  panel.querySelector('.pf27-right').innerHTML=`<div class="pf27-sample" aria-live="polite">${rows.length?'Матчей · '+rows.length+' &nbsp; / &nbsp; Раундов · '+b[4].display:'Нет матчей за выбранный период'}</div>
+  <div class="pf27-rating"><div><b>${b[0].display}</b><small>T RATING</small></div>
+  <div class="pf27-meter"><svg viewBox="0 0 160 86" aria-hidden="true"><path d="M6 80 A74 74 0 0 1 154 80" pathLength="100" stroke="#526072"/><path d="M6 80 A74 74 0 0 1 154 80" pathLength="100" stroke="${color}" stroke-dasharray="${Math.min(100,(rating||0)*50)} 100"/></svg><em style="color:${color}">${rank}</em><strong>${rating==null?'—':rating.toFixed(2)}</strong><small>CSTT RATING</small></div>
+  <div><b>${b[1].display}</b><small>CT RATING</small></div></div>
+  <div class="pf27-metrics">${[[b[3],'ROUND SWING',-.3,.3],[a[5],'DPR',.60,.70,true],[a[2],'KAST',69,75],[a[6],'MULTI-KILL',14,20],[a[1],'ADR',70,85],[a[4],'KPR',.65,.78]].map(metric).join('')}</div>`;
+  const skills=cs27Skills(rows);
+  panel.querySelector('.pf27-results').innerHTML=`<div class="pf27-skills">${skills.map((r,i)=>`<details><summary><span>${r.label}</span><b>${r.display}</b><div><i style="width:${r.value??0}%"></i></div></summary><p>${esc(r.hint)}</p></details>`).join('')}</div>
+  <div class="pf27-numbers">${[['K/D',a[0].display],['Убийства',total('kills')],['Смерти',total('deaths')],['Ассисты',total('assists')],['HS',a[3].display],...b.slice(5).map(x=>[x.label,x.display])].map(([l,v])=>`<div><span>${l}</span><b>${rows.length?v:'—'}</b></div>`).join('')}</div>
+  <details class="pf27-about"><summary>Как считаются показатели</summary><p>Рейтинг CSTT — сумма убийств и 35% ассистов, делённая на смерти. При нуле смертей делитель равен 1. Рейтинги T и CT вводятся отдельно. Средние взвешены по раундам, а если раунды заполнены не везде — по матчам. Прочерк означает отсутствие данных.</p><p>Цвет показывает положение относительно ориентиров CSTT. Для DPR меньше — лучше. Навыки рассчитаны по частоте действий за раунд. Открой шкалу навыка, чтобы увидеть расчёт. Фильтры работают по целым матчам, включая серии.</p></details>`;
+ }
+ select.forEach(el=>el.onchange=render);
+ panel.querySelector('[data-reset]').onclick=()=>{select.forEach(el=>el.selectedIndex=0);render()};
+ render();
 }
 function cs27Fields(){
  return [['rounds','Раунды',999],['entries','Входы с фрагом',999],['trades','Размены',999],['clutches','Клатчи выиграны',999],['awp','AWP · фраги',999],['utility','Урон гранатами',99999],['openingDeaths','Первые смерти',999],['tRating','Rating T',5,.01],['ctRating','Rating CT',5,.01],['swing','Round Swing %',100,.01]]
@@ -18729,18 +18831,6 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const ageHtml=`<div class="player-hltv-detail-row"><span>Age</span><strong>${player?.age?esc(String(player.age)+' years'):'—'}</strong></div>`;
     const realNameHtml=player?.real_name?`<div class="player-profile-real-name">${esc(player.real_name)}</div>`:''; 
     // Build the statistics dashboard before rendering its dedicated Player stats tab.
-    const analytics=`<section class="cstt-player-analytics" aria-label="Расширенная статистика игрока">
-      <div class="cstt-rating-card"><div class="cstt-rating-copy"><small>ОБЩИЙ РЕЙТИНГ CSTT</small><span>Рейтинг игрока</span></div>
-        <div class="cstt-rating-gauge" style="--rating-progress:${Math.min(100,Math.max(0,csttRating/2*100))}%"><div><strong>${csttRating.toFixed(2)}</strong><small>CSTT</small></div></div>
-      </div>
-      <div class="cstt-metric-grid">
-        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>K/D RATIO</span><strong>${overallKd===null?'—':overallKd.toFixed(2)}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(overallKd||0)/2*100))}%"></i></div><small>Шкала 0–2.00</small></div>
-        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>СРЕДНИЙ K/D</span><strong>${formatKD(avg)}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(Number(avg)||0)/2*100))}%"></i></div><small>Среднее за матч · шкала 0–2.00</small></div>
-        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>УБИЙСТВ ЗА МАТЧ</span><strong>${stats.length?(kills/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?kills/stats.length:0)/30*100))}%"></i></div><small>Шкала 0–30</small></div>
-        <div class="cstt-metric-card"><div class="cstt-metric-head"><span>АССИСТОВ ЗА МАТЧ</span><strong>${stats.length?(assists/stats.length).toFixed(1):'0.0'}</strong></div><div class="cstt-meter"><i style="--meter-value:${Math.min(100,Math.max(0,(stats.length?assists/stats.length:0)/15*100))}%"></i></div><small>Шкала 0–15</small></div>
-      </div>
-      <div class="cstt-stat-totals"><div><small>МАТЧИ</small><strong>${stats.length}</strong></div><div><small>УБИЙСТВА</small><strong>${kills.toLocaleString('ru-RU')}</strong></div><div><small>СМЕРТИ</small><strong>${deaths.toLocaleString('ru-RU')}</strong></div><div><small>АССИСТЫ</small><strong>${assists.toLocaleString('ru-RU')}</strong></div><div><small>ПОСЛЕДНИЙ K/D</small><strong>${latest?formatKD(latest.kd):'0.00'}</strong></div>${faceitEloHtml}${stats.some(x=>x.adr!=null)?`<div><small>AVG ADR</small><strong>${avgAdr.toFixed(1)}</strong></div>`:''}${stats.some(x=>x.kast!=null)?`<div><small>AVG KAST</small><strong>${avgKast.toFixed(1)}%</strong></div>`:''}${stats.some(x=>x.rating!=null)?`<div><small>AVG RATING</small><strong>${avgHltvRating.toFixed(2)}</strong></div>`:''}</div>
-    </section>`;
     showMainWorkspace(`<div class="player-profile-content-grid">
       <div class="player-profile-main-column">
         ${coreIncomplete?'<div class="notice cstt-profile-partial" role="status">Часть данных временно недоступна. <button class="btn" type="button" data-cstt-profile-retry>Повторить</button></div>':''}
@@ -18790,10 +18880,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         </section>
       </div>
       <section class="cstt-player-stats-tab-panel" id="playerStatsTabPanel" hidden aria-label="Player stats">
-        <div class="cstt-player-stats-tab-head"><div><strong>Player stats</strong><span>Статистика игрока за выбранный период</span></div><button class="btn" id="closePlayerStatsTab" type="button">Закрыть</button></div>
-        ${analytics}${cs27Panel(cs27,selectedSeasonYear)}
-<details class="cs27-detail"><summary>Как считаются навыки CSTT</summary><p>Балл равен частоте действия за раунд, делённой на ориентир CSTT и умноженной на 100. Максимум — 100. Учитываются только игры с указанным числом раундов и нужным показателем. Прочерк означает, что данных нет.</p>${metricRows.map(r=>`<p><b>${esc(r.label)}</b> · ${esc(r.hint)}</p>`).join('')}</details>
-      </section>
+        </section>
       </div>
     </div>
     <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Назад к рейтингу</button></div>`,true,'hltv-player-profile-page');
@@ -18815,13 +18902,14 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const playerStatsTabButton=document.getElementById('playerStatsTabButton');
     const playerStatsTabPanel=document.getElementById('playerStatsTabPanel');
     if(!statsReady&&playerStatsTabButton){playerStatsTabButton.hidden=true;playerStatsTabButton.style.display='none';}
+    if(playerStatsTabPanel&&statsReady)cs27Full(playerStatsTabPanel,{nick:player?.nickname||nickname,real:player?.real_name,age:player?.age,club:team?.name,logo:team?.logo,country:player?.country_code,photo:photo||DEFAULT_PLAYER_AVATAR},history,selectedSeasonYear,selectedRankDate);
     const closePlayerStatsTab=document.getElementById('closePlayerStatsTab');
     const setPlayerStatsTab=visible=>{
       if(!playerStatsTabButton||!playerStatsTabPanel)return;
       playerStatsTabPanel.hidden=!visible;
       playerStatsTabButton.setAttribute('aria-expanded',String(visible));
-      playerStatsTabButton.textContent=visible?'Hide stats':'Player stats';
-      if(visible)playerStatsTabPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+      playerStatsTabButton.textContent=visible?'Скрыть статистику':'Статистика';
+      if(visible)playerStatsTabPanel.scrollIntoView({behavior:'smooth',block:'start'});else playerStatsTabButton.scrollIntoView({behavior:'smooth',block:'center'});
     };
     playerStatsTabButton?.addEventListener('click',()=>setPlayerStatsTab(playerStatsTabPanel.hidden));
     closePlayerStatsTab?.addEventListener('click',()=>setPlayerStatsTab(false));
