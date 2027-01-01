@@ -16365,7 +16365,18 @@ html body[data-theme][data-design] footer#csttFoot.site-footer{
 #csttFoot small{font-size:12px}
 @media(max-width:760px){#csttFoot .foot-wrap{padding:18px 14px 80px}#csttFoot nav{gap:6px 16px}#csttFoot nav a{padding:7px 0}}
 </style>
-</head><body data-theme="night" data-design="classic">
+<style id="cstt-skills27">
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card{height:auto!important;min-height:0!important;align-self:start!important;max-height:none!important;margin-top:0!important}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .cs27-brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0 7px;text-align:center;border-bottom:1px solid #8798a544}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .cs27-brief div+div{border-left:1px solid #8798a544}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .cs27-brief small{font-size:11px;opacity:.8}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .cs27-brief b{display:block;font:700 18px/1.35 Arial,sans-serif;font-variant-numeric:tabular-nums}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-metrics{display:grid!important;grid-template-columns:1fr!important;gap:0!important;height:auto!important;flex:none!important}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-metric{height:auto!important;min-height:0!important;flex:none!important;padding:7px 0!important;gap:3px!important}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-metric-track{height:5px!important;margin:2px 0 0!important;background:rgba(127,151,177,.25)!important;border-radius:4px;overflow:hidden}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-metric-track i{display:block;height:100%!important;background:linear-gradient(90deg,#397cb6,#5bbcee)!important}
+html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profile-panels-row>.player-rating-summary.cs27-card .player-rating-summary-footer{margin-top:6px!important}
+</style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
   <div class="cstt-boot-lockup">
@@ -18498,6 +18509,16 @@ function csttProfileDeadline(promise,ms=8000){
   let timer;
   return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Сервер отвечает слишком долго.')),ms);})]).finally(()=>clearTimeout(timer));
 }
+function cs27Skills(data){
+ const rows=data.map(r=>({...r,...r.cs_metrics}));
+ const sum=(a,k)=>a.reduce((n,r)=>n+Number(r[k]),0);
+ const definitions=[['Огневая мощь','kills',1,'убийств'],['Входы на точку','entries',.15,'входов с фрагом'],['Размены','trades',.20,'разменов'],['Первые убийства','opening_kills',.18,'первых убийств'],['Клатчи','clutches',.06,'выигранных клатчей'],['Снайперская игра','awp',.4,'убийств с AWP'],['Гранаты','utility',12,'урона гранатами']];
+ return definitions.map(([label,k,max,unit])=>{
+ const a=rows.filter(r=>r[k]!=null&&r.rounds>0);
+ const rounds=sum(a,'rounds'),total=sum(a,k),value=rounds?Math.min(100,Math.round(100*total/rounds/max)):null;
+ return {label,value,max:100,display:value===null?'—':value+'/100',hint:rounds?`${unit} — ${total} за ${rounds} раундов. 100 баллов при ${Math.round(max*100)} на 100 раундов.`:`Нужны раунды и показатель «${label}»`};
+ });
+}
 function cs27Stats(rows){
  const data=rows.map(r=>({...r,...r.cs_metrics})),sum=(a,k)=>a.reduce((s,r)=>s+Number(r[k]||0),0),valid=(...ks)=>data.filter(r=>ks.every(k=>r[k]!=null&&Number.isFinite(+r[k]))),ratio=(a,k,d,m=1)=>sum(a,d)>0?m*sum(a,k)/sum(a,d):null;
  const per=(k,m=1)=>ratio(valid(k,'rounds'),k,'rounds',m);
@@ -18626,7 +18647,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     }
     const photo=player?.photo_url||fallback,role=parsePlayerRoles(player?.role),avg=stats.length?stats.reduce((sum,x)=>sum+Number(x.kd||0),0)/stats.length:0,advancedStats=stats.filter(x=>x.adr!=null||x.kast!=null||x.rating!=null),avgAdr=stats.filter(x=>x.adr!=null).reduce((sum,x)=>sum+Number(x.adr),0)/Math.max(1,stats.filter(x=>x.adr!=null).length),avgKast=stats.filter(x=>x.kast!=null).reduce((sum,x)=>sum+Number(x.kast),0)/Math.max(1,stats.filter(x=>x.kast!=null).length),avgHltvRating=stats.filter(x=>x.rating!=null).reduce((sum,x)=>sum+Number(x.rating),0)/Math.max(1,stats.filter(x=>x.rating!=null).length);
     const kills=stats.reduce((sum,x)=>sum+Number(x.kills||0),0),deaths=stats.reduce((sum,x)=>sum+Number(x.deaths||0),0),assists=stats.reduce((sum,x)=>sum+Number(x.assists||0),0),overallKd=deaths>0?kills/deaths:kills,csttRating=deaths>0?(kills+assists*0.35)/deaths:kills+assists*0.35,latest=history[0];
- const cs27=cs27Stats(stats),metricRows=cs27.main;
+ const cs27=cs27Stats(stats),metricRows=cs27Skills(stats);
 
     const careerRetired=Boolean(player?.retired_at||player?.is_retired||String(player?.contract_status||'').toLowerCase()==='retired');
     const team=careerRetired?null:player?(player.team_id!=null&&String(player.team_id).trim()?teams.find(t=>String(t.id)===String(player.team_id))||null:null):findPlayerTeam(nickname);
@@ -18747,13 +18768,14 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         </div>
         <section class="player-career-panel" data-player-career-panel="info">
         <div class="player-profile-panels-row">
-        <section class="player-rating-summary" aria-label="Рейтинг и игровые показатели игрока">
+        <section class="player-rating-summary cs27-card" aria-label="Рейтинг и игровые показатели игрока">
           <div class="player-rating-summary-head">
-            <strong class="player-rating-summary-title">CSTT · ${selectedSeasonYear}</strong>
-            <div class="player-rating-summary-kd" title="CSTT Rating"><img class="player-rating-kd-icon" src="${playerKdSilhouette(csttRating)}" alt="Категория CSTT Rating"><strong>${csttRating.toFixed(2)}</strong></div>
+            <strong class="player-rating-summary-title">Рейтинг CSTT · ${selectedSeasonYear}</strong>
+            <div class="player-rating-summary-kd" title="CSTT Rating"><img class="player-rating-kd-icon" src="${playerKdSilhouette(csttRating)}" alt="Категория CSTT Rating"><strong>${stats.length?csttRating.toFixed(2):'—'}</strong></div>
           </div>
+          <div class="cs27-brief">${cs27.main.slice(0,3).map(m=>`<div><small>${m.label}</small><b>${m.display}</b></div>`).join('')}</div>
           <div class="player-rating-metrics">
-            ${metricRows.map(row=>`<div class="player-rating-metric"><div class="player-rating-metric-line"><strong>${esc(row.label)}</strong><span>${esc(row.display)}</span></div><div class="player-rating-metric-track" aria-hidden="true"><i style="width:${Math.min(100,Math.max(0,Number(row.value||0)/row.max*100))}%"></i></div></div>`).join('')}
+            ${metricRows.map(row=>`<div class="player-rating-metric" title="${esc(row.hint)}"><div class="player-rating-metric-line"><strong>${esc(row.label)}</strong><span>${esc(row.display)}</span></div><div class="player-rating-metric-track" aria-hidden="true"><i style="width:${Math.min(100,Math.max(0,Number(row.value||0)/row.max*100))}%"></i></div></div>`).join('')}
           </div>
           <button class="player-rating-summary-footer" id="openPlayerFullStats" type="button">Полная статистика игрока</button>
         </section>
@@ -18770,6 +18792,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       <section class="cstt-player-stats-tab-panel" id="playerStatsTabPanel" hidden aria-label="Player stats">
         <div class="cstt-player-stats-tab-head"><div><strong>Player stats</strong><span>Статистика игрока за выбранный период</span></div><button class="btn" id="closePlayerStatsTab" type="button">Закрыть</button></div>
         ${analytics}${cs27Panel(cs27,selectedSeasonYear)}
+<details class="cs27-detail"><summary>Как считаются навыки CSTT</summary><p>Балл равен частоте действия за раунд, делённой на ориентир CSTT и умноженной на 100. Максимум — 100. Учитываются только игры с указанным числом раундов и нужным показателем. Прочерк означает, что данных нет.</p>${metricRows.map(r=>`<p><b>${esc(r.label)}</b> · ${esc(r.hint)}</p>`).join('')}</details>
       </section>
       </div>
     </div>
