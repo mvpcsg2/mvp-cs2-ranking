@@ -16649,7 +16649,12 @@ function isViewingPastDay(){return String(selectedRankDate)<berlinTodayISO();}
 function isViewingHistoricalData(){return isViewingArchivedSeason()||isViewingPastDay();}
 function isSeasonReadOnly(){return isViewingArchivedSeason()||isFutureSeason()||isViewingPastDay();}
 function seasonRows(key){const value=seasonSnapshot?.[key];return Array.isArray(value)?value:[];}
-function snapshotRows(key){if(dailySnapshot){const value=dailySnapshot[key];if(Array.isArray(value))return value;}return seasonRows(key);}
+function snapshotRows(key){
+ const rows=Array.isArray(dailySnapshot?.[key])?dailySnapshot[key]:seasonRows(key);
+ if(key!=='match_player_stats'||!dailySnapshot)return rows;
+ const yearFmt=new Intl.DateTimeFormat('en',{timeZone:'Europe/Berlin',year:'numeric'});const ids=new Set((dailySnapshot.team_matches||[]).filter(m=>m.match_status==='completed'&&Number.isFinite(Date.parse(m.played_at))&&Number(yearFmt.format(new Date(m.played_at)))===Number(selectedSeasonYear)).map(m=>String(m.id)));
+ return rows.filter(s=>ids.has(String(s.match_id)));
+}
 async function loadDailyArchiveIndex(){
   try{const data=await mvpApiGet('/api/daily-archive-dates');dailyArchiveDates=(data||[]).map(row=>String(row.snapshot_date).slice(0,10));dailyArchiveReady=true;}
   catch(error){dailyArchiveReady=false;dailyArchiveDates=[];console.warn('Ежедневные архивы Neon API пока недоступны.',error);}
@@ -19269,7 +19274,7 @@ async function editTeamMatch(team,match=null){
     <section class="match-series-editor"><h3>Карты серии · HLTV</h3><div class="formrow"><div class="field"><label>Формат</label><select id="matchBestOf"><option value="1" ${Number(match?.best_of||1)===1?"selected":""}>Best of 1</option><option value="3" ${Number(match?.best_of||1)===3?"selected":""}>Best of 3</option><option value="5" ${Number(match?.best_of||1)===5?"selected":""}>Best of 5</option></select></div><div class="field"><label>Veto / порядок выбора карт</label><textarea id="matchVetoData" rows="3" placeholder="Team A removed Ancient">${esc(Array.isArray(match?.veto_data)?match.veto_data.join("\n"):"")}</textarea></div></div><div class="match-map-edit-list">${mapSeriesEditor}</div><small>Пустые карты не сохраняются. Указывай только подтверждённые результаты.</small></section>
     ${cs27Paste()}<div class="match-lineups"><section class="match-lineup-side"><h3>${esc(team.name)} · состав на матч</h3>${oldHome}</section><section class="match-lineup-side" id="awayLineupSection"><h3 id="awayLineupTitle">${esc(awayTeam.name)} · состав на матч</h3><div id="awayLineupRows">${oldAway}</div></section></div>
     <div class="notice">Укажи фактически игравших игроков отдельно для обеих команд. Заполни убийства, смерти и помощь. K/D рассчитывается автоматически. CSTT Rating учитывает K/D и помощь.</div>
-    <div class="modalfoot"><button class="btn" id="cancelMatchEdit">Отмена</button><button class="btn primary" id="saveMatchEdit">Сохранить бой и статистику</button></div>`,true);
+    <div class="modalfoot"><button class="btn" id="cancelMatchEdit">Отмена</button>${match?.match_status==='completed'?'<button type="button" class="btn" id="cs27Only">Только статистика игроков</button>':''}<button class="btn primary" id="saveMatchEdit">Сохранить бой и статистику</button></div>`,true);
   document.querySelector('#modalRoot .modal').classList.add('match-editor-modal');
  cs27Bind();
   document.getElementById('cancelMatchEdit').onclick=()=>openTeamMatchHistory(team);
@@ -19341,7 +19346,8 @@ async function editTeamMatch(team,match=null){
       showDraftStatus('Черновик удалён. Новые изменения сохранятся автоматически.',false);
     }
   };
-  document.getElementById('saveMatchEdit').onclick=async()=>{
+  const cs27Save=async(onlyPlayers)=>{
+ if(onlyPlayers&&(!match||match.match_status!=='completed'||String(match.team_id)!==String(team.id)||String(match.opponent_team_id)!==document.getElementById('matchOpponentTeam').value||Number(match.team_score)!==Number(document.getElementById('matchOurScore').value)||Number(match.opponent_score)!==Number(document.getElementById('matchOpponentScore').value)))return alert('Для сохранения только статистики оставь прежние команды и счёт.');
     if(busy)return;
     const opponent_team_id=Number(document.getElementById('matchOpponentTeam').value),opponentTeam=teams.find(x=>Number(x.id)===opponent_team_id);
     const opponent_name=opponentTeam?.name||'';
@@ -19385,16 +19391,20 @@ async function editTeamMatch(team,match=null){
       }
       if(new Set(resolvedPlayers.map(p=>String(p.id))).size!==resolvedPlayers.length)throw new Error('Один и тот же игрок указан несколько раз. Проверь ники в обеих командах.');
       let mdata,error;
-      if(match){({data:mdata,error}=await client.from('team_matches').update(payload).eq('id',match.id).select('*').single())}
+      if(onlyPlayers){mdata=match;}else if(match){({data:mdata,error}=await client.from('team_matches').update(payload).eq('id',match.id).select('*').single())}
       else{({data:mdata,error}=await client.from('team_matches').insert({...payload,created_by:currentUser.id}).select('*').single());newMatchId=mdata?.id}
       if(error)throw error;
       const statsPayload=resolvedPlayers.map((playerRow,i)=>{const row=rowsToSave[i];return {match_id:newMatchId,team_id:row.team_id,player_id:playerRow.id,kills:row.kills,deaths:row.deaths,assists:row.assists,kd:row.kd,adr:row.adr,kast:row.kast,rating:row.rating,headshots:row.headshots,opening_kills:row.opening_kills,multi_kills:row.multi_kills,cs_metrics:row.cs_metrics};});
       await mvpApiRequest('/api/data/query',{method:'POST',body:JSON.stringify({table:'match_player_stats',action:'replace_match_stats',match_id:newMatchId,values:statsPayload})});
       if(removeLocalMatchDraft())showDraftStatus('Матч сохранён. Локальный черновик удалён.',false);
-      setStatus('Матч и статистика сохранены. Очки команд автоматически пересчитаны.','success');await loadTeams();await openTeamMatchHistory(team);
+      setStatus(onlyPlayers?'Статистика сохранена. Счёт и очки команд не менялись.':'Матч и статистика сохранены. Очки команд автоматически пересчитаны.','success');await loadTeams();await openTeamMatchHistory(team);
     }catch(err){alert('Не удалось сохранить бой и статистику: '+niceError(err))}
     finally{lockedDraftFields.forEach(field=>field.disabled=false);busy=false;const b=document.getElementById('saveMatchEdit');if(b){b.disabled=false;b.textContent='Сохранить бой и статистику'}}
   };
+ document.getElementById('saveMatchEdit').onclick=()=>cs27Save(false);
+ const onlyBtn=document.getElementById('cs27Only');
+ if(onlyBtn)onlyBtn.onclick=()=>cs27Save(true);
+
 }
 function stopHelpPolling(){if(helpRefreshTimer){clearInterval(helpRefreshTimer);helpRefreshTimer=null}}
 function modal(content,wide=false){stopHelpPolling();activeHelpProfile=null;document.getElementById('modalRoot').innerHTML=`<div class="modalback" id="backdrop"><div class="modal${wide?' modal-wide':''}">${content}</div></div>`;document.getElementById('backdrop').addEventListener('click',e=>{if(e.target.id==='backdrop')closeModal()});if(window.mvpApplyLanguage)window.mvpApplyLanguage(document.getElementById('modalRoot'))}
