@@ -16440,6 +16440,35 @@ html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profil
 .pf27-top>strong{font-size:14px}
 .pf27-metric b{font-size:18px}
 }
+</style><style>
+.pf27-choice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:8px 0;font:600 12px "Segoe UI",sans-serif}
+.pf27-choice b{background:#ffbb69;color:#252032!important;padding:3px 6px;border-radius:4px;letter-spacing:.08em;margin-right:5px;font-size:10px}
+.pf27-choice button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pf27 .pf27-choice{margin-top:10px;padding:9px 12px;border-radius:6px;background:#899bae12}
+.pf27 .pf27-demo{background:#f7ae4b14;border-left:3px solid #ffbb69}
+.pf27 .pf27-banner{background:radial-gradient(ellipse at 68% 0%,#284569,transparent 70%),linear-gradient(125deg,#1d3045,#101925);border-radius:10px}
+.pf27 .pf27-photo{background:repeating-linear-gradient(130deg,transparent 0 24px,#fff1 25px,transparent 26px),radial-gradient(ellipse at 55% 40%,#63509c,#253451 65%,#152034)}
+.pf27 .pf27-bio{background:linear-gradient(transparent,#101d2aec 65%);padding-top:76px}
+.pf27 .pf27-metric{padding:10px 4px;border-radius:6px;background:#ffffff06}
+.pf27 .pf27-metrics{gap:7px}
+.pf27 .pf27-line{margin:8px 13px}
+.pf27 .pf27-line i:before{width:18px;left:-8px}
+.pf27-strip{display:grid;grid-template-columns:repeat(6,1fr);margin:10px 0 20px;background:#7999c314;border-radius:8px;padding:13px 0;text-align:center}
+.pf27-strip>div+div{border-left:1px solid var(--edge)}
+.pf27-strip small{font-weight:600;opacity:.78;font-size:12px}
+.pf27-strip strong{display:block;font-size:21px}
+.pf27-section{font-size:15px;font-weight:700;display:flex;align-items:center;gap:12px}
+.pf27-section:after{content:"";height:1px;flex:1;background:var(--edge)}
+.pf27 .pf27-skills{margin:11px 0 20px;gap:8px 12px}
+.pf27 .pf27-skills summary span{display:flex;align-items:center;gap:8px}
+.pf27 .pf27-skills summary svg{color:var(--tone)}
+.pf27 .pf27-skills details{background:#819aba13;border-radius:6px}
+.pf27 .pf27-skills details:hover{background:#819aba21}
+.pf27 .pf27-skills summary div{height:6px;border-radius:4px;overflow:hidden}
+.pf27 .pf27-skills summary i{background:linear-gradient(90deg,color-mix(in srgb,var(--tone) 60%,#1e395d),var(--tone))}
+.pf27 .pf27-numbers{margin-top:6px}
+.pf27 .pf27-numbers>div{padding:10px 6px}
+@container(max-width:620px){.pf27-strip{grid-template-columns:repeat(3,1fr);row-gap:12px}.pf27-strip>div:nth-child(4){border:none}.pf27 .pf27-bio{padding:0 6px;background:none}.pf27 .pf27-metric{padding:7px 1px}}
 </style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -18594,6 +18623,38 @@ function cs27Stats(rows){
  const extra=[line('Рейтинг T',mean('tRating'),2),line('Рейтинг CT',mean('ctRating'),2),line('Rating матча',mean('rating'),2),line('Round Swing',mean('swing'),10,2,'%'),line('Раунды',raw('rounds'),100,0),line('Ассисты / раунд',per('assists'),.6),line('Первые убийства',raw('opening_kills'),25,0),line('Первые смерти',raw('openingDeaths'),25,0),line('Входы с фрагом',raw('entries'),25,0),line('Размены',raw('trades'),30,0),line('Клатчи выиграны',raw('clutches'),10,0),line('AWP · убийства',raw('awp'),50,0),line('Урон гранатами',raw('utility'),1000,0),line('Урон гранатами / раунд',per('utility'),15,1),line('Выстрелы в голову · фраги',raw('headshots'),50,0)];
  return {main,extra};
 }
+function cs27Demo(){
+ return [[13,10,21,14,5,96,79,11,4,5,2,4,1,7,179],[11,13,18,17,6,84,75,10,3,4,3,3,0,6,215],[13,7,20,11,4,104,85,12,4,5,3,2,1,9,142],[16,14,26,19,7,93,80,13,4,6,3,5,2,8,324],[10,13,16,16,6,79,70,7,2,3,1,3,0,4,206],[13,9,22,14,5,101,82,12,4,5,3,3,1,8,258]].map(([x,y,kills,deaths,assists,adr,kast,headshots,opening_kills,multi_kills,entries,trades,clutches,awp,utility],i)=>{
+ const rating=(kills+assists*.35)/deaths;
+ return {kills,deaths,assists,adr,kast,headshots,opening_kills,multi_kills,rating,player_is_home:true,cs_metrics:{rounds:x+y,entries,trades,clutches,awp,utility,openingDeaths:[2,3,1,2,4,2][i],swing:[1.2,-.18,2.4,1.05,-.42,1.7][i],tRating:rating-.12,ctRating:rating+.12},match:{team_score:x,opponent_score:y,map_name:['Mirage','Nuke','Ancient','Dust II','Mirage','Nuke'][i],tournament_name:'CSTT · демо',played_at:'2027-01-01T00:00:00+01:00'}};
+ });
+}
+function cs27Mode(panel,profile,source,year,asOf,canDemo){
+ let demo=canDemo&&!source.length;
+ const card=document.querySelector('#mainWorkspacePanel .cs27-card');
+ function draw(){
+  const data=demo?cs27Demo():source;
+  cs27Full(panel,profile,data,year,asOf);
+  if(!canDemo)return;
+  for(const node of [panel.querySelector('.pf27-top'),card?.querySelector('.player-rating-summary-head')]){
+   if(!node)continue;
+   node.parentNode.querySelector('.pf27-choice')?.remove();
+   node.insertAdjacentHTML('afterend',`<div class="pf27-choice ${demo?'pf27-demo':''}"><span>${demo?'<b>БЕТА</b> Демо · 6 матчей':'Статистика сезона'}</span><button type="button">${demo?'Реальные данные':'Показать демо'}</button></div>`);
+   node.nextElementSibling.querySelector('button').onclick=()=>{demo=!demo;draw()};
+  }
+  if(!card)return;
+  const total=k=>data.reduce((s,r)=>s+Number(r[k]||0),0),rating=(total('kills')+.35*total('assists'))/Math.max(1,total('deaths'));
+  card.querySelector('.player-rating-summary-kd strong').textContent=data.length?rating.toFixed(2):'—';
+  card.querySelector('.player-rating-kd-icon').src=playerKdSilhouette(rating);
+  const a=cs27Stats(data).main,skills=cs27Skills(data);
+  card.querySelectorAll('.cs27-brief b').forEach((el,i)=>el.textContent=a[i].display);
+  card.querySelectorAll('.player-rating-metric').forEach((el,i)=>{
+   const m=skills[i];el.title=m.hint;el.querySelector('span').textContent=m.display;
+   el.querySelector('i').style.width=(m.value||0)+'%';
+  });
+ }
+ draw()
+}
 function cs27Full(panel,profile,source,year,asOf){
  const all=source.map(row=>{
   const m=row.match||row,home=typeof row.player_is_home==='boolean'?row.player_is_home:row.team_id!=null&&m.opponent_team_id!=null?String(row.team_id)!==String(m.opponent_team_id):null;
@@ -18627,8 +18688,9 @@ function cs27Full(panel,profile,source,year,asOf){
   <div><b>${b[1].display}</b><small>CT RATING</small></div></div>
   <div class="pf27-metrics">${[[b[3],'ROUND SWING',-.3,.3],[a[5],'DPR',.60,.70,true],[a[2],'KAST',69,75],[a[6],'MULTI-KILL',14,20],[a[1],'ADR',70,85],[a[4],'KPR',.65,.78]].map(metric).join('')}</div>`;
   const skills=cs27Skills(rows);
-  panel.querySelector('.pf27-results').innerHTML=`<div class="pf27-skills">${skills.map((r,i)=>`<details><summary><span>${r.label}</span><b>${r.display}</b><div><i style="width:${r.value??0}%"></i></div></summary><p>${esc(r.hint)}</p></details>`).join('')}</div>
-  <div class="pf27-numbers">${[['K/D',a[0].display],['Убийства',total('kills')],['Смерти',total('deaths')],['Ассисты',total('assists')],['HS',a[3].display],...b.slice(5).map(x=>[x.label,x.display])].map(([l,v])=>`<div><span>${l}</span><b>${rows.length?v:'—'}</b></div>`).join('')}</div>
+  panel.querySelector('.pf27-results').innerHTML=`<div class="pf27-strip">${[['K/D',a[0].display],['HS',a[3].display],['Убийства',total('kills')],['Смерти',total('deaths')],['Ассисты',total('assists')],['Победы',rows.length?Math.round(rows.filter(r=>r.result==='W').length/rows.length*100)+'%':'—']].map(([l,v])=>`<div><small>${l}</small><strong>${rows.length?v:'—'}</strong></div>`).join('')}</div>
+  <div class="pf27-section">Профиль навыков</div><div class="pf27-skills">${skills.map((r,i)=>`<details style="--tone:${['#60bfff','#54d7c6','#ac98fc','#f7b466','#f08e91','#68acec','#6bc99e'][i]}"><summary><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${['M14 2 4 14h7l-1 8 10-13h-7z','M4 6l6 6-6 6m9-12 6 6-6 6','M3 8h17l-4-4M21 16H4l4 4','M12 2v5m0 10v5M2 12h5m10 0h5M12 4a8 8 0 1 0 .01 0','M12 2 3 6v5q1 7 9 11 8-4 9-11V6zM8 12l3 3 5-6','M12 3a9 9 0 1 0 .01 0M12 8a4 4 0 1 0 .01 0M12 1v5m0 12v5M1 12h5m12 0h5','M9 8V4h6v4M9 4h9l3 5M12 8a7 7 0 1 0 .01 0M5 15h14'][i]}"/></svg>${r.label}</span><b>${r.display}</b><div><i style="width:${r.value??0}%"></i></div></summary><p>${esc(r.hint)}</p></details>`).join('')}</div>
+  <div class="pf27-section">Подробные показатели</div><div class="pf27-numbers">${[['Рейтинг матча',b[2].display],...b.slice(5).map(x=>[x.label,x.display])].map(([l,v])=>`<div><span>${l}</span><b>${rows.length?v:'—'}</b></div>`).join('')}</div>
   <details class="pf27-about"><summary>Как считаются показатели</summary><p>Рейтинг CSTT — сумма убийств и 35% ассистов, делённая на смерти. При нуле смертей делитель равен 1. Рейтинги T и CT вводятся отдельно. Средние взвешены по раундам, а если раунды заполнены не везде — по матчам. Прочерк означает отсутствие данных.</p><p>Цвет показывает положение относительно ориентиров CSTT. Для DPR меньше — лучше. Навыки рассчитаны по частоте действий за раунд. Открой шкалу навыка, чтобы увидеть расчёт. Фильтры работают по целым матчам, включая серии.</p></details>`;
  }
  select.forEach(el=>el.onchange=render);
@@ -18902,7 +18964,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const playerStatsTabButton=document.getElementById('playerStatsTabButton');
     const playerStatsTabPanel=document.getElementById('playerStatsTabPanel');
     if(!statsReady&&playerStatsTabButton){playerStatsTabButton.hidden=true;playerStatsTabButton.style.display='none';}
-    if(playerStatsTabPanel&&statsReady)cs27Full(playerStatsTabPanel,{nick:player?.nickname||nickname,real:player?.real_name,age:player?.age,club:team?.name,logo:team?.logo,country:player?.country_code,photo:photo||DEFAULT_PLAYER_AVATAR},history,selectedSeasonYear,selectedRankDate);
+    if(playerStatsTabPanel&&statsReady)cs27Mode(playerStatsTabPanel,{nick:player?.nickname||nickname,real:player?.real_name,age:player?.age,club:team?.name,logo:team?.logo,country:player?.country_code,photo:photo||DEFAULT_PLAYER_AVATAR},history,selectedSeasonYear,selectedRankDate,String(player?.id)==='4'&&String(player.nickname).toLowerCase()==='edgir777'&&Number(selectedSeasonYear)===2027&&!isViewingHistoricalData());
     const closePlayerStatsTab=document.getElementById('closePlayerStatsTab');
     const setPlayerStatsTab=visible=>{
       if(!playerStatsTabButton||!playerStatsTabPanel)return;
