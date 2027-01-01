@@ -347,10 +347,32 @@ async function runRpc(sql,user,name,args,env){
       const rows=await sql`UPDATE public.teams SET social_x_url=${x},social_twitch_url=${twitch},social_instagram_url=${instagram},social_youtube_url=${youtube},social_telegram_url=${telegram} WHERE id=${targetTeamId}::bigint RETURNING id,social_x_url,social_twitch_url,social_instagram_url,social_youtube_url,social_telegram_url`;
       return rows[0]||null;
     }
+    case "captain_tournament_teams":
     case "captain_apply_tournament": {
       if(!user)throw new Error("Требуется вход.");const id=String(p.p_tournament_id||"");if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))throw new Error("Некорректный турнир.");
-      const rows=await sql`SELECT c.team_id FROM public.mvp_team_captains c JOIN public.mvp_tournaments t ON t.id=${id}::uuid AND t.allow_captain_registration=true AND t.event_status<>'completed' WHERE c.user_id=${user.id}::uuid LIMIT 1`;if(!rows.length)throw new Error("Регистрация закрыта или тебе не назначена команда.");
-      const inserted=await sql`INSERT INTO public.mvp_tournament_applications(tournament_id,team_id,captain_user_id) VALUES(${id}::uuid,${rows[0].team_id}::bigint,${user.id}::uuid) ON CONFLICT(tournament_id,team_id) DO NOTHING RETURNING id,status`;if(!inserted.length)throw new Error("Заявка этой команды уже существует.");return inserted[0];
+      if(name==="captain_tournament_teams"){
+        return await sql`SELECT c.team_id::text AS id, t.name, t.academy_parent_id IS NOT NULL AS academy,
+          a.status AS application_status
+          FROM public.mvp_team_management_captains c
+          JOIN public.teams t ON t.id=c.team_id
+          JOIN public.mvp_tournaments e ON e.id=${id}::uuid
+          LEFT JOIN public.mvp_tournament_applications a ON a.tournament_id=e.id AND a.team_id=c.team_id
+          WHERE c.user_id=${user.id}::uuid AND e.allow_captain_registration
+            AND e.event_status<>'completed' AND coalesce(e.bracket_data->>'platform','cstt')='cstt'
+          ORDER BY academy,t.name,c.team_id`;
+      }
+      const teamId=String(p.p_team_id||"");
+      if(!/^[1-9][0-9]{0,17}$/.test(teamId))throw new Error("Выбери команду для заявки.");
+      const inserted=await sql`INSERT INTO public.mvp_tournament_applications(tournament_id,team_id,captain_user_id)
+        SELECT e.id,c.team_id,c.user_id FROM public.mvp_team_management_captains c
+        JOIN public.mvp_tournaments e ON e.id=${id}::uuid
+        WHERE c.user_id=${user.id}::uuid AND c.team_id=${teamId}::bigint
+          AND e.allow_captain_registration AND e.event_status<>'completed'
+          AND coalesce(e.bracket_data->>'platform','cstt')='cstt'
+          AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(coalesce(e.bracket_data->'teams','[]')||coalesce(e.bracket_data->'lower_teams','[]')) x WHERE x->>'id'=c.team_id::text)
+        ON CONFLICT(tournament_id,team_id) DO NOTHING RETURNING id,status`;
+      if(!inserted.length)throw new Error("Проверь права капитана и статус регистрации. Возможно, команда уже в сетке или заявка подана.");
+      return inserted[0];
     }
     case "admin_list_tournament_applications": {
       if(!hasPermission(user,"manage_tournament_applications"))throw new Error("Нет разрешения на просмотр заявок турнира.");const rows=await sql`SELECT a.id,a.tournament_id,a.team_id,a.status,a.created_at,a.reviewed_at,a.admin_note,t.name tournament_name,tm.name team_name,u.email captain_email FROM public.mvp_tournament_applications a JOIN public.mvp_tournaments t ON t.id=a.tournament_id JOIN public.teams tm ON tm.id=a.team_id JOIN public.mvp_auth_users u ON u.id=a.captain_user_id ORDER BY a.created_at DESC LIMIT 500`;return rows;
