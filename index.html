@@ -16485,6 +16485,9 @@ html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profil
 #playerStatsTabPanel .pf27-sample{color:#d7e3ed}
 #playerStatsTabPanel .pf27-metric{background:#0b152140}
 @container(max-width:440px){#playerStatsTabPanel svg.pf27-dial{width:120%!important;max-width:none!important;margin:5px -10% 12px!important}}
+</style><style id="pf27-portrait-team">
+.pf27 .pf27-photo.pf27-team-bg{isolation:isolate;background:linear-gradient(155deg,color-mix(in srgb,var(--team-profile-color) 45%,#131825),#101522 95%)}
+.pf27 .pf27-team-bg:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.27;background-image:var(--pf27-team-tile,none);background-repeat:repeat;background-size:var(--pf27-team-size,76px 56px);filter:grayscale(.55) brightness(1.25)}
 </style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -17977,7 +17980,14 @@ function csttApplyTeamRosterPattern(team,portrait=false){
     }
     layer.style.backgroundImage='url('+JSON.stringify(tile)+')';
     if(!portrait)bar.classList.add('cstt-logo-pattern-ready');
-    else if(tile===url)layer.style.backgroundSize='32px 32px';
+    else {
+      if(tile===url)layer.style.backgroundSize='32px 32px';
+      const root=bar.closest('#mainWorkspacePanel');
+      if(root){
+        root.style.setProperty('--pf27-team-tile',layer.style.backgroundImage);
+        root.style.setProperty('--pf27-team-size',layer.style.backgroundSize||'76px 56px');
+      }
+    }
   };
   const cached=csttRosterPatternCache.get(url);if(cached){apply(cached.tile,cached.color);return;}
   const img=new Image();
@@ -18684,7 +18694,7 @@ function cs27Full(panel,profile,source,year,asOf){
  <label>Турнир<select name="eventKey"><option value="">Все турниры</option>${options('eventKey')}</select></label>
  <label>Итог<select name="result"><option value="">Все матчи</option><option value="W">Победы</option><option value="L">Поражения</option><option value="D">Ничьи</option></select></label>
  <button type="button" class="btn" data-reset>Сбросить</button></div>
- <div class="pf27-banner"><div class="pf27-photo"><img class="pf27-person${/^(data:image\/jpe?g|.*\.jpe?g(?:[?#]|$))/i.test(profile.photo)?' pf27-solid':''}" alt="" src="${esc(profile.photo)}"><div class="pf27-emblems">${countryFlagMarkup(profile.country,'pf27-flag')}${profile.logo?`<img alt="" src="${esc(profile.logo)}">`:''}</div><div class="pf27-bio"><strong>${esc(profile.nick)}</strong><span>${esc([profile.real,profile.age?profile.age+' г.':'',profile.club].filter(Boolean).join(' · '))}</span></div></div><div class="pf27-right"></div></div>
+ <div class="pf27-banner"><div class="pf27-photo${profile.logo?' pf27-team-bg':''}" style="--team-profile-color:${profile.color}"><img class="pf27-person${/^(data:image\/jpe?g|.*\.jpe?g(?:[?#]|$))/i.test(profile.photo)?' pf27-solid':''}" alt="" src="${esc(profile.photo)}"><div class="pf27-emblems">${countryFlagMarkup(profile.country,'pf27-flag')}${profile.logo?`<img alt="" src="${esc(profile.logo)}">`:''}</div><div class="pf27-bio"><strong>${esc(profile.nick)}</strong><span>${esc([profile.real,profile.age?profile.age+' г.':'',profile.club].filter(Boolean).join(' · '))}</span></div></div><div class="pf27-right"></div></div>
  <div class="pf27-results"></div></div>`;
  const select=[...panel.querySelectorAll('.pf27-filters select')];
  const end=Math.min(Date.now(),Date.parse(`${Number(year)+1}-01-01T00:00:00+01:00`)-1,asOf?Date.parse(asOf+'T23:59:59+01:00')||Infinity:Infinity);
@@ -18982,6 +18992,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
       if(rail)rail.innerHTML='<div class="player-match-rail-empty">Не удалось загрузить матчи.</div>';
     }
     if(!prizeReady){const box=view.querySelector('.player-prize-money');if(box)box.innerHTML='<div class="player-trophies-empty">Записи призовых временно недоступны.</div>';}
+    document.getElementById('mainWorkspacePanel')?.style.removeProperty('--pf27-team-tile');
     if(portraitPattern)csttApplyTeamRosterPattern(team,true);
     setupPlayerCareerTabs(nickname,player);
     document.querySelectorAll('#mainWorkspacePanel [data-open-match]').forEach(card=>{const open=()=>{const id=card.dataset.openMatch,m=data.find(x=>String(x.id)===id);if(!isViewingHistoricalData()&&m?.match_status==='scheduled'&&currentUser&&(admin||csttLobbyMatches.some(x=>x.id===id)))openCsttLobby(id);else openMatchDetail(id);};card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
@@ -18990,7 +19001,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     const playerStatsTabButton=document.getElementById('playerStatsTabButton');
     const playerStatsTabPanel=document.getElementById('playerStatsTabPanel');
     if(!statsReady&&playerStatsTabButton){playerStatsTabButton.hidden=true;playerStatsTabButton.style.display='none';}
-    if(playerStatsTabPanel&&statsReady)cs27Mode(playerStatsTabPanel,{nick:player?.nickname||nickname,real:player?.real_name,age:player?.age,club:team?.name,logo:team?.logo,country:player?.country_code,photo:photo||DEFAULT_PLAYER_AVATAR},history,selectedSeasonYear,selectedRankDate,String(player?.id)==='4'&&String(player.nickname).toLowerCase()==='edgir777'&&Number(selectedSeasonYear)===2027&&!isViewingHistoricalData());
+    if(playerStatsTabPanel&&statsReady)cs27Mode(playerStatsTabPanel,{nick:player?.nickname||nickname,real:player?.real_name,age:player?.age,club:team?.name,logo:team?.logo,color:profileColor,country:player?.country_code,photo:photo||DEFAULT_PLAYER_AVATAR},history,selectedSeasonYear,selectedRankDate,String(player?.id)==='4'&&String(player.nickname).toLowerCase()==='edgir777'&&Number(selectedSeasonYear)===2027&&!isViewingHistoricalData());
     const closePlayerStatsTab=document.getElementById('closePlayerStatsTab');
     const setPlayerStatsTab=visible=>{
       if(!playerStatsTabButton||!playerStatsTabPanel)return;
