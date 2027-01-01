@@ -772,10 +772,10 @@ export default {
           ),
           aggregates AS (
             SELECT s.player_id,
-                   AVG(COALESCE(s.kd, 0)) AS average,
+                   (SUM(s.kills)::numeric/GREATEST(SUM(s.deaths),1)) AS average,
                    SUM(COALESCE(s.kills, 0)) AS kills,
                    COUNT(*)::int AS matches
-            FROM public.match_player_stats s
+            FROM public.cstt_season_player_rows s
             INNER JOIN active_players p ON p.id = s.player_id
             GROUP BY s.player_id
           )
@@ -1042,12 +1042,12 @@ ORDER BY n.created_at DESC`;
       try {
         const rows = await sql`
           WITH all_stats AS (
-            SELECT player_id, COALESCE(kills,0)::bigint AS kills, COALESCE(deaths,0)::bigint AS deaths FROM public.match_player_stats
-            UNION ALL
-            SELECT (item->>'player_id')::bigint, COALESCE((item->>'kills')::bigint,0), COALESCE((item->>'deaths')::bigint,0)
-            FROM public.mvp_season_archives a
-            CROSS JOIN LATERAL jsonb_array_elements(COALESCE(a.snapshot->'match_player_stats','[]'::jsonb)) item
-            WHERE item ? 'player_id'
+            SELECT player_id, COALESCE(kills,0)::bigint AS kills, COALESCE(deaths,0)::bigint AS deaths FROM public.cstt_season_player_rows
+
+
+
+
+
           ), totals AS (
             SELECT player_id, SUM(kills)::bigint AS kills, SUM(deaths)::bigint AS deaths, COUNT(*)::int AS matches
             FROM all_stats GROUP BY player_id
@@ -1178,7 +1178,7 @@ ORDER BY n.created_at DESC`;
       if (!playerId || !/^\d+$/.test(playerId)) return json({ ok: false, error: "A valid player_id is required" }, 400, cors);
       try {
         const rows = await sql`
-          SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.adr, s.kast, s.rating, s.headshots, s.opening_kills, s.multi_kills, s.created_at,
+          SELECT s.id, s.match_id, s.player_id, s.team_id, s.kills, s.deaths, s.assists, s.kd, s.adr, s.kast, s.rating, s.headshots, s.opening_kills, s.multi_kills, s.cs_metrics, s.created_at,
                  CASE WHEN s.team_id IS NULL THEN NULL ELSE s.team_id = m.team_id END AS player_is_home,
                  m.team_name, m.opponent_name, m.opponent_team_id, m.team_score, m.opponent_score,
                  home_team.name AS home_team_db_name,
@@ -1186,7 +1186,7 @@ ORDER BY n.created_at DESC`;
                  away_team.name AS away_team_db_name,
                  COALESCE(away_team.logo, away_archive.logo) AS away_team_db_logo,
                  m.map_name, m.played_at, m.match_status, m.tournament_name
-          FROM public.match_player_stats s
+          FROM public.cstt_season_player_rows s
           LEFT JOIN public.team_matches m ON m.id = s.match_id
           LEFT JOIN public.teams home_team ON home_team.id = m.team_id
           LEFT JOIN public.teams away_team ON away_team.id = m.opponent_team_id
@@ -1271,7 +1271,7 @@ ORDER BY n.created_at DESC`;
         if (!matchRows.length) return json({ ok: false, error: "Match not found" }, 404, cors);
         const stats = await sql`
           SELECT s.id, s.match_id, s.team_id, s.player_id, s.kills, s.deaths,
-                 s.assists, s.kd, s.adr, s.kast, s.rating, s.headshots, s.opening_kills, s.multi_kills, p.nickname, p.photo_url
+                 s.assists, s.kd, s.adr, s.kast, s.rating, s.headshots, s.opening_kills, s.multi_kills, s.cs_metrics, p.nickname, p.photo_url
           FROM public.match_player_stats s
           LEFT JOIN public.cs2_players p ON p.id = s.player_id
           WHERE s.match_id = ${resolvedMatchId}::bigint
@@ -1298,7 +1298,7 @@ ORDER BY n.created_at DESC`;
                                 SUM(COALESCE(s.deaths, 0))::numeric, 2)::float8
                      ELSE SUM(COALESCE(s.kills, 0))::float8
                    END AS kd
-            FROM public.match_player_stats s
+            FROM public.cstt_season_player_rows s
             INNER JOIN public.team_matches m ON m.id = s.match_id
             WHERE m.match_status = 'completed'
               AND m.played_at >= now() - interval '7 days'
@@ -1384,7 +1384,7 @@ ORDER BY n.created_at DESC`;
       try {
         const rows = await sql`
           SELECT s.player_id::text AS player_id,
-                 AVG(COALESCE(s.kd, 0))::float8 AS average,
+                 (SUM(s.kills)::numeric/GREATEST(SUM(s.deaths),1))::float8 AS average,
                  SUM(COALESCE(s.kills, 0))::int AS kills,
                  SUM(COALESCE(s.deaths, 0))::int AS deaths,
                  SUM(COALESCE(s.assists, 0))::int AS assists,
@@ -1394,7 +1394,7 @@ ORDER BY n.created_at DESC`;
                  END AS rating,
                  COUNT(*)::int AS matches,
                  ARRAY_REMOVE(ARRAY_AGG(DISTINCT s.team_id::text), NULL) AS team_ids
-          FROM public.match_player_stats s
+          FROM public.cstt_season_player_rows s
           GROUP BY s.player_id
         `;
         return json({ ok: true, data: rows }, 200, cors);

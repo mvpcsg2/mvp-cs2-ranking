@@ -19,7 +19,7 @@ const TABLES = {
     permission: "manage_matches",
   },
   match_player_stats: {
-    read: ["id","match_id","team_id","player_id","kills","deaths","assists","kd","created_at","adr","kast","rating","headshots","opening_kills","multi_kills"],
+    read: ["id","match_id","team_id","player_id","kills","deaths","assists","kd","created_at","adr","kast","rating","headshots","opening_kills","multi_kills","cs_metrics"],
     write: ["match_id","team_id","player_id","kills","deaths","assists","kd","created_at","adr","kast","rating","headshots","opening_kills","multi_kills"],
     permission: "manage_matches",
   },
@@ -193,10 +193,19 @@ async function replaceMatchStats(sql,body,user,cors) {
       numbers[key]=value;
     }
     const kd=Math.round((numbers.deaths?numbers.kills/numbers.deaths:numbers.kills)*100)/100;
-    normalized.push({player_id:String(row.player_id),team_id:String(row.team_id),...numbers,kd});
+    const m=row.cs_metrics;
+    if(m!=null){
+      const limits={rounds:999,entries:999,trades:999,clutches:999,awp:999,utility:99999,openingDeaths:999,tRating:5,ctRating:5,swing:100};
+      if(typeof m!=="object"||Array.isArray(m))return fail("Проверь показатели игрока.",400,cors);
+      for(const [key,v] of Object.entries(m)){
+        if(!Object.hasOwn(limits,key)||!Number.isFinite(v)||v<(key==="rounds"?1:key==="swing"?-100:0)||v>limits[key]||(!["tRating","ctRating","swing"].includes(key)&&!Number.isInteger(v)))return fail("Некорректный показатель: "+key,400,cors);
+      }
+      if([m.awp,m.trades,m.entries,numbers.headshots,numbers.opening_kills].some(x=>x>numbers.kills)||m.openingDeaths>numbers.deaths||(m.rounds&&[m.clutches,numbers.multi_kills,numbers.deaths].some(x=>x>m.rounds)))return fail("Проверь число раундов, убийств и смертей.",400,cors);
+    }
+    normalized.push({cs_metrics:m??null,player_id:String(row.player_id),team_id:String(row.team_id),...numbers,kd});
   }
   const result=await sql.query(`WITH incoming AS MATERIALIZED (
-  SELECT * FROM jsonb_to_recordset($2::jsonb) AS r(player_id bigint,team_id bigint,kills integer,deaths integer,assists integer,kd numeric,adr numeric,kast numeric,rating numeric,headshots integer,opening_kills integer,multi_kills integer)
+  SELECT * FROM jsonb_to_recordset($2::jsonb) AS r(player_id bigint,team_id bigint,kills integer,deaths integer,assists integer,kd numeric,adr numeric,kast numeric,rating numeric,headshots integer,opening_kills integer,multi_kills integer,cs_metrics jsonb)
 ), target AS MATERIALIZED (
   SELECT id,team_id,opponent_team_id FROM public.team_matches WHERE id=$1::bigint FOR UPDATE
 ), valid_target AS MATERIALIZED (
@@ -209,13 +218,13 @@ async function replaceMatchStats(sql,body,user,cors) {
   SELECT min(s.id) AS id,s.player_id FROM public.match_player_stats s
   JOIN valid_target t ON t.id=s.match_id JOIN incoming i ON i.player_id=s.player_id GROUP BY s.player_id
 ), updated AS (
-  UPDATE public.match_player_stats s SET team_id=i.team_id,kills=i.kills,deaths=i.deaths,assists=i.assists,kd=i.kd,adr=i.adr,kast=i.kast,rating=i.rating,headshots=i.headshots,opening_kills=i.opening_kills,multi_kills=i.multi_kills
+  UPDATE public.match_player_stats s SET team_id=i.team_id,kills=i.kills,deaths=i.deaths,assists=i.assists,kd=i.kd,adr=i.adr,kast=i.kast,rating=i.rating,headshots=i.headshots,opening_kills=i.opening_kills,multi_kills=i.multi_kills,cs_metrics=COALESCE(i.cs_metrics,s.cs_metrics)
   FROM keep k JOIN incoming i ON i.player_id=k.player_id WHERE s.id=k.id RETURNING s.id
 ), removed AS (
   DELETE FROM public.match_player_stats s USING valid_target t WHERE s.match_id=t.id AND NOT EXISTS (SELECT 1 FROM keep k WHERE k.id=s.id) RETURNING s.id
 ), inserted AS (
-  INSERT INTO public.match_player_stats (match_id,player_id,team_id,kills,deaths,assists,kd,adr,kast,rating,headshots,opening_kills,multi_kills)
-  SELECT t.id,i.player_id,i.team_id,i.kills,i.deaths,i.assists,i.kd,i.adr,i.kast,i.rating,i.headshots,i.opening_kills,i.multi_kills FROM valid_target t CROSS JOIN incoming i
+  INSERT INTO public.match_player_stats (match_id,player_id,team_id,kills,deaths,assists,kd,adr,kast,rating,headshots,opening_kills,multi_kills,cs_metrics)
+  SELECT t.id,i.player_id,i.team_id,i.kills,i.deaths,i.assists,i.kd,i.adr,i.kast,i.rating,i.headshots,i.opening_kills,i.multi_kills,i.cs_metrics FROM valid_target t CROSS JOIN incoming i
   WHERE NOT EXISTS (SELECT 1 FROM keep k WHERE k.player_id=i.player_id) RETURNING id
 )
 SELECT (SELECT count(*)::int FROM valid_target) AS valid,(SELECT count(*)::int FROM updated)+(SELECT count(*)::int FROM inserted) AS saved,(SELECT count(*)::int FROM removed) AS removed`,[matchId,JSON.stringify(normalized)]);
