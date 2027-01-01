@@ -21323,6 +21323,11 @@ function compactTournamentData(state){
 function tournamentTeamById(state,id){return (state?.teams||[]).find(t=>String(t.id)===String(id))||null;}
 function tournamentWinTarget(bestOf){return Math.floor(Number(bestOf||3)/2)+1;}
 function tournamentMatchBestOf(key,tournament){return key==='gf'||key==='gf2'?5:Number(tournament?.best_of||3);}
+// The same seed slots drive the read-only preview and the final Swiss opener.
+function swissOpeningSlots(size){
+  const half=size/2;
+  return Array.from({length:half},(_,i)=>[i,i+half]);
+}
 function resolveSwissTournament(tournament){
   const state=tournament?.bracket_data||{};
   const allSeeds=Array.isArray(state.teams)?state.teams:[];
@@ -21412,8 +21417,7 @@ function resolveSwissTournament(tournament){
       }
       let pairs=[],byeTeam=null;
       if(roundNumber===1){
-        const half=seeds.length/2;
-        for(let i=0;i<half;i++)pairs.push([records[i],records[i+half]]);
+        pairs=swissOpeningSlots(teamCount).map(([a,b])=>[records[a],records[b]]);
       }else{
         const built=buildRoundPairings(active);
         pairs=built.pairs;byeTeam=built.byeTeam;
@@ -21613,11 +21617,11 @@ function resolveTournament(tournament){
   const champion=lowerSize?gf.winner:upperChampion;
   return {games:out,champion,bestOf:bo,seeds,lowerSeeds:lowerEntrants,upperRounds,lowerRounds,upperSize,lowerSize};
 }
-function tournamentTeamLine(team,score,isWinner){
+function tournamentTeamLine(team,score,isWinner,seed=null){
   // Bracket data stores compact team IDs; resolve the current logo from the teams list.
   const current=team?teams.find(t=>String(t.id)===String(team.id)):null;
   const logo=safeTournamentLogo(current?.logo)||safeTournamentLogo(team?.logo);
-  return `<div class="tourney-teamline ${isWinner?'winner':''}" ${team?`data-team-id="${esc(team.id)}"`:''}>${team?(logo?`<img class="tourney-team-logo" src="${esc(logo)}" alt="">`:`<span class="tourney-team-logo" aria-hidden="true"></span>`):`<span class="tourney-team-logo" aria-hidden="true"></span>`}<span class="tourney-team-name ${team?'':'tbd'}">${team?esc(team.name):'Ожидает команду'}</span><span class="tourney-team-score">${score===null?'—':score}</span></div>`;
+  return `<div class="tourney-teamline ${isWinner?'winner':''}" ${team?`data-team-id="${esc(team.id)}"`:''}>${team?(logo?`<img class="tourney-team-logo" src="${esc(logo)}" alt="">`:`<span class="tourney-team-logo" aria-hidden="true"></span>`):`<span class="tourney-team-logo" aria-hidden="true"></span>`}<span class="tourney-team-name ${team?'':'tbd'}">${team?esc(team.name):'Ожидает команду'}</span>${seed===null?`<span class="tourney-team-score">${score===null?'—':score}</span>`:`<span class="swiss-seed">#${seed}</span>`}</div>`;
 }
 function tournamentMatchCard(game,tournament){
   // Use the same organizer permission as score saving; manage_matches alone hid score editing from tournament owners.
@@ -22481,7 +22485,19 @@ function tournamentSwissRoundsMarkup(tournament,resolved){
       byStage.get(stageKey).push(game);
     });
   });
+  const preview=!resolved.hasFullField&&resolved.seeds.length>0;
+  const previewRow=i=>{
+    const team=resolved.seeds[i];
+    if(!team)return '<div class="tourney-teamline"><span class="tourney-team-logo"></span><span class="tourney-team-name tbd">Ждём соперника</span><span class="swiss-seed">#'+(i+1)+'</span></div>';
+    return tournamentTeamLine(team,null,false,i+1);
+  };
   const stageMarkup=stage=>{
+    if(preview&&stage.key==='0-0'){
+      const cards=swissOpeningSlots(resolved.upperSize)
+        .filter(([a,b])=>resolved.seeds[a]||resolved.seeds[b])
+        .map(([a,b])=>'<article class="swiss-seed-card">'+previewRow(a)+previewRow(b)+'</article>').join('');
+      return '<section class="swiss-stage-column tone-neutral" data-swiss-stage="0-0"><header class="swiss-stage-head"><strong>Посев</strong><span>'+resolved.seeds.length+' / '+resolved.upperSize+'</span></header><div class="swiss-stage-matches">'+cards+'</div></section>';
+    }
     const games=byStage.get(stage.key)||[];
     const cards=games.map(game=>tournamentMatchCard(game,tournament)).join('');
     return '<section class="swiss-stage-column tone-'+stage.tone+'" data-swiss-stage="'+stage.key+'"><header class="swiss-stage-head"><strong>'+stage.title+'</strong><span>'+games.length+'</span></header><div class="swiss-stage-caption">'+stage.subtitle+'</div><div class="swiss-stage-matches">'+(cards||'<div class="swiss-stage-empty">Ожидание матчей</div>')+'</div></section>';
@@ -22498,9 +22514,10 @@ function tournamentSwissRoundsMarkup(tournament,resolved){
   const eliminated=(resolved.standings||[]).filter(entry=>entry.status==='eliminated');
   const teamRows=(entries,kind)=>entries.map(entry=>'<div class="swiss-outcome-team '+kind+'"><span class="swiss-outcome-name">'+esc(entry.team.name)+'</span><b>'+entry.wins+'–'+entry.losses+'</b></div>').join('');
   const outcomes='<div class="swiss-progression-column swiss-final-column"><section class="swiss-outcome-column advancing"><header><strong>ADVANCING</strong><span>'+advancing.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(advancing,'is-advancing')||'<div class="swiss-stage-empty">После 3 побед</div>')+'</div></section><section class="swiss-outcome-column eliminated"><header><strong>ELIMINATED</strong><span>'+eliminated.length+'</span></header><div class="swiss-outcome-list">'+(teamRows(eliminated,'is-eliminated')||'<div class="swiss-stage-empty">После 3 поражений</div>')+'</div></section></div>';
-  const intro=!canManageActiveTournament()?'Матчи по раундам и текущему счёту команд.':resolved.hasFullField
-    ?'Матчи сгруппированы по текущему счёту команд. Нажми на карточку матча, чтобы внести результат. После сохранения участники автоматически перейдут в следующую группу.'
-    :'Добавь команды в свободные места. Когда состав будет заполнен, появятся матчи первого раунда.';
+  const intro=!resolved.hasFullField
+    ?(preview?'Предварительный посев по CSTT Points. Номера мест и пары могут измениться до заполнения сетки.':'Здесь появятся команды после подтверждения участия.')
+    :!canManageActiveTournament()?'Матчи по раундам и текущему счёту команд.'
+    :'Матчи сгруппированы по текущему счёту команд. Нажми на карточку матча, чтобы внести результат. После сохранения участники автоматически перейдут в следующую группу.';
   const currentRound=resolved.swissRounds?.length?Math.min(5,resolved.swissRounds.length):1;
   return '<section class="tourney-section swiss-flow-section"><div class="tourney-section-head"><strong>ШВЕЙЦАРСКАЯ СИСТЕМА</strong><span>'+(resolved.hasFullField?'РАУНД '+currentRound+' / 5':'СОСТАВ '+resolved.seeds.length+' / '+resolved.upperSize)+'</span></div><div class="swiss-flow-intro">'+intro+'</div><div class="swiss-flow-scroll"><div class="swiss-flow-board">'+stageCards+outcomes+'</div></div></section>';
 }
@@ -28181,6 +28198,10 @@ html body #mainWorkspacePanel#mainWorkspacePanel#mainWorkspacePanel.cstt-tourney
 #csttCompanyBracket .swiss-stage-column .tourney-team-name{font-size:11px!important}
 #csttCompanyBracket .swiss-stage-column .tourney-team-score{font-size:11px!important}
 #csttCompanyBracket .swiss-stage-column .tourney-team-logo{width:16px!important;height:16px!important}
+.swiss-seed-card{min-width:0;overflow:hidden;border:1px solid #8199b333;border-radius:4px;background:#162330}
+.swiss-seed-card .tourney-teamline+.tourney-teamline{border-top:1px solid #8199b326}
+.swiss-seed-card .swiss-seed{margin-left:auto;color:#8dcaff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.swiss-seed-card .tourney-teamline:has(.tbd){opacity:.62}
 #csttCompanyBracket .swiss-stage-column .tourney-match-top{font-size:9px!important}
 #csttCompanyBracket .swiss-stage-column .tourney-match-hint{font-size:9px!important}
 </style>
