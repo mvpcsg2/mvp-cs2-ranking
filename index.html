@@ -16397,15 +16397,15 @@ html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profil
 .pf27-bio span{color:#c3d1df;font-size:12px}
 .pf27-right{padding:0 3% 20px}
 .pf27-sample{justify-content:flex-end;color:#c2d0df;font-size:12px;padding:9px 0}
-.pf27-rating{display:grid;align-items:center;text-align:center;grid-template-columns:1fr 30% 1fr;margin:10px 0 24px}
-.pf27-rating>div:first-child{color:#f6b449;background:linear-gradient(90deg,transparent,#f4a21313)}
-.pf27-rating>div:last-child{color:#47b6ff;background:linear-gradient(270deg,transparent,#0098ff17)}
-.pf27-rating b,.pf27-metric b{font-size:clamp(20px,3.3cqw,32px);line-height:1.16;font-weight:800;color:inherit!important}
+
+
+
+.pf27-metric b{font-size:clamp(20px,3.3cqw,32px);line-height:1.16;font-weight:800;color:inherit!important}
 .pf27-banner small,.pf27-banner em{display:block;font:600 clamp(10px,1.35cqw,12px)/1.4 "Segoe UI",sans-serif;letter-spacing:.035em;text-transform:uppercase;color:inherit}
-.pf27-meter{position:relative;display:flex;align-items:center;justify-content:end;flex-direction:column;aspect-ratio:1.6;align-self:center}
-.pf27-meter svg{position:absolute;inset:0;width:100%;fill:none;stroke-width:6}
-.pf27-meter strong{color:white!important;font:800 clamp(23px,4cqw,42px)/1.08 "Segoe UI",sans-serif}
-.pf27-meter small,.pf27-metric small{color:#b4c7db}
+
+
+
+.pf27-metric small{color:#b4c7db}
 .pf27-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 4%;text-align:center}
 .pf27-line{height:4px;background:linear-gradient(90deg,#ffffff22 33%,#ffffff44 33% 67%,#ffffff22 67%);border-radius:3px;margin:6px 0;position:relative}
 .pf27-line i{position:absolute;left:var(--at);width:3px;top:-3px;height:10px;background:var(--ink);box-shadow:0 0 8px var(--ink)}
@@ -16432,8 +16432,8 @@ html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profil
 .pf27-bio{left:49%;bottom:22%;text-align:left;background:none;padding:0 8px}
 .pf27-emblems{display:flex;top:12%;left:51%;width:30%;align-items:center}
 .pf27-emblems>*{max-width:28px!important}
-.pf27-rating{grid-template-columns:1fr 38% 1fr}
-.pf27-meter{min-height:75px}
+
+
 .pf27-sample{justify-content:center}
 .pf27-numbers{grid-template-columns:1fr}
 .pf27-banner small,.pf27-banner em{font-size:9px}
@@ -16469,6 +16469,16 @@ html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .player-profil
 .pf27 .pf27-numbers{margin-top:6px}
 .pf27 .pf27-numbers>div{padding:10px 6px}
 @container(max-width:620px){.pf27-strip{grid-template-columns:repeat(3,1fr);row-gap:12px}.pf27-strip>div:nth-child(4){border:none}.pf27 .pf27-bio{padding:0 6px;background:none}.pf27 .pf27-metric{padding:7px 1px}}
+</style><style id="pf27-match-scene">
+#playerStatsTabPanel .pf27-right{position:relative;isolation:isolate;overflow:hidden;background:#101b28}
+#playerStatsTabPanel .pf27-right:before,#playerStatsTabPanel .pf27-right:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+#playerStatsTabPanel .pf27-right:before{background:url('/assets/lobby-maps/mirage.webp') center 44%/cover no-repeat;filter:grayscale(.82);opacity:.32}
+#playerStatsTabPanel .pf27-right:after{background:linear-gradient(180deg,#09131c55,#101d2980 45%,#0d1826e6),radial-gradient(ellipse at 50% 27%,#0a1422d4,transparent 58%),linear-gradient(100deg,#d9932526,transparent 37%,transparent 60%,#048cff2a),repeating-linear-gradient(90deg,transparent 0 39px,#fff1 40px),repeating-linear-gradient(0deg,transparent 0 39px,#fff1 40px)}
+#playerStatsTabPanel svg.pf27-dial{display:block!important;width:100%!important;max-width:455px!important;height:auto!important;margin:5px auto 16px!important;overflow:visible}
+#playerStatsTabPanel svg.pf27-dial text{font-family:"Segoe UI",Arial,sans-serif!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+#playerStatsTabPanel .pf27-sample{color:#d7e3ed}
+#playerStatsTabPanel .pf27-metric{background:#0b152140}
+@container(max-width:440px){#playerStatsTabPanel svg.pf27-dial{width:120%!important;max-width:none!important;margin:5px -10% 12px!important}}
 </style></head><body data-theme="night" data-design="classic">
 <div id="csttBootScreen" role="status" aria-label="CSTT loading">
  <div class="cstt-boot-content">
@@ -18683,9 +18693,19 @@ function cs27Full(panel,profile,source,year,asOf){
    return `<div class="pf27-metric" title="Ориентир CSTT · ${low} – ${high}"><b>${m.display}</b><small>${label}</small><div class="pf27-line" style="--ink:${c};--at:${pos}%">${m.value==null?'':'<i></i>'}</div><em style="color:${c}">${m.value==null?'Нет данных':tag}</em></div>`;
   };
   panel.querySelector('.pf27-right').innerHTML=`<div class="pf27-sample" aria-live="polite">${rows.length?'Матчей · '+rows.length+' &nbsp; / &nbsp; Раундов · '+b[4].display:'Нет матчей за выбранный период'}</div>
-  <div class="pf27-rating"><div><b>${b[0].display}</b><small>T RATING</small></div>
-  <div class="pf27-meter"><svg viewBox="0 0 160 86" aria-hidden="true"><path d="M6 80 A74 74 0 0 1 154 80" pathLength="100" stroke="#526072"/><path d="M6 80 A74 74 0 0 1 154 80" pathLength="100" stroke="${color}" stroke-dasharray="${Math.min(100,(rating||0)*50)} 100"/></svg><em style="color:${color}">${rank}</em><strong>${rating==null?'—':rating.toFixed(2)}</strong><small>CSTT RATING</small></div>
-  <div><b>${b[1].display}</b><small>CT RATING</small></div></div>
+  <svg class="pf27-dial" role="img" aria-label="Рейтинг CSTT ${rating==null?'—':rating.toFixed(2)}, T ${b[0].display}, CT ${b[1].display}" viewBox="0 0 420 110" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="cs27gold"><stop stop-color="#f8ae31" stop-opacity="0"/><stop offset="1" stop-color="#f8ae31" stop-opacity=".12"/></linearGradient><linearGradient id="cs27blue"><stop stop-color="#279bff" stop-opacity=".14"/><stop offset="1" stop-color="#279bff" stop-opacity="0"/></linearGradient></defs>
+  <path fill="url(#cs27gold)" d="M0 19H170Q143 38 139 75H0Z"/><path fill="url(#cs27blue)" d="M420 19H250Q277 38 281 75H420Z"/>
+  <path stroke="#ecad3a" stroke-opacity=".22" d="M5 74H139"/><path stroke="#269fff" stroke-opacity=".26" d="M281 74H415"/>
+  <path d="M138 80a72 72 0 0 1 144 0" fill="none" stroke="#516174" stroke-width="5"/>
+  <path d="M138 80a72 72 0 0 1 144 0" pathLength="100" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="${Math.min(100,(rating||0)*50)} 100"/>
+  <text x="134" y="46" text-anchor="end" fill="#ffb63d" font-size="25" font-weight="750">${b[0].display}</text>
+  <text x="131" y="67" text-anchor="end" fill="#eab353" font-size="13">T RATING</text>
+  <text x="286" y="46" fill="#29a9ff" font-size="25" font-weight="750">${b[1].display}</text>
+  <text x="289" y="67" fill="#56b5fa" font-size="13">CT RATING</text>
+  <g text-anchor="middle"><text x="210" y="33" fill="${color}" font-size="11" font-weight="600">${rank.toUpperCase()}</text>
+  <text x="210" y="72" fill="#ffffff" font-size="36" font-weight="800">${rating==null?'—':rating.toFixed(2)}</text>
+  <text x="210" y="94" fill="#bccada" font-size="12">CSTT RATING</text></g></svg>
   <div class="pf27-metrics">${[[b[3],'ROUND SWING',-.3,.3],[a[5],'DPR',.60,.70,true],[a[2],'KAST',69,75],[a[6],'MULTI-KILL',14,20],[a[1],'ADR',70,85],[a[4],'KPR',.65,.78]].map(metric).join('')}</div>`;
   const skills=cs27Skills(rows);
   panel.querySelector('.pf27-results').innerHTML=`<div class="pf27-strip">${[['K/D',a[0].display],['HS',a[3].display],['Убийства',total('kills')],['Смерти',total('deaths')],['Ассисты',total('assists')],['Победы',rows.length?Math.round(rows.filter(r=>r.result==='W').length/rows.length*100)+'%':'—']].map(([l,v])=>`<div><small>${l}</small><strong>${rows.length?v:'—'}</strong></div>`).join('')}</div>
