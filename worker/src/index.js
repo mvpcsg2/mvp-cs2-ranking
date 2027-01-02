@@ -23,6 +23,48 @@ const json = (data, status = 200, headers = {}) =>
     },
   });
 
+// Only these public queries are independent of session, cookies and Origin.
+// Revalidate against small row-version fingerprints, never store CORS headers.
+async function publicDirectory(sql, request, ctx, cors, kind, variant, query) {
+  let key, revision;
+  try {
+    const [row] = await sql.query(`SELECT md5(concat_ws('|',
+ (SELECT string_agg(xmin::text||':'||ctid::text,',' ORDER BY id) FROM public.teams),
+ CASE WHEN $1='teams' THEN
+   (SELECT string_agg(xmin::text||':'||ctid::text,',' ORDER BY id) FROM public.team_matches)
+ ELSE (SELECT string_agg(xmin::text||':'||ctid::text,',' ORDER BY id) FROM public.cs2_players) END,
+ CASE WHEN $1='players' THEN
+   (SELECT string_agg(xmin::text||':'||ctid::text,',' ORDER BY ctid) FROM public.mvp_team_memberships)
+ END,
+ CASE WHEN $1='players' THEN
+   (SELECT string_agg(concat_ws(':',id,username,steam_id64,is_banned),',' ORDER BY id) FROM public.mvp_auth_users)
+ END,
+ CASE WHEN $1='news' THEN
+   (SELECT string_agg(xmin::text||':'||ctid::text,',' ORDER BY id) FROM public.mvp_site_news)
+ END
+)) AS revision`, [kind]);
+    if (row?.revision) {
+      revision = 'v1-' + kind + '-' + variant + '-' + row.revision;
+      const url = new URL(request.url);
+      if (variant === 'rail' && url.searchParams.get('known') === revision)
+        return json({ok:true,unchanged:true,revision},200,cors);
+      key = new Request(url.origin + '/__directory/' + revision);
+      const hit = await caches.default.match(key);
+      if (hit) return new Response(hit.body, {headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...cors}});
+    }
+  } catch { key = null; }
+  const data = await query();
+  const body = JSON.stringify({ok:true,data,...(variant==='rail'?{revision}:{})});
+  if (key) {
+    // Teams have a time-dependent seven-day badge.
+    const ttl = kind==='teams'?60:900;
+    ctx.waitUntil(caches.default.put(key,new Response(body,{headers:{
+      'content-type':'application/json','cache-control':'public, max-age='+ttl
+    }})).catch(()=>{}));
+  }
+  return new Response(body,{headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...cors}});
+}
+
 function getCors(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowedOrigins = new Set([
@@ -704,7 +746,7 @@ export default {
       try {
         const includeClosed = url.searchParams.get("include_closed") === "1";
         // Opt-in public archive listing; the query still excludes banned teams and exposes only public profile fields.
-        const rows = await sql`
+        return await publicDirectory(sql, request, ctx, cors, "teams", includeClosed?"all":"open", () => sql`
           SELECT id, name, tag, points, players, reserve_players, logo, created_at,
                  player_photos, tournament_wins, profile_color, country_code, is_banned, ban_reason,
                  is_closed, closed_at, academy_parent_id,
@@ -722,8 +764,7 @@ export default {
           WHERE is_banned = false
             AND (${includeClosed}::boolean = true OR is_closed = false)
           ORDER BY points DESC, id ASC
-        `;
-        return json({ ok: true, data: rows }, 200, cors);
+        `);
       } catch (error) {
         console.error("Teams query failed", error);
         return json({ ok: false, error: "Could not load teams" }, 503, cors);
@@ -732,7 +773,7 @@ export default {
 
     if (url.pathname === "/api/players") {
       try {
-        const rows = await sql`
+        return await publicDirectory(sql, request, ctx, cors, "players", "all", () => sql`
           SELECT p.id,p.nickname,p.photo_url,p.created_at,p.role,p.team_id,
                  p.is_banned,p.ban_reason,p.faceit_nickname,p.steam_id64,p.faceit_profile_url,p.faceit_elo,p.faceit_skill_level,
                  p.faceit_last_synced_at,p.country_code,p.real_name,p.age,p.contract_status,p.top20_history,
@@ -751,8 +792,7 @@ export default {
           ) leadership ON true
           ORDER BY p.nickname ASC
           LIMIT 2000
-        `;
-        return json({ ok: true, data: rows }, 200, cors);
+        `);
       } catch (error) {
         console.error("Players query failed", error);
         return json({ ok: false, error: "Could not load players" }, 503, cors);
@@ -803,8 +843,13 @@ export default {
     // Public read-only content endpoints. Private account and support tables are deliberately excluded.
     if (url.pathname === "/api/site-news") {
       try {
-        const rows = await sql`SELECT n.*, p.id AS current_player_id,p.nickname AS current_player_name,COALESCE(NULLIF(btrim(p.photo_url),''),NULLIF(btrim(roster.photo_url),''),'') AS current_player_photo_url
-FROM (SELECT id, event_type, player_id, player_name, team_id, team_name, from_team_id, from_team_name, to_team_id, to_team_name, reason, created_at, updated_at, player_photo_url, from_team_logo, to_team_logo, team_logo, team_snapshot_id, from_team_snapshot_id, to_team_snapshot_id FROM public.mvp_site_news ORDER BY created_at DESC LIMIT 500) n
+        const rail = url.searchParams.get("view")==="rail";
+        return await publicDirectory(sql, request, ctx, cors, "news", rail?"rail":"all", () => sql`SELECT n.*, p.id AS current_player_id,p.nickname AS current_player_name,COALESCE(NULLIF(btrim(p.photo_url),''),NULLIF(btrim(roster.photo_url),''),'') AS current_player_photo_url
+FROM (SELECT id, event_type, player_id, player_name, team_id, team_name, from_team_id, from_team_name, to_team_id, to_team_name, reason, created_at, updated_at, player_photo_url, from_team_logo, to_team_logo, team_logo, team_snapshot_id, from_team_snapshot_id, to_team_snapshot_id FROM (
+ SELECT recent.*, row_number() OVER (PARTITION BY event_type IN ('player_banned','team_banned') ORDER BY created_at DESC,id DESC) AS position
+ FROM (SELECT * FROM public.mvp_site_news ORDER BY created_at DESC,id DESC LIMIT 500) recent
+ WHERE NOT ${rail}::boolean OR event_type IN ('player_banned','team_banned','player_released','player_transfer','player_rejoined','player_joined')
+) ranked WHERE NOT ${rail}::boolean OR position<=7) n
 LEFT JOIN LATERAL (
  SELECT min(p0.id) AS id FROM public.cs2_players p0
  WHERE n.player_id IS NULL AND NULLIF(btrim(n.player_name),'') IS NOT NULL AND lower(btrim(p0.nickname))=lower(btrim(n.player_name))
@@ -817,8 +862,7 @@ LEFT JOIN LATERAL (
  FROM (SELECT btrim(name) AS name,row_number() OVER (ORDER BY ord) AS ord FROM regexp_split_to_table(COALESCE(ct.players,''),'[,;\n\r·•|]+') WITH ORDINALITY AS x(name,ord) WHERE btrim(name)<>'') item
  WHERE lower(item.name)=lower(btrim(p.nickname)) AND item.ord<=5 LIMIT 1
 ) roster ON TRUE
-ORDER BY n.created_at DESC`;
-        return json({ ok: true, data: rows }, 200, cors);
+ORDER BY n.created_at DESC`);
       } catch (error) {
         console.error("Site news query failed", error);
         return json({ ok: false, error: "Could not load site news" }, 503, cors);
