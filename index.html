@@ -18485,7 +18485,7 @@ async function getPlayerTopPosition(playerId){
   const index=rows.findIndex(x=>x.id===String(playerId));return index>=0?index+1:null;
  }catch(_){return undefined}
 }
-function setupPlayerCareerTabs(nickname,player){
+function setupPlayerCareerTabs(nickname,player,context){
   const root=document.querySelector('#mainWorkspacePanel .hltv-player-profile-page')||document.getElementById('mainWorkspacePanel');
   const tabs=root?.querySelector('#playerCareerTabs');if(!tabs)return;
   const panels={info:root.querySelector('[data-player-career-panel="info"]'),teams:root.querySelector('[data-player-career-panel="teams"]')};
@@ -18493,10 +18493,10 @@ function setupPlayerCareerTabs(nickname,player){
     const selected=button.dataset.playerCareerTab;
     tabs.querySelectorAll('button[data-player-career-tab]').forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));});
     Object.entries(panels).forEach(([key,panel])=>{if(panel)panel.hidden=key!==selected;});
-    if(selected==='teams'&&!panels.teams?.dataset.loaded)loadPlayerCareerTeams(nickname,player,panels.teams);
+    if(selected==='teams'&&!panels.teams?.dataset.loaded)loadPlayerCareerTeams(nickname,player,panels.teams,context);
   }));
 }
-async function loadPlayerCareerTeams(nickname,player,panel){
+async function loadPlayerCareerTeams(nickname,player,panel,context){
   const host=panel?.querySelector('#playerCareerTeamsPanel');if(!host||panel.dataset.loading)return;
   panel.dataset.loading='1';
   try{
@@ -18524,8 +18524,49 @@ async function loadPlayerCareerTeams(nickname,player,panel){
     const career=[...byTeam.values()].sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
     panel.dataset.loaded='1';
     if(!career.length){host.innerHTML='<div class="player-trophies-empty">В архиве сайта пока нет сохранённой истории команд этого игрока.</div>';return;}
-    const totalDays=item=>{if(!item.first||!item.last)return '—';const start=new Date(item.first+'T00:00:00Z'),end=new Date(item.last+'T00:00:00Z');return Math.max(1,Math.round((end-start)/86400000)+1).toLocaleString('ru-RU')+' дн.';};
-    host.innerHTML='<div class="player-career-summary"><div><strong>'+career.length+'</strong><span>КОМАНД</span></div><div><strong>'+totalDays(career[0])+'</strong><span>В ПОСЛЕДНЕЙ КОМАНДЕ ПО АРХИВУ</span></div><div><strong>'+career.reduce((sum,item)=>sum+item.wins,0)+'</strong><span>ПОБЕД ПО ПОСЛЕДНИМ СНИМКАМ</span></div></div><h3 class="player-career-heading">КОМАНДЫ И ИСТОРИЯ СОСТАВА</h3><div class="player-career-team-list">'+career.map(item=>'<button type="button" class="player-career-team-card" data-career-team-id="'+esc(item.id)+'" data-career-team-name="'+esc(item.name)+'" data-career-team-tag="'+esc(item.tag||'')+'" data-career-team-logo="'+esc(item.logo||'')+'" data-career-team-points="'+Number(item.points||0)+'" data-career-team-wins="'+Number(item.wins||0)+'"><span class="player-career-team-logo">'+(item.logo?'<img src="'+esc(item.logo)+'" alt="">':'<b>'+esc(item.tag||item.name.slice(0,3))+'</b>')+'</span><span class="player-career-team-main"><strong>'+esc(item.name)+'</strong><small>'+(item.first?new Date(item.first+'T12:00:00Z').toLocaleDateString('ru-RU'):'—')+' — '+(item.last?new Date(item.last+'T12:00:00Z').toLocaleDateString('ru-RU'):'—')+'</small><small>'+totalDays(item)+' · '+Number(item.wins||0)+' побед · '+Number(item.points||0).toLocaleString('ru-RU')+' CSTT points</small></span><span class="player-career-team-arrow">›</span></button>').join('')+'</div>';
+    const lang=window.mvpGetLanguage?.()||'ru';
+    const dateFormat=new Intl.DateTimeFormat(lang==='ua'?'uk':lang,{month:'short',year:'numeric',timeZone:'UTC'});
+    const period=d=>d?dateFormat.format(new Date(d+'T12:00:00Z')).replace(/ г\.$/,''):'—';
+    const tr=csttCareerText;
+    const active=item=>current&&item.id===currentId&&item.name.toLowerCase()===current.name.trim().toLowerCase();
+    career.sort((a,b)=>Number(!!active(b))-Number(!!active(a)));
+    const belongs=(row,item,date)=>{
+      if(String(row.team_id)!==item.id)return false;
+      const same=career.filter(x=>x.id===item.id);
+      if(same.length===1)return true;
+      const day=String(date||'').slice(0,10);
+      return same.find(x=>x.first&&day>=x.first&&day<=x.last)===item;
+    };
+    const title=tr('Команды игрока','Team history','Teamverlauf','Команди гравця');
+    const statsLabel=tr('Статистика','Stats','Statistik','Статистика');
+    const body=career.map((item,index)=>{
+      const now=active(item)&&!cutoff;
+      const end=now?tr('сейчас','Present','Heute','зараз'):period(item.last);
+      const start=period(item.first);
+      const dates=!item.first||start===end?end:start+' – '+end;
+      const awards=context.trophies.filter(t=>belongs(t,item,t.awarded_at));
+      const cups=awards.map(t=>{
+        const src=t.custom_trophy_image_url||TROPHY_IMAGES[t.place];
+        const label=[t.custom_trophy_name||t.tournament_name||'CSTT',t.place?'#'+t.place:'',t.awarded_at?fmtDate(t.awarded_at):''].filter(Boolean).join(' · ');
+        return src?'<img loading="lazy" src="'+esc(src)+'" title="'+esc(label)+'" alt="'+esc(label)+'">':'<span title="'+esc(label)+'">🏆</span>';
+      }).join('');
+      const games=context.stats.filter(g=>belongs(g,item,g.played_at||g.created_at));
+      const metrics=games.length?cs27Stats(games).main.slice(0,4):[];
+      const details=!context.statsReady?tr('Статистика недоступна','Stats unavailable','Statistik nicht verfügbar','Статистика недоступна'):!games.length?tr('Нет матчей за эту команду в выбранном сезоне','No matches for this team in the selected season','Keine Spiele in dieser Saison','Немає матчів за цю команду в обраному сезоні'):'<span>'+tr('Матчи','Matches','Spiele','Матчі')+' <b>'+new Set(games.map(g=>g.match_id||g.id)).size+'</b></span>'+metrics.map(m=>'<span>'+esc(m.label)+' <b>'+esc(m.display)+'</b></span>').join('');
+      return `<tr class="career-entry ${now?'career-current':''}">
+        <td title="${esc([item.first,item.last].filter(Boolean).join(' – '))}">${esc(dates)}</td>
+        <td><button type="button" class="career-club" data-career-team-id="${esc(item.id)}" data-career-team-name="${esc(item.name)}" data-career-team-tag="${esc(item.tag)}" data-career-team-logo="${esc(item.logo)}" data-career-team-points="${item.points}" data-career-team-wins="${item.wins}">${item.logo?'<img alt="" src="'+esc(item.logo)+'">':'<b>'+esc(item.tag||item.name.slice(0,3))+'</b>'}<span>${esc(item.name)}</span></button></td>
+        <td><div class="career-cups">${context.trophiesReady?(cups||'—'):'…'}</div></td>
+        <td><button type="button" class="career-stats" aria-label="${esc(statsLabel+' · '+item.name)}" aria-expanded="false" aria-controls="career-detail-${index}">${statsLabel}</button></td>
+      </tr><tr id="career-detail-${index}" class="career-detail" hidden><td colspan="4"><div><strong>${esc(item.name)} · ${esc(selectedSeasonYear)}</strong>${details}</div></td></tr>`;
+    }).join('');
+    host.innerHTML=`<h3 class="career-heading">${title} · ${esc(nickname)}</h3><div class="career-scroll"><table class="career-grid">
+      <thead><tr><th>${tr('Период','Time period','Zeitraum','Період')}</th><th>${tr('Команда','Team','Team','Команда')}</th><th>${tr('Трофеи','Trophies','Pokale','Трофеї')}</th><th aria-label="${statsLabel}"></th></tr></thead><tbody>${body}</tbody></table></div>`;
+    host.querySelectorAll('.career-stats').forEach(button=>button.onclick=()=>{
+      const details=button.closest('tr').nextElementSibling;
+      details.hidden=!details.hidden;
+      button.setAttribute('aria-expanded',String(!details.hidden));
+    });
     host.querySelectorAll('[data-career-team-id]').forEach(button=>button.addEventListener('click',async()=>{
       const id=button.dataset.careerTeamId;
       const historicalName=button.dataset.careerTeamName||'Команда';
@@ -18536,7 +18577,7 @@ async function loadPlayerCareerTeams(nickname,player,panel){
       }
       openTeamProfile(team);
     }));
-  }catch(error){delete panel.dataset.loaded;host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю команд. <button class="btn" type="button">Повторить</button></div>';host.querySelector('button').onclick=()=>loadPlayerCareerTeams(nickname,player,panel);}
+  }catch(error){delete panel.dataset.loaded;host.innerHTML='<div class="player-trophies-empty">Не удалось загрузить историю команд. <button class="btn" type="button">Повторить</button></div>';host.querySelector('button').onclick=()=>loadPlayerCareerTeams(nickname,player,panel,context);}
   finally{delete panel.dataset.loading;}
 }
 
@@ -18998,7 +19039,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     if(!prizeReady){const box=view.querySelector('.player-prize-money');if(box)box.innerHTML='<div class="player-trophies-empty">Записи призовых временно недоступны.</div>';}
     document.getElementById('mainWorkspacePanel')?.style.removeProperty('--pf27-team-tile');
     if(portraitPattern)csttApplyTeamRosterPattern(team,true);
-    setupPlayerCareerTabs(nickname,player);
+    setupPlayerCareerTabs(nickname,player,{trophies,stats,statsReady,trophiesReady});
     document.querySelectorAll('#mainWorkspacePanel [data-open-match]').forEach(card=>{const open=()=>{const id=card.dataset.openMatch,m=data.find(x=>String(x.id)===id);if(!isViewingHistoricalData()&&m?.match_status==='scheduled'&&currentUser&&(admin||csttLobbyMatches.some(x=>x.id===id)))openCsttLobby(id);else openMatchDetail(id);};card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
     // The HLTV-style profile header keeps the portrait aligned with the identity block.
     const playerStatsTabButton=document.getElementById('playerStatsTabButton');
@@ -30306,6 +30347,35 @@ html body .cstt-tier-tag{display:inline-flex!important;align-self:start;align-it
 html body .cstt-tier-tag.tier-1{background:#493626;-webkit-text-fill-color:#ffc577}
 html body .cstt-tier-tag.tier-3{background:#16413e;-webkit-text-fill-color:#80ebd7}
 @media(min-width:850px){html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters:has(#csttTierFilter){grid-template-columns:1.3fr 1fr .75fr 1.15fr!important}}
+</style>
+<style id="cstt-career-grid">
+@layer playerCareer {
+#playerCareerTeamsPanel{min-width:0!important;max-width:100%!important}
+.career-heading{font-size:17px!important;margin:17px 0 12px!important}
+.career-scroll{overflow-x:auto!important;border:1px solid #759ec547!important;border-radius:7px!important;scrollbar-width:thin!important}
+.career-grid{width:100%!important;min-width:560px!important;border-collapse:collapse!important;table-layout:fixed!important;font-size:13px!important;color:inherit!important;background:var(--cstt-box)!important}
+.career-grid th,.career-grid td{text-align:left!important;padding:9px 12px!important;vertical-align:middle!important;border-bottom:1px solid #88add02b!important;box-sizing:border-box!important}
+.career-grid th{font-size:12px!important;background:#629ed623!important;font-weight:650!important}
+.career-grid th:first-child{width:27%!important}
+.career-grid th:nth-child(2){width:32%!important}
+.career-grid th:last-child{width:113px!important}
+.career-entry:nth-child(4n+3){background:#709ed00d!important}
+.career-entry:hover,.career-current{background:#339beb1c!important}
+.career-current td:first-child{box-shadow:inset 3px 0 #48afff!important;font-weight:700!important}
+.career-grid .career-club{display:flex!important;align-items:center!important;width:100%!important;gap:9px!important;text-align:left!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:inherit!important;font:inherit!important;font-weight:650!important;cursor:pointer!important;overflow-wrap:anywhere!important}
+.career-club img{width:29px!important;height:29px!important;flex:none!important;object-fit:contain!important}
+.career-club:hover span{text-decoration:underline!important}
+.career-cups{display:flex!important;align-items:center!important;gap:7px!important;overflow-x:auto!important;scrollbar-width:thin!important;scrollbar-color:#689ed685 transparent!important}
+.career-cups img{width:26px!important;height:29px!important;flex:none!important;object-fit:contain!important}
+.career-grid td:last-child{text-align:right!important}
+.career-grid .career-stats{cursor:pointer!important;background:#22659e!important;color:#fff!important;border:1px solid #69baff55!important;border-radius:4px!important;padding:6px 9px!important;font:700 12px/1.2 "Segoe UI",sans-serif!important}
+.career-grid .career-stats:is(:hover,[aria-expanded=true]){background:#1476be!important}
+.career-grid .career-detail[hidden]{display:none!important}
+.career-grid .career-detail td{text-align:left!important;background:#4f98e41a!important}
+.career-detail td>div{display:flex!important;gap:12px 20px!important;align-items:center!important;flex-wrap:wrap!important;font-size:12px!important}
+.career-detail span{white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+.career-grid button:focus-visible{outline:2px solid #62c5ff!important;outline-offset:2px!important}
+}
 </style>
 <style id="cstt-player-balanced-overview">
 @layer playerOverview {
