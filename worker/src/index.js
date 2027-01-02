@@ -127,6 +127,109 @@ RETURNING t.id,c.delta
   console.log("Daily CSTT roster points changed", rows.length);
 }
 
+// Private namespace, outside the two-segment /assets allowlist. No source rows are removed.
+// Version keys change on updates, including corrections to old snapshots.
+const archiveRoot = "internal/cstt-archives/v1/";
+const archiveTables = {
+  day: ["public.mvp_daily_archives","snapshot_date","date"],
+  season: ["public.mvp_season_archives","season_year","integer"]
+};
+const dailyProjection = `CASE
+            WHEN snapshot ? 'site_news' AND jsonb_typeof(snapshot->'site_news') = 'array'
+            THEN jsonb_set(
+              snapshot,
+              '{site_news}',
+              COALESCE((
+                SELECT jsonb_agg(item - 'player_photo_url' - 'team_logo' - 'from_team_logo' - 'to_team_logo')
+                FROM jsonb_array_elements(snapshot->'site_news') AS item
+              ), '[]'::jsonb)
+            )
+            ELSE snapshot
+          END`;
+function archivePath(entry) {
+  return archiveRoot+entry.kind+"/"+entry.label+"/"+entry.rev;
+}
+function archiveSource(kind) {
+  const [table,col,type] = archiveTables[kind];
+  return " FROM "+table+" WHERE "+col+"=$1::"+type;
+}
+const archiveRev = "xmin::text||'-'||trim(both '()' from ctid::text)";
+async function archiveIndex(sql) {
+  return sql.query(`SELECT * FROM (
+    SELECT 'day' AS kind,snapshot_date::text AS label,${archiveRev} AS rev FROM public.mvp_daily_archives
+    UNION ALL SELECT 'season',season_year::text,${archiveRev} FROM public.mvp_season_archives
+  ) entries ORDER BY label DESC`,[]);
+}
+async function archiveRead(sql,bucket,kind,label,cors) {
+  if (!bucket) return null;
+  try {
+    const [row]=await sql.query("SELECT "+archiveRev+" AS rev"+archiveSource(kind),[label]);
+    if (!row) return null;
+    const prefix=archivePath({kind,label,rev:row.rev});
+    const object=await bucket.get(prefix+(kind==="day"?"/view.json":"/full.json"));
+    if (!object?.checksums?.sha256) return null;
+    // R2 validates the PostgreSQL checksum atomically on PUT. Stream without buffering.
+    return new Response(object.body,{headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...cors}});
+  } catch(e) { console.warn("Archive fallback",e.name); return null; }
+}
+function archiveQuery(kind,view) {
+  const projection=view?dailyProjection:"snapshot";
+  return `WITH payload AS MATERIALIZED (
+    SELECT jsonb_build_object('ok',true,'data',jsonb_build_object('snapshot',${projection}))::text AS body
+    ${archiveSource(kind)} AND (${archiveRev})=$2
+  ) SELECT substring(body FROM $3::int FOR 3000000) AS part,
+    CASE WHEN $3::int=1 THEN length(body) END AS chars,
+    CASE WHEN $3::int=1 THEN encode(sha256(convert_to(body,'UTF8')),'hex') END AS digest
+    FROM payload`;
+}
+async function archiveCopy(sql,bucket,entry,view) {
+  const key=archivePath(entry)+(view?"/view.json":"/full.json");
+  const parts=[];
+  let chars=1,digest;
+  for(let offset=1;offset<=chars;offset+=3000000) {
+    const [row]=await sql.query(archiveQuery(entry.kind,view),[entry.label,entry.rev,offset]);
+    if (!row?.part) throw Error("Archive changed during copy");
+    if (offset===1) {
+      chars=Number(row.chars);
+      digest=row.digest;
+      if(chars>24000000 || !/^[0-9a-f]{64}$/.test(digest)) throw Error("Invalid archive metadata");
+    }
+    parts.push(row.part);
+  }
+  await bucket.put(key,parts.join(""),{sha256:digest,httpMetadata:{contentType:"application/json"}});
+  const verified=await bucket.head(key);
+  if(!verified?.checksums?.sha256 || !verified.size)throw Error("Archive verification failed");
+  return {key,digest,bytes:verified.size};
+}
+async function mirrorArchives(env) {
+  const bucket=env.MVP_ASSETS;
+  if(!bucket||env.PREVIEW_READ_ONLY==="true")return;
+  const sql=getSql(env);
+  const entries=await archiveIndex(sql);
+  const prefix=archiveRoot+"verified/";
+  const done=new Set();
+  let cursor;
+  do {
+    const page=await bucket.list({prefix,cursor,limit:1000});
+    for(const obj of page.objects) done.add(obj.key);
+    cursor=page.truncated?page.cursor:undefined;
+  } while(cursor);
+  const marker=e=>prefix+e.kind+"-"+e.label+"-"+e.rev+".json";
+  const missing=entries.filter(e=>!done.has(marker(e)));
+  // Bound memory and subrequests, rotating past failed entries on subsequent ticks.
+  if(!missing.length)return;
+  const start=Math.floor(Date.now()/900000)%missing.length;
+  for(let i=0;i<Math.min(2,missing.length);i++){
+    const entry=missing[(start+i)%missing.length];
+    try{
+      const files=[await archiveCopy(sql,bucket,entry,false)];
+      if(entry.kind==="day") files.push(await archiveCopy(sql,bucket,entry,true));
+      await bucket.put(marker(entry),JSON.stringify({entry,files}));
+      console.log("Verified R2 archive",entry.label);
+    }catch(error){console.error("R2 archive copy failed",entry.label,error.name,error.code);}
+  }
+}
+
 async function captureDailyArchive(env) {
   if (!env.HYPERDRIVE?.connectionString && !env.DATABASE_URL) throw new Error("Database connection is not configured");
   const sql = getSql(env);
@@ -362,6 +465,7 @@ export default {
   // Cloudflare Cron Trigger calls this in the background. The SQL function is
   // idempotent per Berlin calendar date, so frequent cron checks do not duplicate archives.
   async scheduled(controller, env, ctx) {
+    ctx.waitUntil(mirrorArchives(env).catch(e=>console.error("R2 archive schedule failed",e.name)));
     if(env.PREVIEW_READ_ONLY!=="true")ctx.waitUntil(syncBroadcasts(getSql(env)).catch(e=>console.error('Stream sync failed',e.name)));
     ctx.waitUntil(syncDailyFaceit(env).catch(error =>
       console.error("Daily FACEIT sync failed", error.code || error.name)
@@ -1012,6 +1116,8 @@ ORDER BY n.created_at DESC`);
         return json({ ok: false, error: "A valid year is required" }, 400, cors);
       }
       try {
+        const cached=await archiveRead(sql,env.MVP_ASSETS,"season",String(year),cors);
+        if(cached)return cached;
         const rows = await sql`SELECT snapshot FROM public.mvp_season_archives WHERE season_year = ${year} LIMIT 1`;
         return json({ ok: true, data: rows[0] || null }, 200, cors);
       } catch (error) {
@@ -1036,6 +1142,8 @@ ORDER BY n.created_at DESC`);
         return json({ ok: false, error: "A valid date is required" }, 400, cors);
       }
       try {
+        const cached=await archiveRead(sql,env.MVP_ASSETS,"day",date,cors);
+        if(cached)return cached;
         // Daily snapshots may contain multi-megabyte base64 photos repeated in site_news.
         // Keep the historical news text, but omit duplicated image payloads from this endpoint
         // so the response stays below Cloudflare's response-size limits.
