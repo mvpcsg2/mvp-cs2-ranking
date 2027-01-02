@@ -18539,12 +18539,25 @@ async function loadPlayerCareerTeams(nickname,player,panel,context){
     };
     const title=tr('Команды игрока','Team history','Teamverlauf','Команди гравця');
     const statsLabel=tr('Статистика','Stats','Statistik','Статистика');
+    // MVP CS2 2026 grand final (scores.gf). The original team was deleted
+    // and the championship was issued weeks later using the new roster.
+    const archivedFinals=new Map([
+      ['6bbec51c-cb8c-4488-a0e1-f1535182ce3b',{winner:'7',name:'FriendZone Team',day:'2026-11-17'}]
+    ]);
+    const careerAwards=context.trophies.map(t=>{
+      const final=archivedFinals.get(t.tournament_id);
+      if(final&&Number(t.place)===1&&t.custom_trophy_name==='ECT CHAMPION'&&
+        rows.some(r=>String(r.team_id)===final.winner&&r.name===final.name&&String(r.snapshot_date).slice(0,10)===final.day)){
+        return {t,team:career.find(x=>x.id===final.winner&&x.name===final.name)};
+      }
+      return {t,team:career.find(x=>belongs(t,x,t.awarded_at))};
+    });
     const body=career.map((item,index)=>{
       const now=active(item)&&!cutoff;
       const end=now?tr('сейчас','Present','Heute','зараз'):period(item.last);
       const start=period(item.first);
       const dates=!item.first||start===end?end:start+' – '+end;
-      const awards=context.trophies.filter(t=>belongs(t,item,t.awarded_at));
+      const awards=careerAwards.filter(a=>a.team===item).map(a=>a.t);
       const cups=awards.map(t=>{
         const src=t.custom_trophy_image_url||TROPHY_IMAGES[t.place];
         const label=[t.custom_trophy_name||t.tournament_name||'CSTT',t.place?'#'+t.place:'',t.awarded_at?fmtDate(t.awarded_at):''].filter(Boolean).join(' · ');
