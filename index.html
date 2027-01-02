@@ -30304,6 +30304,45 @@ html body .cstt-tier-tag.tier-1{background:#493626;-webkit-text-fill-color:#ffc5
 html body .cstt-tier-tag.tier-3{background:#16413e;-webkit-text-fill-color:#80ebd7}
 @media(min-width:850px){html body[data-theme][data-design] #mainWorkspacePanel.tourney-modal #tournamentContent .cstt-events-filters:has(#csttTierFilter){grid-template-columns:1.3fr 1fr .75fr 1.15fr!important}}
 </style>
+<style id="cstt-player-balanced-overview">
+@layer playerOverview {
+  #mainWorkspacePanel.player-profile-modal:has(.player-profile-content-grid) {
+    background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;
+  }
+  .player-profile-modal :is(.player-profile-content-grid,.player-profile-main-column,.player-career-panel,.player-profile-panels-row,.player-match-rail-list,.player-match-rail-empty,.modalfoot){
+    background:transparent!important;box-shadow:none!important;
+  }
+  .player-profile-modal .player-profile-panels-row {
+    grid-template-rows:auto!important;align-items:stretch!important;
+  }
+  .player-profile-modal .player-profile-panels-row > :is(.player-rating-summary,.player-match-rail){
+    height:auto!important;min-height:0!important;max-height:none!important;
+    align-self:stretch!important;margin:0!important;box-sizing:border-box!important;
+    background:var(--cstt-box,rgba(18,38,64,.65))!important;
+    border:1px solid rgba(120,169,221,.32)!important;box-shadow:none!important;
+  }
+  .player-profile-modal :is(.player-rating-summary-head,.player-match-rail-heading){
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    flex-flow:row wrap!important;box-sizing:border-box!important;min-height:40px!important;
+    gap:4px!important;padding:7px 12px!important;background:rgba(64,126,185,.24)!important;
+    border-bottom:1px solid rgba(117,177,226,.32)!important;
+  }
+  .player-profile-modal .player-match-rail-heading strong{font-size:14px!important}
+  .player-profile-modal .player-match-rail-heading span{margin:0!important;letter-spacing:.04em!important}
+  .player-profile-modal .player-match-rail-list:has(>.player-match-rail-empty:only-child){
+    align-content:center!important;justify-items:center!important;min-height:105px!important;
+  }
+  @media(min-width:761px){
+    .player-profile-modal .player-profile-panels-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    .player-profile-modal .player-match-rail{contain:size!important}
+    .player-profile-modal .player-match-rail-list{flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow-y:auto!important}
+  }
+  @media(max-width:760px){
+    .player-profile-modal .player-profile-panels-row{grid-template-rows:auto auto!important}
+    .player-profile-modal .player-match-rail-list{max-height:400px!important;overflow-y:auto!important}
+  }
+}
+</style>
 <style id="cstt-blue-tournaments">
 @layer csttTournamentBlue {
 a.cstt-tourney-participant{cursor:pointer!important;text-decoration:none!important;color:#edf6ff!important}
