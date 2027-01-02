@@ -18501,9 +18501,14 @@ async function loadPlayerCareerTeams(nickname,player,panel){
   panel.dataset.loading='1';
   try{
     const response=await csttProfileGet('/api/player-team-history?nickname='+encodeURIComponent(nickname));
-    const rows=Array.isArray(response?.data)?response.data:[];
+    const rows=Array.isArray(response)?response:response?.data;
+    if(!Array.isArray(rows))throw new Error('Invalid team history');
+    const cutoff=isViewingHistoricalData()?selectedRankDate:null;
     const byTeam=new Map();
-    for(const row of rows){
+    for(const raw of rows){
+      const date=String(raw.snapshot_date||'').slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||(cutoff&&date>cutoff))continue;
+      const row={...raw,snapshot_date:date};
       const id=String(row.team_id||'');if(!id)continue;
       const name=String(row.name||'Команда').trim();
       // Team IDs can be reused after a team is renamed/recreated; keep each historical identity separate.
@@ -18515,7 +18520,7 @@ async function loadPlayerCareerTeams(nickname,player,panel){
     }
     const currentId=player?.team_id!=null?String(player.team_id):'';
     const current=teams.find(team=>String(team.id)===currentId);
-    if(current&&!Array.from(byTeam.values()).some(item=>item.id===currentId&&item.name.toLocaleLowerCase('ru-RU')===String(current.name||'').trim().toLocaleLowerCase('ru-RU')))byTeam.set(currentId+'::'+String(current.name||'').trim().toLocaleLowerCase('ru-RU'),{id:currentId,name:current.name,tag:current.tag||'',logo:current.logo||'',first:current.created_at||null,last:new Date().toISOString().slice(0,10),points:Number(current.points)||0,wins:Number(current.tournament_wins)||0,current:true});
+    if(current&&!Array.from(byTeam.values()).some(item=>item.id===currentId&&item.name.toLocaleLowerCase('ru-RU')===String(current.name||'').trim().toLocaleLowerCase('ru-RU')))byTeam.set(currentId+'::'+String(current.name||'').trim().toLocaleLowerCase('ru-RU'),{id:currentId,name:current.name,tag:current.tag||'',logo:current.logo||'',first:null,last:cutoff||berlinTodayISO(),points:Number(current.points)||0,wins:Number(current.tournament_wins)||0,current:true});
     const career=[...byTeam.values()].sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
     panel.dataset.loaded='1';
     if(!career.length){host.innerHTML='<div class="player-trophies-empty">В архиве сайта пока нет сохранённой истории команд этого игрока.</div>';return;}
