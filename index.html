@@ -15153,7 +15153,6 @@ html body[data-theme][data-design] #mainWorkspacePanel.cstt-results-workspace .c
   html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal :is(.cstt-metric-grid,.cstt-stat-totals){grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important;max-width:100%!important}
   html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .cstt-stat-totals small{white-space:normal!important;overflow-wrap:anywhere!important}
   html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal .modalfoot{display:flex!important;justify-content:flex-end!important;padding:8px 0!important;margin-top:10px!important}
-  html body #mainWorkspace>#mainWorkspacePanel.player-profile-modal #closePlayerProfile{max-width:100%!important;white-space:normal!important}
 }
 
 </style>
@@ -18981,7 +18980,7 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
         </section>
       </div>
     </div>
-    <div class="modalfoot"><button class="btn primary" id="closePlayerProfile">Назад к рейтингу</button></div>`,true,'hltv-player-profile-page');
+`,true,'hltv-player-profile-page');
     view=document.querySelector('#mainWorkspacePanel .player-profile-content-grid');
     if(!view)return;
     document.getElementById('mainWorkspacePanel').classList.add('player-profile-modal');
@@ -18997,7 +18996,6 @@ async function openPlayerProfile(nickname,fallbackPhoto=''){
     setupPlayerCareerTabs(nickname,player);
     document.querySelectorAll('#mainWorkspacePanel [data-open-match]').forEach(card=>{const open=()=>{const id=card.dataset.openMatch,m=data.find(x=>String(x.id)===id);if(!isViewingHistoricalData()&&m?.match_status==='scheduled'&&currentUser&&(admin||csttLobbyMatches.some(x=>x.id===id)))openCsttLobby(id);else openMatchDetail(id);};card.addEventListener('click',event=>{if(event.target.closest('button,a'))return;open()});card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open()}})});
     // The HLTV-style profile header keeps the portrait aligned with the identity block.
-    document.getElementById('closePlayerProfile').onclick=closeMainWorkspace;
     const playerStatsTabButton=document.getElementById('playerStatsTabButton');
     const playerStatsTabPanel=document.getElementById('playerStatsTabPanel');
     if(!statsReady&&playerStatsTabButton){playerStatsTabButton.hidden=true;playerStatsTabButton.style.display='none';}
